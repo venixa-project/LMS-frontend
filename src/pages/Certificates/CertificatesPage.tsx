@@ -8,7 +8,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../../lib/store';
-import { useCertificateStore } from '../../lib/certificateStore';
+import { useCertificateStore, CourseEligibilityItem } from '../../lib/certificateStore';
 import { useCourseStore } from '../../lib/courseStore';
 import { usePeopleStore } from '../../lib/peopleStore';
 import { useCohortStore } from '../../lib/cohortStore';
@@ -34,17 +34,20 @@ export const CertificatesPage: React.FC = () => {
     issueCourseCertificate,
     claimCertificateApi,
     fetchCertificates,
+    fetchCourseEligibility,
   } = useCertificateStore();
 
   const [claimingCourseId, setClaimingCourseId] = useState<string | null>(null);
 
+  const { courses, enrollments, fetchCourses } = useCourseStore();
+  const { getStudents, getFaculty, fetchPeople } = usePeopleStore();
+  const { cohorts } = useCohortStore();
+
   useEffect(() => {
     fetchCertificates();
-  }, [fetchCertificates]);
-
-  const { courses, enrollments } = useCourseStore();
-  const { getStudents, getFaculty } = usePeopleStore();
-  const { cohorts } = useCohortStore();
+    fetchCourses();
+    fetchPeople();
+  }, [fetchCertificates, fetchCourses, fetchPeople]);
 
   const enrolledCourses = useMemo(() => {
     return courses.filter((c) => c.status !== 'archived' && enrollments.some((e) => e.courseId === c.id));
@@ -87,10 +90,18 @@ export const CertificatesPage: React.FC = () => {
     );
   }, [courses, isTrainer, user]);
 
-  const [selectedTrainerCourseId, setSelectedTrainerCourseId] = useState<string>(
-    trainerCourses[0]?.id || 'crs-001'
-  );
+  const [selectedTrainerCourseId, setSelectedTrainerCourseId] = useState<string>('');
   const [trainerTab, setTrainerTab] = useState<'eligibility' | 'issued'>('eligibility');
+  const [trainerEligibilityRows, setTrainerEligibilityRows] = useState<CourseEligibilityItem[]>([]);
+  const [isEligibilityLoading, setIsEligibilityLoading] = useState(false);
+
+  // Sync selectedTrainerCourseId once trainerCourses load
+  useEffect(() => {
+    if (!isTrainer || trainerCourses.length === 0) return;
+    if (!selectedTrainerCourseId || !trainerCourses.some((c) => c.id === selectedTrainerCourseId)) {
+      setSelectedTrainerCourseId(trainerCourses[0].id);
+    }
+  }, [isTrainer, trainerCourses, selectedTrainerCourseId]);
 
   // Admin Active Tab
   const [adminTab, setAdminTab] = useState<'ledger' | 'courses' | 'templates'>('ledger');
@@ -179,37 +190,43 @@ export const CertificatesPage: React.FC = () => {
     return certificates.filter((c) => courseIds.includes(c.courseId));
   }, [certificates, trainerCourses]);
 
-  // Trainer Selected Course Learners Eligibility
+  // Trainer Selected Course Learners Eligibility (live from PostgreSQL backend)
   const trainerSelectedCourse = courses.find((c) => c.id === selectedTrainerCourseId) || trainerCourses[0];
 
+  const loadTrainerEligibility = React.useCallback(async () => {
+    if (!isTrainer || !trainerSelectedCourse?.id) {
+      setTrainerEligibilityRows([]);
+      return;
+    }
+    setIsEligibilityLoading(true);
+    try {
+      const rows = await fetchCourseEligibility(trainerSelectedCourse.id);
+      setTrainerEligibilityRows(rows);
+    } finally {
+      setIsEligibilityLoading(false);
+    }
+  }, [isTrainer, trainerSelectedCourse?.id, fetchCourseEligibility]);
+
+  useEffect(() => {
+    loadTrainerEligibility();
+  }, [loadTrainerEligibility]);
+
   const trainerLearnersEligibility = useMemo(() => {
-    if (!trainerSelectedCourse) return [];
-    const allStudents = getStudents();
-    const courseEnrollments = enrollments.filter((e) => e.courseId === trainerSelectedCourse.id);
-    const totalLessons = trainerSelectedCourse.modules.flatMap((m) => m.lessons).length || 6;
-
-    return allStudents.slice(0, 8).map((st, idx) => {
-      // Deterministic synthetic progress for demo
-      const completedLessons = idx === 0 || idx === 1 ? totalLessons : Math.max(1, totalLessons - idx);
-      const isComplete = completedLessons >= totalLessons;
-      const score = isComplete ? 85 + (idx * 5) % 15 : 60 + (idx * 3);
-      const isEligible = isComplete && score >= (trainerSelectedCourse.certificateConfig?.minimumAssessmentScore || 70);
-
-      const existingCert = certificates.find(
-        (c) => (c.learnerId === st.id || c.learnerName === st.displayName) && c.courseId === trainerSelectedCourse.id
-      );
-
+    return trainerEligibilityRows.map((row) => {
+      const existingCert =
+        row.issuedCertificate ||
+        certificates.find(
+          (c) =>
+            (c.learnerId === row.student.id || c.learnerName === row.student.displayName) &&
+            c.courseId === trainerSelectedCourse?.id &&
+            c.status === 'active'
+        );
       return {
-        student: st,
-        completedLessons,
-        totalLessons,
-        progressPercent: Math.round((completedLessons / totalLessons) * 100),
-        assessmentScore: score,
-        isEligible,
-        issuedCertificate: existingCert,
+        ...row,
+        issuedCertificate: existingCert || null,
       };
     });
-  }, [trainerSelectedCourse, getStudents, enrollments, certificates]);
+  }, [trainerEligibilityRows, certificates, trainerSelectedCourse?.id]);
 
   // Handle PDF Download
   const handleDownloadPdf = async (cert: Certificate) => {
@@ -252,13 +269,18 @@ export const CertificatesPage: React.FC = () => {
       course: trainerSelectedCourse,
       learner: {
         id: item.student.id,
-        name: item.student.displayName || `${item.student.firstName} ${item.student.lastName}`,
+        name: item.student.displayName || `${item.student.firstName || ''} ${item.student.lastName || ''}`.trim() || item.student.email,
         email: item.student.email,
       },
-      scoreAchieved: item.assessmentScore,
+      scoreAchieved: item.assessmentScore ?? 100,
       completionPercentage: item.progressPercent,
     });
-    alert(res.message);
+    setDownloadNotice(res.message);
+    setTimeout(() => setDownloadNotice(null), 4000);
+    setTimeout(() => {
+      fetchCertificates();
+      loadTrainerEligibility();
+    }, 600);
   };
 
   return (
@@ -714,13 +736,18 @@ export const CertificatesPage: React.FC = () => {
                     className="form-select"
                     value={selectedTrainerCourseId}
                     onChange={(e) => setSelectedTrainerCourseId(e.target.value)}
+                    disabled={trainerCourses.length === 0}
                     style={{ fontWeight: 700, fontSize: '0.95rem', minWidth: '300px', marginTop: '2px' }}
                   >
-                    {trainerCourses.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.title} ({c.id})
-                      </option>
-                    ))}
+                    {trainerCourses.length === 0 ? (
+                      <option value="">No authorized courses assigned yet</option>
+                    ) : (
+                      trainerCourses.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.title}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
               </div>
@@ -773,28 +800,47 @@ export const CertificatesPage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {trainerLearnersEligibility.map((item) => (
-                      <tr key={item.student.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '12px 16px' }}>
-                          <div style={{ fontWeight: 600 }}>{item.student.displayName || item.student.firstName}</div>
-                          <div className="text-muted text-xs">{item.student.rollNo || item.student.id} &bull; {item.student.email}</div>
+                    {isEligibilityLoading ? (
+                      <tr>
+                        <td colSpan={6} style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                          Loading enrolled learners and completion progress...
                         </td>
-                        <td style={{ padding: '12px 16px', minWidth: '160px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div className="progress-bar-bg" style={{ height: '6px', flex: 1 }}>
-                              <div className="progress-bar-fill" style={{ width: `${item.progressPercent}%` }} />
+                      </tr>
+                    ) : trainerLearnersEligibility.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                          {trainerCourses.length === 0
+                            ? 'No courses are currently assigned to your instructor account.'
+                            : 'No learners are enrolled in this course yet.'}
+                        </td>
+                      </tr>
+                    ) : (
+                      trainerLearnersEligibility.map((item) => (
+                        <tr key={item.student.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                          <td style={{ padding: '12px 16px' }}>
+                            <div style={{ fontWeight: 600 }}>{item.student.displayName || item.student.firstName || item.student.email}</div>
+                            <div className="text-muted text-xs">{item.student.rollNo || item.student.id} &bull; {item.student.email}</div>
+                          </td>
+                          <td style={{ padding: '12px 16px', minWidth: '160px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <div className="progress-bar-bg" style={{ height: '6px', flex: 1 }}>
+                                <div className="progress-bar-fill" style={{ width: `${item.progressPercent}%` }} />
+                              </div>
+                              <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>{item.progressPercent}%</span>
                             </div>
-                            <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>{item.progressPercent}%</span>
-                          </div>
-                          <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                            {item.completedLessons} of {item.totalLessons} lessons done
-                          </div>
-                        </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <span style={{ fontWeight: 700, color: item.assessmentScore >= 70 ? 'var(--success)' : 'var(--warning)' }}>
-                            {item.assessmentScore}%
-                          </span>
-                        </td>
+                            <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
+                              {item.completedLessons} of {item.totalLessons} lessons done
+                            </div>
+                          </td>
+                          <td style={{ padding: '12px 16px' }}>
+                            {item.assessmentScore !== null ? (
+                              <span style={{ fontWeight: 700, color: item.assessmentScore >= (trainerSelectedCourse?.certificateConfig?.minimumAssessmentScore || 70) ? 'var(--success)' : 'var(--warning)' }}>
+                                {item.assessmentScore}%
+                              </span>
+                            ) : (
+                              <span className="text-muted text-xs">No attempt</span>
+                            )}
+                          </td>
                         <td style={{ padding: '12px 16px' }}>
                           {item.issuedCertificate ? (
                             <span className="badge badge-active">Issued & Active</span>
@@ -844,7 +890,7 @@ export const CertificatesPage: React.FC = () => {
                           )}
                         </td>
                       </tr>
-                    ))}
+                    )))}
                   </tbody>
                 </table>
               </div>

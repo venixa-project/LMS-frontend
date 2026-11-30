@@ -57,9 +57,27 @@ export interface EligibilityResult {
   requiredScore: number;
 }
 
+export interface CourseEligibilityItem {
+  student: {
+    id: string;
+    email: string;
+    firstName?: string;
+    lastName?: string;
+    displayName?: string;
+    rollNo?: string | null;
+  };
+  completedLessons: number;
+  totalLessons: number;
+  progressPercent: number;
+  assessmentScore: number | null;
+  isEligible: boolean;
+  issuedCertificate: any | null;
+}
+
 interface CertificateState {
   isLoading: boolean;
   fetchCertificates: () => Promise<void>;
+  fetchCourseEligibility: (courseId: string) => Promise<CourseEligibilityItem[]>;
   certificates: Certificate[];
 
   // Queries
@@ -156,6 +174,18 @@ function loadInitialCertificates(): Certificate[] {
 
 export const useCertificateStore = create<CertificateState>((set, get) => ({
   isLoading: false,
+  fetchCourseEligibility: async (courseId: string) => {
+    if (!courseId) return [];
+    try {
+      const res = await apiClient.get<CourseEligibilityItem[]>(`/certificates/eligibility/${courseId}`);
+      if (res && Array.isArray(res.data)) {
+        return res.data;
+      }
+    } catch (err) {
+      console.error('[CertificateStore] Failed to fetch course eligibility:', err);
+    }
+    return [];
+  },
   fetchCertificates: async () => {
     set({ isLoading: true });
     try {
@@ -488,12 +518,19 @@ export const useCertificateStore = create<CertificateState>((set, get) => ({
       console.warn('Failed to persist certificates to storage:', err);
     }
 
-    // Persist to PostgreSQL backend asynchronously
-    if (course.id) {
-      apiClient.post<any>('/certificates/claim', {
+    // Persist to PostgreSQL backend asynchronously via /certificates/issue for the target learner
+    if (course.id && learner.id) {
+      apiClient.post<any>('/certificates/issue', {
+        learnerId: learner.id,
         courseId: course.id,
+        type: 'course',
         scoreAchieved,
         completionPercentage,
+        authorizedSignerName: course.certificateConfig?.authorizedSignerName || 'Dr. James Wilson',
+        authorizedSignerTitle: course.certificateConfig?.authorizedSignerTitle || 'Curriculum Director & Lead Faculty',
+        authorizedSignatureImage: course.certificateConfig?.authorizedSignatureImage,
+        secondarySignerName: course.certificateConfig?.secondarySignerName,
+        secondarySignerTitle: course.certificateConfig?.secondarySignerTitle,
         templateId: course.certificateConfig?.templateId || 'standard',
       }).then((res) => {
         if (res && res.data && res.data.id) {
@@ -509,7 +546,7 @@ export const useCertificateStore = create<CertificateState>((set, get) => ({
             localStorage.setItem(STORAGE_KEY_CERTIFICATES, JSON.stringify(updated));
           } catch {}
         }
-      }).catch((e) => console.warn('[CertificateStore] Background claim sync:', e));
+      }).catch((e) => console.warn('[CertificateStore] Background issue sync:', e));
     }
 
     // Award course completion reward points (deduplicated)
