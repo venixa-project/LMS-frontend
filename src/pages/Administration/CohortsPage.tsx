@@ -47,6 +47,7 @@ export const CohortsPage: React.FC = () => {
 
   // 3-Dots Action Menu State
   const [activeActionMenuId, setActiveActionMenuId] = useState<string | null>(null);
+  const [actionMenuPos, setActionMenuPos] = useState<{ top?: number; bottom?: number; right: number } | null>(null);
 
   // Edit Single Cohort Modal
   const [isEditingModalOpen, setIsEditingModalOpen] = useState(false);
@@ -75,13 +76,18 @@ export const CohortsPage: React.FC = () => {
     return timer;
   };
 
-  // Close action menus when clicking outside
+  // Close action menus when clicking outside or scrolling
   useEffect(() => {
-    const handleDocumentClick = () => {
+    const handleClose = () => {
       setActiveActionMenuId(null);
+      setActionMenuPos(null);
     };
-    document.addEventListener('click', handleDocumentClick);
-    return () => document.removeEventListener('click', handleDocumentClick);
+    document.addEventListener('click', handleClose);
+    window.addEventListener('scroll', handleClose, true);
+    return () => {
+      document.removeEventListener('click', handleClose);
+      window.removeEventListener('scroll', handleClose, true);
+    };
   }, []);
 
   // Check URL query param: Handle creation toast notification without opening details view
@@ -555,7 +561,7 @@ export const CohortsPage: React.FC = () => {
                 </td>
               </tr>
             ) : (
-              filteredCohorts.map((c, index) => {
+              filteredCohorts.map((c) => {
                 const course = useCourseStore.getState().courses.find((co) => co.id === c.courseId) || (c as any).course;
                 const trainerId = c.instructorIds?.[0] || c.instructors?.[0];
                 const trainer = trainerId
@@ -564,7 +570,6 @@ export const CohortsPage: React.FC = () => {
                 const currentEnrolled = c.studentIds ? c.studentIds.length : (c.learnerCount || 0);
                 const maxCap = c.capacity || 30;
                 const percent = Math.min(100, Math.round((currentEnrolled / maxCap) * 100));
-                const isNearBottom = index >= filteredCohorts.length - 2;
 
                 return (
                   <tr key={c.id}>
@@ -684,18 +689,37 @@ export const CohortsPage: React.FC = () => {
                           className={`action-menu-trigger ${activeActionMenuId === c.id ? 'active' : ''}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setActiveActionMenuId(activeActionMenuId === c.id ? null : c.id);
+                            if (activeActionMenuId === c.id) {
+                              setActiveActionMenuId(null);
+                              setActionMenuPos(null);
+                              return;
+                            }
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const openUpward = window.innerHeight - rect.bottom < 170;
+                            setActionMenuPos({
+                              top: openUpward ? undefined : rect.bottom + 6,
+                              bottom: openUpward ? window.innerHeight - rect.top + 6 : undefined,
+                              right: Math.max(12, window.innerWidth - rect.right),
+                            });
+                            setActiveActionMenuId(c.id);
                           }}
                           title="Actions"
                         >
                           <MoreVertical size={16} />
                         </button>
 
-                        {activeActionMenuId === c.id && (
+                        {activeActionMenuId === c.id && actionMenuPos && (
                           <div
-                            className={`action-menu-dropdown ${isNearBottom ? 'position-top' : 'position-bottom'}`}
+                            className="action-menu-dropdown"
                             onClick={(e) => e.stopPropagation()}
-                            style={{ minWidth: '160px' }}
+                            style={{
+                              position: 'fixed',
+                              top: actionMenuPos.top,
+                              bottom: actionMenuPos.bottom,
+                              right: actionMenuPos.right,
+                              minWidth: '170px',
+                              zIndex: 1200,
+                            }}
                           >
                             <button
                               type="button"

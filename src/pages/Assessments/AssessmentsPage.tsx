@@ -5,6 +5,7 @@ import { useCourseStore } from '../../lib/courseStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { Assessment } from '../../types';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { isValidUrl } from '../../lib/validation';
 import { CreateAssessmentModal } from './components/CreateAssessmentModal';
 import { ExamPaperPreviewModal } from './components/ExamPaperPreviewModal';
 import { ConfirmationModal } from '../../components/ConfirmationModal';
@@ -87,6 +88,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
   const [gradingAssignment, setGradingAssignment] = useState<CourseAssignment | null>(null);
   const [submissionDeliverable, setSubmissionDeliverable] = useState('');
   const [submissionNotes, setSubmissionNotes] = useState('');
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [honorCodeAgreed, setHonorCodeAgreed] = useState(false);
   const [assignmentFilter, setAssignmentFilter] = useState<'all' | 'pending' | 'submitted' | 'graded'>('all');
 
@@ -134,7 +136,13 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
 
   const handleSubmitDeliverable = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmissionError(null);
     if (!submittingAssignment || !submissionDeliverable.trim()) return;
+
+    if (submittingAssignment.submissionFormat === 'repo' && !isValidUrl(submissionDeliverable)) {
+      setSubmissionError('Please enter a valid URL starting with http:// or https:// (e.g., https://github.com/username/repository).');
+      return;
+    }
 
     const nextAssignments = assignments.map((a) => {
       if (a.id === submittingAssignment.id) {
@@ -1392,7 +1400,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                     <span className="required">*</span>
                   </label>
                   <input
-                    type="text"
+                    type={submittingAssignment.submissionFormat === 'repo' ? 'url' : 'text'}
                     required
                     placeholder={
                       submittingAssignment.submissionFormat === 'repo'
@@ -1401,8 +1409,16 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                     }
                     className="form-input"
                     value={submissionDeliverable}
-                    onChange={(e) => setSubmissionDeliverable(e.target.value)}
+                    onChange={(e) => {
+                      setSubmissionDeliverable(e.target.value);
+                      if (submissionError) setSubmissionError(null);
+                    }}
                   />
+                  {submissionError && (
+                    <span className="text-danger text-xs" style={{ marginTop: '4px', display: 'block', fontWeight: 600 }}>
+                      {submissionError}
+                    </span>
+                  )}
                   <span className="text-muted text-xs" style={{ marginTop: '4px', display: 'block' }}>
                     Ensure repository is public or access granted to course faculty.
                   </span>

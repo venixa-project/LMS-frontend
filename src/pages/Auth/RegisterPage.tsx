@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../lib/store';
 import { apiClient } from '../../lib/apiClient';
+import { isValidEmail } from '../../lib/validation';
 import {
   Mail,
   Lock,
@@ -37,6 +38,11 @@ export const RegisterPage: React.FC = () => {
 
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !password.trim()) {
       setErrorMessage('Please fill in all required fields.');
+      return;
+    }
+
+    if (!isValidEmail(email)) {
+      setErrorMessage('Please enter a valid email address (e.g. name@example.com).');
       return;
     }
 

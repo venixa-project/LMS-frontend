@@ -1,6 +1,18 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useHRMS } from '../context/OrganisationContext';
 import { useAuthStore } from '../../../lib/store';
+import {
+  sanitizePhoneInput,
+  isValidPhone,
+  isValidEmail,
+  isValidUrl,
+  sanitizeUpperCode,
+  isValidCinOrRegistration,
+  isValidPanOrTaxId,
+  isValidGstinOrVat,
+  isValidPostalCode,
+  isValidTimezone,
+} from '../../../lib/validation';
 import { HeadquartersSelectorModal } from './HeadquartersSelectorModal';
 import {
   Building2,
@@ -149,12 +161,11 @@ export const CompanyProfileView: React.FC = () => {
     setLogoError(null);
     setShowRemoveConfirm(false);
 
-    const validMimeTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
-    const validExtensions = ['.png', '.jpg', '.jpeg', '.svg'];
     const ext = '.' + file.name.split('.').pop()?.toLowerCase();
+    const mime = file.type.toLowerCase();
 
-    if (!validMimeTypes.includes(file.type.toLowerCase()) && !validExtensions.includes(ext)) {
-      setLogoError('Please upload a PNG, JPG, or SVG image.');
+    if (ext !== '.png' || (mime && mime !== 'image/png')) {
+      setLogoError('Please upload a PNG image (.png) only.');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -218,20 +229,48 @@ export const CompanyProfileView: React.FC = () => {
 
     if (!name.trim()) newErrors.name = 'Legal Entity Name is required';
     if (!code.trim()) newErrors.code = 'Company Code is required';
+    if (phone.trim() && !isValidPhone(phone)) {
+      newErrors.phone = 'Enter a valid phone number (7-15 digits, no letters)';
+    }
     if (!officialEmail.trim()) {
       newErrors.officialEmail = 'Official Corporate Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(officialEmail.trim())) {
-      newErrors.officialEmail = 'Enter a valid email address';
+    } else if (!isValidEmail(officialEmail)) {
+      newErrors.officialEmail = 'Enter a valid email address (e.g. contact@company.com)';
     }
-    if (!cinNumber.trim()) newErrors.cinNumber = 'CIN / Registration No. is required';
-    if (!taxId.trim()) newErrors.taxId = 'PAN / Tax ID is required';
+    if (hrEmail.trim() && !isValidEmail(hrEmail)) {
+      newErrors.hrEmail = 'Enter a valid email address (e.g. hr@company.com)';
+    }
+    if (website.trim() && !isValidUrl(website)) {
+      newErrors.website = 'Enter a valid URL starting with http:// or https://';
+    }
+    if (!cinNumber.trim()) {
+      newErrors.cinNumber = 'CIN / Registration No. is required';
+    } else if (!isValidCinOrRegistration(cinNumber)) {
+      newErrors.cinNumber = 'Enter a valid CIN / Registration No. (e.g. U72200KA2023PTC123456)';
+    }
+    if (!taxId.trim()) {
+      newErrors.taxId = 'PAN / Tax ID is required';
+    } else if (!isValidPanOrTaxId(taxId)) {
+      newErrors.taxId = 'Enter a valid PAN / Tax ID (e.g. AABCV1234F)';
+    }
+    if (gstin.trim() && !isValidGstinOrVat(gstin)) {
+      newErrors.gstin = 'Enter a valid GSTIN / VAT ID (e.g. 29AABCV1234F1Z5)';
+    }
     if (!streetAddress.trim()) newErrors.streetAddress = 'Street Address is required';
     if (!city.trim()) newErrors.city = 'City is required';
     if (!state.trim()) newErrors.state = 'State / Region is required';
-    if (!postalCode.trim()) newErrors.postalCode = 'Postal Code is required';
+    if (!postalCode.trim()) {
+      newErrors.postalCode = 'Postal Code is required';
+    } else if (!isValidPostalCode(postalCode)) {
+      newErrors.postalCode = 'Enter a valid postal / PIN code (e.g. 560103)';
+    }
     if (!country.trim()) newErrors.country = 'Country is required';
     if (!currency.trim()) newErrors.currency = 'Base Currency is required';
-    if (!timezone.trim()) newErrors.timezone = 'Corporate Timezone is required';
+    if (!timezone.trim()) {
+      newErrors.timezone = 'Corporate Timezone is required';
+    } else if (!isValidTimezone(timezone)) {
+      newErrors.timezone = 'Enter a valid timezone without extra spaces (e.g. Asia/Kolkata)';
+    }
 
     setErrors(newErrors);
 
@@ -713,7 +752,7 @@ export const CompanyProfileView: React.FC = () => {
             <input
               type="file"
               ref={fileInputRef}
-              accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"
+              accept="image/png,.png"
               onChange={handleFileChange}
               style={{ display: 'none' }}
             />
@@ -851,7 +890,7 @@ export const CompanyProfileView: React.FC = () => {
               placeholder: 'VeniLearn LMS',
             })}
 
-            {renderField('Primary Switchboard Phone', phone, setPhone, 'phone', {
+            {renderField('Primary Switchboard Phone', phone, (v) => setPhone(sanitizePhoneInput(v)), 'phone', {
               type: 'tel',
               placeholder: '+91 9999999999',
             })}
@@ -868,7 +907,7 @@ export const CompanyProfileView: React.FC = () => {
               type: 'date',
             })}
 
-            {renderField('Company Code', code, (v) => setCode(v.toUpperCase()), 'code', {
+            {renderField('Company Code', code, (v) => setCode(sanitizeUpperCode(v, true)), 'code', {
               required: true,
               placeholder: '001',
               ref: fieldRefs.code,
@@ -893,19 +932,19 @@ export const CompanyProfileView: React.FC = () => {
             })}
 
             {/* Row 4 */}
-            {renderField('CIN / Registration No.', cinNumber, setCinNumber, 'cinNumber', {
+            {renderField('CIN / Registration No.', cinNumber, (v) => setCinNumber(sanitizeUpperCode(v, true)), 'cinNumber', {
               required: true,
               placeholder: 'e.g. U72200KA2023PTC123456',
               ref: fieldRefs.cinNumber,
             })}
 
-            {renderField('PAN / Tax ID', taxId, setTaxId, 'taxId', {
+            {renderField('PAN / Tax ID', taxId, (v) => setTaxId(sanitizeUpperCode(v, true)), 'taxId', {
               required: true,
               placeholder: 'e.g. AABCV1234F',
               ref: fieldRefs.taxId,
             })}
 
-            {renderField('GSTIN / VAT ID', gstin, setGstin, 'gstin', {
+            {renderField('GSTIN / VAT ID', gstin, (v) => setGstin(sanitizeUpperCode(v, true)), 'gstin', {
               placeholder: 'e.g. 29AABCV1234F1Z5',
             })}
           </div>

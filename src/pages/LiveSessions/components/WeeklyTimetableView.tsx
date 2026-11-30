@@ -594,7 +594,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                 display: 'grid',
                 gridTemplateColumns: `repeat(${weekdaysList.length}, minmax(210px, 1fr))`,
                 gap: '14px',
-                alignItems: 'start',
+                alignItems: 'stretch',
                 overflowX: 'auto',
                 paddingBottom: '12px',
               }}
@@ -616,6 +616,9 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                       flexDirection: 'column',
                       gap: '12px',
                       minHeight: '380px',
+                      height: '520px',
+                      minWidth: 0,
+                      overflow: 'hidden',
                       border: isToday ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
                       boxShadow: isToday ? '0 0 16px var(--primary-glow)' : 'var(--shadow-sm)',
                       borderRadius: 'var(--radius-lg)',
@@ -666,7 +669,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                     </div>
 
                     {/* Classes in Day */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, overflowY: 'auto', paddingRight: '4px', minHeight: 0 }}>
                       {dayPlan.slots.length === 0 ? (
                         <div
                           style={{
@@ -744,6 +747,8 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                   fontSize: '0.86rem',
                                   color: 'var(--text-main)',
                                   lineHeight: 1.35,
+                                  overflowWrap: 'anywhere',
+                                  wordBreak: 'break-word',
                                 }}
                               >
                                 {slot.title}
@@ -771,15 +776,17 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'space-between',
+                                  flexWrap: 'wrap',
+                                  gap: '6px',
                                   paddingTop: '6px',
                                   borderTop: '1px solid var(--border-subtle)',
                                   fontSize: '0.72rem',
                                   color: 'var(--text-secondary)',
                                 }}
                               >
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                  <UserCheck size={11} color="var(--sky-blue)" />
-                                  {slot.faculty}
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', minWidth: 0, maxWidth: '100%' }}>
+                                  <UserCheck size={11} color="var(--sky-blue)" style={{ flexShrink: 0 }} />
+                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{slot.faculty}</span>
                                 </span>
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                                   {slot.rawSession.meetingUrl ? (

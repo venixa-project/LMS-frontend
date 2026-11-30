@@ -232,7 +232,7 @@ export function getNavigationForRole(role: RoleName): NavItem[] {
     { id: 'assessments', label: 'Assessments & Quizzes', icon: 'ClipboardCheck', path: '/assessments', group: 'Assessments & Evaluation' },
     { id: 'question-banks', label: 'Question Banks', icon: 'HelpCircle', path: '/question-banks', group: 'Assessments & Evaluation' },
     { id: 'assignments', label: 'Student Assignments', icon: 'Award', path: '/assignments', group: 'Assessments & Evaluation' },
-    { id: 'grading', label: 'AI Evaluation Queue', icon: 'PenTool', path: '/grading', group: 'Assessments & Evaluation', badge: 5 },
+    { id: 'grading', label: 'AI Evaluation Queue', icon: 'PenTool', path: '/grading', group: 'Assessments & Evaluation' },
     { id: 'proctoring', label: 'Proctoring Incident Center', icon: 'Eye', path: '/proctoring', group: 'Assessments & Evaluation' },
     { id: 'proctoring-videos', label: 'Proctoring Videos', icon: 'Video', path: '/proctoring-videos', group: 'Assessments & Evaluation' },
     { id: 'certificates', label: 'Certificates', icon: 'Award', path: '/certificates', group: 'Assessments & Evaluation' },

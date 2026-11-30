@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { GoogleMeetIcon } from '../../../components/GoogleMeet';
+import { getLocalTodayStr, isDateInPast, isDateTimeInPast } from '../../../lib/validation';
 
 interface Props {
   isOpen: boolean;
@@ -336,19 +337,21 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     }
   }, [startTime, endTime]);
 
-  // Trainer Schedule Conflict Warning
+  // Trainer / Cohort Schedule Conflict Check
   const trainerConflict = useMemo(() => {
-    if (!date || !startTime || !endTime || !instructorId) return null;
+    if (!date || !startTime || !endTime) return null;
     return sessions.find((s) => {
       if (sessionToEdit && s.id === sessionToEdit.id) return false;
-      if (s.instructorId !== instructorId) return false;
       if (s.date !== date) return false;
       if (s.status === 'cancelled') return false;
       if (!s.startTime) return false;
+      const sameInstructor = instructorId && s.instructorId === instructorId;
+      const sameCohort = selectedCohortIds.length > 0 && s.cohortId && selectedCohortIds.includes(s.cohortId);
+      if (!sameInstructor && !sameCohort) return false;
       const sEnd = s.endTime || s.startTime;
       return startTime < sEnd && endTime > s.startTime;
     });
-  }, [sessions, date, startTime, endTime, instructorId, sessionToEdit]);
+  }, [sessions, date, startTime, endTime, instructorId, selectedCohortIds, sessionToEdit]);
 
   // --------------------------------------------------------------------------
   // Form Initialization & Reset
@@ -566,11 +569,21 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
 
     if (step === 2) {
       if (!instructorId) errs.instructorId = 'Session host / lead trainer is required.';
-      if (!date) errs.date = 'Session date is required.';
-      if (!startTime) errs.startTime = 'Start time is required.';
+      if (!date) {
+        errs.date = 'Session date is required.';
+      } else if (!sessionToEdit && isDateInPast(date)) {
+        errs.date = 'Cannot schedule a live class on a past date.';
+      }
+      if (!startTime) {
+        errs.startTime = 'Start time is required.';
+      } else if (!sessionToEdit && date && isDateTimeInPast(date, startTime)) {
+        errs.startTime = 'Start time cannot be in the past for today.';
+      }
       if (!endTime) errs.endTime = 'End time is required.';
       if (durationInfo.isInvalid) {
         errs.endTime = 'End time must be later than start time.';
+      } else if (trainerConflict) {
+        errs.endTime = `Schedule conflict: "${trainerConflict.title}" is already scheduled from ${trainerConflict.startTime} to ${trainerConflict.endTime || trainerConflict.startTime} on ${date}.`;
       }
 
       // Participant Scope Validation
@@ -1520,6 +1533,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         </label>
                         <input
                           type="date"
+                          min={sessionToEdit ? undefined : getLocalTodayStr()}
                           className="input"
                           value={date}
                           onChange={(e) => {

@@ -2,6 +2,13 @@ import React, { useState } from 'react';
 import { useHRMS } from '../context/OrganisationContext';
 import { useAuthStore } from '../../../lib/store';
 import { Branch } from '../types';
+import {
+  sanitizePhoneInput,
+  isValidPhone,
+  isValidEmail,
+  isValidPostalCode,
+  sanitizeUpperCode,
+} from '../../../lib/validation';
 import { HeadquartersSelectorModal } from './HeadquartersSelectorModal';
 import {
   MapPin,
@@ -91,6 +98,18 @@ export const BranchesManagementView: React.FC = () => {
     e.preventDefault();
     if (!formName.trim() || !formCode.trim() || !formCity.trim()) {
       showToast('Branch Name, Code, and City are required.', 'warning');
+      return;
+    }
+    if (formPhone.trim() && !isValidPhone(formPhone)) {
+      showToast('Enter a valid branch phone number (7-15 digits, no letters).', 'warning');
+      return;
+    }
+    if (formEmail.trim() && !isValidEmail(formEmail)) {
+      showToast('Enter a valid branch email address.', 'warning');
+      return;
+    }
+    if (formPostalCode.trim() && !isValidPostalCode(formPostalCode)) {
+      showToast('Enter a valid postal code.', 'warning');
       return;
     }
 
@@ -711,7 +730,7 @@ export const BranchesManagementView: React.FC = () => {
                     required
                     placeholder="e.g. BLR-01"
                     value={formCode}
-                    onChange={(e) => setFormCode(e.target.value)}
+                    onChange={(e) => setFormCode(sanitizeUpperCode(e.target.value, true))}
                     className="lms-form-input"
                     style={{ width: '100%', padding: '0.55rem 0.75rem', borderRadius: '8px', border: '1px solid var(--border-subtle)', fontSize: '0.85rem', background: 'var(--bg-input)', color: 'var(--text-main)' }}
                   />

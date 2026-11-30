@@ -5,6 +5,7 @@ import { peopleApi } from '../../lib/peopleApiService';
 import { useCourseStore } from '../../lib/courseStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
 import { User, RoleName, UserAccountStatus } from '../../types';
+import { isValidEmail, isValidPhone, sanitizePhoneInput } from '../../lib/validation';
 import {
   ArrowLeft, CheckCircle2, AlertCircle, Building, Mail,
   Phone, Users, Shield, GraduationCap, Award, Check, X, GitBranch
@@ -156,10 +157,13 @@ export const PersonEditPage: React.FC = () => {
     if (!lastName.trim()) errs.lastName = 'Last name is required.';
     if (!email.trim()) {
       errs.email = 'Email address is required.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    } else if (!isValidEmail(email)) {
       errs.email = 'Please provide a valid email format.';
     } else if (isEmailTaken(email.trim(), id)) {
       errs.email = 'This email address is already registered to another account.';
+    }
+    if (phone.trim() && !isValidPhone(phone)) {
+      errs.phone = 'Enter a valid phone number (7-15 digits, no letters).';
     }
     if (!selectedMainDeptId) {
       errs.departmentId = 'Academic division / main department is required.';
@@ -370,9 +374,14 @@ export const PersonEditPage: React.FC = () => {
                   placeholder="+1 (555) 000-0000"
                   style={{ paddingLeft: '36px' }}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                 />
               </div>
+              {errors.phone && (
+                <span style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
+                  {errors.phone}
+                </span>
+              )}
             </div>
           </div>
         </div>

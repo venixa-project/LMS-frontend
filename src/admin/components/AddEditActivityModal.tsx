@@ -17,6 +17,7 @@ import { useCohortStore } from '../../lib/cohortStore';
 import { useCourseStore } from '../../lib/courseStore';
 import { useAssessmentStore } from '../../lib/assessmentStore';
 import { formatLocalDate } from '../../lib/plannerStore';
+import { getLocalTodayStr, isDateInPast, isDateTimeInPast } from '../../lib/validation';
 
 interface Props {
   isOpen: boolean;
@@ -157,6 +158,10 @@ export const AddEditActivityModal: React.FC<Props> = ({
     }
     if (!date) {
       errs.date = 'Date is required.';
+    } else if (!activityToEdit && isDateInPast(date)) {
+      errs.date = 'Cannot schedule an activity on a past date.';
+    } else if (!activityToEdit && !isAllDay && startTime && isDateTimeInPast(date, startTime)) {
+      errs.startTime = 'Start time cannot be in the past for today.';
     }
     if (!isAllDay && hasEndTime && startTime && endTime && endTime < startTime) {
       errs.endTime = 'End time cannot be earlier than start time.';
@@ -370,6 +375,7 @@ export const AddEditActivityModal: React.FC<Props> = ({
                   </label>
                   <input
                     type="date"
+                    min={activityToEdit ? undefined : getLocalTodayStr()}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     className="form-input"
@@ -395,6 +401,11 @@ export const AddEditActivityModal: React.FC<Props> = ({
                         className="form-input"
                         style={{ fontSize: '0.825rem' }}
                       />
+                      {errors.startTime && (
+                        <span className="text-danger text-xs" style={{ display: 'block', marginTop: '4px' }}>
+                          {errors.startTime}
+                        </span>
+                      )}
                     </div>
 
                     <div>

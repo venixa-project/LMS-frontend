@@ -5,6 +5,7 @@ import { useCohortStore } from '../../lib/cohortStore';
 import { useCourseStore } from '../../lib/courseStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
 import { User, RoleName, UserAccountStatus } from '../../types';
+import { isValidEmail, isValidPhone, sanitizePhoneInput } from '../../lib/validation';
 import {
   UserPlus, GraduationCap, Shield, Users, ArrowLeft,
   CheckCircle2, AlertCircle, Sparkles, Building, BookOpen,
@@ -205,10 +206,18 @@ export const PersonCreatePage: React.FC = () => {
     }
     if (!email.trim()) {
       errs.email = 'Email address is required.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    } else if (!isValidEmail(email)) {
       errs.email = 'Please provide a valid email format (e.g., scholar@university.edu).';
     } else if (isEmailTaken(email.trim())) {
       errs.email = 'This email address is already in use by another person.';
+    }
+
+    if (phone.trim() && !isValidPhone(phone)) {
+      errs.phone = 'Enter a valid phone number (7-15 digits, no letters).';
+    }
+
+    if (activeRoleType === 'student' && guardianPhone.trim() && !isValidPhone(guardianPhone)) {
+      errs.guardianPhone = 'Enter a valid guardian phone number (7-15 digits, no letters).';
     }
 
     if (activeRoleType === 'student' && !rollNo.trim()) {
@@ -501,9 +510,14 @@ export const PersonCreatePage: React.FC = () => {
                   placeholder="+1 (555) 019-2834"
                   style={{ paddingLeft: '36px' }}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                 />
               </div>
+              {errors.phone && (
+                <span style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
+                  {errors.phone}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -716,8 +730,13 @@ export const PersonCreatePage: React.FC = () => {
                     className="form-input"
                     placeholder="+1 555-019-9988"
                     value={guardianPhone}
-                    onChange={(e) => setGuardianPhone(e.target.value)}
+                    onChange={(e) => setGuardianPhone(sanitizePhoneInput(e.target.value))}
                   />
+                  {errors.guardianPhone && (
+                    <span style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
+                      {errors.guardianPhone}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

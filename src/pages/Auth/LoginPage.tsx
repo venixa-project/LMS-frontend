@@ -9,18 +9,20 @@ import {
   EyeOff,
   ArrowRight,
   AlertCircle,
-  GraduationCap,
-  User,
-  Settings
+  X,
+  FileText,
+  ShieldCheck,
 } from 'lucide-react';
+import { PRIVACY_POLICY, TERMS_AND_CONDITIONS, LegalDocument } from '../../data/legalPolicies';
 
 export const LoginPage: React.FC = () => {
-  type RoleTab = 'student' | 'trainer' | 'admin';
-  const [activeRoleTab, setActiveRoleTab] = useState<RoleTab>('student');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
+  const [policyError, setPolicyError] = useState<string | null>(null);
+  const [activeLegalDoc, setActiveLegalDoc] = useState<'privacy' | 'terms' | null>(null);
 
   const { login, isLoading, error, clearError, isAuthenticated, user } = useAuthStore();
   const { companyName, companyLogo } = useOrganisationBranding();
@@ -45,7 +47,12 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPolicyError(null);
     if (!email.trim() || !password.trim()) {
+      return;
+    }
+    if (!acceptedPolicies) {
+      setPolicyError('Please agree to the Privacy Policy and Terms and Conditions before signing in.');
       return;
     }
     sessionStorage.removeItem('venilearn_logged_out');
@@ -57,24 +64,6 @@ export const LoginPage: React.FC = () => {
         navigate('/change-password', { replace: true });
         return;
       }
-      // If user selected a specific role tab, switch to it if they possess multi-role access
-      const targetRoleName = activeRoleTab === 'student' ? 'student' : (activeRoleTab === 'trainer' ? 'trainer' : 'org_admin');
-      const hasRoleAccess =
-        storeState.user.activeRole === targetRoleName ||
-        (storeState.user as any).role === targetRoleName ||
-        ((storeState.user.roles as any[]) || []).some((r: any) => (r?.name || r) === targetRoleName || (r?.name || r) === 'platform_admin' || (r?.name || r) === 'org_admin' || (r?.name || r) === 'admin') ||
-        (storeState.user as any).role === 'admin' ||
-        (storeState.user as any).role === 'org_admin' ||
-        storeState.user.activeRole === 'platform_admin' ||
-        storeState.user.activeRole === 'org_admin';
-
-      if (storeState.user.activeRole !== targetRoleName && hasRoleAccess) {
-        try {
-          await storeState.switchRole(targetRoleName as any);
-        } catch {
-          // fallback gracefully
-        }
-      }
       const target = from && from !== '/login' ? from : '/dashboard';
       navigate(target, { replace: true });
     }
@@ -84,8 +73,9 @@ export const LoginPage: React.FC = () => {
     <div className="venilearn-campus-login-root">
       <style>{`
         .venilearn-campus-login-root {
+          height: 100vh;
           min-height: 100vh;
-          width: 100vw;
+          width: 100%;
           position: relative;
           display: flex;
           align-items: center;
@@ -94,60 +84,51 @@ export const LoginPage: React.FC = () => {
           background: #dbeafe url('/assets/campus_login_bg.jpg') no-repeat center center;
           background-size: cover;
           font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-          overflow-x: hidden;
-          overflow-y: auto;
+          overflow: hidden;
           box-sizing: border-box;
           text-rendering: optimizeLegibility;
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
         }
 
-        /* Subtle lighting vignette */
-        .campus-vignette-overlay {
-          position: absolute;
-          inset: 0;
-          background: radial-gradient(circle at 80% 50%, rgba(255,255,255,0.04) 0%, rgba(15, 23, 42, 0.06) 100%);
-          pointer-events: none;
-        }
-
         /* Mobile Header */
         .campus-mobile-branding {
           display: none;
-          margin-bottom: 22px;
+          margin-bottom: 18px;
           text-align: center;
         }
 
-        /* Form Card: Authentic Apple iOS Liquid Glass Card */
+        /* Form Card: Light Blue Frosted Glassmorphism (Matching Reference) */
         .venilearn-glass-card {
           width: 100%;
-          max-width: 425px;
-          margin-right: 6.5%;
-          background: rgba(255, 255, 255, 0.70);
-          backdrop-filter: blur(28px) saturate(190%);
-          -webkit-backdrop-filter: blur(28px) saturate(190%);
-          border: 1.5px solid rgba(255, 255, 255, 0.88);
-          border-radius: 32px;
+          max-width: 415px;
+          margin-right: 3.5%;
+          background: linear-gradient(180deg, rgba(226, 242, 255, 0.72) 0%, rgba(244, 247, 255, 0.78) 100%);
+          backdrop-filter: blur(18px) saturate(165%);
+          -webkit-backdrop-filter: blur(18px) saturate(165%);
+          border: 1.5px solid rgba(255, 255, 255, 0.85);
+          border-radius: 28px;
           box-shadow: 
-            0 24px 60px -12px rgba(15, 23, 42, 0.16),
-            0 8px 24px -4px rgba(15, 23, 42, 0.08),
-            inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
-          padding: 32px 34px;
+            0 20px 50px -12px rgba(15, 23, 42, 0.14),
+            0 6px 20px -4px rgba(15, 23, 42, 0.06),
+            inset 0 1px 1px 0 rgba(255, 255, 255, 0.92);
+          padding: 28px 30px;
           z-index: 10;
           position: relative;
           box-sizing: border-box;
           animation: cardFadeSlide 0.35s ease-out;
         }
 
-        /* 3 Role Selection Tabs matching Image 2 (Student, Trainer, Admin) */
+        /* 3 Role Selection Tabs (Student, Trainer, Admin) */
         .campus-role-tabs {
           display: flex;
           align-items: center;
           gap: 6px;
           margin-bottom: 20px;
-          background: rgba(241, 245, 249, 0.7);
+          background: rgba(255, 255, 255, 0.65);
           padding: 4px;
-          border-radius: 20px;
-          border: 1px solid rgba(226, 232, 240, 0.75);
+          border-radius: 999px;
+          border: 1px solid rgba(226, 232, 240, 0.85);
         }
 
         .campus-role-pill {
@@ -158,9 +139,9 @@ export const LoginPage: React.FC = () => {
           gap: 6px;
           height: 38px;
           border: none;
-          border-radius: 16px;
+          border-radius: 999px;
           background: transparent;
-          color: #475569;
+          color: #334155;
           font-size: 0.86rem;
           font-weight: 600;
           cursor: pointer;
@@ -373,14 +354,14 @@ export const LoginPage: React.FC = () => {
           text-decoration: underline;
         }
 
-        /* Prominent Sign In Button matching Image 1 */
+        /* Prominent Sign In Button */
         .campus-signin-btn {
           width: 100%;
           height: 52px;
           padding: 0 24px;
           border: none;
-          border-radius: 14px;
-          background: linear-gradient(135deg, #6366F1 0%, #3B82F6 100%);
+          border-radius: 16px;
+          background: linear-gradient(90deg, #635BFF 0%, #4F6BFF 50%, #3B82F6 100%);
           color: #FFFFFF;
           font-size: 1.05rem;
           font-weight: 700;
@@ -389,7 +370,7 @@ export const LoginPage: React.FC = () => {
           align-items: center;
           justify-content: center;
           gap: 8px;
-          box-shadow: 0 12px 24px -5px rgba(99, 102, 241, 0.45);
+          box-shadow: 0 12px 24px -5px rgba(79, 107, 255, 0.42);
           transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
@@ -480,6 +461,10 @@ export const LoginPage: React.FC = () => {
         /* Responsive Breakpoints: Tablet & Mobile */
         @media (max-width: 960px) {
           .venilearn-campus-login-root {
+            height: auto;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
             justify-content: center;
             align-items: center;
             padding: 24px 16px 36px 16px;
@@ -559,31 +544,24 @@ export const LoginPage: React.FC = () => {
         }
       `}</style>
 
-      <div className="campus-vignette-overlay" />
-
-      {/* Main Glassmorphic Login Card */}
       <div className="venilearn-glass-card">
-        {/* Mobile Header Branding (Shown on small screens) */}
+        {/* Card Top Logo (Shown on mobile) */}
         <div className="campus-mobile-branding">
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '56px',
-            height: '56px',
-            borderRadius: '18px',
-            background: 'linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%)',
-            color: '#FFFFFF',
-            boxShadow: '0 8px 18px rgba(79, 70, 229, 0.35)',
-            marginBottom: '10px'
-          }}>
-            {companyLogo ? (
-              <img src={companyLogo} alt={brandTitle} style={{ width: '30px', height: '30px', objectFit: 'contain' }} />
-            ) : (
-              <GraduationCap size={30} strokeWidth={2.4} />
-            )}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', marginBottom: '6px' }}>
+            <img
+              src="/assets/venilearn-symbol.png"
+              alt="VeniLearn"
+              style={{
+                width: '44px',
+                height: '44px',
+                objectFit: 'contain',
+              }}
+            />
+            <div style={{ textAlign: 'left', lineHeight: 1.1 }}>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1E1B4B', letterSpacing: '-0.02em' }}>VeniLearn</div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#312E81', letterSpacing: '0.08em' }}>LMS</div>
+            </div>
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.5px' }}>{brandTitle} LMS</div>
           <div style={{ fontSize: '0.86rem', color: '#4F46E5', fontWeight: 700, marginTop: '2px' }}>Learn • Grow • Achieve</div>
           <div className="campus-mobile-subtitle-row">
             <div className="campus-mobile-subtitle-line" />
@@ -597,34 +575,6 @@ export const LoginPage: React.FC = () => {
         {/* Card Title & Subtitle */}
         <h1 className="venilearn-title">Welcome Back!</h1>
         <p className="venilearn-subtitle">Sign in to continue your learning journey</p>
-
-        {/* 3 Role Selection Tabs (Student, Trainer, Admin) */}
-        <div className="campus-role-tabs">
-          <button
-            type="button"
-            onClick={() => setActiveRoleTab('student')}
-            className={`campus-role-pill ${activeRoleTab === 'student' ? 'active' : ''}`}
-          >
-            <GraduationCap size={16} />
-            <span>Student</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveRoleTab('trainer')}
-            className={`campus-role-pill ${activeRoleTab === 'trainer' ? 'active' : ''}`}
-          >
-            <User size={16} />
-            <span>Trainer</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveRoleTab('admin')}
-            className={`campus-role-pill ${activeRoleTab === 'admin' ? 'active' : ''}`}
-          >
-            <Settings size={16} />
-            <span>Admin</span>
-          </button>
-        </div>
 
         {/* Error Alert */}
         {error && (
@@ -711,6 +661,102 @@ export const LoginPage: React.FC = () => {
             </Link>
           </div>
 
+          {/* Privacy Policy & Terms Consent */}
+          <div style={{ marginBottom: '16px' }}>
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '10px',
+                fontSize: '0.84rem',
+                lineHeight: 1.45,
+                color: '#334155',
+                cursor: 'pointer',
+                userSelect: 'none',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={acceptedPolicies}
+                onChange={(e) => {
+                  setAcceptedPolicies(e.target.checked);
+                  if (e.target.checked) setPolicyError(null);
+                }}
+                style={{
+                  width: '17px',
+                  height: '17px',
+                  marginTop: '2px',
+                  accentColor: '#4F46E5',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              />
+              <span>
+                By signing in you agree to{' '}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setActiveLegalDoc('privacy');
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: '#D97706',
+                    fontWeight: 700,
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    fontSize: 'inherit',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Privacy Policy
+                </button>{' '}
+                and{' '}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setActiveLegalDoc('terms');
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: '#D97706',
+                    fontWeight: 700,
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    fontSize: 'inherit',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Terms and Conditions
+                </button>
+              </span>
+            </label>
+            {policyError && (
+              <div
+                role="alert"
+                style={{
+                  marginTop: '8px',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  color: '#DC2626',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <AlertCircle size={14} />
+                <span>{policyError}</span>
+              </div>
+            )}
+          </div>
+
           {/* Purple-to-Blue Gradient Sign In Button */}
           <button
             type="submit"
@@ -728,11 +774,11 @@ export const LoginPage: React.FC = () => {
           </button>
         </form>
 
-        {/* Footer: Create Account Link */}
+        {/* Footer: Sign Up Link */}
         <div className="campus-card-footer" style={{ marginTop: '22px' }}>
           Don't have an account?{' '}
           <Link to="/register" className="campus-create-link">
-            Create account
+            Sign up
           </Link>
         </div>
 
@@ -741,6 +787,172 @@ export const LoginPage: React.FC = () => {
           VeniLearn LMS - Educational Excellence
         </div>
       </div>
+
+      {/* Legal Policy Modal (Privacy Policy / Terms & Conditions) */}
+      {activeLegalDoc && (() => {
+        const doc: LegalDocument = activeLegalDoc === 'privacy' ? PRIVACY_POLICY : TERMS_AND_CONDITIONS;
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={doc.title}
+            onClick={() => setActiveLegalDoc(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 23, 42, 0.72)',
+              backdropFilter: 'blur(6px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px',
+              zIndex: 1000,
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: '760px',
+                maxHeight: '86vh',
+                background: '#FFFFFF',
+                color: '#0F172A',
+                borderRadius: '20px',
+                boxShadow: '0 24px 60px rgba(15, 23, 42, 0.35)',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+              }}
+            >
+              {/* Modal Header */}
+              <div
+                style={{
+                  padding: '18px 24px',
+                  background: 'linear-gradient(120deg, #4F46E5 0%, #3B82F6 100%)',
+                  color: '#FFFFFF',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  {activeLegalDoc === 'privacy' ? <ShieldCheck size={22} /> : <FileText size={22} />}
+                  <div>
+                    <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#FFFFFF' }}>
+                      {doc.title}
+                    </h2>
+                    <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>
+                      Effective Date: {doc.effectiveDate} &bull; Last Updated: {doc.lastUpdated} &bull; Venixa Private Limited, India
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveLegalDoc(null)}
+                  aria-label="Close"
+                  style={{
+                    background: 'rgba(255,255,255,0.2)',
+                    border: 'none',
+                    color: '#FFFFFF',
+                    borderRadius: '8px',
+                    width: '32px',
+                    height: '32px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div style={{ padding: '22px 26px', overflowY: 'auto', fontSize: '0.88rem', lineHeight: 1.65, color: '#334155' }}>
+                {doc.intro.map((p, idx) => (
+                  <p key={idx} style={{ margin: '0 0 12px' }}>{p}</p>
+                ))}
+
+                {doc.sections.map((sec, sIdx) => (
+                  <div key={sIdx} style={{ marginTop: '18px' }}>
+                    <h3 style={{ margin: '0 0 8px', fontSize: '0.98rem', fontWeight: 800, color: '#0F172A' }}>
+                      {sec.title}
+                    </h3>
+                    {sec.paragraphs.map((p, pIdx) => (
+                      <p key={pIdx} style={{ margin: '0 0 8px' }}>{p}</p>
+                    ))}
+                    {sec.bullets && (
+                      <ul style={{ margin: '6px 0 10px', paddingLeft: '20px' }}>
+                        {sec.bullets.map((b, bIdx) => (
+                          <li key={bIdx} style={{ marginBottom: '4px' }}>{b}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {sec.subsections?.map((sub, subIdx) => (
+                      <div key={subIdx} style={{ marginTop: '10px', paddingLeft: '12px', borderLeft: '3px solid #E2E8F0' }}>
+                        <h4 style={{ margin: '0 0 4px', fontSize: '0.9rem', fontWeight: 700, color: '#1E293B' }}>
+                          {sub.subtitle}
+                        </h4>
+                        {sub.paragraphs.map((sp, spIdx) => (
+                          <p key={spIdx} style={{ margin: '0 0 6px' }}>{sp}</p>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+
+              {/* Modal Footer */}
+              <div
+                style={{
+                  padding: '14px 24px',
+                  borderTop: '1px solid #E2E8F0',
+                  background: '#F8FAFC',
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: '10px',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveLegalDoc(null)}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: '10px',
+                    border: '1px solid #CBD5E1',
+                    background: '#FFFFFF',
+                    color: '#334155',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAcceptedPolicies(true);
+                    setPolicyError(null);
+                    setActiveLegalDoc(null);
+                  }}
+                  style={{
+                    padding: '8px 18px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    background: 'linear-gradient(135deg, #4F46E5, #2563EB)',
+                    color: '#FFFFFF',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  I Agree &amp; Continue
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

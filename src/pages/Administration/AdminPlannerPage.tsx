@@ -316,8 +316,14 @@ export const AdminPlannerPage: React.FC = () => {
   };
 
   // Add / Edit actions
+  const getLocalTodayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
   const handleOpenAddForDate = (dateStr: string) => {
-    setSelectedDateStr(dateStr);
+    const todayLocal = getLocalTodayStr();
+    setSelectedDateStr(dateStr < todayLocal ? todayLocal : dateStr);
     setSelectedActivity(null);
     setIsModalOpen(true);
   };
@@ -1382,14 +1388,16 @@ export const AdminPlannerPage: React.FC = () => {
                 <p style={{ margin: '4px 0 12px', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                   No sessions or tasks on this date.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => handleOpenAddForDate(selectedDateStr)}
-                  className="btn btn-secondary btn-sm"
-                  style={{ fontSize: '0.72rem' }}
-                >
-                  <Plus size={11} style={{ marginRight: '3px' }} /> Schedule Activity
-                </button>
+                {selectedDateStr >= getLocalTodayStr() && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAddForDate(selectedDateStr)}
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: '0.72rem' }}
+                  >
+                    <Plus size={11} style={{ marginRight: '3px' }} /> Schedule Activity
+                  </button>
+                )}
               </div>
             ) : (
               selectedDateActivities.map((act) => {

@@ -8,31 +8,61 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronRight,
+  ChevronDown,
   Image as ImageIcon,
   Layers,
   ShieldAlert,
   Sparkles,
   ExternalLink,
+  Clock,
+  Check,
+  HelpCircle,
+  Search,
 } from 'lucide-react';
 import { useAuthStore } from '../../lib/store';
 import { apiClient } from '../../lib/apiClient';
 import { SUPPORT_ROLE_PATH_MAP } from '../data/supportNavigationMap';
+import { SUPPORT_FAQS, SUPPORT_FAQ_CATEGORIES } from '../data/supportFaqs';
 
 interface SubmittedTicket {
   ticketId: string;
   issuePath: string;
+  category?: string;
   subject: string;
+  description?: string;
   priority: string;
   screenshotUrl: string | null;
   supportEmail: string;
   emailSent: boolean;
   emailStatus: string;
+  status?: string;
+  submittedBy?: {
+    name: string;
+    email: string;
+    role: string;
+  };
   createdAt: string;
 }
 
+const PRIORITY_STYLES: Record<string, { color: string; bg: string; border: string }> = {
+  Critical: { color: '#ef4444', bg: 'rgba(239, 68, 68, 0.14)', border: 'rgba(239, 68, 68, 0.35)' },
+  High: { color: '#f97316', bg: 'rgba(249, 115, 22, 0.14)', border: 'rgba(249, 115, 22, 0.35)' },
+  Medium: { color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.12)', border: 'rgba(79, 70, 229, 0.3)' },
+  Low: { color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)', border: 'rgba(16, 185, 129, 0.3)' },
+};
+
+const FAQ_CATEGORY_THEMES: Record<string, { color: string; bg: string; softBg: string; border: string }> = {
+  All: { color: '#7c3aed', bg: 'rgba(124, 58, 237, 0.14)', softBg: 'rgba(124, 58, 237, 0.06)', border: 'rgba(124, 58, 237, 0.35)' },
+  'Account, Profile & Access': { color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.14)', softBg: 'rgba(79, 70, 229, 0.05)', border: 'rgba(79, 70, 229, 0.35)' },
+  'Courses, Learning Paths & Content': { color: '#2563eb', bg: 'rgba(37, 99, 235, 0.14)', softBg: 'rgba(37, 99, 235, 0.05)', border: 'rgba(37, 99, 235, 0.35)' },
+  'Live Sessions & Attendance': { color: '#10b981', bg: 'rgba(16, 185, 129, 0.14)', softBg: 'rgba(16, 185, 129, 0.05)', border: 'rgba(16, 185, 129, 0.35)' },
+  'Assessments, Grading & Proctoring': { color: '#ec4899', bg: 'rgba(236, 72, 153, 0.14)', softBg: 'rgba(236, 72, 153, 0.05)', border: 'rgba(236, 72, 153, 0.35)' },
+  'Certificates, Gamification & Reports': { color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)', softBg: 'rgba(245, 158, 11, 0.05)', border: 'rgba(245, 158, 11, 0.35)' },
+};
+
 export const AdminSupportPage: React.FC = () => {
   const { user } = useAuthStore();
-  const [supportEmail, setSupportEmail] = useState('support@venilearn.com');
+  const [supportEmail, setSupportEmail] = useState('support@venixa.co.in');
 
   // Step 1 -> Step 2 -> Step 3 cascading issue path
   const [selectedRoleId, setSelectedRoleId] = useState('');
@@ -48,13 +78,21 @@ export const AdminSupportPage: React.FC = () => {
   // Screenshot upload
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Submission state
+  // Submission & tracking state
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingTickets, setIsLoadingTickets] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastSubmitted, setLastSubmitted] = useState<SubmittedTicket | null>(null);
   const [recentTickets, setRecentTickets] = useState<SubmittedTicket[]>([]);
+  const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
+
+  // FAQ filter & accordion state
+  const [faqCategory, setFaqCategory] = useState<string>('All');
+  const [faqSearch, setFaqSearch] = useState('');
+  const [openFaqId, setOpenFaqId] = useState<string | null>(SUPPORT_FAQS[0]?.id || null);
 
   useEffect(() => {
     apiClient
@@ -64,6 +102,15 @@ export const AdminSupportPage: React.FC = () => {
         if (email) setSupportEmail(email);
       })
       .catch(() => {});
+
+    apiClient
+      .get<SubmittedTicket[]>('/support/tickets')
+      .then((res) => {
+        const list = Array.isArray((res as any)?.data) ? (res as any).data : Array.isArray(res) ? res : [];
+        setRecentTickets(list);
+      })
+      .catch(() => {})
+      .finally(() => setIsLoadingTickets(false));
   }, []);
 
   useEffect(() => {
@@ -143,20 +190,25 @@ export const AdminSupportPage: React.FC = () => {
 
       const payload = await apiClient.post<SubmittedTicket>('/support/tickets', formData);
       const data = (payload as any)?.data || payload;
+
       const submitted: SubmittedTicket = {
         ticketId: data.ticketId,
         issuePath: data.issuePath,
-        subject: subject.trim(),
-        priority,
+        category: data.category || category,
+        subject: data.subject || subject.trim(),
+        description: data.description || description.trim(),
+        priority: data.priority || priority,
         screenshotUrl: data.screenshotUrl || null,
         supportEmail: data.supportEmail || supportEmail,
         emailSent: Boolean(data.emailSent),
         emailStatus: data.emailStatus || 'Logged',
+        status: data.status || (data.emailSent ? 'Sent' : 'Logged'),
         createdAt: data.createdAt || new Date().toISOString(),
       };
 
       setLastSubmitted(submitted);
       setRecentTickets((prev) => [submitted, ...prev]);
+      setExpandedTicketId(submitted.ticketId);
       setSubject('');
       setDescription('');
       clearScreenshot();
@@ -171,7 +223,7 @@ export const AdminSupportPage: React.FC = () => {
     const pathText = ticket?.issuePath || [selectedRole?.label, selectedScreen?.label, selectedSubNav?.label].filter(Boolean).join(' > ');
     const mailSubject = encodeURIComponent(`[VeniLearn Support${ticket ? ` #${ticket.ticketId}` : ''}] ${ticket?.subject || subject}`);
     const mailBody = encodeURIComponent(
-      `Reported By: ${user?.displayName || 'Admin'} (${user?.email || ''})\nIssue Path: ${pathText}\nPriority: ${ticket?.priority || priority}\n${ticket?.screenshotUrl ? `Screenshot: ${ticket.screenshotUrl}\n` : ''}\nDetails:\n${description}`
+      `Reported By: ${user?.displayName || 'Admin'} (${user?.email || ''})\nIssue Path: ${pathText}\nPriority: ${ticket?.priority || priority}\n${ticket?.screenshotUrl ? `Screenshot: ${ticket.screenshotUrl}\n` : ''}\nDetails:\n${ticket?.description || description}`
     );
     return `mailto:${supportEmail}?subject=${mailSubject}&body=${mailBody}`;
   };
@@ -196,6 +248,7 @@ export const AdminSupportPage: React.FC = () => {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div
+            className="trophy-float"
             style={{
               width: '52px',
               height: '52px',
@@ -237,6 +290,7 @@ export const AdminSupportPage: React.FC = () => {
             fontSize: '0.84rem',
             textDecoration: 'none',
             boxShadow: '0 6px 16px rgba(15, 23, 42, 0.16)',
+            transition: 'transform 0.2s ease',
           }}
         >
           <Mail size={16} />
@@ -245,12 +299,17 @@ export const AdminSupportPage: React.FC = () => {
       </div>
 
       {/* Main Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.65fr) minmax(280px, 1fr)', gap: '22px', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.65fr) minmax(300px, 1fr)', gap: '22px', alignItems: 'start' }}>
         {/* Left: Support Form */}
-        <form onSubmit={handleSubmit} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <form
+          onSubmit={handleSubmit}
+          className="card kpi-card-animated"
+          style={{ display: 'flex', flexDirection: 'column', gap: '20px', animationDelay: '60ms' }}
+        >
           {error && (
             <div
               role="alert"
+              className="leaderboard-row-animated"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -271,6 +330,7 @@ export const AdminSupportPage: React.FC = () => {
 
           {lastSubmitted && (
             <div
+              className="leaderboard-row-animated"
               style={{
                 padding: '14px 16px',
                 borderRadius: '12px',
@@ -284,10 +344,10 @@ export const AdminSupportPage: React.FC = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800, fontSize: '0.92rem' }}>
                 <CheckCircle2 size={18} />
-                <span>Ticket {lastSubmitted.ticketId} submitted!</span>
+                <span>Ticket {lastSubmitted.ticketId} submitted &amp; tracked!</span>
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-main)' }}>
-                <strong>Path:</strong> {lastSubmitted.issuePath} &bull; <strong>Email Status:</strong> {lastSubmitted.emailStatus}
+                <strong>Path:</strong> {lastSubmitted.issuePath} &bull; <strong>Status:</strong> {lastSubmitted.emailStatus}
               </div>
               {!lastSubmitted.emailSent && (
                 <div>
@@ -314,11 +374,42 @@ export const AdminSupportPage: React.FC = () => {
               gap: '14px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Layers size={18} color="var(--primary)" />
-              <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 700 }}>
-                1. Where are you facing the problem?
-              </h3>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Layers size={18} color="var(--primary)" />
+                <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 700 }}>
+                  1. Where are you facing the problem?
+                </h3>
+              </div>
+
+              {/* Animated Step Progress Pills */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {[
+                  { num: 1, label: 'Role', done: Boolean(selectedRole) },
+                  { num: 2, label: 'Screen', done: Boolean(selectedScreen) },
+                  { num: 3, label: 'Sub-Nav', done: Boolean(selectedSubNav) },
+                ].map((step) => (
+                  <span
+                    key={step.num}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '2px 9px',
+                      borderRadius: '999px',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      background: step.done ? 'rgba(16, 185, 129, 0.14)' : 'var(--bg-card)',
+                      color: step.done ? '#10b981' : 'var(--text-muted)',
+                      border: `1px solid ${step.done ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-subtle)'}`,
+                      transition: 'all 0.25s ease',
+                    }}
+                  >
+                    {step.done ? <Check size={11} strokeWidth={3} /> : <span>{step.num}.</span>}
+                    {step.label}
+                  </span>
+                ))}
+              </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px' }}>
@@ -386,6 +477,7 @@ export const AdminSupportPage: React.FC = () => {
             {/* Live Issue Path Breadcrumb */}
             {(selectedRole || selectedScreen || selectedSubNav) && (
               <div
+                className="leaderboard-row-animated"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -483,19 +575,25 @@ export const AdminSupportPage: React.FC = () => {
             {!screenshotPreview ? (
               <div
                 onClick={() => fileInputRef.current?.click()}
-                onDragOver={(e) => e.preventDefault()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
                 onDrop={(e) => {
                   e.preventDefault();
+                  setIsDragging(false);
                   handleFileChange(e.dataTransfer.files?.[0] || null);
                 }}
                 style={{
-                  border: '2px dashed var(--border-subtle)',
+                  border: `2px dashed ${isDragging ? 'var(--primary)' : 'var(--border-subtle)'}`,
                   borderRadius: '14px',
                   padding: '24px 16px',
                   textAlign: 'center',
                   cursor: 'pointer',
-                  background: 'var(--bg-input)',
-                  transition: 'border-color 0.2s ease',
+                  background: isDragging ? 'rgba(79, 70, 229, 0.08)' : 'var(--bg-input)',
+                  transform: isDragging ? 'scale(1.01)' : 'scale(1)',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <Upload size={24} color="var(--primary)" style={{ marginBottom: '8px' }} />
@@ -508,6 +606,7 @@ export const AdminSupportPage: React.FC = () => {
               </div>
             ) : (
               <div
+                className="leaderboard-row-animated"
                 style={{
                   border: '1px solid var(--border-subtle)',
                   borderRadius: '14px',
@@ -545,7 +644,15 @@ export const AdminSupportPage: React.FC = () => {
               type="submit"
               className="btn btn-primary"
               disabled={isSubmitting}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 22px', fontWeight: 700 }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 22px',
+                fontWeight: 700,
+                boxShadow: '0 6px 18px rgba(79, 70, 229, 0.25)',
+                transition: 'transform 0.18s ease',
+              }}
             >
               <Send size={16} />
               {isSubmitting ? 'Sending to Support...' : 'Send Support Request'}
@@ -553,9 +660,9 @@ export const AdminSupportPage: React.FC = () => {
           </div>
         </form>
 
-        {/* Right: Context & Recent Tickets */}
+        {/* Right: Context & Tracked Recent Submissions */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="card kpi-card-animated" style={{ display: 'flex', flexDirection: 'column', gap: '12px', animationDelay: '110ms' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <ShieldAlert size={18} color="var(--primary)" />
               <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Reporter Context</h3>
@@ -582,39 +689,389 @@ export const AdminSupportPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Sparkles size={18} color="#ec4899" />
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Recent Submissions</h3>
+          <div className="card kpi-card-animated" style={{ display: 'flex', flexDirection: 'column', gap: '12px', animationDelay: '160ms' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Sparkles size={18} color="#ec4899" />
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Recent Submissions</h3>
+              </div>
+              {recentTickets.length > 0 && (
+                <span
+                  style={{
+                    padding: '2px 9px',
+                    borderRadius: '999px',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    background: 'rgba(236, 72, 153, 0.14)',
+                    color: '#ec4899',
+                    border: '1px solid rgba(236, 72, 153, 0.3)',
+                  }}
+                >
+                  {recentTickets.length} Tracked
+                </span>
+              )}
             </div>
-            {recentTickets.length === 0 ? (
-              <p className="text-muted text-xs" style={{ margin: 0 }}>
-                Tickets submitted in this session will appear here with their tracking ID and issue path.
-              </p>
+
+            {isLoadingTickets ? (
+              <p className="text-muted text-xs" style={{ margin: 0 }}>Loading tracked submissions...</p>
+            ) : recentTickets.length === 0 ? (
+              <div
+                style={{
+                  padding: '20px 14px',
+                  borderRadius: '12px',
+                  background: 'var(--bg-input)',
+                  border: '1px dashed var(--border-subtle)',
+                  textAlign: 'center',
+                }}
+              >
+                <Mail size={22} color="var(--text-muted)" style={{ opacity: 0.6, marginBottom: '6px' }} />
+                <p className="text-muted text-xs" style={{ margin: 0 }}>
+                  No support tickets submitted yet. Any issue sent to {supportEmail} is tracked here.
+                </p>
+              </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {recentTickets.map((t) => (
-                  <div
-                    key={t.ticketId}
-                    style={{
-                      padding: '10px 12px',
-                      borderRadius: '10px',
-                      background: 'var(--bg-input)',
-                      border: '1px solid var(--border-subtle)',
-                      fontSize: '0.8rem',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
-                      <span style={{ color: 'var(--primary)' }}>{t.ticketId}</span>
-                      <span className="badge badge-active" style={{ fontSize: '0.68rem' }}>{t.priority}</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '460px', overflowY: 'auto', paddingRight: '2px' }}>
+                {recentTickets.map((t, index) => {
+                  const pStyle = PRIORITY_STYLES[t.priority] || PRIORITY_STYLES.Medium;
+                  const isExpanded = expandedTicketId === t.ticketId;
+
+                  return (
+                    <div
+                      key={t.ticketId}
+                      className="leaderboard-row-animated"
+                      onClick={() => setExpandedTicketId(isExpanded ? null : t.ticketId)}
+                      style={{
+                        animationDelay: `${Math.min(index * 55, 350)}ms`,
+                        padding: '12px 14px',
+                        borderRadius: '12px',
+                        background: isExpanded
+                          ? `linear-gradient(135deg, ${pStyle.bg} 0%, var(--bg-input) 70%)`
+                          : 'var(--bg-input)',
+                        border: `1.5px solid ${isExpanded ? pStyle.border : 'var(--border-subtle)'}`,
+                        borderLeft: `4px solid ${pStyle.color}`,
+                        fontSize: '0.8rem',
+                        cursor: 'pointer',
+                        transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = 'translateY(-2px)';
+                        e.currentTarget.style.boxShadow = `0 8px 20px ${pStyle.bg}`;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = 'translateY(0)';
+                        e.currentTarget.style.boxShadow = 'none';
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ color: pStyle.color, fontWeight: 800, fontSize: '0.76rem' }}>{t.ticketId}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span
+                            style={{
+                              fontSize: '0.66rem',
+                              fontWeight: 800,
+                              padding: '2px 7px',
+                              borderRadius: '999px',
+                              background: pStyle.bg,
+                              color: pStyle.color,
+                              border: `1px solid ${pStyle.border}`,
+                            }}
+                          >
+                            {t.priority}
+                          </span>
+                          <ChevronDown
+                            size={14}
+                            style={{
+                              transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                              transition: 'transform 0.2s ease',
+                              color: 'var(--text-muted)',
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      <div style={{ fontWeight: 700, marginTop: '5px', color: 'var(--text-main)', overflowWrap: 'anywhere' }}>
+                        {t.subject}
+                      </div>
+
+                      <div className="text-muted text-xs" style={{ marginTop: '3px', overflowWrap: 'anywhere' }}>
+                        {t.issuePath}
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px', flexWrap: 'wrap', gap: '6px' }}>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            color: t.emailSent ? '#10b981' : '#f59e0b',
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: '7px',
+                              height: '7px',
+                              borderRadius: '50%',
+                              background: t.emailSent ? '#10b981' : '#f59e0b',
+                              boxShadow: `0 0 6px ${t.emailSent ? '#10b981' : '#f59e0b'}`,
+                            }}
+                          />
+                          {t.emailSent ? 'Sent to Support Mail' : t.emailStatus}
+                        </span>
+
+                        <span className="text-muted text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <Clock size={11} />
+                          {new Date(t.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
+
+                      {isExpanded && (
+                        <div
+                          className="leaderboard-row-animated"
+                          style={{
+                            marginTop: '10px',
+                            paddingTop: '10px',
+                            borderTop: '1px solid var(--border-subtle)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '6px',
+                          }}
+                        >
+                          {t.category && (
+                            <div className="text-xs">
+                              <strong>Category:</strong> {t.category}
+                            </div>
+                          )}
+                          {t.description && (
+                            <div className="text-secondary text-xs" style={{ lineHeight: 1.45, overflowWrap: 'anywhere' }}>
+                              {t.description}
+                            </div>
+                          )}
+                          {t.screenshotUrl && (
+                            <a
+                              href={t.screenshotUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                fontSize: '0.75rem',
+                                fontWeight: 700,
+                                color: 'var(--primary)',
+                              }}
+                            >
+                              View Attached Screenshot <ExternalLink size={12} />
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <div style={{ fontWeight: 700, marginTop: '4px' }}>{t.subject}</div>
-                    <div className="text-muted text-xs" style={{ marginTop: '2px' }}>{t.issuePath}</div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Frequently Asked Questions (18 FAQs) */}
+      <div className="card kpi-card-animated" style={{ display: 'flex', flexDirection: 'column', gap: '16px', animationDelay: '200ms' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '11px',
+                background: 'rgba(79, 70, 229, 0.12)',
+                color: 'var(--primary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <HelpCircle size={20} />
+            </div>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Frequently Asked Questions (FAQs)</h2>
+              <p className="text-muted text-xs" style={{ margin: '2px 0 0' }}>
+                Quick answers across Account, Courses, Live Sessions, Assessments, Proctoring, and Reports
+              </p>
+            </div>
+          </div>
+
+          <div style={{ position: 'relative', minWidth: '240px', flex: '0 1 280px' }}>
+            <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <input
+              type="text"
+              className="form-input"
+              placeholder="Search FAQs..."
+              value={faqSearch}
+              onChange={(e) => setFaqSearch(e.target.value)}
+              style={{ paddingLeft: '36px', height: '38px', fontSize: '0.84rem' }}
+            />
+          </div>
+        </div>
+
+        {/* Category Filter Pills */}
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          {SUPPORT_FAQ_CATEGORIES.map((cat) => {
+            const active = faqCategory === cat;
+            const theme = FAQ_CATEGORY_THEMES[cat] || FAQ_CATEGORY_THEMES.All;
+            const count = cat === 'All' ? SUPPORT_FAQS.length : SUPPORT_FAQS.filter((f) => f.category === cat).length;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setFaqCategory(cat)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '7px 14px',
+                  borderRadius: '999px',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  border: `1.5px solid ${active ? theme.color : theme.border}`,
+                  background: active ? theme.color : theme.softBg,
+                  color: active ? '#ffffff' : theme.color,
+                  boxShadow: active ? `0 6px 16px ${theme.bg}` : 'none',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <span>{cat}</span>
+                <span
+                  style={{
+                    padding: '1px 6px',
+                    borderRadius: '999px',
+                    fontSize: '0.68rem',
+                    fontWeight: 800,
+                    background: active ? 'rgba(255,255,255,0.22)' : theme.bg,
+                    color: active ? '#ffffff' : theme.color,
+                  }}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* FAQ Accordion List */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {SUPPORT_FAQS.filter((item) => {
+            const matchesCat = faqCategory === 'All' || item.category === faqCategory;
+            const q = faqSearch.trim().toLowerCase();
+            const matchesSearch = !q || item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q);
+            return matchesCat && matchesSearch;
+          }).map((item, idx) => {
+            const isOpen = openFaqId === item.id;
+            const theme = FAQ_CATEGORY_THEMES[item.category] || FAQ_CATEGORY_THEMES.All;
+            return (
+              <div
+                key={item.id}
+                className="leaderboard-row-animated"
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = `0 10px 24px ${theme.bg}`;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = isOpen ? `0 6px 18px ${theme.bg}` : 'none';
+                }}
+                style={{
+                  animationDelay: `${Math.min(idx * 40, 360)}ms`,
+                  borderRadius: '14px',
+                  border: `1.5px solid ${isOpen ? theme.border : theme.border.replace('0.35', '0.22')}`,
+                  borderLeft: `5px solid ${theme.color}`,
+                  background: isOpen
+                    ? `linear-gradient(135deg, ${theme.bg} 0%, var(--bg-input) 72%)`
+                    : `linear-gradient(135deg, ${theme.softBg} 0%, var(--bg-input) 75%)`,
+                  boxShadow: isOpen ? `0 6px 18px ${theme.bg}` : 'none',
+                  overflow: 'hidden',
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                  style={{
+                    width: '100%',
+                    padding: '14px 16px',
+                    background: 'transparent',
+                    border: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    color: 'var(--text-main)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '8px',
+                        background: theme.color,
+                        color: '#ffffff',
+                        fontSize: '0.72rem',
+                        fontWeight: 800,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        padding: '2px 9px',
+                        borderRadius: '999px',
+                        background: theme.bg,
+                        color: theme.color,
+                        border: `1px solid ${theme.border}`,
+                      }}
+                    >
+                      {item.category}
+                    </span>
+                    <span style={{ fontWeight: 700, fontSize: '0.92rem' }}>{item.question}</span>
+                  </div>
+                  <ChevronDown
+                    size={17}
+                    style={{
+                      flexShrink: 0,
+                      color: theme.color,
+                      transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.22s ease',
+                    }}
+                  />
+                </button>
+                {isOpen && (
+                  <div
+                    className="leaderboard-row-animated"
+                    style={{
+                      padding: '0 16px 15px 50px',
+                      fontSize: '0.86rem',
+                      lineHeight: 1.6,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    {item.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuthStore } from '../../lib/store';
+import { isValidEmail, isValidPhone, sanitizePhoneInput } from '../../lib/validation';
 
 import { AuditEntry } from '../../types';
 import {
@@ -48,6 +49,14 @@ export const PlatformSettingsPage: React.FC = () => {
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
+    if (contactEmail.trim() && !isValidEmail(contactEmail)) {
+      setSaveMessage('Please enter a valid administrative contact email.');
+      return;
+    }
+    if (phone.trim() && !isValidPhone(phone)) {
+      setSaveMessage('Please enter a valid phone number (7-15 digits, no letters).');
+      return;
+    }
     setSaveMessage('Platform settings and institutional policies updated successfully!');
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 4000);
@@ -287,11 +296,11 @@ export const PlatformSettingsPage: React.FC = () => {
                 <div style={{ position: 'relative' }}>
                   <Phone size={16} style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }} />
                   <input
-                    type="text"
+                    type="tel"
                     className="form-input"
                     style={{ paddingLeft: '36px' }}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                   />
                 </div>
               </div>

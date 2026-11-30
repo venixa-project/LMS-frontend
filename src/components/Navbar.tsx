@@ -292,41 +292,43 @@ export const Navbar: React.FC<Props> = ({
               </div>
 
               <div style={{ padding: '4px 0' }}>
-                <button
-                  type="button"
-                  onClick={() => onOpenRoleSwitcher()}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    padding: '8px 12px',
-                    fontSize: '0.825rem',
-                    borderRadius: 'var(--radius-sm)',
-                    color: 'var(--primary)',
-                    fontWeight: 600,
-                    width: '100%',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    cursor: 'pointer'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
-                  onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                >
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Shield size={15} />
-                    <span>Switch Role</span>
-                  </span>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                    {user?.activeRole === 'trainer' || user?.activeRole === 'instructor' || user?.activeRole === 'assessment_author' || user?.activeRole === 'grader'
-                      ? 'Trainer'
-                      : user?.activeRole === 'student' || user?.activeRole === 'learner'
-                      ? 'Student'
-                      : user?.activeRole === 'platform_admin'
-                      ? 'Platform Admin'
-                      : 'Admin'}
-                  </span>
-                </button>
+                {(user?.roles?.length ?? 0) >= 2 && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenRoleSwitcher()}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      padding: '8px 12px',
+                      fontSize: '0.825rem',
+                      borderRadius: 'var(--radius-sm)',
+                      color: 'var(--primary)',
+                      fontWeight: 600,
+                      width: '100%',
+                      textAlign: 'left',
+                      background: 'transparent',
+                      cursor: 'pointer'
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <Shield size={15} />
+                      <span>Switch Role</span>
+                    </span>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                      {user?.activeRole === 'trainer' || user?.activeRole === 'instructor' || user?.activeRole === 'assessment_author' || user?.activeRole === 'grader'
+                        ? 'Trainer'
+                        : user?.activeRole === 'student' || user?.activeRole === 'learner'
+                        ? 'Student'
+                        : user?.activeRole === 'platform_admin'
+                        ? 'Platform Admin'
+                        : 'Admin'}
+                    </span>
+                  </button>
+                )}
 
                 <Link
                   to="/profile"
@@ -345,43 +347,6 @@ export const Navbar: React.FC<Props> = ({
                   <User size={15} />
                   <span>Profile & Security</span>
                 </Link>
-
-                <Link
-                  to="/settings"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '8px 12px',
-                    fontSize: '0.825rem',
-                    borderRadius: 'var(--radius-sm)',
-                    color: 'var(--text-main)'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
-                  onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                >
-                  <Settings size={15} />
-                  <span>Preferences</span>
-                </Link>
-
-                <a
-                  href="#help"
-                  onClick={(e) => { e.preventDefault(); alert("Acuity LMS: Use the Role Switcher at the top to test Platform Admin, Trainer, and Student perspectives."); }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '8px 12px',
-                    fontSize: '0.825rem',
-                    borderRadius: 'var(--radius-sm)',
-                    color: 'var(--text-main)'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
-                  onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                >
-                  <HelpCircle size={15} />
-                  <span>Help & Walkthrough</span>
-                </a>
               </div>
 
               <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '4px' }}>

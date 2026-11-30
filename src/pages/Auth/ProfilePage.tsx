@@ -13,6 +13,7 @@ import {
 import { AnimatedAvatar } from '../../components/AnimatedAvatar';
 import { useUserAvatar } from '../../lib/avatarStore';
 import { apiClient } from '../../lib/apiClient';
+import { isValidPhone, sanitizePhoneInput } from '../../lib/validation';
 import {
   getNotificationPreferences,
   saveNotificationPreferences,
@@ -319,6 +320,10 @@ export const ProfilePage: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (phone.trim() && !isValidPhone(phone)) {
+      setProfileError('Enter a valid phone number (7-15 digits, no letters).');
+      return;
+    }
     setIsProfileSaving(true);
     setProfileError(null);
     try {
@@ -685,10 +690,10 @@ export const ProfilePage: React.FC = () => {
                       <Phone size={14} /> Phone Number
                     </label>
                     <input
-                      type="text"
+                      type="tel"
                       className="form-input"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                     />
                   </div>
                 </div>

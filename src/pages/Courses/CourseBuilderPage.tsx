@@ -1223,6 +1223,18 @@ export const CourseBuilderPage: React.FC = () => {
   // Save draft notification and database persistence
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   const handleSaveDraft = async () => {
+    const trimmedCourseTitle = title.trim();
+    if (trimmedCourseTitle) {
+      const hasDuplicate = courses.some(
+        (c) =>
+          c.id !== editingCourseId &&
+          c.title.trim().toLowerCase() === trimmedCourseTitle.toLowerCase()
+      );
+      if (hasDuplicate) {
+        setSaveDraftNotice(`A course named "${trimmedCourseTitle}" already exists. Please use a different course name.`);
+        return;
+      }
+    }
     setIsSavingDraft(true);
     setSaveDraftNotice('Saving course draft to database...');
     try {
@@ -1369,6 +1381,16 @@ export const CourseBuilderPage: React.FC = () => {
       };
 
       // 1. Persist course with modules, lessons, and assignments to PostgreSQL backend
+      const trimmedTitle = title.trim();
+      const duplicateCourse = courses.find(
+        (c) =>
+          c.id !== editingCourseId &&
+          c.title.trim().toLowerCase() === trimmedTitle.toLowerCase()
+      );
+      if (duplicateCourse) {
+        throw new Error(`A course named "${trimmedTitle}" already exists. Please choose a different course name.`);
+      }
+
       const courseSlug = (courseCode || title)
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
