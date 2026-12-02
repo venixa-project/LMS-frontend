@@ -287,8 +287,99 @@
 }
 
 /* Sidebar Submenu Active Theme Alignment */
+.sidebar-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #CBD5E1;
+  background: transparent;
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  outline: none;
+}
+
+.sidebar-nav-link:hover {
+  background: rgba(37, 99, 235, 0.16);
+  color: #ffffff;
+}
+
+.sidebar-nav-link.active {
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563EB 0%, #EC4899 100%);
+  box-shadow: 0 4px 18px rgba(236, 72, 153, 0.45), 0 2px 6px rgba(37, 99, 235, 0.3);
+}
+
+.sidebar-group-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #CBD5E1;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.sidebar-group-btn:hover {
+  background: rgba(37, 99, 235, 0.14);
+  color: #ffffff;
+}
+
+.sidebar-group-btn.expanded {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-group-btn.has-active {
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(37, 99, 235, 0.22);
+  border-left-color: #EC4899;
+}
+
+.sidebar-group-btn:focus-visible,
+.sidebar-nav-link:focus-visible,
+.sidebar-sublink:focus-visible {
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.55);
+}
+
+.sidebar-sublink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #94A3B8;
+  background: transparent;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+
+.sidebar-sublink:hover {
+  background: rgba(37, 99, 235, 0.14);
+  color: #ffffff;
+}
+
 .sidebar-submenu-inner a.active {
   color: #ffffff !important;
+  font-weight: 700;
   background: linear-gradient(135deg, #2563EB 0%, #EC4899 100%) !important;
   box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35) !important;
   border-left: none !important;

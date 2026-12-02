@@ -252,6 +252,7 @@ export function getNavigationForRole(role: RoleName): NavItem[] {
     { id: 'courses', label: 'Courses', icon: 'Compass', path: '/courses', group: 'Academics & Learning' },
     { id: 'my-learning', label: 'My Enrolled Courses', icon: 'BookOpen', path: '/my-learning', group: 'Academics & Learning' },
     { id: 'my-paths', label: 'My Learning Paths & Progress', icon: 'Route', path: '/my-paths', group: 'Academics & Learning' },
+    { id: 'momentum', label: 'Learning Momentum', icon: 'Zap', path: '/momentum', group: 'Academics & Learning' },
     { id: 'leaderboard', label: 'Leaderboard', icon: 'Trophy', path: '/leaderboard', group: 'Academics & Learning' },
 
     // Schedule & Attendance
@@ -259,7 +260,6 @@ export function getNavigationForRole(role: RoleName): NavItem[] {
     { id: 'weekly-timetable', label: 'My Timetable', icon: 'Clock', path: '/weekly-timetable', group: 'Schedule & Attendance' },
     { id: 'timetable', label: 'Live Sessions', icon: 'Video', path: '/my-sessions', group: 'Schedule & Attendance' },
     { id: 'recorded-classes', label: 'Recorded Classes', icon: 'Play', path: '/recorded-classes', group: 'Schedule & Attendance' },
-    { id: 'momentum', label: 'Learning Momentum', icon: 'Zap', path: '/momentum', group: 'Schedule & Attendance' },
 
     // Evaluations & Results
     { id: 'assignments', label: 'My Assignments', icon: 'ClipboardCheck', path: '/assignments', group: 'Assessments & Quizzes' },

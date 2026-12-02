@@ -125,7 +125,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
   const [passingMarks, setPassingMarks] = useState<number>(initialPass);
   const [rawPassMarks, setRawPassMarks] = useState<string>(String(initialPass));
 
-  const initialAttempts = initialDraft?.maxAttempts || 2;
+  const initialAttempts = initialDraft?.maxAttempts || 1;
   const [maxAttempts, setMaxAttempts] = useState<number>(initialAttempts);
   const [rawMaxAttempts, setRawMaxAttempts] = useState<string>(String(initialAttempts));
 
@@ -349,7 +349,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
       const pass = initialDraft.passingMarks || initialDraft.passmark || 70;
       setPassingMarks(pass);
       setRawPassMarks(String(pass));
-      const att = initialDraft.maxAttempts || 2;
+      const att = initialDraft.maxAttempts || 1;
       setMaxAttempts(att);
       setRawMaxAttempts(String(att));
       setProctoringRequired(initialDraft.proctoringRequired ?? true);

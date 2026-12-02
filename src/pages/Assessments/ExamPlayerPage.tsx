@@ -44,19 +44,22 @@ export const ExamPlayerPage: React.FC = () => {
   }
 
   const { id } = useParams<{ id: string }>();
-  const { getAssessmentById, getQuestionsForAssessment, fetchAssessments } = useAssessmentStore();
+  const { getAssessmentById, getQuestionsForAssessment, fetchAssessments, myAttempts, fetchMyAttempts } = useAssessmentStore();
   const storeAssessment = id ? getAssessmentById(id) : undefined;
   const [pgAssessment, setPgAssessment] = useState<any | null>(null);
   const [pgQuestions, setPgQuestions] = useState<any[] | null>(null);
   const [pgAttemptId, setPgAttemptId] = useState<string | null>(null);
   const [serverSessionId, setServerSessionId] = useState<string | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
+  const hasSubmittedRef = useRef<boolean>(false);
   const [isLoadingApi, setIsLoadingApi] = useState<boolean>(Boolean(id && !storeAssessment));
 
   useEffect(() => {
     if (!storeAssessment) {
       fetchAssessments().catch(() => {});
     }
-  }, [storeAssessment, fetchAssessments]);
+    fetchMyAttempts().catch(() => {});
+  }, [storeAssessment, fetchAssessments, fetchMyAttempts]);
 
   useEffect(() => {
     if (id) {
@@ -133,7 +136,29 @@ export const ExamPlayerPage: React.FC = () => {
   // Authenticated candidate details
   const candidateName = user?.displayName || (user ? `${user.firstName} ${user.lastName}`.trim() : 'Maria Garcia');
   const candidateEmail = user?.email || 'student@venilearn.org';
-  const candidateId = user?.rollNo || user?.id || 'u-009';
+  const candidateUserId = user?.id || 'u-009';
+  const candidateId = user?.rollNo || candidateUserId;
+
+  const existingAttemptsForThisExam = useMemo(() => {
+    if (!assessment?.id) return [];
+    return (myAttempts || []).filter(
+      (at: any) => at.assessmentId === assessment.id || at.assessment?.id === assessment.id
+    );
+  }, [myAttempts, assessment?.id]);
+
+  const completedAttemptForExam = useMemo(() => {
+    return existingAttemptsForThisExam.find((at: any) => at.status !== 'in_progress');
+  }, [existingAttemptsForThisExam]);
+
+  const isAssessmentLockedByCompletion = useMemo(() => {
+    if (!assessment || existingAttemptsForThisExam.length === 0) return false;
+    const completedList = existingAttemptsForThisExam.filter((at: any) => at.status !== 'in_progress');
+    if (completedList.length === 0) return false;
+    if (completedList.some((at: any) => at.passed || at.status === 'terminated')) return true;
+    const maxAtt = Number(assessment.maxAttempts) || 1;
+    const hasInProgress = existingAttemptsForThisExam.some((at: any) => at.status === 'in_progress');
+    return !hasInProgress && completedList.length >= maxAtt;
+  }, [assessment, existingAttemptsForThisExam]);
 
   // Google Meet endpoints and pre-configured proctoring room
   const jitsiEndpoints = useMemo(() => {
@@ -795,12 +820,88 @@ export const ExamPlayerPage: React.FC = () => {
   };
 
   // Transition from Pre-Flight Setup to in_exam
-  const handleReadyToStart = (streams: {
+  const handleReadyToStart = async (streams: {
     screenStream?: MediaStream;
     userMediaStream?: MediaStream;
     candidatePhoto?: string;
     candidateEmbedding?: Float32Array;
   }) => {
+    setStartError(null);
+    if (isStudent && isAssessmentLockedByCompletion) {
+      setStartError('You have already completed this assessment and cannot start another attempt.');
+      stopAllMediaTracks(streams.screenStream || null);
+      stopAllMediaTracks(streams.userMediaStream || null);
+      return;
+    }
+
+    // Initialize attempt in PostgreSQL BEFORE entering exam stage
+    if (assessment.id && assessment.id.length === 36) {
+      try {
+        const res = await startAttemptApi(assessment.id);
+        setPgAttemptId(res.attemptId);
+        try {
+          const procRes = await apiClient.post<any>(`/proctoring/sessions/${res.attemptId}/start`, {
+            assessmentId: assessment.id,
+          });
+          if (procRes && procRes.data?.id) {
+            const sid = procRes.data.id;
+            setServerSessionId(sid);
+            // Send pre-flight verification events to PostgreSQL
+            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+              category: 'camera_monitoring',
+              severity: 'informational',
+              title: 'Webcam Presence Verified',
+              description: 'Student granted camera access and presence confirmed.',
+              clientTimestamp: Date.now(),
+              relativeSeconds: 0,
+            }).catch(() => {});
+            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+              category: 'screen_share_monitoring',
+              severity: 'informational',
+              title: 'Screen Capture Stream Active',
+              description: 'Continuous screen sharing initiated and validated.',
+              clientTimestamp: Date.now(),
+              relativeSeconds: 0,
+            }).catch(() => {});
+            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+              category: 'fullscreen_monitoring',
+              severity: 'informational',
+              title: 'Fullscreen Lockdown Engaged',
+              description: 'Browser window entered fullscreen focus mode.',
+              clientTimestamp: Date.now(),
+              relativeSeconds: 0,
+            }).catch(() => {});
+            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+              category: 'jitsi_conference',
+              severity: 'informational',
+              title: 'Google Meet Conference Bridge Connected',
+              description: `Live video proctoring session joined via Google Meet: ${jitsiEndpoints.webUrl}. Audio and video streams are transmitting.`,
+              clientTimestamp: Date.now(),
+              relativeSeconds: 0,
+            }).catch(() => {});
+            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+              category: 'timing_event',
+              severity: 'informational',
+              title: 'Assessment Timer Started',
+              description: `Exam session launched with ${questions.length} questions under policy: ${policy.name}.`,
+              clientTimestamp: Date.now(),
+              relativeSeconds: 0,
+            }).catch(() => {});
+          }
+        } catch (pErr) {
+          console.warn('Notice: Backend start proctoring session error:', pErr);
+        }
+      } catch (err: any) {
+        const errMsg = err?.message || 'Unable to start this assessment. You may have already completed all allowed attempts.';
+        setStartError(errMsg);
+        stopAllMediaTracks(streams.screenStream || null);
+        stopAllMediaTracks(streams.userMediaStream || null);
+        fetchMyAttempts().catch(() => {});
+        return;
+      }
+    }
+
+    hasSubmittedRef.current = false;
     transitionGracePeriodRef.current = Date.now() + 3000;
     // Save streams in ref
     if (streams.screenStream) {
@@ -867,68 +968,6 @@ export const ExamPlayerPage: React.FC = () => {
       console.warn('Notice: Failed to dispatch proctoring notification:', notifErr);
     }
 
-    // Initialize attempt in PostgreSQL if assessment exists in backend
-    if (assessment.id && assessment.id.length === 36) {
-      startAttemptApi(assessment.id)
-        .then(async (res) => {
-          setPgAttemptId(res.attemptId);
-          try {
-            const procRes = await apiClient.post<any>(`/proctoring/sessions/${res.attemptId}/start`, {
-              assessmentId: assessment.id,
-            });
-            if (procRes && procRes.data?.id) {
-              const sid = procRes.data.id;
-              setServerSessionId(sid);
-              // Send pre-flight verification events to PostgreSQL
-              await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-                category: 'camera_monitoring',
-                severity: 'informational',
-                title: 'Webcam Presence Verified',
-                description: 'Student granted camera access and presence confirmed.',
-                clientTimestamp: Date.now(),
-                relativeSeconds: 0,
-              }).catch(() => {});
-              await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-                category: 'screen_share_monitoring',
-                severity: 'informational',
-                title: 'Screen Capture Stream Active',
-                description: 'Continuous screen sharing initiated and validated.',
-                clientTimestamp: Date.now(),
-                relativeSeconds: 0,
-              }).catch(() => {});
-              await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-                category: 'fullscreen_monitoring',
-                severity: 'informational',
-                title: 'Fullscreen Lockdown Engaged',
-                description: 'Browser window entered fullscreen focus mode.',
-                clientTimestamp: Date.now(),
-                relativeSeconds: 0,
-              }).catch(() => {});
-              await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-                category: 'jitsi_conference',
-                severity: 'informational',
-                title: 'Google Meet Conference Bridge Connected',
-                description: `Live video proctoring session joined via Google Meet: ${jitsiEndpoints.webUrl}. Audio and video streams are transmitting.`,
-                clientTimestamp: Date.now(),
-                relativeSeconds: 0,
-              }).catch(() => {});
-              await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-                category: 'timing_event',
-                severity: 'informational',
-                title: 'Assessment Timer Started',
-                description: `Exam session launched with ${questions.length} questions under policy: ${policy.name}.`,
-                clientTimestamp: Date.now(),
-                relativeSeconds: 0,
-              }).catch(() => {});
-            }
-          } catch (pErr) {
-            console.warn('Notice: Backend start proctoring session error:', pErr);
-          }
-        })
-        .catch((err) => {
-          console.warn('Notice: Backend start attempt error:', err);
-        });
-    }
     updateChecklistState(session.id, {
       activeScreenShare: !!streams.screenStream,
       activeMic: policy.requireMicrophone && !!streams.userMediaStream,
@@ -1060,6 +1099,9 @@ export const ExamPlayerPage: React.FC = () => {
   };
 
   const handleSubmitExam = async (submissionReason?: any) => {
+    if (hasSubmittedRef.current) return;
+    hasSubmittedRef.current = true;
+
     const cleanReason = typeof submissionReason === 'string' ? submissionReason : undefined;
     const effectiveReason = cleanReason || forcedSubmissionReason;
     if (effectiveReason) {
@@ -1067,6 +1109,7 @@ export const ExamPlayerPage: React.FC = () => {
     }
 
     if (isAfterEnd && isStudent && !effectiveReason) {
+      hasSubmittedRef.current = false;
       alert('Assessment closed: Access period has ended and no further submissions are accepted.');
       setIsSubmitModalOpen(false);
       return;
@@ -1145,12 +1188,12 @@ export const ExamPlayerPage: React.FC = () => {
 
       // Automatic Certificate Generation if candidate passed
       if (isExamPassed) {
-        // 1. Dedicated Assessment Certificate
+        // 1. Dedicated Assessment Certificate (always key by user UUID, never rollNo)
         if (assessment.certificateConfig?.enabled !== false) {
           useCertificateStore.getState().issueAssessmentCertificate({
             assessment,
             learner: {
-              id: candidateId,
+              id: candidateUserId,
               name: candidateName,
               email: candidateEmail,
             },
@@ -1166,7 +1209,7 @@ export const ExamPlayerPage: React.FC = () => {
             useCertificateStore.getState().issueCourseCertificate({
               course,
               learner: {
-                id: candidateId,
+                id: candidateUserId,
                 name: candidateName,
                 email: candidateEmail,
               },
@@ -1180,7 +1223,7 @@ export const ExamPlayerPage: React.FC = () => {
       // Gamification Quiz Points calculation with deduplication
       try {
         const reward = useGamificationStore.getState().recordQuizSubmission(
-          candidateId,
+          candidateUserId,
           assessment.id,
           assessment.title,
           calculatedScore
@@ -1332,6 +1375,64 @@ export const ExamPlayerPage: React.FC = () => {
           <button onClick={() => navigate('/assessments')} className="btn btn-primary">
             Return to Assessments
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------
+  // ALREADY COMPLETED / MAX ATTEMPTS REACHED GUARD
+  // -------------------------------------------------------------
+  if (isStudent && stage === 'readiness' && (isAssessmentLockedByCompletion || startError)) {
+    return (
+      <div style={{ maxWidth: '680px', margin: '40px auto', padding: '0 16px' }}>
+        <div className="card" style={{ padding: '36px', textAlign: 'center' }}>
+          <div style={{
+            width: '64px',
+            height: '64px',
+            borderRadius: '50%',
+            background: startError ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)',
+            color: startError ? 'var(--danger)' : 'var(--success)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            margin: '0 auto 16px'
+          }}>
+            {startError ? <Lock size={30} /> : <CheckCircle2 size={32} />}
+          </div>
+          <span className={`badge ${startError ? 'badge-danger' : 'badge-success'}`} style={{ fontSize: '0.85rem', marginBottom: '10px' }}>
+            {startError ? 'Attempt Restricted' : 'Assessment Completed'}
+          </span>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '8px' }}>
+            {assessment.title}
+          </h1>
+          <p className="text-secondary" style={{ fontSize: '0.95rem', marginBottom: '20px' }}>
+            {startError || 'You have already completed this assessment. Your submission and any earned certificate have been recorded.'}
+          </p>
+          {completedAttemptForExam && (
+            <div style={{
+              padding: '16px',
+              background: 'var(--bg-input)',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--border-subtle)',
+              fontSize: '0.875rem',
+              marginBottom: '24px',
+              textAlign: 'left',
+              display: 'grid',
+              gap: '6px',
+            }}>
+              <div><strong>Status:</strong> {completedAttemptForExam.passed ? 'Passed' : 'Submitted'}</div>
+              <div><strong>Recorded Score:</strong> {completedAttemptForExam.percentage ?? 0}% ({completedAttemptForExam.score ?? 0} / {assessment.totalMarks || 100})</div>
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <Link to="/my-assessments" className="btn btn-primary">
+              <ArrowLeft size={16} /> Back to My Assessments
+            </Link>
+            <Link to="/my-certificates" className="btn btn-secondary">
+              <Award size={16} /> View My Certificates
+            </Link>
+          </div>
         </div>
       </div>
     );

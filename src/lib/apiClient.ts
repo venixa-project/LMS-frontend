@@ -3,6 +3,7 @@
  * Connects frontend stores and components directly to the production backend.
  */
 import { AUTH_SESSION_KEY } from './authConstants';
+import { extractFileMetaFromFormData, useUploadSyncStore } from './uploadSyncStore';
 
 export function getApiBaseUrl(): string {
   const env = (import.meta as any)?.env;
@@ -430,6 +431,9 @@ export const apiClient = {
   },
 
   post: <T = any>(endpoint: string, body?: unknown, headers?: Record<string, string>) => {
+    if (body instanceof FormData) {
+      return uploadFormDataWithXhr<T>(endpoint, body, headers);
+    }
     invalidateCacheForEndpoint(endpoint);
     return request<T>(endpoint, {
       method: 'POST',
@@ -462,38 +466,138 @@ export const apiClient = {
   },
 
   upload: async <T = any>(endpoint: string, formData: FormData): Promise<ApiResponse<T>> => {
-    invalidateCacheForEndpoint(endpoint);
-    const url = buildFullUrl(endpoint);
-    const headers: Record<string, string> = {};
+    return uploadFormDataWithXhr<T>(endpoint, formData);
+  },
+};
+
+function isSilentUploadEndpoint(endpoint: string): boolean {
+  return (
+    endpoint.includes('/proctoring/sessions/') &&
+    (endpoint.includes('/video-chunk') || endpoint.includes('/warning-video'))
+  );
+}
+
+function uploadFormDataWithXhr<T = any>(
+  endpoint: string,
+  formData: FormData,
+  customHeaders?: Record<string, string>
+): Promise<ApiResponse<T>> {
+  invalidateCacheForEndpoint(endpoint);
+  const url = buildFullUrl(endpoint);
+  const silent = isSilentUploadEndpoint(endpoint);
+  const store = useUploadSyncStore.getState();
+
+  const { fileName, fileSize } = extractFileMetaFromFormData(formData);
+  const uploadId = silent
+    ? null
+    : store.startUpload({
+        fileName,
+        fileSize,
+        retryFn: () => uploadFormDataWithXhr<T>(endpoint, formData, customHeaders),
+      });
+
+  return new Promise<ApiResponse<T>>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.withCredentials = true;
 
     const token = getStoredToken();
-    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
     const tenantId = getStoredTenantId();
-    if (tenantId) headers['X-Tenant-Id'] = tenantId;
+    if (tenantId) xhr.setRequestHeader('X-Tenant-Id', tenantId);
 
-    const response = await fetch(url, {
-      method: 'POST',
-      body: formData,
-      headers,
-      credentials: 'include',
-    });
-
-    const isJson = response.headers.get('content-type')?.includes('application/json');
-    const body = isJson ? await response.json() : await response.text();
-
-    if (!response.ok) {
-      if (isJson && body && body.success === false) {
-        throw new ApiError(body as ApiErrorResponse);
-      }
-      throw new ApiError({
-        success: false,
-        statusCode: response.status,
-        message: typeof body === 'string' ? body : response.statusText,
-        code: `HTTP_${response.status}`,
+    if (customHeaders) {
+      Object.entries(customHeaders).forEach(([key, value]) => {
+        if (key.toLowerCase() !== 'content-type' && value !== undefined) {
+          xhr.setRequestHeader(key, value);
+        }
       });
     }
 
-    return body as ApiResponse<T>;
-  },
-};
+    if (uploadId) {
+      store.setUploadControls(uploadId, {
+        abortFn: () => xhr.abort(),
+        retryFn: () => uploadFormDataWithXhr<T>(endpoint, formData, customHeaders),
+      });
+    }
+
+    xhr.upload.onprogress = (event) => {
+      if (uploadId && event.lengthComputable) {
+        useUploadSyncStore.getState().updateProgress(uploadId, event.loaded, event.total);
+      }
+    };
+
+    xhr.onload = () => {
+      const contentType = xhr.getResponseHeader('content-type') || '';
+      const isJson = contentType.includes('application/json');
+      let body: any = xhr.responseText;
+
+      if (isJson && xhr.responseText) {
+        try {
+          body = JSON.parse(xhr.responseText);
+        } catch {
+          body = xhr.responseText;
+        }
+      }
+
+      if (xhr.status >= 200 && xhr.status < 300) {
+        if (uploadId) {
+          useUploadSyncStore.getState().completeUpload(uploadId);
+        }
+        resolve(body as ApiResponse<T>);
+        return;
+      }
+
+      const errorMessage =
+        (isJson && body && typeof body.message === 'string' && body.message) ||
+        (typeof body === 'string' && body.trim() ? body : xhr.statusText || 'Upload failed');
+
+      if (uploadId) {
+        useUploadSyncStore.getState().failUpload(uploadId, errorMessage);
+      }
+
+      if (isJson && body && body.success === false) {
+        reject(new ApiError(body as ApiErrorResponse));
+        return;
+      }
+
+      reject(
+        new ApiError({
+          success: false,
+          statusCode: xhr.status,
+          message: errorMessage,
+          code: `HTTP_${xhr.status}`,
+        })
+      );
+    };
+
+    xhr.onerror = () => {
+      const msg = 'Network error while uploading file';
+      if (uploadId) {
+        useUploadSyncStore.getState().failUpload(uploadId, msg);
+      }
+      reject(
+        new ApiError({
+          success: false,
+          statusCode: 0,
+          message: msg,
+          code: 'NETWORK_ERROR',
+        })
+      );
+    };
+
+    xhr.onabort = () => {
+      reject(
+        new ApiError({
+          success: false,
+          statusCode: 0,
+          message: 'Upload cancelled',
+          code: 'UPLOAD_CANCELLED',
+        })
+      );
+    };
+
+    xhr.send(formData);
+  });
+}

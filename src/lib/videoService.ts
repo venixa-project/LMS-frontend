@@ -1,5 +1,6 @@
 import { VideoLessonInfo, VideoCropMetadata, VideoQualityOption } from '../types';
 import { generateQualityVariants } from './videoProcessingService';
+import { useUploadSyncStore } from './uploadSyncStore';
 
 export const getApiBaseUrl = (): string => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
@@ -308,15 +309,26 @@ export function uploadVideoFile(params: {
     const xhr = new XMLHttpRequest();
     const endpoint = `${API_BASE_URL}/courses/${courseId || 'course-default'}/videos`;
 
+    const uploadId = useUploadSyncStore.getState().startUpload({
+      fileName: file.name,
+      fileSize: file.size,
+      abortFn: () => xhr.abort(),
+      retryFn: () => uploadVideoFile(params),
+    });
+
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && onProgress) {
-        const percent = Math.min(Math.round((event.loaded / event.total) * 100), 99);
-        onProgress(percent);
+      if (event.lengthComputable) {
+        useUploadSyncStore.getState().updateProgress(uploadId, event.loaded, event.total);
+        if (onProgress) {
+          const percent = Math.min(Math.round((event.loaded / event.total) * 100), 99);
+          onProgress(percent);
+        }
       }
     };
 
     xhr.onload = async () => {
       if (xhr.status >= 200 && xhr.status < 300) {
+        useUploadSyncStore.getState().completeUpload(uploadId);
         if (onProgress) onProgress(100);
         try {
           const res = JSON.parse(xhr.responseText);
@@ -361,7 +373,12 @@ export function uploadVideoFile(params: {
       fallbackLocalUpload(resolve);
     };
 
+    xhr.onabort = () => {
+      reject(new Error('Upload cancelled'));
+    };
+
     async function fallbackLocalUpload(resCb: (val: VideoLessonInfo) => void) {
+      useUploadSyncStore.getState().completeUpload(uploadId);
       if (onProgress) onProgress(100);
       const generatedId = `vid-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
       let localUrl = '';

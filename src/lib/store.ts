@@ -435,6 +435,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         learner: 'student', instructor: 'trainer', lms_admin: 'org_admin', industrial_admin: 'org_admin', staff: 'staff',
       };
       const activeRole = roleAliases[account.activeRole] || 'student';
+      const normalizedRolesList = Array.isArray(account.roles)
+        ? Array.from(new Set(account.roles.map((r) => roleAliases[r] || (r as RoleName))))
+        : [activeRole];
+      if (!normalizedRolesList.includes(activeRole)) {
+        normalizedRolesList.unshift(activeRole);
+      }
+      const nowIso = new Date().toISOString();
+      const mappedRoles = normalizedRolesList.map((rName, idx) => ({
+        id: `role-${idx}-${rName}`,
+        name: rName,
+        displayName: rName,
+        description: '',
+        isTemplate: true,
+        isCustom: false,
+        permissions: [],
+        memberCount: 0,
+        scope: 'organization' as const,
+        status: 'active' as const,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      }));
       const authenticatedUser: User = {
         id: account.id,
         email: account.email,
@@ -446,7 +467,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         departmentId: account.departmentId,
         avatar: account.avatarUrl,
         rollNo: account.rollNo,
-        roles: [],
+        roles: mappedRoles,
         status: 'active',
         mustChangePassword: account.mustChangePassword || false,
         mfaEnabled: false,
@@ -519,37 +540,58 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       targetRole = 'org_admin';
     }
 
-    let targetEmail = 'student@lms.demo';
-    if (targetRole === 'org_admin') {
-      targetEmail = 'orgadmin@lms.demo';
-    } else if (targetRole === 'trainer') {
-      targetEmail = 'trainer@lms.demo';
-    } else if (targetRole === 'platform_admin') {
-      targetEmail = 'admin@lms.demo';
+    const { user } = get();
+    if (!user || (user.roles?.length ?? 0) < 2) {
+      return;
     }
 
-    // Role switching obtains a legitimate token and user object through the backend authentication flow
-    try {
-      await get().login(targetEmail, 'Password@123');
-    } catch (e) {
-      console.warn('Backend role-switch auth notice:', e);
-      // Fallback local persistence if offline
-      const { user } = get();
-      if (user) {
-        const updatedUser = { ...user, email: targetEmail, activeRole: targetRole };
-        persistSession(updatedUser, targetRole);
-        const permissions = getPermissionsForRole(targetRole);
-        const navigation = getNavigationForRole(targetRole);
-        const notifications = getUserNotifications(updatedUser);
-        set({
-          user: updatedUser,
-          permissions,
-          navigation,
-          notifications,
-          unreadNotifications: notifications.filter((n) => !n.isRead).length,
-        });
+    if (hasBackendAccessToken()) {
+      try {
+        const res = await apiClient.post<{
+          accessToken: string;
+          user: { activeRole: string; roles?: string[] };
+        }>('/auth/switch-role', { role: targetRole });
+        if (res?.data?.accessToken) {
+          const updatedUser: User = {
+            ...user,
+            activeRole: targetRole,
+          };
+          persistSession(updatedUser, targetRole, res.data.accessToken);
+          const permissions = getPermissionsForRole(targetRole);
+          const navigation = getNavigationForRole(targetRole);
+          const notifications = getUserNotifications(updatedUser);
+          set({
+            user: updatedUser,
+            permissions,
+            navigation,
+            notifications,
+            unreadNotifications: notifications.filter((n) => !n.isRead).length,
+          });
+          if (typeof window !== 'undefined') {
+            try {
+              window.dispatchEvent(new CustomEvent('venilearn_role_switched', { detail: { role: targetRole } }));
+            } catch {}
+          }
+          return;
+        }
+      } catch (e) {
+        console.warn('Backend role-switch failed:', e);
+        return;
       }
     }
+
+    const updatedUser: User = { ...user, activeRole: targetRole };
+    persistSession(updatedUser, targetRole);
+    const permissions = getPermissionsForRole(targetRole);
+    const navigation = getNavigationForRole(targetRole);
+    const notifications = getUserNotifications(updatedUser);
+    set({
+      user: updatedUser,
+      permissions,
+      navigation,
+      notifications,
+      unreadNotifications: notifications.filter((n) => !n.isRead).length,
+    });
 
     // Notify listeners to refresh domain stores for the new role context
     if (typeof window !== 'undefined') {

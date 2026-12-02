@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-route
 import { KeyRound, X } from 'lucide-react';
 import { AppShell } from './components/AppShell';
 import { RoleGuard } from './components/RoleGuard';
+import { GlobalFileUploadAnimation } from './components/GlobalFileUploadAnimation';
 
 const lazyPage = <T extends Record<string, any>>(loader: () => Promise<T>, exportName: keyof T) =>
   React.lazy(() => loader().then((module) => ({ default: module[exportName] })));
@@ -375,6 +376,7 @@ export const App: React.FC = () => {
           </Route>
         </Routes>
       </Suspense>
+      <GlobalFileUploadAnimation />
     </BrowserRouter>
   );
 };

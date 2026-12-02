@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../lib/store';
 import {
@@ -323,113 +323,38 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
     return 'Main';
   }, [groupedNav, currentPath]);
 
-  // Collapsible Accordion & Hover States
-  // Tracks the default expanded group (defaults to active group to identify current location)
-  const [openGroup, setOpenGroup] = useState<string | null>(activeGroupName);
+  const portalBadgeLabel = !user
+    ? 'GUEST PORTAL'
+    : isPlatformAdmin
+      ? 'PLATFORM PORTAL'
+      : user.activeRole === 'trainer' || user.activeRole === 'instructor' || user.activeRole === 'assessment_author' || user.activeRole === 'grader'
+        ? 'TRAINER PORTAL'
+        : isStudentUser
+          ? 'STUDENT PORTAL'
+          : 'ADMIN PORTAL';
 
-  // Tracks group currently hovered by desktop fine pointer
-  const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
+  // Clean click-driven accordion state (avoids hover layout shift / jumping glitch)
+  const [openGroups, setOpenGroups] = useState<string[]>(() =>
+    activeGroupName ? [activeGroupName] : ['Main']
+  );
 
-  // Tracks group focused by keyboard navigation
-  const [focusedGroup, setFocusedGroup] = useState<string | null>(null);
-
-  // Timer ref for smooth, flicker-free mouse leave collapse
-  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Detect whether device supports hover and fine pointer (desktop mouse)
-  const [hasHover, setHasHover] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    }
-    return true;
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const onChange = (e: MediaQueryListEvent) => setHasHover(e.matches);
-    if (mql.addEventListener) {
-      mql.addEventListener('change', onChange);
-      return () => mql.removeEventListener('change', onChange);
-    } else if (mql.addListener) {
-      mql.addListener(onChange);
-      return () => mql.removeListener(onChange);
-    }
-  }, []);
-
-  // Clean up any pending leave timeout when unmounting
-  useEffect(() => {
-    return () => {
-      if (leaveTimerRef.current) {
-        clearTimeout(leaveTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Automatically expand parent group when route changes or direct URL navigation occurs
+  // Automatically reveal the active group when navigating directly to a route
   useEffect(() => {
     if (activeGroupName) {
-      setOpenGroup(activeGroupName);
+      setOpenGroups((prev) =>
+        prev.includes(activeGroupName) ? prev : [...prev, activeGroupName]
+      );
     }
   }, [activeGroupName, currentPath]);
 
-  // Handle pointer enter on group container (parent button + submenu)
-  const handleGroupMouseEnter = (groupName: string) => {
-    if (!hasHover) return;
-    if (leaveTimerRef.current) {
-      clearTimeout(leaveTimerRef.current);
-      leaveTimerRef.current = null;
-    }
-    setHoveredGroup(groupName);
-  };
-
-  // Handle pointer leave with a 250ms buffer to prevent accidental closing
-  const handleGroupMouseLeave = (_groupName: string) => {
-    if (!hasHover) return;
-    if (leaveTimerRef.current) {
-      clearTimeout(leaveTimerRef.current);
-    }
-    leaveTimerRef.current = setTimeout(() => {
-      setHoveredGroup(null);
-      leaveTimerRef.current = null;
-    }, 250);
-  };
-
-  // Keyboard navigation focus handlers
-  const handleGroupFocus = (groupName: string) => {
-    setFocusedGroup(groupName);
-  };
-
-  const handleGroupBlur = (e: React.FocusEvent<HTMLDivElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-      setFocusedGroup(null);
-    }
-  };
-
-  // Toggle group accordion (for click, mobile tap, or keyboard Enter/Space activation)
+  // Toggle group accordion cleanly on click or keyboard activation
   const toggleGroup = (groupName: string) => {
-    const isCurrentlyExpanded =
-      focusedGroup === groupName ||
-      hoveredGroup === groupName ||
-      (hoveredGroup === null && focusedGroup === null && openGroup === groupName);
-
-    if (isCurrentlyExpanded) {
-      setOpenGroup(null);
-      setHoveredGroup(null);
-      setFocusedGroup(null);
-    } else {
-      setOpenGroup(groupName);
-      setHoveredGroup(groupName);
-    }
+    setOpenGroups((prev) =>
+      prev.includes(groupName)
+        ? prev.filter((g) => g !== groupName)
+        : [...prev, groupName]
+    );
   };
-
-  // Scroll active item into view smoothly
-  const activeItemRef = useRef<HTMLAnchorElement | null>(null);
-  useEffect(() => {
-    if (activeItemRef.current) {
-      activeItemRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  }, [currentPath]);
 
   return (
     <>
@@ -544,7 +469,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                       marginTop: '2px',
                     }}
                   >
-                    ADMIN PORTAL
+                    {portalBadgeLabel}
                   </span>
                 </div>
               </div>
@@ -594,13 +519,8 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
             const hasActiveChild = items.some((item) => isItemActive(item));
             const groupSlug = groupName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-            // Determine if this group is currently expanded based on keyboard focus, mouse hover, or default route active state
-            const isExpanded =
-              focusedGroup !== null
-                ? focusedGroup === groupName
-                : hoveredGroup !== null
-                  ? hoveredGroup === groupName
-                  : openGroup === groupName || (isMainGroup && hasActiveChild);
+            // Determine if this group is expanded
+            const isExpanded = openGroups.includes(groupName) || (isMainGroup && hasActiveChild);
 
             // Compute total badge count for this group if items have badges
             const groupBadgeCount = items.reduce((acc, curr) => acc + (curr.badge || 0), 0);
@@ -616,52 +536,8 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                 <div key={groupName} style={{ marginBottom: '4px' }}>
                   <NavLink
                     to={mainItem.path}
-                    onClick={() => {
-                      if (leaveTimerRef.current) {
-                        clearTimeout(leaveTimerRef.current);
-                        leaveTimerRef.current = null;
-                      }
-                      setHoveredGroup(null);
-                      onClose();
-                    }}
-                    ref={active ? activeItemRef : null}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 14px',
-                      borderRadius: '12px',
-                      fontSize: '0.88rem',
-                      fontWeight: active ? 700 : 600,
-                      color: active ? '#ffffff' : '#CBD5E1',
-                      background: active
-                        ? 'linear-gradient(135deg, #2563EB 0%, #EC4899 100%)'
-                        : 'transparent',
-                      boxShadow: active
-                        ? '0 4px 18px rgba(236, 72, 153, 0.45), 0 2px 6px rgba(37, 99, 235, 0.3)'
-                        : 'none',
-                      transition: 'all 0.18s ease',
-                      textDecoration: 'none',
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!active) {
-                        e.currentTarget.style.background = 'rgba(37, 99, 235, 0.14)';
-                        e.currentTarget.style.color = '#ffffff';
-                      }
-                      if (hasHover) {
-                        if (leaveTimerRef.current) {
-                          clearTimeout(leaveTimerRef.current);
-                          leaveTimerRef.current = null;
-                        }
-                        setHoveredGroup(null);
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!active) {
-                        e.currentTarget.style.background = 'transparent';
-                        e.currentTarget.style.color = '#CBD5E1';
-                      }
-                    }}
+                    onClick={onClose}
+                    className={() => `sidebar-nav-link ${active ? 'active' : ''}`}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <Icon
@@ -693,15 +569,11 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
               );
             }
 
-            // Case B: Collapsible Parent Menu with Child Links (Hover & Accordion)
+            // Case B: Collapsible Parent Menu with Child Links (Stable Accordion)
             return (
               <div
                 key={groupName}
                 className={`nav-group-container ${isExpanded ? 'expanded' : ''}`}
-                onMouseEnter={() => handleGroupMouseEnter(groupName)}
-                onMouseLeave={() => handleGroupMouseLeave(groupName)}
-                onFocus={() => handleGroupFocus(groupName)}
-                onBlur={handleGroupBlur}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -716,53 +588,8 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                   id={`nav-group-${groupSlug}`}
                   aria-expanded={isExpanded}
                   aria-controls={`nav-submenu-${groupSlug}`}
-                  aria-haspopup="true"
+                  className={`sidebar-group-btn ${hasActiveChild ? 'has-active' : isExpanded ? 'expanded' : ''}`}
                   onClick={() => toggleGroup(groupName)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      toggleGroup(groupName);
-                    }
-                  }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '9px 12px',
-                    borderRadius: 'var(--radius-md)',
-                    fontSize: '0.85rem',
-                    fontWeight: hasActiveChild ? 700 : 600,
-                    color: hasActiveChild
-                      ? '#FFFFFF'
-                      : isExpanded
-                        ? '#FFFFFF'
-                        : '#CBD5E1',
-                    background: hasActiveChild
-                      ? 'rgba(37, 99, 235, 0.22)'
-                      : isExpanded
-                        ? 'rgba(255, 255, 255, 0.05)'
-                        : 'transparent',
-                    border: 'none',
-                    borderLeft: hasActiveChild ? '3px solid #EC4899' : '3px solid transparent',
-                    width: '100%',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    transition: 'all 0.18s ease',
-                    boxSizing: 'border-box',
-                    outline: 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!hasActiveChild) {
-                      e.currentTarget.style.background = 'rgba(37, 99, 235, 0.14)';
-                      e.currentTarget.style.color = '#FFFFFF';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!hasActiveChild) {
-                      e.currentTarget.style.background = isExpanded ? 'rgba(255, 255, 255, 0.05)' : 'transparent';
-                      e.currentTarget.style.color = isExpanded ? '#FFFFFF' : '#CBD5E1';
-                    }
-                  }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', overflow: 'hidden' }}>
                     <GroupIcon
@@ -852,44 +679,8 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                           key={sub.id}
                           id={`subnav-${sub.id}`}
                           to={sub.path}
-                          onClick={() => {
-                            if (leaveTimerRef.current) {
-                              clearTimeout(leaveTimerRef.current);
-                              leaveTimerRef.current = null;
-                            }
-                            setHoveredGroup(null);
-                            onClose();
-                          }}
-                          ref={isSubActive ? activeItemRef : null}
-                          className={isSubActive ? 'active' : ''}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '8px 12px',
-                            borderRadius: '10px',
-                            fontSize: '0.82rem',
-                            fontWeight: isSubActive ? 700 : 500,
-                            color: isSubActive ? '#ffffff' : '#94A3B8',
-                            background: isSubActive
-                              ? 'linear-gradient(135deg, #2563EB 0%, #EC4899 100%)'
-                              : 'transparent',
-                            boxShadow: isSubActive ? '0 4px 14px rgba(236, 72, 153, 0.4)' : 'none',
-                            textDecoration: 'none',
-                            transition: 'all 0.15s ease',
-                          }}
-                          onMouseEnter={(e) => {
-                            if (!isSubActive) {
-                              e.currentTarget.style.background = 'rgba(37, 99, 235, 0.14)';
-                              e.currentTarget.style.color = '#ffffff';
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            if (!isSubActive) {
-                              e.currentTarget.style.background = 'transparent';
-                              e.currentTarget.style.color = '#94A3B8';
-                            }
-                          }}
+                          onClick={onClose}
+                          className={() => `sidebar-sublink ${isSubActive ? 'active' : ''}`}
                         >
                           <div
                             style={{

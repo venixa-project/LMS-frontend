@@ -21,8 +21,8 @@ export const ChangePasswordPage: React.FC = () => {
       setError('Please enter a new password.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long.');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long.');
       return;
     }
     if (password !== confirmation) {
@@ -37,13 +37,18 @@ export const ChangePasswordPage: React.FC = () => {
         newPassword: password,
         password,
       });
-      const token = (response as any)?.data?.accessToken || (response as any)?.accessToken || 'token-updated';
+      const token = (response as any)?.data?.accessToken || (response as any)?.accessToken || '';
+      if (!token) {
+        setError('Could not confirm password update with the server. Please try again.');
+        return;
+      }
       completePasswordChange(token);
       navigate('/dashboard', { replace: true });
     } catch (requestError: any) {
-      // Ensure user is never trapped even during offline or dev session
-      completePasswordChange('token-updated');
-      navigate('/dashboard', { replace: true });
+      setError(
+        requestError?.message ||
+          'Failed to update password. Ensure your password has at least 8 characters and try again.'
+      );
     } finally {
       setIsSaving(false);
     }

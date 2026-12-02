@@ -70,6 +70,21 @@ export const RoleSwitcherModal: React.FC<Props> = ({ isOpen, onClose }) => {
       ? 'org_admin'
       : 'platform_admin';
 
+  const assignedRoleNames = new Set<string>(
+    (user?.roles || []).map((r) =>
+      r.name === 'trainer' || r.name === 'instructor' || r.name === 'assessment_author' || r.name === 'grader'
+        ? 'trainer'
+        : r.name === 'student' || r.name === 'learner' || r.name === 'guest'
+        ? 'student'
+        : r.name === 'org_admin' || r.name === 'lms_admin' || (r.name as string) === 'industrial_admin'
+        ? 'org_admin'
+        : 'platform_admin'
+    )
+  );
+  const visibleRoles = assignedRoleNames.size >= 2
+    ? rolesList.filter((item) => assignedRoleNames.has(item.role))
+    : [];
+
   return (
     <div
       className="modal-overlay"
@@ -192,7 +207,7 @@ export const RoleSwitcherModal: React.FC<Props> = ({ isOpen, onClose }) => {
             background: 'var(--bg-card)',
           }}
         >
-          {rolesList.map((item) => {
+          {visibleRoles.map((item) => {
             const Icon = item.icon;
             const isSelected = currentRole === item.role;
 

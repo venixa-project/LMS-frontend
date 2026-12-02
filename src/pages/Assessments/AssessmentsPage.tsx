@@ -831,8 +831,12 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 const course = a.courseId === 'all'
                   ? { title: '🌐 All Courses (All Students)' }
                   : (assignedCourses.find((c) => c.id === a.courseId || c.title?.toLowerCase() === a.courseId?.toLowerCase()) || (a as any).course || (a.courseId ? { title: a.courseId } : undefined));
-                const learnerAttempt = myAttempts.find((at) => at.assessmentId === a.id || at.assessment?.id === a.id);
-                const isCompletedByLearner = !!learnerAttempt;
+                const matchingAttempts = myAttempts.filter((at) => at.assessmentId === a.id || at.assessment?.id === a.id);
+                const learnerAttempt = matchingAttempts.find((at) => at.status !== 'in_progress') || matchingAttempts[0];
+                const completedAttempts = matchingAttempts.filter((at) => at.status !== 'in_progress');
+                const isCompletedByLearner =
+                  completedAttempts.some((at) => at.passed || at.status === 'terminated') ||
+                  (completedAttempts.length > 0 && completedAttempts.length >= (Number(a.maxAttempts) || 1));
                 const qCount = a.questionsData?.length || a.questionIds?.length || (Array.isArray(a.questions) ? a.questions.length : 0);
 
                 return (
@@ -1080,8 +1084,15 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   <p className="text-secondary text-sm" style={{ maxWidth: '460px', margin: '0 auto 20px', lineHeight: 1.5 }}>
                     You have not submitted any course quizzes or project deliverables yet. Complete curriculum checkpoints and assessments to generate your verified academic grade transcript.
                   </p>
-                  {assessments.filter((a) => a.status === 'published').length > 0 && (() => {
-                    const pub = assessments.find((a) => a.status === 'published')!;
+                  {(() => {
+                    const nextPending = assessments.find(
+                      (a) =>
+                        a.status === 'published' &&
+                        !myAttempts.some(
+                          (at) => (at.assessmentId === a.id || at.assessment?.id === a.id) && at.status !== 'in_progress'
+                        )
+                    );
+                    if (!nextPending) return null;
                     return (
                       <div
                         style={{
@@ -1104,13 +1115,13 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             Assessment Waiting
                           </span>
                           <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
-                            {pub.title}
+                            {nextPending.title}
                           </div>
                           <div className="text-muted text-xs">
-                            Duration: {pub.durationMinutes}m &bull; Total Marks: {pub.totalMarks}
+                            Duration: {nextPending.durationMinutes}m &bull; Total Marks: {nextPending.totalMarks}
                           </div>
                         </div>
-                        <Link to={`/exam/${pub.id}`} className="btn btn-primary btn-sm" style={{ gap: '6px' }}>
+                        <Link to={`/exam/${nextPending.id}`} className="btn btn-primary btn-sm" style={{ gap: '6px' }}>
                           <Play size={13} /> Start Assessment
                         </Link>
                       </div>

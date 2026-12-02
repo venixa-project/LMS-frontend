@@ -193,10 +193,13 @@ export const useCertificateStore = create<CertificateState>((set, get) => ({
       if (res && res.data && Array.isArray(res.data)) {
         const mapped: Certificate[] = res.data.map((c: any) => ({
           id: c.id,
+          type: c.type || 'course',
           learnerId: c.learnerId,
           learnerName: c.learner?.displayName || c.learnerName || 'Student',
           learnerEmail: c.learner?.email || c.learnerEmail,
-          courseId: c.courseId,
+          courseId: c.courseId || '',
+          assessmentId: c.assessmentId || undefined,
+          assessmentTitle: c.assessment?.title || (c.type === 'assessment' ? c.title : undefined),
           courseName: c.course?.title || c.courseTitle || c.title || 'Certified Course',
           courseTitle: c.course?.title || c.courseTitle || c.title || 'Certified Course',
           issueDate: c.issueDate ? String(c.issueDate).slice(0, 10) : new Date().toISOString().slice(0, 10),
@@ -239,11 +242,12 @@ export const useCertificateStore = create<CertificateState>((set, get) => ({
         const c = res.data;
         const cert: Certificate = {
           id: c.id,
-          type: c.type || 'course',
+          type: c.type || (params.assessmentId ? 'assessment' : 'course'),
           learnerId: c.learnerId,
           learnerName: c.learner?.displayName || 'Student',
           learnerEmail: c.learner?.email,
-          courseId: c.courseId,
+          courseId: c.courseId || '',
+          assessmentId: c.assessmentId || params.assessmentId,
           courseName: c.course?.title || c.title || 'Certified Course',
           courseTitle: c.course?.title || c.title || 'Certified Course',
           issueDate: c.issueDate ? String(c.issueDate).slice(0, 10) : new Date().toISOString().slice(0, 10),
@@ -260,7 +264,12 @@ export const useCertificateStore = create<CertificateState>((set, get) => ({
           scoreAchieved: c.scoreAchieved ? Number(c.scoreAchieved) : 100,
           completionPercentage: c.completionPercentage || 100,
         };
-        const existing = get().certificates.filter((x) => x.id !== cert.id && x.courseId !== cert.courseId);
+        const existing = get().certificates.filter(
+          (x) =>
+            x.id !== cert.id &&
+            !(cert.courseId && x.courseId === cert.courseId && x.type !== 'assessment') &&
+            !(cert.assessmentId && x.assessmentId === cert.assessmentId)
+        );
         const next = [cert, ...existing];
         set({ certificates: next });
         try {
@@ -441,11 +450,13 @@ export const useCertificateStore = create<CertificateState>((set, get) => ({
     }
 
     // 2. Prevent duplicate certificates for the same learner and course
+    const normalizedEmail = learner.email?.trim().toLowerCase();
     const existing = certificates.find(
       (c) =>
-        c.learnerId === learner.id &&
+        (c.learnerId === learner.id || (normalizedEmail && c.learnerEmail?.trim().toLowerCase() === normalizedEmail)) &&
         c.courseId === course.id &&
-        c.status === 'active'
+        c.type !== 'assessment' &&
+        (c.status === 'active' || c.status === 'revoked')
     );
 
     if (existing) {
@@ -618,11 +629,12 @@ export const useCertificateStore = create<CertificateState>((set, get) => ({
     }
 
     // 3. Prevent duplicate certificates for the same learner and assessment
+    const normalizedEmail = learner.email?.trim().toLowerCase();
     const existing = certificates.find(
       (c) =>
-        c.learnerId === learner.id &&
+        (c.learnerId === learner.id || (normalizedEmail && c.learnerEmail?.trim().toLowerCase() === normalizedEmail)) &&
         c.assessmentId === assessment.id &&
-        c.status === 'active'
+        (c.status === 'active' || c.status === 'revoked')
     );
 
     if (existing) {
@@ -651,7 +663,7 @@ export const useCertificateStore = create<CertificateState>((set, get) => ({
       learnerId: learner.id,
       learnerName: learner.name,
       learnerEmail: learner.email,
-      courseId: assessment.id,
+      courseId: assessment.courseId || '',
       courseName: assessment.title,
       courseTitle: assessment.title,
       assessmentId: assessment.id,
