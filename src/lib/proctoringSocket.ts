@@ -34,6 +34,7 @@ export class ProctoringSocketClient {
   private url: string = '';
   private token: string = '';
   private isConnected: boolean = false;
+  private isNamespaceReady: boolean = false;
   private listeners: Map<string, Set<SocketEventCallback>> = new Map();
   private reconnectTimer: any = null;
   private heartbeatInterval: any = null;
@@ -41,7 +42,10 @@ export class ProctoringSocketClient {
   private activeRole: 'student' | 'admin' = 'student';
   private localStream: MediaStream | null = null;
   private peerConnections: Map<string, RTCPeerConnection> = new Map();
+  private peerOfferTimestamps: Map<string, number> = new Map();
   private remoteStreams: Map<string, MediaStream> = new Map();
+  private iceServersLoaded: boolean = false;
+  private iceServersLoadPromise: Promise<void> | null = null;
   private iceCandidateQueues: Map<string, RTCIceCandidateInit[]> = new Map();
   private onRemoteStreamCallbacks: Set<(studentId: string, stream: MediaStream) => void> = new Set();
   private studentDetails: { studentId: string; studentName: string; rollNo?: string; sessionId?: string } | null = null;
@@ -158,29 +162,9 @@ export class ProctoringSocketClient {
       this.ws = new WebSocket(this.url);
 
       this.ws.onopen = () => {
-        this.isConnected = true;
-        this.startHeartbeat();
-        this.trigger('connected', { role });
-
-        // Flush all pending packets queued while WebSocket was connecting
-        while (this.pendingEmitQueue.length > 0) {
-          const queued = this.pendingEmitQueue.shift();
-          if (queued && this.ws && this.ws.readyState === WebSocket.OPEN) {
-            try { this.ws.send(queued); } catch {}
-          }
-        }
-
-        if (this.activeAssessmentId) {
-          this.emit('join_exam_proctoring', {
-            assessmentId: this.activeAssessmentId,
-            role: this.activeRole,
-            ...this.studentDetails,
-          });
-
-          if (this.activeRole === 'admin') {
-            this.emit('ADMIN_REQUEST_STREAM', { assessmentId: this.activeAssessmentId });
-          }
-        }
+        // Transport is open, wait for Server '0' -> Client '40{token}' -> Server '40' namespace ACK
+        // before flushing pendingEmitQueue or emitting join_exam_proctoring.
+        this.isNamespaceReady = false;
       };
 
       this.ws.onmessage = (event) => {
@@ -217,6 +201,7 @@ export class ProctoringSocketClient {
 
   private cleanupConnection(): void {
     this.isConnected = false;
+    this.isNamespaceReady = false;
     if (this.heartbeatInterval) {
       clearInterval(this.heartbeatInterval);
       this.heartbeatInterval = null;
@@ -253,6 +238,45 @@ export class ProctoringSocketClient {
       return;
     }
 
+    if (data.startsWith('40')) {
+      // Socket.IO namespace '/' connected! Now safe to emit room joins & flush queued packets
+      this.isConnected = true;
+      this.isNamespaceReady = true;
+      this.startHeartbeat();
+      this.trigger('connected', { role: this.activeRole });
+
+      while (this.pendingEmitQueue.length > 0) {
+        const queued = this.pendingEmitQueue.shift();
+        if (queued && this.ws && this.ws.readyState === WebSocket.OPEN) {
+          try { this.ws.send(queued); } catch {}
+        }
+      }
+
+      if (this.activeAssessmentId) {
+        this.emit('join_exam_proctoring', {
+          assessmentId: this.activeAssessmentId,
+          role: this.activeRole,
+          ...this.studentDetails,
+        });
+
+        if (this.activeRole === 'admin') {
+          this.emit('ADMIN_REQUEST_STREAM', { assessmentId: this.activeAssessmentId });
+        } else if (this.localStream && this.studentDetails) {
+          this.emit('STUDENT_VIDEO_STREAM_READY', {
+            studentId: this.studentDetails.studentId,
+            studentName: this.studentDetails.studentName,
+            rollNo: this.studentDetails.rollNo,
+            assessmentId: this.activeAssessmentId,
+            sessionId: this.studentDetails.sessionId,
+            cameraActive: true,
+            timestamp: new Date().toISOString(),
+          });
+          this.initiatePeerOfferToAdmin(this.activeAssessmentId, this.studentDetails.studentId);
+        }
+      }
+      return;
+    }
+
     if (data.startsWith('42')) {
       try {
         const jsonStr = data.slice(2);
@@ -284,7 +308,11 @@ export class ProctoringSocketClient {
   }
 
   public isSocketConnected(): boolean {
-    return Boolean(this.ws && this.ws.readyState === WebSocket.OPEN && this.isConnected);
+    return Boolean(this.ws && this.ws.readyState === WebSocket.OPEN && this.isConnected && this.isNamespaceReady);
+  }
+
+  public getBufferedAmount(): number {
+    return this.ws ? this.ws.bufferedAmount : 0;
   }
 
   public requestCandidateStreams(assessmentId: string): void {
@@ -293,10 +321,12 @@ export class ProctoringSocketClient {
 
   public emit(eventName: string, payload: any): void {
     const packet = `42${JSON.stringify([eventName, payload])}`;
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN && this.isNamespaceReady) {
       this.ws.send(packet);
-    } else if (this.ws && this.ws.readyState === WebSocket.CONNECTING) {
-      this.pendingEmitQueue.push(packet);
+    } else if (this.ws && (this.ws.readyState === WebSocket.CONNECTING || (this.ws.readyState === WebSocket.OPEN && !this.isNamespaceReady))) {
+      if (this.pendingEmitQueue.length < 200) {
+        this.pendingEmitQueue.push(packet);
+      }
     } else {
       // Local event fallback
       this.trigger(eventName, payload);
@@ -356,6 +386,34 @@ export class ProctoringSocketClient {
     this.initiatePeerOfferToAdmin(details.assessmentId, details.studentId);
   }
 
+  private async ensureIceServersLoaded(): Promise<void> {
+    if (this.iceServersLoaded) return;
+    if (this.iceServersLoadPromise) return this.iceServersLoadPromise;
+    if (typeof fetch !== 'undefined' && typeof window !== 'undefined') {
+      this.iceServersLoadPromise = (async () => {
+        try {
+          const env = (import.meta as any)?.env || {};
+          const rawApi = (env.VITE_API_BASE_URL || env.VITE_API_URL || '/api/v1').replace(/\/$/, '');
+          const res = await fetch(`${rawApi}/proctoring/ice-servers`, {
+            headers: this.token ? { Authorization: `Bearer ${this.token}` } : {},
+          });
+          if (res.ok) {
+            const json: any = await res.json();
+            const servers = json?.data?.iceServers || json?.iceServers;
+            if (Array.isArray(servers) && servers.length > 0) {
+              this.iceServers = servers;
+            }
+          }
+        } catch {
+        } finally {
+          this.iceServersLoaded = true;
+        }
+      })();
+      return this.iceServersLoadPromise;
+    }
+    this.iceServersLoaded = true;
+  }
+
   /**
    * Candidate creates WebRTC Offer and sends it to a specific admin socket (or admin room)
    */
@@ -363,17 +421,24 @@ export class ProctoringSocketClient {
     if (!this.localStream) return;
 
     try {
+      await this.ensureIceServersLoaded();
       const pcKey = adminSocketId ? `admin-${adminSocketId}` : `admin-wall-${assessmentId}`;
       const candQueueKey = `candidate-side-${adminSocketId || 'wall'}`;
       let pc = this.peerConnections.get(pcKey);
-      if (pc && pc.connectionState === 'connected') {
-        // Already connected to this exact admin peer
+      const lastOfferAt = this.peerOfferTimestamps.get(pcKey) || 0;
+      if (
+        pc &&
+        (pc.connectionState === 'connected' ||
+          ((pc.connectionState === 'connecting' || pc.signalingState === 'have-local-offer') && Date.now() - lastOfferAt < 6000))
+      ) {
+        // Already connected or actively negotiating with this exact admin peer
         return;
       }
       if (pc && pc.connectionState !== 'closed' && pc.connectionState !== 'failed') {
         try { pc.close(); } catch {}
       }
 
+      this.peerOfferTimestamps.set(pcKey, Date.now());
       pc = new RTCPeerConnection({ iceServers: this.iceServers });
       this.peerConnections.set(pcKey, pc);
       if (!adminSocketId) {
@@ -463,6 +528,7 @@ export class ProctoringSocketClient {
     // 1. If Admin receives an OFFER from a candidate:
     if (this.activeRole === 'admin' && signal?.sdp?.type === 'offer') {
       try {
+        await this.ensureIceServersLoaded();
         let pc = this.peerConnections.get(targetKey);
         if (!pc || pc.connectionState === 'closed' || pc.connectionState === 'failed' || pc.signalingState !== 'stable') {
           if (pc) {

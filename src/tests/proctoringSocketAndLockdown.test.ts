@@ -68,3 +68,55 @@ test('ProctoringSocketClient.buildSocketUrl ignores localhost env on public HTTP
     (globalThis as any).window = prevWin;
   }
 });
+
+test('ProctoringSocketClient queues emits until server 40 namespace ACK arrives', () => {
+  const prevWS = (globalThis as any).WebSocket;
+  const sent: string[] = [];
+  let fakeInstance: any = null;
+
+  class FakeWebSocket {
+    static CONNECTING = 0;
+    static OPEN = 1;
+    static CLOSING = 2;
+    static CLOSED = 3;
+    readyState = 1; // OPEN
+    bufferedAmount = 0;
+    onopen: any;
+    onmessage: any;
+    onclose: any;
+    onerror: any;
+    constructor(_url: string) {
+      fakeInstance = this;
+    }
+    send(pkt: string) {
+      sent.push(pkt);
+    }
+    close() {}
+  }
+
+  try {
+    (globalThis as any).WebSocket = FakeWebSocket;
+    const client = new ProctoringSocketClient();
+    client.connect('tok-123', 'exam-1', 'admin');
+    fakeInstance.onopen();
+
+    // Emit before server '40' ACK -> must NOT send '42' prematurely
+    client.emit('CUSTOM_PING', { ok: true });
+    assert.equal(sent.length, 0, 'Must not send 42 packets before server 40 ACK');
+    assert.equal(client.isSocketConnected(), false);
+
+    // Server sends Engine.IO '0' -> client replies '40{"token":"tok-123"}'
+    fakeInstance.onmessage({ data: '0{"sid":"abc"}' });
+    assert.equal(sent[0], '40{"token":"tok-123"}');
+    assert.equal(client.isSocketConnected(), false);
+
+    // Server confirms namespace '40{"sid":"xyz"}' -> flushes queued packet + sends room join & stream request
+    fakeInstance.onmessage({ data: '40{"sid":"xyz"}' });
+    assert.equal(client.isSocketConnected(), true);
+    assert.ok(sent.some((p) => p.includes('CUSTOM_PING')));
+    assert.ok(sent.some((p) => p.includes('join_exam_proctoring')));
+    assert.ok(sent.some((p) => p.includes('ADMIN_REQUEST_STREAM')));
+  } finally {
+    (globalThis as any).WebSocket = prevWS;
+  }
+});

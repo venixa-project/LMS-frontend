@@ -1379,16 +1379,34 @@ export const ExamPlayerPage: React.FC = () => {
     }
   }, [stage]);
 
+  const unloadStateRef = useRef({
+    stage,
+    candidateId,
+    candidateName,
+    assessmentId: assessment?.id,
+    sessionId: serverSessionId || currentSessionId || '',
+    rollNo: user?.rollNo || getShortNumericId(candidateId),
+  });
+  unloadStateRef.current = {
+    stage,
+    candidateId,
+    candidateName,
+    assessmentId: assessment?.id,
+    sessionId: serverSessionId || currentSessionId || '',
+    rollNo: user?.rollNo || getShortNumericId(candidateId),
+  };
+
   useEffect(() => {
     const handleBeforeUnload = () => {
       try {
-        if (stage === 'in_exam') {
+        const cur = unloadStateRef.current;
+        if (cur.stage === 'in_exam' && cur.assessmentId) {
           proctoringSocket.emit('STUDENT_EXAM_SUBMITTED', {
-            studentId: candidateId,
-            studentName: candidateName,
-            rollNo: user?.rollNo || getShortNumericId(candidateId),
-            assessmentId: assessment?.id,
-            sessionId: serverSessionId || currentSessionId || '',
+            studentId: cur.candidateId,
+            studentName: cur.candidateName,
+            rollNo: cur.rollNo,
+            assessmentId: cur.assessmentId,
+            sessionId: cur.sessionId,
             reason: 'Candidate navigated away or closed exam tab',
             submittedAt: new Date().toISOString(),
           });
@@ -1407,7 +1425,7 @@ export const ExamPlayerPage: React.FC = () => {
       stopAllMediaTracks(userMediaStreamRef.current);
       proctoringSocket.disconnect();
     };
-  }, [stage, candidateId, candidateName, assessment?.id, serverSessionId, currentSessionId, user?.rollNo]);
+  }, []);
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60);

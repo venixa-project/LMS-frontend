@@ -281,12 +281,14 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
   // Skips re-requesting if peerConnection.iceConnectionState is 'checking' or 'connected'
   // and caps retries at 3 attempts per candidate so ongoing handshakes are not interrupted
   const watchdogRetriesRef = useRef<Map<string, number>>(new Map());
+  const participantsRef = useRef(participants);
+  participantsRef.current = participants;
 
   useEffect(() => {
     if (!assessmentId) return;
 
     const watchdogTimer = setInterval(() => {
-      participants.forEach((candidate) => {
+      participantsRef.current.forEach((candidate) => {
         // Skip terminated, submitted, or disconnected candidates
         if (candidate.status === 'terminated' || candidate.status === 'submitted') return;
         if (!candidate.cameraActive && candidate.status !== 'in_progress') return;
@@ -314,7 +316,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
     }, 2500);
 
     return () => clearInterval(watchdogTimer);
-  }, [assessmentId, participants]);
+  }, [assessmentId]);
 
   const addLifecycleToast = (type: 'start' | 'end' | 'violation', data: Partial<ExamLifecycleToastData>) => {
     const newToast: ExamLifecycleToastData = {
@@ -487,7 +489,10 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
     // Listen for candidates ready with video stream
     const unsubReady = proctoringSocket.on('STUDENT_VIDEO_STREAM_READY', (data) => {
       if (data && data.studentId) {
-        proctoringSocket.requestCandidateStreams(assessmentId);
+        const iceState = proctoringSocket.getIceConnectionState(data.studentId);
+        if (iceState !== 'checking' && iceState !== 'connected') {
+          proctoringSocket.requestCandidateStreams(assessmentId);
+        }
         upsertLiveCandidate({
           id: data.studentId,
           name: data.studentName || 'Student',

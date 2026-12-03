@@ -1098,20 +1098,25 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
           setMicActive(false);
         });
     }
+  }, [mediaStream, isExamActive, currentLearnerId, assessmentId]);
 
+  // Clean up camera/audio resources ONLY on true widget unmount
+  useEffect(() => {
     return () => {
-      // Component re-renders must NEVER stop live camera tracks during an active exam!
-      if (!isExamActive && activeStreamRef.current) {
-        activeStreamRef.current.getTracks().forEach((track) => track.stop());
+      if (activeStreamRef.current) {
+        activeStreamRef.current.getTracks().forEach((track) => {
+          try { track.stop(); } catch {}
+        });
+        activeStreamRef.current = null;
       }
-      if (audioContextRef.current) {
+      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
         audioContextRef.current.close().catch(() => {});
       }
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [mediaStream, isExamActive, currentLearnerId, assessmentId]);
+  }, []);
 
   // Ensure video element srcObject is bound whenever stream or camera status changes
   useEffect(() => {
@@ -1583,38 +1588,55 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
     }
 
     let lastNetworkPost = 0;
+    let lastScreenEmit = 0;
 
     const captureFrame = () => {
       const v = videoRef.current;
       const canvas = offscreenCanvasRef.current;
+
+      // Self-heal video element binding if stream is live but element hasn't attached/played yet
+      const liveStream = getActiveStream();
+      if (v && liveStream && isVideoTrackLive(liveStream)) {
+        if (v.srcObject !== liveStream) {
+          v.srcObject = liveStream;
+        }
+        if (v.paused) {
+          v.play().catch(() => {});
+        }
+      }
+
       if (v && canvas && v.videoWidth > 0 && v.videoHeight > 0) {
         try {
           const ctx = canvas.getContext('2d', { alpha: false });
           if (ctx) {
             ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-            const frame = canvas.toDataURL('image/jpeg', 0.55);
+            const frame = canvas.toDataURL('image/jpeg', 0.45);
             lastValidSnapshotRef.current = frame;
 
             const curAudioLevel = audioLevelRef.current;
+            const now = Date.now();
 
-            // 1. Ultra-fast local broadcast (8-10 FPS, instantaneous memory transfer)
+            // 1. Ultra-fast local broadcast (10 FPS, instantaneous memory transfer)
             broadcastLiveFrame(currentLearnerId, assessmentId, frame, curAudioLevel);
 
-            // 2. Real-time WebSocket live camera frame broadcast (continuous, sub-second latency)
-            proctoringSocket.emit('STUDENT_VIDEO_FRAME', {
-              studentId: currentLearnerId,
-              studentName: currentLearnerName,
-              rollNo: (user as any)?.rollNo || getShortNumericId(currentLearnerId),
-              assessmentId,
-              sessionId,
-              frame,
-              audioLevel: curAudioLevel,
-              timestamp: new Date().toISOString(),
-            });
+            // 2. Real-time WebSocket live camera frame broadcast with backpressure guard
+            if (proctoringSocket.getBufferedAmount() < 262144) {
+              proctoringSocket.emit('STUDENT_VIDEO_FRAME', {
+                studentId: currentLearnerId,
+                studentName: currentLearnerName,
+                rollNo: (user as any)?.rollNo || getShortNumericId(currentLearnerId),
+                assessmentId,
+                sessionId,
+                frame,
+                audioLevel: curAudioLevel,
+                timestamp: new Date().toISOString(),
+              });
+            }
 
-            // 3. Real-time screen sharing frame capture & broadcast
+            // 3. Throttled screen sharing frame capture & broadcast (2 FPS so large frames don't choke webcam video)
             const sv = screenVideoRef.current;
-            if (sv && sv.videoWidth > 0 && sv.videoHeight > 0) {
+            if (sv && sv.videoWidth > 0 && sv.videoHeight > 0 && now - lastScreenEmit >= 500) {
+              lastScreenEmit = now;
               if (!screenCanvasRef.current && typeof document !== 'undefined') {
                 const sc = document.createElement('canvas');
                 sc.width = 640;
@@ -1622,11 +1644,11 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 screenCanvasRef.current = sc;
               }
               const sCanvas = screenCanvasRef.current;
-              if (sCanvas) {
+              if (sCanvas && proctoringSocket.getBufferedAmount() < 262144) {
                 const sCtx = sCanvas.getContext('2d', { alpha: false });
                 if (sCtx) {
                   sCtx.drawImage(sv, 0, 0, sCanvas.width, sCanvas.height);
-                  const screenFrame = sCanvas.toDataURL('image/jpeg', 0.5);
+                  const screenFrame = sCanvas.toDataURL('image/jpeg', 0.42);
                   latestScreenSnapshotRef.current = screenFrame;
                   proctoringSocket.emit('STUDENT_SCREEN_FRAME', {
                     studentId: currentLearnerId,
@@ -1641,8 +1663,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               }
             }
 
-            // 2. High-speed network live frame transmission (approx 2.5 FPS for cross-machine)
-            const now = Date.now();
+            // 4. High-speed network live frame transmission (approx 2.5 FPS HTTP backup)
             if (sessionId && now - lastNetworkPost > 350) {
               lastNetworkPost = now;
               apiClient
@@ -1660,7 +1681,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
       }
     };
 
-    const streamTimer = setInterval(captureFrame, 125);
+    const streamTimer = setInterval(captureFrame, 100);
     return () => clearInterval(streamTimer);
   }, [isExamActive, currentLearnerId, currentLearnerName, assessmentId, sessionId]);
 
