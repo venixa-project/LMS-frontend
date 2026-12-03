@@ -736,10 +736,16 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     };
 
     let result;
-    if (sessionToEdit) {
-      result = await updateSession({ ...sessionToEdit, ...payload }, notifyParticipants && !asDraft);
-    } else {
-      result = await addSession(payload, notifyParticipants && !asDraft);
+    try {
+      if (sessionToEdit) {
+        result = await updateSession({ ...sessionToEdit, ...payload }, notifyParticipants && !asDraft);
+      } else {
+        result = await addSession(payload, notifyParticipants && !asDraft);
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'Schedule conflict: Unable to assign trainer at this time.';
+      setErrors((prev) => ({ ...prev, endTime: msg }));
+      return;
     }
 
     setCreatedSessionData(result.session);

@@ -5,6 +5,7 @@ import { useDepartmentStore } from '../../lib/departmentStore';
 import { useCourseStore } from '../../lib/courseStore';
 
 import { useCohortStore } from '../../lib/cohortStore';
+import { cohortApi } from '../../lib/cohortApiService';
 import { usePeopleStore } from '../../lib/peopleStore';
 import {
   ArrowLeft, Check, ChevronRight, ChevronLeft, Calendar, BookOpen,
@@ -30,11 +31,39 @@ export const CohortCreatePage: React.FC = () => {
   // Step 1: Basic Details
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
+  const [isLoadingCode, setIsLoadingCode] = useState(true);
+  const [codeLoadError, setCodeLoadError] = useState<string | null>(null);
   const [courseId, setCourseId] = useState<string>(useCourseStore.getState().courses[0]?.id || '');
   const [startDate, setStartDate] = useState('2026-11-01');
   const [endDate, setEndDate] = useState('2027-02-28');
   const [capacity, setCapacity] = useState<number>(30);
   const [step1Errors, setStep1Errors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let active = true;
+    const loadNextBatchCode = async () => {
+      setIsLoadingCode(true);
+      setCodeLoadError(null);
+      try {
+        const res = await cohortApi.getNextCode();
+        if (active && res?.code) {
+          setCode(res.code);
+        }
+      } catch (err: any) {
+        if (active) {
+          setCodeLoadError(
+            err?.response?.data?.message || 'Unable to generate unique batch code. Please refresh and try again.'
+          );
+        }
+      } finally {
+        if (active) setIsLoadingCode(false);
+      }
+    };
+    loadNextBatchCode();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Step 2: Trainer Assignment
   const [trainerDeptFilter, setTrainerDeptFilter] = useState<string>('all');
@@ -153,13 +182,12 @@ export const CohortCreatePage: React.FC = () => {
       errors.name = 'Cohort name must be at least 3 characters long.';
     }
 
-    if (!code.trim()) {
-      errors.code = 'Batch code is required.';
-    } else {
-      const normalizedCode = code.trim().toUpperCase();
-      if (!isBatchCodeUnique(normalizedCode)) {
-        errors.code = `Batch code "${normalizedCode}" is already in use. Please enter a unique code.`;
-      }
+    if (codeLoadError) {
+      errors.code = codeLoadError;
+    } else if (!code.trim()) {
+      errors.code = isLoadingCode
+        ? 'Generating unique batch code, please wait...'
+        : 'Batch code could not be generated. Please refresh.';
     }
 
     if (!startDate) {
@@ -559,21 +587,26 @@ export const CohortCreatePage: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. BATCH-2027-CS"
+                  readOnly
+                  aria-readonly="true"
+                  placeholder={isLoadingCode ? 'Generating unique batch code...' : 'BATCH-ORG-2026-0001'}
                   className={`form-input ${step1Errors.code ? 'input-error' : ''}`}
                   value={code}
-                  onChange={(e) => {
-                    setCode(e.target.value.toUpperCase());
-                    if (step1Errors.code) setStep1Errors(prev => ({ ...prev, code: '' }));
+                  style={{
+                    textTransform: 'uppercase',
+                    fontFamily: 'var(--font-mono)',
+                    fontWeight: 600,
+                    background: 'var(--bg-secondary, #f8fafc)',
+                    cursor: 'not-allowed',
+                    color: 'var(--text-primary)',
                   }}
-                  style={{ textTransform: 'uppercase', fontFamily: 'var(--font-mono)', fontWeight: 600 }}
                 />
                 {step1Errors.code ? (
                   <span className="form-error" style={{ color: 'var(--danger)', fontSize: '0.75rem', marginTop: '4px', display: 'block' }}>
                     {step1Errors.code}
                   </span>
                 ) : (
-                  <span className="form-helper">Unique institutional identifier for transcripts & attendance.</span>
+                  <span className="form-helper">Automatically generated unique code for this organization.</span>
                 )}
               </div>
             </div>

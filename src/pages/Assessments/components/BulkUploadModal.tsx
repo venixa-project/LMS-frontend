@@ -19,6 +19,7 @@ import {
   createNewQuestionBank,
   AddQuestionsResult
 } from '../../../lib/questionBankStorage';
+import { apiClient } from '../../../lib/apiClient';
 
 export interface BulkUploadModalProps {
   isOpen: boolean;
@@ -705,7 +706,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
   };
 
   // --- Step 4: Final Import Execution ---
-  const handleExecuteImport = () => {
+  const handleExecuteImport = async () => {
     const validQuestions = previewItems.filter((i) => i.status === 'valid');
     if (validQuestions.length === 0) {
       alert('There are no valid questions to import. Please review and correct flagged items.');
@@ -713,29 +714,60 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
     }
 
     setIsImporting(true);
+    let resolvedBankId = targetBankId;
+    const isUuid = (val: string) =>
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
 
-    setTimeout(() => {
-      // Map to Question schema
-      const questionsToSave: Question[] = validQuestions.map((v) => ({
-        id: `q-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
-        bankId: targetBankId,
-        type: v.type,
-        prompt: v.prompt,
-        points: v.points,
-        difficulty: v.difficulty,
-        options: v.options.length > 0 ? v.options : undefined,
-        correctAnswer: v.type === 'true_false' || v.type === 'short_answer' ? v.options.find((o) => o.isCorrect)?.text || v.correctAnswerText : undefined,
-        explanation: v.explanation || undefined,
-        tags: [v.topic.toLowerCase().replace(/\s+/g, '-'), 'bulk-import'],
-        version: 1,
-        status: 'published'
-      }));
+    try {
+      // If bank is not yet a backend UUID, create it in PostgreSQL first
+      if (!isUuid(resolvedBankId)) {
+        const bankObj = banks.find((b) => b.id === resolvedBankId);
+        try {
+          const bankRes = await apiClient.post<any>('/question-banks', {
+            name: bankObj?.name || 'Imported Question Bank',
+            subject: bankObj?.subject || 'General',
+            tags: bankObj?.tags || ['imported'],
+          });
+          if (bankRes?.data?.id) {
+            resolvedBankId = bankRes.data.id;
+          }
+        } catch {
+          // Offline / demo session fallback
+        }
+      }
 
-      const result = addQuestionsToRepository(targetBankId, questionsToSave, skipDuplicates);
-      setImportSummary(result);
-      setIsImporting(false);
-      onImportComplete(result, targetBankId);
-    }, 400);
+      if ((fileType === 'excel' || fileType === 'csv') && selectedFile && isUuid(resolvedBankId)) {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        await apiClient.upload(`/question-banks/${resolvedBankId}/bulk-import`, formData);
+      }
+    } catch (err: any) {
+      console.warn('Backend question bank import note:', err?.message || err);
+    }
+
+    // Map to Question schema & sync local repository state
+    const questionsToSave: Question[] = validQuestions.map((v) => ({
+      id: `q-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+      bankId: resolvedBankId,
+      type: v.type,
+      prompt: v.prompt,
+      points: v.points,
+      difficulty: v.difficulty,
+      options: v.options.length > 0 ? v.options : undefined,
+      correctAnswer:
+        v.type === 'true_false' || v.type === 'short_answer'
+          ? v.options.find((o) => o.isCorrect)?.text || v.correctAnswerText
+          : undefined,
+      explanation: v.explanation || undefined,
+      tags: [v.topic.toLowerCase().replace(/\s+/g, '-'), 'bulk-import'],
+      version: 1,
+      status: 'published',
+    }));
+
+    const result = addQuestionsToRepository(resolvedBankId, questionsToSave, skipDuplicates);
+    setImportSummary(result);
+    setIsImporting(false);
+    onImportComplete(result, resolvedBankId);
   };
 
   // Stats for preview

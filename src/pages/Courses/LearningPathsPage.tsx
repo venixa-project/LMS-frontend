@@ -10,6 +10,7 @@ import {
   PathTemplatePreset,
 } from '../../lib/learningPathStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
+import { useDomainStore } from '../../lib/domainStore';
 import {
   LearningPath,
   LearningPathCourse,
@@ -90,6 +91,11 @@ export const LearningPathsPage: React.FC = () => {
   useEffect(() => {
     fetchPaths();
   }, [fetchPaths]);
+
+  const { domains, fetchDomains, getAllCategoryNames } = useDomainStore();
+  useEffect(() => {
+    fetchDomains();
+  }, [fetchDomains]);
 
   // Role permissions
   const activeRole = user?.activeRole || 'student';
@@ -289,14 +295,11 @@ export const LearningPathsPage: React.FC = () => {
     });
   }, [paths, isLearner, isPlatformAdmin, user, statusFilter, institutionFilter, categoryFilter, creatorFilter, searchQuery]);
 
-  // Categories list extracted dynamically
+  // Categories list extracted dynamically + organization domains
   const uniqueCategories = useMemo(() => {
-    const set = new Set<string>();
-    paths.forEach((p) => {
-      if (p.category) set.add(p.category);
-    });
-    return Array.from(set);
-  }, [paths]);
+    const pathCats = paths.map((p) => p.category).filter(Boolean) as string[];
+    return getAllCategoryNames(pathCats);
+  }, [paths, domains, getAllCategoryNames]);
 
   // Calculate live hours for a course list
   const calculateTotalDuration = (courseItems: LearningPathCourse[]) => {
@@ -438,14 +441,23 @@ export const LearningPathsPage: React.FC = () => {
   };
 
   // Step validation helpers (3-step model)
-  const isStep1Valid = Boolean(formTitle.trim());
+  const isDuplicateTitle = Boolean(
+    formTitle.trim() &&
+      paths.some(
+        (p) => p.id !== editingPathId && (p.title || '').trim().toLowerCase() === formTitle.trim().toLowerCase()
+      )
+  );
+  const isStep1Valid = Boolean(formTitle.trim()) && !isDuplicateTitle;
   const isStep2Valid = formCourses.length > 0 && !validateCircularPrerequisites(formCourses).hasCycle;
   const isStep3Valid = isStep1Valid && isStep2Valid;
   const isAllRequiredValid = isStep1Valid && isStep2Valid;
 
   const getStepValidationMessage = (step: number): string | null => {
-    if (step === 1 && !isStep1Valid) {
-      return 'Enter a Learning Path Name to proceed';
+    if (step === 1) {
+      if (!formTitle.trim()) return 'Enter a Learning Path Name to proceed';
+      if (isDuplicateTitle) {
+        return `A learning path named "${formTitle.trim()}" already exists. Please choose a different name.`;
+      }
     }
     if (step === 2) {
       if (formCourses.length === 0) return 'Add at least 1 course to proceed';
@@ -606,9 +618,14 @@ export const LearningPathsPage: React.FC = () => {
   const handleSavePath = (targetStatus: 'draft' | 'published') => {
     setBuilderErrors([]);
 
-    // Required field validation
+    // Required field & duplicate title validation
     if (!formTitle.trim()) {
       setBuilderErrors(['Learning Path Name is required.']);
+      setBuilderStep(1);
+      return;
+    }
+    if (isDuplicateTitle) {
+      setBuilderErrors([`A learning path named "${formTitle.trim()}" already exists. Please choose a different name.`]);
       setBuilderStep(1);
       return;
     }
@@ -2063,10 +2080,14 @@ export const LearningPathsPage: React.FC = () => {
                         style={{
                           fontSize: '0.95rem',
                           padding: '10px 14px',
-                          border: !formTitle.trim() && builderErrors.length > 0 ? '1px solid var(--danger)' : undefined,
+                          border: ((!formTitle.trim() && builderErrors.length > 0) || isDuplicateTitle) ? '1px solid var(--danger)' : undefined,
                         }}
                       />
-                      {!formTitle.trim() ? (
+                      {isDuplicateTitle ? (
+                        <div style={{ color: 'var(--danger)', fontSize: '0.825rem', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <AlertTriangle size={14} /> A learning path named "{formTitle.trim()}" already exists. Please choose a different name.
+                        </div>
+                      ) : !formTitle.trim() ? (
                         <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px', display: 'block' }}>
                           Give this learning path a clear title visible to students and trainers.
                         </span>
@@ -2090,6 +2111,24 @@ export const LearningPathsPage: React.FC = () => {
                         onChange={(e) => setFormDescription(e.target.value)}
                         style={{ fontSize: '0.9rem', padding: '10px 14px', lineHeight: 1.5 }}
                       />
+                    </div>
+
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label" style={{ fontSize: '0.92rem', fontWeight: 700, marginBottom: '6px' }}>
+                        Category / Domain
+                      </label>
+                      <select
+                        className="form-select"
+                        value={formCategory}
+                        onChange={(e) => setFormCategory(e.target.value)}
+                        style={{ fontSize: '0.9rem', padding: '10px 14px' }}
+                      >
+                        {getAllCategoryNames([formCategory, 'Employee Onboarding', 'General Curriculum']).map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </div>

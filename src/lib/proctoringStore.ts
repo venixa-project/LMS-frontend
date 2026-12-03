@@ -414,8 +414,8 @@ export interface ProctoringStoreState {
   setCandidateRemoteStream: (learnerId: string, stream: MediaStream | null) => void;
   upsertLiveCandidate: (candidate: Partial<ProctorParticipant> & { id: string; name: string; assessmentId: string }) => void;
   removeLiveCandidate: (studentId: string, assessmentId?: string) => void;
-  forceStopCandidateExam: (sessionId: string, studentId: string, assessmentId: string, reason: string) => Promise<void>;
-  sendManualCandidateWarning: (sessionId: string, studentId: string, assessmentId: string, reason: string) => Promise<void>;
+  forceStopCandidateExam: (sessionId: string, studentId: string, assessmentId: string, reason: string, rollNo?: string) => Promise<boolean>;
+  sendManualCandidateWarning: (sessionId: string, studentId: string, assessmentId: string, reason: string, rollNo?: string) => Promise<boolean>;
   fetchActiveCandidates: (assessmentId: string) => Promise<void>;
 
   // Real Database-Driven Proctoring Dashboard State
@@ -1303,13 +1303,16 @@ export const useProctoringStore = create<ProctoringStoreState>((set, get) => ({
     });
   },
 
-  forceStopCandidateExam: async (sessionId: string, studentId: string, assessmentId: string, reason: string) => {
+  forceStopCandidateExam: async (sessionId: string, studentId: string, assessmentId: string, reason: string, rollNo?: string) => {
+    let apiSucceeded = false;
     try {
       await apiClient.post(`/proctoring/sessions/${sessionId}/force-stop`, {
         reason,
         studentId,
+        rollNo,
         examId: assessmentId,
       });
+      apiSucceeded = true;
     } catch (e) {
       console.warn('API force-stop notice:', e);
     }
@@ -1332,15 +1335,19 @@ export const useProctoringStore = create<ProctoringStoreState>((set, get) => ({
           : p
       ),
     }));
+    return apiSucceeded;
   },
 
-  sendManualCandidateWarning: async (sessionId: string, studentId: string, assessmentId: string, reason: string) => {
+  sendManualCandidateWarning: async (sessionId: string, studentId: string, assessmentId: string, reason: string, rollNo?: string) => {
+    let apiSucceeded = false;
     try {
       await apiClient.post(`/proctoring/sessions/${sessionId}/manual-warning`, {
         reason,
         learnerId: studentId,
+        rollNo,
         assessmentId,
       });
+      apiSucceeded = true;
     } catch (e) {
       console.warn('API manual warning notice:', e);
     }
@@ -1361,6 +1368,7 @@ export const useProctoringStore = create<ProctoringStoreState>((set, get) => ({
           : p
       ),
     }));
+    return apiSucceeded;
   },
 
   removeLiveCandidate: (studentId: string, assessmentId?: string) => {

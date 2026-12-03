@@ -4,6 +4,7 @@ import { useCourseStore, getDefaultCourseCover } from '../../lib/courseStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { usePeopleStore } from '../../lib/peopleStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
+import { useDomainStore } from '../../lib/domainStore';
 
 import { Course, EntityStatus } from '../../types';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -109,6 +110,11 @@ const CoursesManagementPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const { domains, fetchDomains, getAllCategoryNames } = useDomainStore();
+
+  useEffect(() => {
+    fetchDomains();
+  }, [fetchDomains]);
   const [learnerTab, setLearnerTab] = useState<'all' | 'in_progress' | 'completed'>('all');
 
   // Active organization isolation state
@@ -476,13 +482,9 @@ const CoursesManagementPage: React.FC = () => {
   };
 
   const availableCategories = useMemo(() => {
-    const cats = new Set<string>();
-    orgScopedCourses.forEach((c) => {
-      if (c.category) cats.add(c.category);
-    });
-    ['Frontend Development', 'Backend Development', 'Data Science & ML', 'DevOps & Cloud'].forEach((cat) => cats.add(cat));
-    return Array.from(cats);
-  }, [courses]);
+    const courseCats = orgScopedCourses.map((c) => c.category).filter(Boolean) as string[];
+    return getAllCategoryNames(courseCats);
+  }, [orgScopedCourses, domains, getAllCategoryNames]);
 
   const getPublishingValidationErrors = (course: Course): string[] => {
     const errors: string[] = [];

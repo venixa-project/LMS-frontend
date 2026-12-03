@@ -123,6 +123,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
   // Modals State
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [isTimetablePeriodModalOpen, setIsTimetablePeriodModalOpen] = useState(false);
+  const [editingTimetableSession, setEditingTimetableSession] = useState<LiveSession | null>(null);
   const [attachMeetSession, setAttachMeetSession] = useState<LiveSession | null>(null);
   const [attachMeetUrlInput, setAttachMeetUrlInput] = useState('');
   const [attachMeetError, setAttachMeetError] = useState<string | null>(null);
@@ -601,8 +602,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
         <WeeklyTimetableView
           sessions={sessions}
           onSelectSession={(session) => setSelectedDetailSession(session)}
+          onEditSession={(session) => {
+            setEditingTimetableSession(session);
+            setIsTimetablePeriodModalOpen(true);
+          }}
           onLaunchLiveRoom={(session) => setActiveLiveRoomSession(session)}
           onOpenScheduleModal={() => {
+            setEditingTimetableSession(null);
             setIsTimetablePeriodModalOpen(true);
           }}
           showNotice={showNotice}
@@ -704,45 +710,102 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
             </div>
           )}
 
-          {/* Simplified 4 Summary Metric Cards */}
+          {/* Live Sessions Animations & Card Polish */}
+          <style>{`
+            @keyframes lsFadeSlideUp {
+              from { opacity: 0; transform: translateY(10px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes lsLivePulse {
+              0%, 100% { transform: scale(1); opacity: 1; }
+              50% { transform: scale(1.35); opacity: 0.6; }
+            }
+            .ls-stat-card {
+              transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+              animation: lsFadeSlideUp 0.35s ease both;
+            }
+            .ls-stat-card:hover {
+              transform: translateY(-3px);
+              box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            }
+            .ls-session-card {
+              transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+              animation: lsFadeSlideUp 0.38s ease both;
+            }
+            .ls-session-card:hover {
+              transform: translateY(-4px);
+              box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+              border-color: rgba(99, 102, 241, 0.45) !important;
+            }
+            .ls-live-dot {
+              animation: lsLivePulse 1.4s ease-in-out infinite;
+            }
+          `}</style>
+
+          {/* 4 Summary Metric Cards */}
           <div className="grid-4" style={{ gap: '16px' }}>
-            <div className="stat-card" style={{ borderLeft: '4px solid #ef4444', padding: '16px 18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                <span className="text-muted text-xs font-semibold">Live Now</span>
-                <span
-                  style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    background: stats.liveCount > 0 ? '#ef4444' : '#94a3b8',
-                    boxShadow: stats.liveCount > 0 ? '0 0 8px #ef4444' : 'none',
-                    animation: stats.liveCount > 0 ? 'pulse 1.5s infinite' : 'none',
-                  }}
-                />
+            <div className="stat-card ls-stat-card" style={{ borderLeft: '4px solid #ef4444', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                  <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>Live Now</span>
+                  {stats.liveCount > 0 && (
+                    <span className="ls-live-dot" style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#ef4444' }} />
+                  )}
+                </div>
+                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: stats.liveCount > 0 ? '#ef4444' : 'var(--text-main)' }}>
+                  {stats.liveCount}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  {stats.liveCount > 0 ? 'Active broadcasts' : 'No active stream'}
+                </div>
               </div>
-              <div style={{ fontSize: '1.85rem', fontWeight: 800, color: stats.liveCount > 0 ? '#ef4444' : 'var(--text-main)' }}>
-                {stats.liveCount}
-              </div>
-            </div>
-
-            <div className="stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 18px' }}>
-              <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px' }}>Upcoming</span>
-              <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--primary)' }}>
-                {stats.upcomingCount}
+              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Radio size={20} />
               </div>
             </div>
 
-            <div className="stat-card" style={{ borderLeft: '4px solid var(--success)', padding: '16px 18px' }}>
-              <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px' }}>Completed</span>
-              <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--success)' }}>
-                {stats.endedCount}
+            <div className="stat-card ls-stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', animationDelay: '40ms' }}>
+              <div>
+                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Upcoming</span>
+                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--primary)' }}>
+                  {stats.upcomingCount}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Scheduled ahead
+                </div>
+              </div>
+              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(59, 130, 246, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Calendar size={20} />
               </div>
             </div>
 
-            <div className="stat-card" style={{ borderLeft: '4px solid var(--accent-purple)', padding: '16px 18px' }}>
-              <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px' }}>Total Enrolled</span>
-              <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                {stats.totalEnrolled}
+            <div className="stat-card ls-stat-card" style={{ borderLeft: '4px solid var(--success)', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', animationDelay: '80ms' }}>
+              <div>
+                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Completed</span>
+                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--success)' }}>
+                  {stats.endedCount}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Finished sessions
+                </div>
+              </div>
+              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <CheckCircle2 size={20} />
+              </div>
+            </div>
+
+            <div className="stat-card ls-stat-card" style={{ borderLeft: '4px solid var(--accent-purple)', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', animationDelay: '120ms' }}>
+              <div>
+                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Total Enrolled</span>
+                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--text-main)' }}>
+                  {stats.totalEnrolled}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Across all sessions
+                </div>
+              </div>
+              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(139, 92, 246, 0.1)', color: 'var(--accent-purple)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Users size={20} />
               </div>
             </div>
           </div>
@@ -905,143 +968,199 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               )}
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '20px' }}>
-              {displayedSessions.map((s) => {
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '18px' }}>
+              {displayedSessions.map((s, idx) => {
                 const isLive = s.status === 'live';
                 const isScheduled = s.status === 'scheduled';
                 const isEnded = s.status === 'ended';
                 const isCancelled = s.status === 'cancelled';
                 const isCreatorOrAdmin = isAdmin || s.createdBy === user?.id || s.instructorId === user?.id;
+                const isInPerson = s.provider === 'In-Person Class';
 
                 return (
                   <div
                     key={s.id}
-                    className="card session-card"
+                    className="card session-card ls-session-card"
                     style={{
-                      padding: '20px',
+                      padding: '18px',
                       background: 'var(--bg-surface)',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
-                      gap: '16px',
+                      gap: '14px',
                       border: isLive ? '1.5px solid #ef4444' : '1px solid var(--border-subtle)',
-                      boxShadow: isLive ? '0 0 16px rgba(239, 68, 68, 0.18)' : 'var(--shadow-sm)',
+                      boxShadow: isLive ? '0 0 18px rgba(239, 68, 68, 0.16)' : 'var(--shadow-sm)',
                       position: 'relative',
+                      animationDelay: `${Math.min(idx * 35, 240)}ms`,
                     }}
                   >
-                    {/* Top Bar: Status Badge & Target Info */}
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '10px' }}>
-                        {isLive && (
+                    {/* Top Bar: Clean single-line Status + Mode + Cohort */}
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '12px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                          {isLive && (
+                            <span
+                              className="badge"
+                              style={{
+                                background: '#ef4444',
+                                color: '#fff',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                                fontWeight: 800,
+                                fontSize: '0.7rem',
+                                padding: '3px 9px',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              <span className="ls-live-dot" style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#fff' }} />
+                              LIVE NOW
+                            </span>
+                          )}
+                          {isScheduled && (
+                            <span className="badge badge-published" style={{ fontSize: '0.7rem', padding: '3px 9px', whiteSpace: 'nowrap' }}>
+                              Upcoming
+                            </span>
+                          )}
+                          {isEnded && (
+                            <span className="badge badge-secondary" style={{ fontSize: '0.7rem', padding: '3px 9px', whiteSpace: 'nowrap' }}>
+                              Completed
+                            </span>
+                          )}
+                          {isCancelled && (
+                            <span className="badge badge-danger" style={{ fontSize: '0.7rem', padding: '3px 9px', whiteSpace: 'nowrap' }}>
+                              Cancelled
+                            </span>
+                          )}
+
                           <span
-                            className="badge"
                             style={{
-                              background: '#ef4444',
-                              color: '#fff',
                               display: 'inline-flex',
                               alignItems: 'center',
-                              gap: '6px',
-                              fontWeight: 800,
-                              fontSize: '0.75rem',
+                              gap: '4px',
+                              fontSize: '0.7rem',
+                              fontWeight: 600,
+                              padding: '3px 8px',
+                              borderRadius: '999px',
+                              background: isInPerson ? 'rgba(16, 185, 129, 0.1)' : 'rgba(59, 130, 246, 0.1)',
+                              color: isInPerson ? '#10b981' : '#3b82f6',
+                              whiteSpace: 'nowrap',
                             }}
                           >
-                            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#fff' }} />
-                            LIVE NOW
-                          </span>
-                        )}
-                        {isScheduled && (
-                          <span className="badge badge-published" style={{ fontSize: '0.75rem' }}>
-                            Upcoming
-                          </span>
-                        )}
-                        {isEnded && (
-                          <span className="badge badge-secondary" style={{ fontSize: '0.75rem' }}>
-                            Completed
-                          </span>
-                        )}
-                        {isCancelled && (
-                          <span className="badge badge-danger" style={{ fontSize: '0.75rem' }}>
-                            Cancelled
-                          </span>
-                        )}
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <MeetingProviderBadge provider={s.provider || 'Google Meet'} hasLink={Boolean(s.meetingUrl || s.joinLink)} />
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                            {s.audienceScope === 'faculty' ? 'Faculty Internal' : s.cohortName ? `Cohort: ${s.cohortName}` : 'All Enrolled'}
+                            {isInPerson ? <MapPin size={11} /> : <Video size={11} />}
+                            {isInPerson ? 'In-Person' : 'Google Meet'}
                           </span>
                         </div>
+
+                        <span
+                          title={s.audienceScope === 'faculty' ? 'Faculty Internal' : s.cohortName || 'All Enrolled'}
+                          style={{
+                            fontSize: '0.72rem',
+                            color: 'var(--text-muted)',
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            maxWidth: '120px',
+                            textAlign: 'right',
+                          }}
+                        >
+                          {s.audienceScope === 'faculty' ? 'Faculty' : s.cohortName || 'All Enrolled'}
+                        </span>
                       </div>
 
                       {/* Session Title */}
-                      <h3 style={{ margin: '0 0 6px 0', fontSize: '1.15rem', fontWeight: 800, lineHeight: 1.35 }}>
+                      <h3
+                        title={s.title}
+                        style={{
+                          margin: '0 0 6px 0',
+                          fontSize: '1.05rem',
+                          fontWeight: 800,
+                          lineHeight: 1.35,
+                          color: 'var(--text-main)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
                         {s.title}
                       </h3>
 
-                      {/* Course Title if assigned */}
+                      {/* Course Title */}
                       {s.courseTitle && (
                         <div
+                          title={s.courseTitle}
                           style={{
                             fontSize: '0.78rem',
                             color: 'var(--primary)',
                             fontWeight: 600,
-                            marginBottom: '10px',
+                            marginBottom: '6px',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '6px',
+                            minWidth: 0,
                           }}
                         >
-                          <BookOpen size={13} />
-                          <span>{s.courseTitle}</span>
+                          <BookOpen size={13} style={{ flexShrink: 0 }} />
+                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {s.courseTitle}
+                          </span>
                         </div>
                       )}
 
-                      {/* Description preview */}
-                      {s.description && (
+                      {/* Concise single-line room/summary */}
+                      {(s.room || s.description) && (
                         <p
+                          title={s.description || s.room}
                           className="text-secondary text-xs"
                           style={{
-                            margin: '0 0 14px 0',
-                            lineHeight: 1.5,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
+                            margin: '0 0 12px 0',
+                            lineHeight: 1.4,
+                            whiteSpace: 'nowrap',
                             overflow: 'hidden',
+                            textOverflow: 'ellipsis',
                           }}
                         >
-                          {s.description}
+                          {s.room ? `${s.room}${s.description ? ` · ${s.description}` : ''}` : s.description}
                         </p>
                       )}
 
-                      {/* Metadata Grid */}
+                      {/* Aligned 2x2 Metadata Grid */}
                       <div
                         style={{
                           background: 'var(--bg-card)',
-                          padding: '12px',
+                          border: '1px solid var(--border-subtle)',
+                          padding: '10px 12px',
                           borderRadius: 'var(--radius-md)',
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(2, 1fr)',
+                          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                           gap: '8px 12px',
-                          fontSize: '0.78rem',
+                          fontSize: '0.76rem',
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-                          <Calendar size={13} color="var(--primary)" />
-                          <span>{s.date || 'Weekly'}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', minWidth: 0 }}>
+                          <Calendar size={13} color="var(--primary)" style={{ flexShrink: 0 }} />
+                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {s.date || 'Weekly'}
+                          </span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-                          <Clock size={13} color="var(--primary)" />
-                          <span>{s.startTime} - {s.endTime}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', minWidth: 0 }}>
+                          <Clock size={13} color="var(--primary)" style={{ flexShrink: 0 }} />
+                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {s.startTime} – {s.endTime}
+                          </span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-                          <UserCheck size={13} color="var(--accent-green)" />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', minWidth: 0 }}>
+                          <UserCheck size={13} color="var(--accent-green)" style={{ flexShrink: 0 }} />
                           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {s.instructorName || 'Lead Trainer'}
                           </span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-                          <Users size={13} color="var(--accent-purple)" />
-                          <span>{s.enrolledCount || 0} enrolled</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', minWidth: 0 }}>
+                          <Users size={13} color="var(--accent-purple)" style={{ flexShrink: 0 }} />
+                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {s.enrolledCount || 0} enrolled
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -1273,7 +1392,11 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
       {/* MODAL 1.5: TIMETABLE PERIOD-WISE CLASS SCHEDULE MODAL */}
       <CreateTimetablePeriodModal
         isOpen={isTimetablePeriodModalOpen}
-        onClose={() => setIsTimetablePeriodModalOpen(false)}
+        sessionToEdit={editingTimetableSession}
+        onClose={() => {
+          setIsTimetablePeriodModalOpen(false);
+          setEditingTimetableSession(null);
+        }}
         onSuccess={showNotice}
       />
 
@@ -1687,6 +1810,21 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               </div>
 
               <div style={{ display: 'flex', gap: '8px' }}>
+                {!isStudent && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      const toEdit = selectedDetailSession;
+                      setSelectedDetailSession(null);
+                      setEditingTimetableSession(toEdit);
+                      setIsTimetablePeriodModalOpen(true);
+                    }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                  >
+                    <Edit2 size={13} /> Reschedule / Edit
+                  </button>
+                )}
                 {(selectedDetailSession.status === 'live' || selectedDetailSession.status === 'scheduled') && (
                   <GoogleMeetJoinButton
                     sessionId={selectedDetailSession.id}

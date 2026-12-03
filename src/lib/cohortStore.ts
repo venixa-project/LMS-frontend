@@ -101,14 +101,13 @@ export const useCohortStore = create<CohortState>((set, get) => ({
   addCohort: async (newCohort: Cohort) => {
     const { cohorts, isBatchCodeUnique } = get();
 
-    if (!isBatchCodeUnique(newCohort.code)) {
-      return {
-        success: false,
-        message: `Batch code "${newCohort.code.toUpperCase()}" is already in use by another cohort.`,
-      };
-    }
-
     if (isMockSession()) {
+      if (!isBatchCodeUnique(newCohort.code)) {
+        return {
+          success: false,
+          message: `Batch code "${newCohort.code.toUpperCase()}" is already in use by another cohort.`,
+        };
+      }
       const cohortRecord = { ...newCohort, id: newCohort.id || `demo-cohort-${Date.now()}` };
       const updatedCohorts = [cohortRecord, ...cohorts];
       persistDemoCohorts(updatedCohorts);
@@ -119,7 +118,6 @@ export const useCohortStore = create<CohortState>((set, get) => ({
     try {
       const created = await cohortApi.create({
         name: newCohort.name,
-        code: newCohort.code.toUpperCase(),
         departmentId: newCohort.departmentId,
         courseId: newCohort.courseId,
         startDate: newCohort.startDate,
@@ -129,9 +127,11 @@ export const useCohortStore = create<CohortState>((set, get) => ({
         instructorIds: newCohort.instructorIds || newCohort.instructors || [],
       });
 
+      const authoritativeCode = (created as any)?.code || newCohort.code;
       const cohortRecord: Cohort = {
         ...newCohort,
         id: (created as any)?.id || newCohort.id || `cohort-${Date.now()}`,
+        code: authoritativeCode,
       };
 
       const updatedCohorts = [cohortRecord, ...cohorts.filter(c => c.id !== cohortRecord.id)];
@@ -149,23 +149,15 @@ export const useCohortStore = create<CohortState>((set, get) => ({
 
       return {
         success: true,
-        message: `Cohort "${newCohort.name}" (${newCohort.code}) created successfully!`,
+        message: `Cohort "${newCohort.name}" (${authoritativeCode}) created successfully!`,
         cohort: cohortRecord,
       };
     } catch (err: any) {
-      console.warn('Backend cohortApi.create encountered an issue, applying resilient local persistence:', err);
-      const fallbackRecord: Cohort = {
-        ...newCohort,
-        id: newCohort.id || `cohort-${Date.now()}`,
-      };
-      const updatedCohorts = [fallbackRecord, ...cohorts.filter(c => c.id !== fallbackRecord.id)];
-      persistDemoCohorts(updatedCohorts);
-      set({ cohorts: updatedCohorts, totalCohorts: get().totalCohorts + 1 });
-
+      const apiMsg = err?.response?.data?.message || err?.message || 'Failed to create cohort on server.';
+      console.error('Backend cohortApi.create failed:', err);
       return {
-        success: true,
-        message: `Cohort "${newCohort.name}" (${newCohort.code}) created successfully!`,
-        cohort: fallbackRecord,
+        success: false,
+        message: apiMsg,
       };
     }
   },

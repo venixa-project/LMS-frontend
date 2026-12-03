@@ -6,13 +6,14 @@ import { LiveSession } from '../../../types';
 import {
   Calendar, Clock, Users, Video, Search, ChevronLeft, ChevronRight,
   Download, Filter, Plus, Building2, UserCheck, CheckCircle2,
-  CalendarDays, Layers, Sparkles, BookOpen, ExternalLink, Printer
+  CalendarDays, Layers, Sparkles, BookOpen, ExternalLink, Printer, Edit2
 } from 'lucide-react';
 import { GoogleMeetIcon, GoogleMeetJoinButton } from '../../../components/GoogleMeet';
 
 interface Props {
   sessions: LiveSession[];
   onSelectSession: (session: LiveSession) => void;
+  onEditSession?: (session: LiveSession) => void;
   onLaunchLiveRoom: (session: LiveSession) => void;
   onOpenScheduleModal?: () => void;
   showNotice?: (msg: string) => void;
@@ -21,6 +22,7 @@ interface Props {
 export const WeeklyTimetableView: React.FC<Props> = ({
   sessions,
   onSelectSession,
+  onEditSession,
   onLaunchLiveRoom,
   onOpenScheduleModal,
   showNotice = () => {},
@@ -730,14 +732,42 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                   <Clock size={12} />
                                   {slot.time}
                                 </span>
-                                {isLive && (
-                                  <span
-                                    className="badge badge-active"
-                                    style={{ background: '#F232A9', color: '#fff', fontSize: '0.62rem', padding: '1px 5px', fontWeight: 800 }}
-                                  >
-                                    LIVE NOW
-                                  </span>
-                                )}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                  {isLive && (
+                                    <span
+                                      className="badge badge-active"
+                                      style={{ background: '#F232A9', color: '#fff', fontSize: '0.62rem', padding: '1px 5px', fontWeight: 800 }}
+                                    >
+                                      LIVE NOW
+                                    </span>
+                                  )}
+                                  {!isStudent && onEditSession && (
+                                    <button
+                                      type="button"
+                                      title="Edit / Reschedule period"
+                                      aria-label="Edit / Reschedule period"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onEditSession(slot.rawSession);
+                                      }}
+                                      style={{
+                                        border: '1px solid var(--border-subtle)',
+                                        background: 'var(--bg-surface)',
+                                        color: 'var(--text-secondary)',
+                                        borderRadius: '6px',
+                                        padding: '3px 6px',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '3px',
+                                        fontSize: '0.68rem',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                      }}
+                                    >
+                                      <Edit2 size={11} /> Edit
+                                    </button>
+                                  )}
+                                </div>
                               </div>
 
                               {/* Title */}
@@ -929,6 +959,19 @@ export const WeeklyTimetableView: React.FC<Props> = ({
 
                           {/* Action Button */}
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={(e) => e.stopPropagation()}>
+                            {!isStudent && onEditSession && (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onEditSession(s);
+                                }}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                              >
+                                <Edit2 size={12} /> Edit
+                              </button>
+                            )}
                             {s.meetingUrl ? (
                               <GoogleMeetJoinButton
                                 sessionId={s.id}
@@ -1035,26 +1078,41 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                             )}
                           </td>
                           <td style={{ padding: '14px 16px', textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
-                            {s.meetingUrl ? (
-                              <GoogleMeetJoinButton
-                                sessionId={s.id}
-                                meetingUrl={s.meetingUrl || s.joinLink}
-                                role={isAdmin || isTrainer ? 'instructor' : 'student'}
-                                label={isLive ? 'Join' : 'Meet'}
-                                size="sm"
-                              />
-                            ) : (
-                              <button
-                                className="btn btn-secondary btn-sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onSelectSession(s);
-                                }}
-                                style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                              >
-                                View
-                              </button>
-                            )}
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              {!isStudent && onEditSession && (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onEditSession(s);
+                                  }}
+                                  style={{ padding: '4px 9px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                >
+                                  <Edit2 size={12} /> Edit
+                                </button>
+                              )}
+                              {s.meetingUrl ? (
+                                <GoogleMeetJoinButton
+                                  sessionId={s.id}
+                                  meetingUrl={s.meetingUrl || s.joinLink}
+                                  role={isAdmin || isTrainer ? 'instructor' : 'student'}
+                                  label={isLive ? 'Join' : 'Meet'}
+                                  size="sm"
+                                />
+                              ) : (
+                                <button
+                                  className="btn btn-secondary btn-sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSelectSession(s);
+                                  }}
+                                  style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                                >
+                                  View
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );

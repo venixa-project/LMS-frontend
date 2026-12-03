@@ -273,6 +273,7 @@ export const App: React.FC = () => {
               <Route path="organisation/company-profile" element={<OrganisationManagementPage subNav="ca-company-profile" />} />
               <Route path="organisation/branches-locations" element={<OrganisationManagementPage subNav="ca-branches-locations" />} />
               <Route path="organisation/departments-designations" element={<OrganisationManagementPage subNav="ca-departments-designations" />} />
+              <Route path="organisation/categories-domains" element={<OrganisationManagementPage subNav="ca-categories-domains" />} />
               <Route path="organisation/teams-hierarchy" element={<Navigate to="/organisation/departments-designations" replace />} />
 
               <Route path="departments" element={<DepartmentsPage />} />

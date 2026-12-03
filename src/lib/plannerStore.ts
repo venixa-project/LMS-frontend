@@ -729,21 +729,25 @@ export const usePlannerStore = create<PlannerStoreState>((set, get) => ({
   },
 
   removeActivity: async (id: string) => {
+    const realId = id.includes('-rec-') ? id.split('-rec-')[0] : id;
     try {
-      await apiClient.delete(`/planner/${id}`);
+      await apiClient.delete(`/planner/${realId}`);
     } catch (e) {
       console.warn('Failed to delete activity in backend:', e);
     }
-    const ok = deletePlannerActivity(id);
-    set({ activities: getAllPlannerActivities() });
+    const ok = deletePlannerActivity(realId);
+    const nextActivities = get().activities.filter((a: PlannerActivity) => a.id !== realId);
+    saveStoredActivities(nextActivities);
+    set({ activities: nextActivities });
     return ok;
   },
 
   toggleComplete: async (id: string) => {
-    const target = get().activities.find((a: PlannerActivity) => a.id === id);
+    const realId = id.includes('-rec-') ? id.split('-rec-')[0] : id;
+    const target = get().activities.find((a: PlannerActivity) => a.id === realId || a.id === id);
     if (!target) return null;
     const nextStatus = target.status === 'completed' ? 'pending' : 'completed';
-    return get().editActivity(id, {
+    return get().editActivity(realId, {
       status: nextStatus,
       completedAt: nextStatus === 'completed' ? new Date().toISOString() : undefined,
     });

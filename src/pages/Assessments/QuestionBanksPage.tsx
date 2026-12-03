@@ -17,8 +17,14 @@ import {
   createNewQuestionBank,
   AddQuestionsResult
 } from '../../lib/questionBankStorage';
+import { useDomainStore } from '../../lib/domainStore';
 
 export const QuestionBanksPage: React.FC = () => {
+  const { fetchDomains, getAllCategoryNames } = useDomainStore();
+  useEffect(() => {
+    fetchDomains();
+  }, [fetchDomains]);
+
   // Repositories & Questions from persistent storage
   const [banks, setBanks] = useState<QuestionBank[]>(() => getStoredQuestionBanks());
   const [questionToDelete, setQuestionToDelete] = useState<Question | null>(null);
@@ -825,11 +831,17 @@ export const QuestionBanksPage: React.FC = () => {
                   <label className="form-label">Subject / Discipline</label>
                   <input
                     type="text"
+                    list="qb-domain-suggestions"
                     className="form-input"
                     placeholder="e.g. Cloud Computing"
                     value={newBankSubject}
                     onChange={(e) => setNewBankSubject(e.target.value)}
                   />
+                  <datalist id="qb-domain-suggestions">
+                    {getAllCategoryNames().map((cat) => (
+                      <option key={cat} value={cat} />
+                    ))}
+                  </datalist>
                 </div>
               </div>
 

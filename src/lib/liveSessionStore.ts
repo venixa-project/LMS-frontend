@@ -314,9 +314,14 @@ export const useLiveSessionStore = create<LiveSessionState>((set, get) => ({
           attendance: [],
         } as LiveSession;
       }
-    } catch (e) {
+    } catch (e: any) {
+      const status = e?.response?.status;
+      const apiMsg = e?.response?.data?.message || e?.message;
+      if (status && status >= 400 && status < 500) {
+        throw new Error(apiMsg || 'Failed to schedule session due to validation or schedule conflict.');
+      }
       console.error('Failed to create live session in backend:', e);
-      // Local fallback so UI still works
+      // Local fallback only when backend is unreachable
       persisted = {
         ...sessionData,
         id: `ls-${Date.now()}`,
@@ -358,7 +363,12 @@ export const useLiveSessionStore = create<LiveSessionState>((set, get) => ({
     // Persist to backend
     try {
       await apiClient.put(`/live-sessions/${updatedSession.id}`, updatedSession);
-    } catch (e) {
+    } catch (e: any) {
+      const status = e?.response?.status;
+      const apiMsg = e?.response?.data?.message || e?.message;
+      if (status && status >= 400 && status < 500) {
+        throw new Error(apiMsg || 'Failed to update session due to validation or schedule conflict.');
+      }
       console.warn('Failed to update live session in backend:', e);
     }
 

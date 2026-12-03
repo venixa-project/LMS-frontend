@@ -7,7 +7,7 @@ import {
   UploadSyncItem,
 } from '../lib/uploadSyncStore';
 
-const RING_RADIUS = 32;
+const RING_RADIUS = 24;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export const GlobalFileUploadAnimation: React.FC = () => {
@@ -40,108 +40,72 @@ export const GlobalFileUploadAnimation: React.FC = () => {
   const totalSize = primaryUpload.totalBytes || primaryUpload.fileSize;
   const secondaryUploads = uploads.filter((u) => u.id !== primaryUpload.id);
 
+  const ringColor = isCompleted
+    ? '#22c55e'
+    : isError
+      ? '#ef4444'
+      : isCancelled
+        ? '#64748b'
+        : '#38bdf8';
+
   return (
     <div
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9999] w-[calc(100vw-2rem)] max-w-[380px] pointer-events-auto select-none"
       role="status"
       aria-live="polite"
+      style={{
+        position: 'fixed',
+        bottom: '20px',
+        right: '20px',
+        zIndex: 9999,
+        width: 'min(360px, calc(100vw - 32px))',
+        pointerEvents: 'auto',
+        userSelect: 'none',
+      }}
     >
-      <style>{`
-        @keyframes lmsDocLift {
-          0% {
-            transform: translateY(10px) scale(0.92);
-            opacity: 0;
-          }
-          20% {
-            transform: translateY(4px) scale(1);
-            opacity: 1;
-          }
-          70% {
-            transform: translateY(-16px) scale(0.95);
-            opacity: 0.95;
-          }
-          100% {
-            transform: translateY(-24px) scale(0.8);
-            opacity: 0;
-          }
-        }
-        @keyframes lmsSyncDot {
-          0% {
-            transform: translateY(8px) scale(0.6);
-            opacity: 0;
-          }
-          35% {
-            opacity: 1;
-            transform: translateY(0px) scale(1.1);
-          }
-          75% {
-            opacity: 0.9;
-            transform: translateY(-8px) scale(0.9);
-          }
-          100% {
-            transform: translateY(-14px) scale(0.5);
-            opacity: 0;
-          }
-        }
-        @keyframes lmsCheckDraw {
-          0% {
-            stroke-dashoffset: 28;
-            opacity: 0.3;
-          }
-          100% {
-            stroke-dashoffset: 0;
-            opacity: 1;
-          }
-        }
-        @keyframes lmsCloudPop {
-          0% {
-            transform: scale(0.94);
-          }
-          50% {
-            transform: scale(1.06);
-          }
-          100% {
-            transform: scale(1);
-          }
-        }
-        .lms-doc-lift {
-          animation: lmsDocLift 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .lms-sync-dot-1 {
-          animation: lmsSyncDot 1.4s ease-in-out infinite 0s;
-        }
-        .lms-sync-dot-2 {
-          animation: lmsSyncDot 1.4s ease-in-out infinite 0.22s;
-        }
-        .lms-sync-dot-3 {
-          animation: lmsSyncDot 1.4s ease-in-out infinite 0.44s;
-        }
-        .lms-check-draw {
-          stroke-dasharray: 28;
-          stroke-dashoffset: 0;
-          animation: lmsCheckDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .lms-cloud-pop {
-          animation: lmsCloudPop 0.45s ease-out;
-        }
-      `}</style>
-
-      <div className="relative overflow-hidden rounded-2xl border border-slate-700/70 bg-[#111827] text-slate-100 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+      <div
+        style={{
+          position: 'relative',
+          overflow: 'hidden',
+          borderRadius: '16px',
+          border: '1px solid rgba(51, 65, 85, 0.8)',
+          background: '#111827',
+          color: '#f1f5f9',
+          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.45)',
+        }}
+      >
         {/* Top-right controls */}
-        <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+        <div
+          style={{
+            position: 'absolute',
+            top: '10px',
+            right: '10px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            zIndex: 10,
+          }}
+        >
           {uploads.length > 1 && (
             <button
               type="button"
               onClick={() => setQueueExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 px-2 py-0.5 text-[11px] font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
               title="Toggle upload queue"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                borderRadius: '999px',
+                background: 'rgba(30, 41, 59, 0.9)',
+                border: 'none',
+                padding: '3px 8px',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: '#cbd5e1',
+                cursor: 'pointer',
+              }}
             >
               <span>{uploads.length} files</span>
-              {queueExpanded ? (
-                <ChevronDown className="w-3 h-3" />
-              ) : (
-                <ChevronUp className="w-3 h-3" />
-              )}
+              {queueExpanded ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
             </button>
           )}
 
@@ -149,11 +113,20 @@ export const GlobalFileUploadAnimation: React.FC = () => {
             <button
               type="button"
               onClick={() => retryUpload(primaryUpload.id)}
-              className="rounded-lg p-1.5 text-sky-400 hover:bg-slate-800 hover:text-sky-300 transition-colors"
               title="Retry upload"
               aria-label="Retry upload"
+              style={{
+                border: 'none',
+                background: 'transparent',
+                borderRadius: '8px',
+                padding: '4px',
+                color: '#38bdf8',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw size={15} />
             </button>
           )}
 
@@ -164,48 +137,66 @@ export const GlobalFileUploadAnimation: React.FC = () => {
                 ? cancelUpload(primaryUpload.id)
                 : dismissUpload(primaryUpload.id)
             }
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
             title={isUploading ? 'Cancel upload' : 'Dismiss'}
             aria-label={isUploading ? 'Cancel upload' : 'Dismiss'}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              borderRadius: '8px',
+              padding: '4px',
+              color: '#94a3b8',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+            }}
           >
-            <X className="w-4 h-4" />
+            <X size={15} />
           </button>
         </div>
 
-        {/* Main Animation Card Body */}
-        <div className="px-6 pt-6 pb-5 flex flex-col items-center text-center">
-          {/* Cloud + Circular Progress Ring */}
+        {/* Main Card Body */}
+        <div
+          style={{
+            padding: '18px 20px 16px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+          }}
+        >
+          {/* Compact Circular Progress Ring */}
           <div
-            className={`relative flex items-center justify-center w-20 h-20 ${
-              isCompleted ? 'lms-cloud-pop' : ''
-            }`}
+            style={{
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '60px',
+              height: '60px',
+              marginBottom: '10px',
+            }}
           >
-            <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-              {/* Background ring */}
+            <svg
+              width={60}
+              height={60}
+              viewBox="0 0 60 60"
+              style={{ transform: 'rotate(-90deg)', display: 'block' }}
+            >
               <circle
-                cx="40"
-                cy="40"
+                cx="30"
+                cy="30"
                 r={RING_RADIUS}
                 fill="none"
-                stroke="rgba(148, 163, 184, 0.14)"
-                strokeWidth="3.2"
+                stroke="rgba(148, 163, 184, 0.18)"
+                strokeWidth="3.5"
               />
-              {/* Determinate progress arc */}
               <circle
-                cx="40"
-                cy="40"
+                cx="30"
+                cy="30"
                 r={RING_RADIUS}
                 fill="none"
-                stroke={
-                  isCompleted
-                    ? '#22c55e'
-                    : isError
-                      ? '#ef4444'
-                      : isCancelled
-                        ? '#64748b'
-                        : '#38bdf8'
-                }
-                strokeWidth="3.2"
+                stroke={ringColor}
+                strokeWidth="3.5"
                 strokeLinecap="round"
                 strokeDasharray={RING_CIRCUMFERENCE}
                 strokeDashoffset={strokeDashoffset}
@@ -213,151 +204,84 @@ export const GlobalFileUploadAnimation: React.FC = () => {
               />
             </svg>
 
-            {/* Cloud Icon Centerpiece */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <svg
-                viewBox="0 0 48 40"
-                className="w-11 h-9 overflow-visible"
-                fill="none"
-              >
-                {/* Cloud outline */}
-                <path
-                  d="M14.5 32H34.5C39.1944 32 43 28.1944 43 23.5C43 19.1674 39.7568 15.5924 35.5637 15.0686C34.2623 9.86588 29.5582 6 23.95 6C17.3502 6 12 11.3502 12 17.95C12 18.2344 12.01 18.5164 12.0296 18.7958C8.62238 19.7267 6.125 22.8434 6.125 26.5417C6.125 29.5562 9.87462 32 14.5 32Z"
-                  stroke={
-                    isCompleted
-                      ? '#34d399'
-                      : isError
-                        ? '#f87171'
-                        : '#cbd5e1'
-                  }
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill={
-                    isCompleted
-                      ? 'rgba(16, 185, 129, 0.14)'
-                      : isError
-                        ? 'rgba(239, 68, 68, 0.12)'
-                        : 'rgba(30, 41, 59, 0.65)'
-                  }
-                />
-
-                {/* Completed green checkmark */}
-                {isCompleted && (
-                  <path
-                    d="M18.5 22.5L22.3 26.3L30 18.2"
-                    stroke="#22c55e"
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="lms-check-draw"
-                  />
-                )}
-
-                {/* Error X inside cloud */}
-                {isError && (
-                  <path
-                    d="M20.5 18.5L27.5 25.5M27.5 18.5L20.5 25.5"
-                    stroke="#ef4444"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                )}
-              </svg>
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: ringColor,
+              }}
+            >
+              {isCompleted ? (
+                <CheckCircle2 size={22} color="#22c55e" />
+              ) : isError ? (
+                <AlertCircle size={22} color="#ef4444" />
+              ) : (
+                `${clampedProgress}%`
+              )}
             </div>
           </div>
 
-          {/* Sync Dots Column */}
-          <div className="h-8 flex flex-col items-center justify-center gap-1.5 my-0.5">
-            {isUploading ? (
-              <>
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 lms-sync-dot-3" />
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400/80 lms-sync-dot-2" />
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500/70 lms-sync-dot-1" />
-              </>
-            ) : (
-              <div className="flex flex-col items-center gap-1.5 opacity-40">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isCompleted ? 'bg-emerald-400' : isError ? 'bg-rose-400' : 'bg-slate-500'
-                  }`}
-                />
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isCompleted ? 'bg-emerald-400/60' : isError ? 'bg-rose-400/60' : 'bg-slate-600'
-                  }`}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Document Lifting Off Upload Tray */}
-          <div className="relative flex flex-col items-center justify-end h-8 w-20 mb-3">
-            {isUploading && (
-              <div className="absolute bottom-2 lms-doc-lift">
-                <svg viewBox="0 0 24 28" className="w-5 h-6" fill="none">
-                  <path
-                    d="M4 3.5C4 2.67157 4.67157 2 5.5 2H14.5L20 7.5V24.5C20 25.3284 19.3284 26 18.5 26H5.5C4.67157 26 4 25.3284 4 24.5V3.5Z"
-                    fill="#1e293b"
-                    stroke="#38bdf8"
-                    strokeWidth="1.8"
-                  />
-                  <path
-                    d="M14 2V8H20"
-                    stroke="#38bdf8"
-                    strokeWidth="1.8"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M8 14H16M8 18H13"
-                    stroke="#7dd3fc"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
-            )}
-            {/* Upload Tray */}
-            <div className="w-14 h-1.5 rounded-full bg-slate-700/80 border border-slate-600/50" />
-          </div>
-
-          {/* File Name & Live Transfer Metadata */}
+          {/* File Name & Transfer Metadata */}
           <p
-            className="w-full truncate text-sm font-semibold text-white tracking-tight"
             title={primaryUpload.fileName}
+            style={{
+              margin: 0,
+              width: '100%',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              fontSize: '13px',
+              fontWeight: 600,
+              color: '#ffffff',
+            }}
           >
             {primaryUpload.fileName}
           </p>
 
           {isUploading && (
-            <p className="mt-1 text-xs font-mono text-slate-400 tabular-nums">
+            <p style={{ margin: '4px 0 0', fontSize: '11.5px', color: '#94a3b8' }}>
               Uploading {clampedProgress}%
               {totalSize > 0 ? ` · ${formatBytes(totalSize)}` : ''}
-              {primaryUpload.speedBps > 0
-                ? ` · ${formatSpeed(primaryUpload.speedBps)}`
-                : ''}
+              {primaryUpload.speedBps > 0 ? ` · ${formatSpeed(primaryUpload.speedBps)}` : ''}
             </p>
           )}
 
           {isCompleted && (
-            <p className="mt-1 text-xs font-medium text-emerald-400">
+            <p style={{ margin: '4px 0 0', fontSize: '11.5px', fontWeight: 600, color: '#34d399' }}>
               Upload Completed Successfully
               {totalSize > 0 ? ` · ${formatBytes(totalSize)}` : ''}
             </p>
           )}
 
           {isError && (
-            <div className="mt-1.5 flex flex-col items-center gap-1.5">
-              <p className="text-xs text-rose-400 line-clamp-2">
+            <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+              <p style={{ margin: 0, fontSize: '11.5px', color: '#fb7185' }}>
                 {primaryUpload.error || 'Upload failed'}
               </p>
               {primaryUpload.retryFn && (
                 <button
                   type="button"
                   onClick={() => retryUpload(primaryUpload.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/15 px-3 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/25 transition-colors"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: 'rgba(244, 63, 94, 0.16)',
+                    padding: '4px 10px',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    color: '#fda4af',
+                    cursor: 'pointer',
+                  }}
                 >
-                  <RotateCcw className="w-3 h-3" />
+                  <RotateCcw size={12} />
                   Retry Upload
                 </button>
               )}
@@ -365,90 +289,114 @@ export const GlobalFileUploadAnimation: React.FC = () => {
           )}
 
           {isCancelled && (
-            <p className="mt-1 text-xs font-medium text-slate-400">
+            <p style={{ margin: '4px 0 0', fontSize: '11.5px', color: '#94a3b8' }}>
               Upload Cancelled
             </p>
           )}
 
-          {/* Smooth Animated Bottom Progress Bar */}
-          <div className="mt-4 w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          {/* Progress Bar */}
+          <div
+            style={{
+              marginTop: '12px',
+              width: '100%',
+              height: '5px',
+              borderRadius: '999px',
+              background: '#1e293b',
+              overflow: 'hidden',
+            }}
+          >
             <div
-              className={`h-full rounded-full transition-[width] duration-200 ease-out ${
-                isCompleted
-                  ? 'bg-gradient-to-r from-emerald-400 to-green-500'
-                  : isError
-                    ? 'bg-rose-500'
-                    : isCancelled
-                      ? 'bg-slate-600'
-                      : 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500'
-              }`}
-              style={{ width: `${clampedProgress}%` }}
+              style={{
+                height: '100%',
+                width: `${clampedProgress}%`,
+                borderRadius: '999px',
+                background: ringColor,
+                transition: 'width 200ms ease-out',
+              }}
             />
           </div>
         </div>
 
         {/* Multi-file queue list */}
         {secondaryUploads.length > 0 && queueExpanded && (
-          <div className="border-t border-slate-800 bg-slate-900/70 px-4 py-2.5 max-h-40 overflow-y-auto space-y-2">
+          <div
+            style={{
+              borderTop: '1px solid #1e293b',
+              background: 'rgba(15, 23, 42, 0.75)',
+              padding: '10px 14px',
+              maxHeight: '140px',
+              overflowY: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+            }}
+          >
             {secondaryUploads.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-2 text-xs"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  fontSize: '11.5px',
+                }}
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     {item.status === 'completed' ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <CheckCircle2 size={13} color="#34d399" />
                     ) : item.status === 'error' ? (
-                      <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                      <AlertCircle size={13} color="#fb7185" />
                     ) : (
-                      <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0" />
+                      <span
+                        style={{
+                          width: '7px',
+                          height: '7px',
+                          borderRadius: '50%',
+                          background: '#38bdf8',
+                          flexShrink: 0,
+                        }}
+                      />
                     )}
-                    <span className="truncate text-slate-200 font-medium">
+                    <span
+                      style={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        color: '#e2e8f0',
+                        fontWeight: 500,
+                      }}
+                    >
                       {item.fileName}
                     </span>
                   </div>
-                  <div className="mt-1 h-1 w-full rounded-full bg-slate-800 overflow-hidden">
-                    <div
-                      className={`h-full transition-[width] duration-200 ${
-                        item.status === 'completed'
-                          ? 'bg-emerald-400'
-                          : item.status === 'error'
-                            ? 'bg-rose-500'
-                            : 'bg-sky-400'
-                      }`}
-                      style={{ width: `${item.progress}%` }}
-                    />
-                  </div>
                 </div>
 
-                <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                <span style={{ fontSize: '11px', color: '#94a3b8', flexShrink: 0 }}>
                   {item.progress}%
                 </span>
 
-                {item.status === 'error' && item.retryFn ? (
-                  <button
-                    type="button"
-                    onClick={() => retryUpload(item.id)}
-                    className="p-1 text-sky-400 hover:text-sky-300"
-                    title="Retry"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      item.status === 'uploading'
-                        ? cancelUpload(item.id)
-                        : dismissUpload(item.id)
-                    }
-                    className="p-1 text-slate-500 hover:text-slate-200"
-                    title={item.status === 'uploading' ? 'Cancel' : 'Dismiss'}
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    item.status === 'uploading'
+                      ? cancelUpload(item.id)
+                      : dismissUpload(item.id)
+                  }
+                  title={item.status === 'uploading' ? 'Cancel' : 'Dismiss'}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    padding: '2px',
+                    color: '#64748b',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <X size={13} />
+                </button>
               </div>
             ))}
           </div>

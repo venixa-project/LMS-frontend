@@ -12,9 +12,11 @@ import { aiEventEngine, ProctoringAIEvent, MobilePhoneDetectedEvent } from '../.
 import { arcFaceRecognizer, ArcFaceVerificationResult } from '../../../lib/arcFaceRecognizer';
 import { proctoringSuites, PROCTORING_MODEL_SUITES, ProctoringSuiteType } from '../../../lib/proctoringSuites';
 import { proctoringSocket, getShortNumericId } from '../../../lib/proctoringSocket';
+import { AudioVadEngine } from '../../../lib/audioVadEngine';
 
 interface StudentProctorWidgetProps {
   assessmentId: string;
+  attemptId?: string;
   sessionId?: string;
   proctoringMode?: string;
   mediaStream?: MediaStream | null;
@@ -31,6 +33,7 @@ interface StudentProctorWidgetProps {
 
 export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
   assessmentId,
+  attemptId,
   sessionId,
   proctoringMode = 'automated',
   mediaStream,
@@ -46,6 +49,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
 }) => {
   const isSupervisedProctoring = proctoringMode === 'manual' || proctoringMode === 'combined' || proctoringMode === 'automated_manual';
   const isManualProctoring = proctoringMode === 'manual';
+  const isAutoProctored = proctoringMode === 'automated';
   const { user } = useAuthStore();
   const currentLearnerId = user?.id || learnerId;
   const currentLearnerName = user?.displayName || learnerName;
@@ -85,13 +89,50 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
     autoSubmitted?: boolean;
   } | null>(null);
   const lastSeenEventIdRef = useRef<string | null>(null);
+  const seenManualWarningIdsRef = useRef<Set<string>>(new Set());
   const onForceSubmitRef = useRef(onForceSubmit);
   const localStrikesRef = useRef<number>(0);
   const lastLocalStrikeTimestampRef = useRef<number>(0);
   const isSubmittingAutoRef = useRef<boolean>(false);
+  const audioVadEngineRef = useRef<AudioVadEngine | null>(null);
   useEffect(() => {
     onForceSubmitRef.current = onForceSubmit;
   }, [onForceSubmit]);
+
+  // Persist & hydrate automated strike count per exam attempt across page refresh/reconnection
+  useEffect(() => {
+    if (!isAutoProctored || !attemptId) return;
+    const storageKey = `veniguard_strikes_${attemptId}`;
+    try {
+      const cached = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(storageKey) : null;
+      if (cached) {
+        const parsed = Number(cached);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          localStrikesRef.current = Math.max(localStrikesRef.current, parsed);
+          setAutomatedStrikes((prev) => Math.max(prev, parsed));
+        }
+      }
+    } catch {}
+
+    apiClient
+      .get<any>(`/proctoring/attempts/${attemptId}/warnings`)
+      .then((res) => {
+        const events = Array.isArray(res?.data?.data) ? res.data.data : Array.isArray(res?.data) ? res.data : [];
+        if (events.length > 0) {
+          const maxStrike = events.reduce((max: number, ev: any) => Math.max(max, Number(ev?.warning_number || ev?.warningNumber || 0)), 0);
+          if (maxStrike > 0) {
+            localStrikesRef.current = Math.max(localStrikesRef.current, maxStrike);
+            setAutomatedStrikes((prev) => Math.max(prev, maxStrike));
+            try { sessionStorage.setItem(storageKey, String(maxStrike)); } catch {}
+            if (maxStrike >= 3 && !isSubmittingAutoRef.current) {
+              isSubmittingAutoRef.current = true;
+              onForceSubmitRef.current?.('PROCTORING_THIRD_WARNING');
+            }
+          }
+        }
+      })
+      .catch(() => {});
+  }, [isAutoProctored, attemptId]);
 
   // Administrative exam termination state
   const [terminatedState, setTerminatedState] = useState<{
@@ -485,7 +526,11 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
     }
 
     // If audio or speech violation, record audio proof clip immediately
-    if (category.startsWith('audio_') || category.startsWith('speech_')) {
+    const isAudioOrSpeech = category.startsWith('audio_') || category.startsWith('speech_');
+    const nowMs = Date.now();
+    const dedupKey = isAutoProctored && isAudioOrSpeech ? `audio_${Math.floor(nowMs / 15000)}` : undefined;
+
+    if (isAudioOrSpeech) {
       captureAudioProof(title, message);
     }
 
@@ -494,23 +539,30 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
       studentId: currentLearnerId,
       studentName: currentLearnerName,
       assessmentId,
+      attemptId,
       sessionId,
       eventType: category,
       title,
       message,
       source: 'automated',
+      dedupKey,
       evidenceSnapshot: lastValidSnapshotRef.current,
-      clientTimestamp: Date.now(),
+      clientTimestamp: nowMs,
     });
 
-    // Client-side strike advancement guarantee:
-    // When in automated proctoring mode, guarantee strikes 1 -> 2 -> 3 auto-submit even during local testing or network latency
-    const now = Date.now();
-    if (now - lastLocalStrikeTimestampRef.current >= 3500 && !isSubmittingAutoRef.current) {
-      lastLocalStrikeTimestampRef.current = now;
+    // Client-side strike advancement fallback:
+    // When socket is connected in auto-proctored mode, server PROCTORING_WARNING response is authoritative
+    // so server cooldowns and attempt persistence are never bypassed.
+    // Only advance locally when socket is disconnected (e.g. offline/network drop).
+    const minLocalCooldown = isAudioOrSpeech ? 15000 : 5000;
+    if (!proctoringSocket.isSocketConnected() && nowMs - lastLocalStrikeTimestampRef.current >= minLocalCooldown && !isSubmittingAutoRef.current) {
+      lastLocalStrikeTimestampRef.current = nowMs;
       const nextStrike = Math.min(3, (localStrikesRef.current || automatedStrikes || 0) + 1);
       localStrikesRef.current = nextStrike;
       setAutomatedStrikes(nextStrike);
+      if (isAutoProctored && attemptId) {
+        try { sessionStorage.setItem(`veniguard_strikes_${attemptId}`, String(nextStrike)); } catch {}
+      }
       playAlertChime(nextStrike);
 
       const totalAllowed = 3;
@@ -551,26 +603,118 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
         token = JSON.parse(rawAuth).token || '';
       } catch {}
     }
-    proctoringSocket.connect(token || 'student-token', assessmentId, 'student');
+    const myRollNo = (user as any)?.rollNo || getShortNumericId(currentLearnerId);
+    proctoringSocket.connect(token || 'student-token', assessmentId, 'student', {
+      studentId: currentLearnerId,
+      studentName: currentLearnerName,
+      rollNo: myRollNo,
+      sessionId,
+    });
 
     if (isExamActive) {
       proctoringSocket.emit('STUDENT_EXAM_STARTED', {
         studentId: currentLearnerId,
         studentName: currentLearnerName,
-        rollNo: (user as any)?.rollNo || getShortNumericId(currentLearnerId),
+        rollNo: myRollNo,
         assessmentId,
         sessionId,
         startedAt: new Date().toISOString(),
       });
     }
 
+    const matchesCurrentStudent = (data: any): boolean => {
+      if (!data) return false;
+      const targetCandidates = [
+        data.studentId,
+        data.learnerId,
+        data.targetStudentId,
+        data.rollNo,
+      ]
+        .filter(Boolean)
+        .map((v: any) => String(v).toLowerCase().trim());
+
+      if (targetCandidates.length === 0) return true;
+
+      const myId = String(currentLearnerId || '').toLowerCase().trim();
+      const myUserUuid = String(user?.id || '').toLowerCase().trim();
+      const myRoll = String((user as any)?.rollNo || '').toLowerCase().trim();
+
+      return targetCandidates.some(
+        (t) =>
+          (myId && (t === myId || (t.length >= 3 && myId.includes(t)) || (myId.length >= 3 && t.includes(myId)))) ||
+          (myUserUuid && (t === myUserUuid || (t.length >= 3 && myUserUuid.includes(t)) || (myUserUuid.length >= 3 && t.includes(myUserUuid)))) ||
+          (myRoll && t === myRoll) ||
+          (sessionId && data.sessionId && String(data.sessionId) === String(sessionId))
+      );
+    };
+
+    const handleWarningModalPayload = (data: any, fallbackSource: 'automated' | 'manual') => {
+      const dedupToken = data.eventId || (fallbackSource === 'manual' ? `manual_${data.reason || data.message}_${data.timestamp || ''}` : null);
+      if (dedupToken) {
+        if (lastSeenEventIdRef.current === dedupToken || seenManualWarningIdsRef.current.has(dedupToken)) {
+          return;
+        }
+        lastSeenEventIdRef.current = dedupToken;
+        if (seenManualWarningIdsRef.current.size > 50) seenManualWarningIdsRef.current.clear();
+        seenManualWarningIdsRef.current.add(dedupToken);
+      }
+
+      const source = data.source || fallbackSource;
+      const strikeNum = Number(data.warningNumber || data.warningCount || 1);
+      const totalAllowed = Number(data.totalAllowed || 3);
+      const remaining = typeof data.remainingWarnings === 'number' ? data.remainingWarnings : Math.max(0, totalAllowed - strikeNum);
+
+      setAutomatedStrikes(strikeNum);
+      localStrikesRef.current = Math.max(localStrikesRef.current, strikeNum);
+      if (isAutoProctored && attemptId) {
+        try { sessionStorage.setItem(`veniguard_strikes_${attemptId}`, String(strikeNum)); } catch {}
+      }
+      playAlertChime(strikeNum);
+
+      if (source !== 'manual') {
+        captureWarningVideoProof(strikeNum, data.title || `Warning ${strikeNum} of ${totalAllowed}`, data.reason || data.message || '');
+      }
+
+      const isThird = Boolean(data.autoSubmitted || strikeNum >= totalAllowed || strikeNum >= 3);
+      setActiveStrikeModal({
+        strike: strikeNum,
+        totalAllowed,
+        remainingWarnings: remaining,
+        warningIntervalSeconds: source === 'manual' ? 0 : (data.warningIntervalSeconds || 120),
+        title: source === 'manual' ? (data.title || 'Notice from Exam Proctor / Trainer') : `Warning ${strikeNum} of ${totalAllowed}`,
+        message: data.reason || data.message || 'Proctoring violation detected. Please adhere to examination integrity guidelines.',
+        category: data.eventType || (source === 'manual' ? 'manual_proctor_warning' : 'proctoring_warning'),
+        source,
+        adminName: data.issuedBy || data.adminName || (source === 'manual' ? 'Exam Proctor / Trainer' : undefined),
+        timestamp: data.timestamp || new Date().toISOString(),
+        autoSubmitted: isThird,
+      });
+
+      recordIncident({
+        attemptId: attemptId || `att-${currentLearnerId}-${assessmentId}`,
+        learnerId: currentLearnerId,
+        learnerName: currentLearnerName,
+        assessmentId,
+        assessmentTitle: source === 'manual' ? 'Proctored Exam' : 'Automated Proctored Exam',
+        eventType: data.eventType || 'PROCTORING_WARNING',
+        severity: strikeNum >= 3 ? 'critical' : 'high',
+        description: `Warning ${strikeNum} of ${totalAllowed}: ${data.reason || data.message}`,
+        timestamp: data.timestamp || new Date().toISOString(),
+        status: 'new',
+      });
+
+      if (isThird && !isSubmittingAutoRef.current) {
+        isSubmittingAutoRef.current = true;
+        console.warn('[StudentProctorWidget] Server 3rd strike confirmed! Auto-submitting exam...');
+        setTimeout(() => {
+          onForceSubmitRef.current?.('PROCTORING_THIRD_WARNING');
+        }, 2500);
+      }
+    };
+
     // Listen for confirmed proctoring warnings (automated or manual) from server
     const unsubWarning = proctoringSocket.on('PROCTORING_WARNING', (data: any) => {
-      const targetId = String(data?.studentId || data?.learnerId || '').toLowerCase().trim();
-      const myId = String(currentLearnerId || '').toLowerCase().trim();
-      const myRoll = String((user as any)?.rollNo || '').toLowerCase().trim();
-      const isMatch = !targetId || targetId === myId || targetId === myRoll || (targetId.length >= 3 && myId.includes(targetId)) || (myId.length >= 3 && targetId.includes(myId));
-      if (!isMatch) return;
+      if (!matchesCurrentStudent(data)) return;
 
       // In supervised proctoring mode (manual or AI+manual / combined), automated warnings are suppressed from student view;
       // only warnings explicitly issued by the admin or trainer reach the student.
@@ -578,106 +722,17 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
         return;
       }
 
-        // Prevent duplicate popups for the exact same event ID
-        if (data.eventId && lastSeenEventIdRef.current === data.eventId) {
-          return;
-        }
-        if (data.eventId) {
-          lastSeenEventIdRef.current = data.eventId;
-        }
-
-        const strikeNum = Number(data.warningNumber || data.warningCount || 1);
-        const totalAllowed = Number(data.totalAllowed || 3);
-        const remaining = typeof data.remainingWarnings === 'number' ? data.remainingWarnings : Math.max(0, totalAllowed - strikeNum);
-
-        setAutomatedStrikes(strikeNum);
-        localStrikesRef.current = Math.max(localStrikesRef.current, strikeNum);
-        playAlertChime(strikeNum);
-
-        // Upload 10-second video evidence captured right before and during THIS warning strike
-        captureWarningVideoProof(strikeNum, data.title || `Warning ${strikeNum} of ${totalAllowed}`, data.reason || data.message || '');
-
-        const isThird = Boolean(data.autoSubmitted || strikeNum >= totalAllowed || strikeNum >= 3);
-        setActiveStrikeModal({
-          strike: strikeNum,
-          totalAllowed,
-          remainingWarnings: remaining,
-          warningIntervalSeconds: data.warningIntervalSeconds || 120,
-          title: data.source === 'manual' ? (data.title || 'Notice from Exam Proctor / Trainer') : `Warning ${strikeNum} of ${totalAllowed}`,
-          message: data.reason || data.message || 'Proctoring violation detected. Please adhere to examination integrity guidelines.',
-          category: data.eventType || 'proctoring_warning',
-          source: data.source || 'automated',
-          adminName: data.issuedBy || data.adminName || (data.source === 'manual' ? 'Exam Proctor / Trainer' : undefined),
-          timestamp: data.timestamp || new Date().toISOString(),
-          autoSubmitted: isThird,
-        });
-
-        // Record in local store for audit
-        recordIncident({
-          attemptId: `att-${currentLearnerId}-${assessmentId}`,
-          learnerId: currentLearnerId,
-          learnerName: currentLearnerName,
-          assessmentId,
-          assessmentTitle: 'Automated Proctored Exam',
-          eventType: data.eventType || 'PROCTORING_WARNING',
-          severity: strikeNum >= 3 ? 'critical' : 'high',
-          description: `Warning ${strikeNum} of ${totalAllowed}: ${data.reason || data.message}`,
-          timestamp: data.timestamp || new Date().toISOString(),
-          status: 'new',
-        });
-
-        // If 3rd strike reached: Execute automatic exam submission
-        if (isThird && !isSubmittingAutoRef.current) {
-          isSubmittingAutoRef.current = true;
-          console.warn('[StudentProctorWidget] Server 3rd strike confirmed! Auto-submitting exam...');
-          setTimeout(() => {
-            onForceSubmitRef.current?.('PROCTORING_THIRD_WARNING');
-          }, 2500);
-        }
+      handleWarningModalPayload(data, data.source === 'manual' ? 'manual' : 'automated');
     });
 
     // Listen for manual proctor warnings issued by the administrator
     const unsubManual = proctoringSocket.on('MANUAL_WARNING', (data: any) => {
-      if (data && (data.studentId === currentLearnerId || !data.studentId)) {
-        const strikeNum = Number(data.warningNumber || data.warningCount || 1);
-        const totalAllowed = Number(data.totalAllowed || 3);
-        const remaining = typeof data.remainingWarnings === 'number' ? data.remainingWarnings : Math.max(0, totalAllowed - strikeNum);
-
-        setAutomatedStrikes(strikeNum);
-        localStrikesRef.current = Math.max(localStrikesRef.current, strikeNum);
-        playAlertChime(strikeNum);
-
-        const isThird = Boolean(strikeNum >= totalAllowed || strikeNum >= 3);
-        setActiveStrikeModal({
-          strike: strikeNum,
-          totalAllowed,
-          remainingWarnings: remaining,
-          warningIntervalSeconds: 0,
-          title: data.title || 'Direct Message from Proctor / Trainer',
-          message: data.reason || data.message || 'Please adhere to examination integrity guidelines.',
-          category: 'manual_proctor_warning',
-          source: 'manual',
-          adminName: data.issuedBy || data.adminName || 'Exam Proctor / Trainer',
-          timestamp: data.timestamp || new Date().toISOString(),
-          autoSubmitted: isThird,
-        });
-
-        if (isThird && !isSubmittingAutoRef.current) {
-          isSubmittingAutoRef.current = true;
-          setTimeout(() => {
-            onForceSubmitRef.current?.('PROCTORING_THIRD_WARNING');
-          }, 2500);
-        }
-      }
+      if (!matchesCurrentStudent(data)) return;
+      handleWarningModalPayload({ ...data, source: 'manual' }, 'manual');
     });
 
     const unsubAutoSubmit = proctoringSocket.on('EXAM_AUTO_SUBMITTED', (data: any) => {
-      const targetId = String(data?.studentId || data?.learnerId || '').toLowerCase().trim();
-      const myId = String(currentLearnerId || '').toLowerCase().trim();
-      const myRoll = String((user as any)?.rollNo || '').toLowerCase().trim();
-      const isMatch = !targetId || targetId === myId || targetId === myRoll || (targetId.length >= 3 && myId.includes(targetId)) || (myId.length >= 3 && targetId.includes(myId));
-
-      if (isMatch && !isSubmittingAutoRef.current) {
+      if (matchesCurrentStudent(data) && !isSubmittingAutoRef.current) {
         isSubmittingAutoRef.current = true;
         setTerminatedState({
           isTerminated: true,
@@ -691,38 +746,81 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
     });
 
     // Listen for admin force-stop examination: immediately submit exam
-    const unsubTerminated = proctoringSocket.on('EXAM_TERMINATED', (data: any) => {
-      const targetId = String(data?.studentId || data?.learnerId || '').toLowerCase().trim();
-      const myId = String(currentLearnerId || '').toLowerCase().trim();
-      const myRoll = String((user as any)?.rollNo || '').toLowerCase().trim();
-      const isMatch = !targetId || targetId === myId || targetId === myRoll || (targetId.length >= 3 && myId.includes(targetId)) || (myId.length >= 3 && targetId.includes(myId));
-
-      if (isMatch) {
+    const handleAdminForceStopSignal = (data: any) => {
+      if (matchesCurrentStudent(data) && !isSubmittingAutoRef.current) {
+        isSubmittingAutoRef.current = true;
         setTerminatedState({
           isTerminated: true,
           reason: data.reason || 'Your examination was concluded and submitted by the administrator / trainer.',
           adminName: data.adminName || 'Exam Proctor / Trainer',
         });
-        // Immediately submit student exam
-        onForceSubmitRef.current?.(data.reason || 'Exam stopped and submitted by administrator.');
+        onForceSubmitRef.current?.(data.reason || 'ADMIN_FORCE_STOP');
       }
-    });
+    };
 
-    // Listen for admin stream request
-    const unsubAdminRequest = proctoringSocket.on('ADMIN_REQUEST_STREAM', () => {
-      if (assessmentId && currentLearnerId) {
-        proctoringSocket.initiatePeerOfferToAdmin(assessmentId, currentLearnerId);
-      }
-    });
+    const unsubTerminated = proctoringSocket.on('EXAM_TERMINATED', handleAdminForceStopSignal);
+    const unsubAdminForceStop = proctoringSocket.on('ADMIN_FORCE_STOP', handleAdminForceStopSignal);
+
+    // HTTP Control-Status Backup Poller (guarantees Force-Stop & Manual Warnings even if WebSocket fluctuates)
+    const activeControlKey = sessionId || attemptId;
+    const pollControlStatus = async () => {
+      if (!isExamActive || !activeControlKey) return;
+      try {
+        const res = await apiClient.get<any>(
+          `/proctoring/sessions/${activeControlKey}/control-status${attemptId ? `?attemptId=${encodeURIComponent(attemptId)}` : ''}`
+        );
+        const ctrl = res?.data?.data || res?.data;
+        if (!ctrl) return;
+
+        const manualList = Array.isArray(ctrl.manualWarnings) ? ctrl.manualWarnings : [];
+        if (manualList.length > 0) {
+          const latest = manualList[0];
+          const wId = latest?.id ? String(latest.id) : null;
+          if (wId && !latest.acknowledged && !seenManualWarningIdsRef.current.has(wId)) {
+            handleWarningModalPayload(
+              {
+                eventId: wId,
+                studentId: currentLearnerId,
+                sessionId: ctrl.sessionId || sessionId,
+                eventType: 'MANUAL_WARNING',
+                title: 'Notice from Exam Proctor / Trainer',
+                message: latest.message,
+                reason: latest.message,
+                source: 'manual',
+                warningNumber: Math.max(ctrl.warningCount || 1, localStrikesRef.current || 1),
+                warningCount: Math.max(ctrl.warningCount || 1, localStrikesRef.current || 1),
+                totalAllowed: 3,
+                timestamp: latest.createdAt || new Date().toISOString(),
+              },
+              'manual'
+            );
+          }
+        }
+
+        if (ctrl.isTerminated && !isSubmittingAutoRef.current) {
+          isSubmittingAutoRef.current = true;
+          const stopReason = ctrl.terminationReason || ctrl.submissionReason || 'ADMIN_FORCE_STOP';
+          setTerminatedState({
+            isTerminated: true,
+            reason: stopReason,
+            adminName: 'Exam Proctor / Trainer',
+          });
+          onForceSubmitRef.current?.(stopReason);
+        }
+      } catch {}
+    };
+
+    const controlPollTimer = isExamActive && activeControlKey ? setInterval(pollControlStatus, 3000) : null;
 
     return () => {
       unsubWarning();
       unsubManual();
       unsubAutoSubmit();
       unsubTerminated();
-      unsubAdminRequest();
+      unsubAdminForceStop();
+      if (controlPollTimer) clearInterval(controlPollTimer);
     };
-  }, [assessmentId, currentLearnerId, isExamActive, sessionId, isSupervisedProctoring, isManualProctoring]);
+  }, [assessmentId, attemptId, currentLearnerId, currentLearnerName, isExamActive, sessionId, isSupervisedProctoring, isAutoProctored, isManualProctoring, proctoringMode]);
 
   // Initialize MediaStream (Camera & Mic) - reuse passed mediaStream if present
   useEffect(() => {
@@ -805,6 +903,17 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
 
         const baselineStored = typeof window !== 'undefined' ? sessionStorage.getItem('veniguard_audio_baseline') : null;
         const ambientNoiseFloor = baselineStored ? Math.max(0.05, parseInt(baselineStored, 10) / 100) : 0.12;
+        const initialNoiseFloorRms = baselineStored ? Math.max(0.008, parseInt(baselineStored, 10) / 1000) : 0.012;
+
+        if (isAutoProctored) {
+          audioVadEngineRef.current = new AudioVadEngine(
+            {
+              sampleRate: audioCtx.sampleRate || 48000,
+              fftSize: analyser.fftSize,
+            },
+            initialNoiseFloorRms
+          );
+        }
 
         let smoothedLevel = 0;
         let lastUpdate = 0;
@@ -819,82 +928,98 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             }
             lastAudioCheckTime = timestamp;
 
-            let sumSquares = 0;
+            let timeDomainSamples: Float32Array;
             if (hasFloat && floatData) {
               analyserRef.current.getFloatTimeDomainData(floatData);
-              for (let i = 0; i < floatData.length; i++) {
-                const val = floatData[i];
-                sumSquares += val * val;
-              }
-            } else if (byteData) {
-              analyserRef.current.getByteTimeDomainData(byteData);
-              for (let i = 0; i < byteData.length; i++) {
-                const val = (byteData[i] - 128) / 128;
-                sumSquares += val * val;
-              }
-            }
-            const sampleCount = floatData?.length || byteData?.length || 512;
-            const rms = Math.sqrt(sumSquares / sampleCount);
-
-            let target = 0;
-            if (rms > 0.008) {
-              const db = 20 * Math.log10(rms);
-              const minDb = -45;
-              const maxDb = -13;
-              const ratio = (db - minDb) / (maxDb - minDb);
-              target = Math.max(0, Math.min(1.0, ratio));
-            }
-
-            if (target > smoothedLevel) {
-              smoothedLevel = smoothedLevel * 0.3 + target * 0.7;
+              timeDomainSamples = floatData;
             } else {
-              smoothedLevel = smoothedLevel * 0.85 + target * 0.15;
-              if (smoothedLevel < 0.01) smoothedLevel = 0;
+              analyserRef.current.getByteTimeDomainData(byteData!);
+              timeDomainSamples = new Float32Array(byteData!.length);
+              for (let i = 0; i < byteData!.length; i++) {
+                timeDomainSamples[i] = (byteData![i] - 128) / 128;
+              }
             }
 
-            // Frequency Domain Voice Activity Detection (VAD)
             analyserRef.current.getByteFrequencyData(freqData);
 
-            // Bins 0-2 (< 280 Hz): low-frequency mechanical rumble (AC, fan, engine)
-            // Bins 3-34 (280 Hz - 3200 Hz): human vocal fundamental frequencies & speech formants
-            let lowEnergy = 0;
-            for (let i = 0; i <= 2; i++) lowEnergy += freqData[i];
+            let isVoiceSignal = false;
 
-            let vocalEnergy = 0;
-            for (let i = 3; i <= 34; i++) vocalEnergy += freqData[i];
+            if (isAutoProctored && audioVadEngineRef.current) {
+              const vadResult = audioVadEngineRef.current.processFrame({
+                timeDomain: timeDomainSamples,
+                freqBins: freqData,
+                elapsedMs: elapsedDelta,
+                nowMs: Date.now(),
+                isExamActive,
+              });
+              smoothedLevel = vadResult.normalizedLevel;
+              isVoiceSignal = vadResult.isSpeechFrame;
 
-            let totalEnergy = 0;
-            for (let i = 0; i < freqData.length; i++) totalEnergy += freqData[i];
-
-            const vocalRatio = vocalEnergy / (totalEnergy + 0.001);
-            const lowRatio = lowEnergy / (totalEnergy + 0.001);
-
-            // Sensitive vocal speech & dictation detection:
-            // 1. Detects conversational speech, answers spoken from nearby, or questions read aloud
-            // 2. Level exceeds room ambient baseline (+0.04) and at least 0.12 RMS
-            // 3. Vocal energy in human speech band > 180
-            // 4. Vocal energy ratio > 0.30 (human voice formants)
-            const isVoiceSignal = (
-              smoothedLevel > Math.max(0.12, ambientNoiseFloor + 0.04) &&
-              vocalEnergy > 180 &&
-              lowRatio < 0.70 &&
-              vocalRatio > 0.30
-            );
-
-            if (isVoiceSignal && isExamActive) {
-              consecutiveVoiceMs += elapsedDelta;
-              // If someone speaks answers or questions for >= 1.6 seconds, trigger warning!
-              if (consecutiveVoiceMs >= 1600) {
-                consecutiveVoiceMs = 0;
+              if (vadResult.shouldTriggerIncident) {
                 triggerAutomatedStrike(
                   'audio_voice_detected',
-                  'Voice / Speech Detected in Room',
-                  'Spoken voice or answer dictation was detected in your room (> 1.5s). Speaking or receiving spoken answers is strictly prohibited.'
+                  'Sustained Voice / Speech Detected in Room',
+                  `Sustained human speech detected in your room (confidence ${Math.round(vadResult.confidence * 100)}%, SNR ${vadResult.snrDb.toFixed(1)} dB). Speaking or receiving spoken answers is strictly prohibited.`
                 );
               }
             } else {
-              // Gradual decay (35ms per step) allows natural pauses between spoken words without wiping detection
-              consecutiveVoiceMs = Math.max(0, consecutiveVoiceMs - 35);
+              let sumSquares = 0;
+              for (let i = 0; i < timeDomainSamples.length; i++) {
+                const val = timeDomainSamples[i];
+                sumSquares += val * val;
+              }
+              const rms = Math.sqrt(sumSquares / (timeDomainSamples.length || 512));
+
+              let target = 0;
+              if (rms > 0.008) {
+                const db = 20 * Math.log10(rms);
+                const minDb = -45;
+                const maxDb = -13;
+                const ratio = (db - minDb) / (maxDb - minDb);
+                target = Math.max(0, Math.min(1.0, ratio));
+              }
+
+              if (target > smoothedLevel) {
+                smoothedLevel = smoothedLevel * 0.3 + target * 0.7;
+              } else {
+                smoothedLevel = smoothedLevel * 0.85 + target * 0.15;
+                if (smoothedLevel < 0.01) smoothedLevel = 0;
+              }
+
+              // Bins 0-2 (< 280 Hz): low-frequency mechanical rumble (AC, fan, engine)
+              // Bins 3-34 (280 Hz - 3200 Hz): human vocal fundamental frequencies & speech formants
+              let lowEnergy = 0;
+              for (let i = 0; i <= 2; i++) lowEnergy += freqData[i];
+
+              let vocalEnergy = 0;
+              for (let i = 3; i <= 34; i++) vocalEnergy += freqData[i];
+
+              let totalEnergy = 0;
+              for (let i = 0; i < freqData.length; i++) totalEnergy += freqData[i];
+
+              const vocalRatio = vocalEnergy / (totalEnergy + 0.001);
+              const lowRatio = lowEnergy / (totalEnergy + 0.001);
+
+              isVoiceSignal = (
+                smoothedLevel > Math.max(0.12, ambientNoiseFloor + 0.04) &&
+                vocalEnergy > 180 &&
+                lowRatio < 0.70 &&
+                vocalRatio > 0.30
+              );
+
+              if (isVoiceSignal && isExamActive) {
+                consecutiveVoiceMs += elapsedDelta;
+                if (consecutiveVoiceMs >= 1600) {
+                  consecutiveVoiceMs = 0;
+                  triggerAutomatedStrike(
+                    'audio_voice_detected',
+                    'Voice / Speech Detected in Room',
+                    'Spoken voice or answer dictation was detected in your room (> 1.5s). Speaking or receiving spoken answers is strictly prohibited.'
+                  );
+                }
+              } else {
+                consecutiveVoiceMs = Math.max(0, consecutiveVoiceMs - 35);
+              }
             }
 
             if (timestamp - lastUpdate > 120) {
@@ -1128,17 +1253,28 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
         const lastResult = event.results[event.results.length - 1];
         if (lastResult.isFinal && lastResult[0]?.transcript) {
           const spokenText = lastResult[0].transcript.trim();
-          const words = spokenText.split(/\s+/).filter(Boolean);
+          const transcriptConfidence = typeof lastResult[0].confidence === 'number' ? lastResult[0].confidence : undefined;
 
-          // Catch any spoken answer dictation or question reading (>= 2 words or phrase >= 5 chars)
-          const isSpokenAnswerOrDialogue = words.length >= 2 || spokenText.length >= 5;
+          if (isAutoProctored && audioVadEngineRef.current) {
+            const evalRes = audioVadEngineRef.current.evaluateTranscript(spokenText, transcriptConfidence, Date.now());
+            if (evalRes.isValidViolation) {
+              triggerAutomatedStrike(
+                'speech_detected',
+                'Verbal Communication / Answer Dictation Detected',
+                `Speech was detected in the exam session: "${spokenText.slice(0, 60)}". Speaking questions or receiving spoken answers is strictly prohibited.`
+              );
+            }
+          } else {
+            const words = spokenText.split(/\s+/).filter(Boolean);
+            const isSpokenAnswerOrDialogue = words.length >= 2 || spokenText.length >= 5;
 
-          if (isSpokenAnswerOrDialogue) {
-            triggerAutomatedStrike(
-              'speech_detected',
-              'Verbal Communication / Answer Dictation Detected',
-              `Speech was detected in the exam session: "${spokenText.slice(0, 60)}". Speaking questions or receiving spoken answers is strictly prohibited.`
-            );
+            if (isSpokenAnswerOrDialogue) {
+              triggerAutomatedStrike(
+                'speech_detected',
+                'Verbal Communication / Answer Dictation Detected',
+                `Speech was detected in the exam session: "${spokenText.slice(0, 60)}". Speaking questions or receiving spoken answers is strictly prohibited.`
+              );
+            }
           }
         }
       };
@@ -1467,6 +1603,8 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             // 2. Real-time WebSocket live camera frame broadcast (continuous, sub-second latency)
             proctoringSocket.emit('STUDENT_VIDEO_FRAME', {
               studentId: currentLearnerId,
+              studentName: currentLearnerName,
+              rollNo: (user as any)?.rollNo || getShortNumericId(currentLearnerId),
               assessmentId,
               sessionId,
               frame,
@@ -1492,6 +1630,8 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                   latestScreenSnapshotRef.current = screenFrame;
                   proctoringSocket.emit('STUDENT_SCREEN_FRAME', {
                     studentId: currentLearnerId,
+                    studentName: currentLearnerName,
+                    rollNo: (user as any)?.rollNo || getShortNumericId(currentLearnerId),
                     assessmentId,
                     sessionId,
                     screenFrame,

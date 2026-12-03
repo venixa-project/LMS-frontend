@@ -4,6 +4,7 @@ import { useDepartmentStore } from '../../lib/departmentStore';
 import { useCourseStore } from '../../lib/courseStore';
 
 import { usePeopleStore } from '../../lib/peopleStore';
+import { cohortApi } from '../../lib/cohortApiService';
 import {
   X, Check, ChevronRight, ChevronLeft, Calendar, BookOpen,
   User as UserIcon, UsersRound, Search, AlertCircle, Plus,
@@ -35,11 +36,40 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
   // Step 1: Basic Details
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
+  const [isLoadingCode, setIsLoadingCode] = useState(false);
+  const [codeLoadError, setCodeLoadError] = useState<string | null>(null);
   const [courseId, setCourseId] = useState<string>(useCourseStore.getState().courses[0]?.id || '');
   const [startDate, setStartDate] = useState('2026-11-01');
   const [endDate, setEndDate] = useState('2027-02-28');
   const [capacity, setCapacity] = useState<number>(30);
   const [step1Errors, setStep1Errors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    const loadNextBatchCode = async () => {
+      setIsLoadingCode(true);
+      setCodeLoadError(null);
+      try {
+        const res = await cohortApi.getNextCode();
+        if (active && res?.code) {
+          setCode(res.code);
+        }
+      } catch (err: any) {
+        if (active) {
+          setCodeLoadError(
+            err?.response?.data?.message || 'Unable to generate unique batch code. Please refresh and try again.'
+          );
+        }
+      } finally {
+        if (active) setIsLoadingCode(false);
+      }
+    };
+    loadNextBatchCode();
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   // Step 2: Trainer Assignment
   const [trainerDeptFilter, setTrainerDeptFilter] = useState<string>('all');
@@ -171,7 +201,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
   };
 
   const isFormDirty = Boolean(
-    name || code || assignedTrainerId || selectedStudentIds.length > 0
+    name || assignedTrainerId || selectedStudentIds.length > 0
   );
 
   const handleAttemptClose = () => {
@@ -197,16 +227,12 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
       errors.name = 'Cohort / Class Name is required.';
     }
 
-    const trimmedCode = code.trim().toUpperCase();
-    if (!trimmedCode) {
-      errors.code = 'Batch Code is required.';
-    } else {
-      const isDuplicate = existingCohorts.some(
-        c => c.code.trim().toUpperCase() === trimmedCode
-      );
-      if (isDuplicate) {
-        errors.code = `Batch Code "${trimmedCode}" is already in use by an existing cohort.`;
-      }
+    if (codeLoadError) {
+      errors.code = codeLoadError;
+    } else if (!code.trim()) {
+      errors.code = isLoadingCode
+        ? 'Generating unique batch code, please wait...'
+        : 'Batch code could not be generated. Please refresh.';
     }
 
     if (!startDate) {
@@ -658,15 +684,19 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="e.g. FSWD-2026-A"
+                    readOnly
+                    aria-readonly="true"
+                    placeholder={isLoadingCode ? 'Generating unique batch code...' : 'BATCH-ORG-2026-0001'}
                     className="form-input"
                     value={code}
-                    onChange={(e) => {
-                      setCode(e.target.value.toUpperCase());
-                      if (step1Errors.code) setStep1Errors({ ...step1Errors, code: '' });
+                    style={{
+                      textTransform: 'uppercase',
+                      fontFamily: 'var(--font-mono)',
+                      fontWeight: 600,
+                      background: 'var(--bg-secondary, #f8fafc)',
+                      cursor: 'not-allowed',
+                      color: 'var(--text-primary)',
                     }}
-                    style={{ textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}
                   />
                   {step1Errors.code ? (
                     <span className="form-error">
@@ -674,7 +704,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                     </span>
                   ) : (
                     <span className="form-helper">
-                      Unique identifier for schedules & student transcript mapping
+                      Automatically generated unique code for this organization.
                     </span>
                   )}
                 </div>

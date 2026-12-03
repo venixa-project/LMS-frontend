@@ -28,6 +28,14 @@ export const cohortApi = {
     };
   },
 
+  getNextCode: async (year?: number) => {
+    const res = await apiClient.get<{ code: string; orgCode: string; year: number; sequence: number }>(
+      '/cohorts/next-code',
+      year ? { year: String(year) } : undefined
+    );
+    return res.data;
+  },
+
   get: async (id: string) => {
     const res = await apiClient.get<Cohort>(`/cohorts/${id}`);
     return res.data;

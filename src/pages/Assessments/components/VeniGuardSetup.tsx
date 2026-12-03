@@ -608,7 +608,17 @@ export const VeniGuardSetup: React.FC<Props> = ({
     onCancel();
   };
 
-  // 4. Handle Fullscreen Enter
+  // 4. Handle Fullscreen Enter + Live Fullscreen Sync
+  useEffect(() => {
+    const onFsChange = () => {
+      if (isTransitioningToExamRef.current) return;
+      const active = isCurrentlyFullscreen();
+      setFullscreenStatus(active ? 'connected' : needsFullscreen ? 'awaiting_user_action' : 'not_required');
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, [needsFullscreen]);
+
   const handleEnterFullscreen = async () => {
     const success = await enterFullscreen();
     if (success) {
@@ -881,6 +891,18 @@ export const VeniGuardSetup: React.FC<Props> = ({
     : 70;
 
   const handleStartExam = async () => {
+    // Capture fullscreen immediately within the synchronous user click gesture
+    // before any await calls (photo capture/S3 upload) strip browser activation.
+    if (needsFullscreen && !isCurrentlyFullscreen()) {
+      const entered = await enterFullscreen();
+      if (entered && isCurrentlyFullscreen()) {
+        setFullscreenStatus('connected');
+      } else {
+        setFullscreenStatus('permission_denied');
+        return;
+      }
+    }
+
     let activePhoto = candidatePhoto;
     let activeEmbedding = candidateEmbedding;
     let finalPhotoUrl = uploadedPhotoUrl;
@@ -918,13 +940,18 @@ export const VeniGuardSetup: React.FC<Props> = ({
       return;
     }
 
+    // Re-verify fullscreen before transitioning to live exam
+    if (needsFullscreen && !isCurrentlyFullscreen()) {
+      const reEntered = await enterFullscreen();
+      if (!reEntered || !isCurrentlyFullscreen()) {
+        isTransitioningToExamRef.current = false;
+        setFullscreenStatus('permission_denied');
+        return;
+      }
+    }
+
     // Direct transition to live exam: Do not navigate away to external Google Meet
     isTransitioningToExamRef.current = true;
-
-    // Ensure fullscreen is active when student starts the exam
-    if (!isCurrentlyFullscreen()) {
-      enterFullscreen().catch(() => {});
-    }
 
     // Combine audio and video tracks into userMediaStream if available
     const combinedTracks: MediaStreamTrack[] = [];

@@ -874,20 +874,24 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
     setIsSubmittingWarning(true);
     try {
       const sessionId = warningModalTarget.sessionId || `session-${warningModalTarget.id}`;
-      await sendManualCandidateWarning(
+      const restOk = await sendManualCandidateWarning(
         sessionId,
         warningModalTarget.id,
         assessmentId,
-        customWarningReason
+        customWarningReason,
+        warningModalTarget.rollNo
       );
 
-      // Emit via real-time proctoring socket
-      proctoringSocket.emit('MANUAL_WARNING', {
-        assessmentId,
-        studentId: warningModalTarget.id,
-        sessionId,
-        reason: customWarningReason,
-      });
+      // Only emit socket directly if REST dispatch failed (REST controller already calls socketServer.issueManualWarning)
+      if (!restOk) {
+        proctoringSocket.emit('MANUAL_WARNING', {
+          assessmentId,
+          studentId: warningModalTarget.id,
+          rollNo: warningModalTarget.rollNo,
+          sessionId,
+          reason: customWarningReason,
+        });
+      }
 
       setWarningModalTarget(null);
     } catch (err: any) {
@@ -908,22 +912,25 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
     setIsSubmittingStop(true);
     try {
       const sessionId = stopModalTarget.sessionId || `session-${stopModalTarget.id}`;
-      await forceStopCandidateExam(
+      const restOk = await forceStopCandidateExam(
         sessionId,
         stopModalTarget.id,
         assessmentId,
-        stopReason
+        stopReason,
+        stopModalTarget.rollNo
       );
 
-      // Emit via real-time proctoring socket
-      proctoringSocket.emit('ADMIN_FORCE_STOP', {
-        assessmentId,
-        studentId: stopModalTarget.id,
-        rollNo: stopModalTarget.rollNo,
-        studentName: stopModalTarget.name,
-        sessionId,
-        reason: stopReason,
-      });
+      // Emit via real-time proctoring socket if REST failed or to notify room immediately
+      if (!restOk) {
+        proctoringSocket.emit('ADMIN_FORCE_STOP', {
+          assessmentId,
+          studentId: stopModalTarget.id,
+          rollNo: stopModalTarget.rollNo,
+          studentName: stopModalTarget.name,
+          sessionId,
+          reason: stopReason,
+        });
+      }
 
       setStopModalTarget(null);
       if (enlargedCandidateId === stopModalTarget.id) {

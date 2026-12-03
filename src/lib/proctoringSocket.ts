@@ -79,11 +79,67 @@ export class ProctoringSocketClient {
 
   private iceServers: RTCIceServer[];
 
-  public connect(token: string, assessmentId?: string, role: 'student' | 'admin' = 'student'): void {
+  /**
+   * Resolves the production or development Socket.IO WebSocket URL.
+   * Uses VITE_SOCKET_URL / VITE_API_BASE_URL in deployed builds (e.g. Vercel -> Railway),
+   * falling back to current window.location.host only when running against local Vite proxy.
+   */
+  public buildSocketUrl(
+    token: string,
+    role: 'student' | 'admin' = 'student',
+    envOverride?: { VITE_SOCKET_URL?: string; VITE_API_BASE_URL?: string; VITE_API_URL?: string }
+  ): string {
+    const env = envOverride || (import.meta as any)?.env || {};
+    const rawConfigured = (env.VITE_SOCKET_URL || env.VITE_API_BASE_URL || env.VITE_API_URL || '').trim();
+    const isBrowserLocal =
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+    let wsOrigin = '';
+    if (rawConfigured && (isBrowserLocal || (!rawConfigured.includes('localhost') && !rawConfigured.includes('127.0.0.1')))) {
+      if (rawConfigured.startsWith('http://') || rawConfigured.startsWith('https://') || rawConfigured.startsWith('ws://') || rawConfigured.startsWith('wss://')) {
+        try {
+          const parsed = new URL(rawConfigured);
+          const wsProto = parsed.protocol === 'https:' || parsed.protocol === 'wss:' ? 'wss:' : 'ws:';
+          wsOrigin = `${wsProto}//${parsed.host}`;
+        } catch {}
+      }
+    }
+
+    if (!wsOrigin) {
+      const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
+      const wsProtocol = isSecure ? 'wss:' : 'ws:';
+      const host = typeof window !== 'undefined' ? window.location.host : 'localhost:5173';
+      wsOrigin = `${wsProtocol}//${host}`;
+    }
+
+    return `${wsOrigin}/socket.io/?EIO=4&transport=websocket&token=${encodeURIComponent(token || 'guest')}&role=${encodeURIComponent(role)}`;
+  }
+
+  public setStudentDetails(details: { studentId: string; studentName: string; rollNo?: string; sessionId?: string }): void {
+    this.studentDetails = details;
+    if (this.ws && this.ws.readyState === WebSocket.OPEN && this.activeAssessmentId) {
+      this.emit('join_exam_proctoring', {
+        assessmentId: this.activeAssessmentId,
+        role: this.activeRole,
+        ...this.studentDetails,
+      });
+    }
+  }
+
+  public connect(
+    token: string,
+    assessmentId?: string,
+    role: 'student' | 'admin' = 'student',
+    studentDetails?: { studentId: string; studentName: string; rollNo?: string; sessionId?: string }
+  ): void {
     this.isManuallyClosed = false;
     this.token = token;
     if (assessmentId) this.activeAssessmentId = assessmentId;
     this.activeRole = role;
+    if (studentDetails) {
+      this.studentDetails = studentDetails;
+    }
 
     if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
       if (assessmentId) {
@@ -97,12 +153,7 @@ export class ProctoringSocketClient {
     }
 
     try {
-      const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
-      const wsProtocol = isSecure ? 'wss:' : 'ws:';
-      const host = typeof window !== 'undefined' ? window.location.host : 'localhost:5173';
-
-      // Target Socket.io v4 endpoint through Vite proxy (/socket.io) or direct backend
-      this.url = `${wsProtocol}//${host}/socket.io/?EIO=4&transport=websocket&token=${encodeURIComponent(token || 'guest')}&role=${role}`;
+      this.url = this.buildSocketUrl(token, role);
 
       this.ws = new WebSocket(this.url);
 
@@ -156,13 +207,12 @@ export class ProctoringSocketClient {
   }
 
   private startHeartbeat(): void {
-    if (this.heartbeatInterval) clearInterval(this.heartbeatInterval);
-    this.heartbeatInterval = setInterval(() => {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-        // Socket.IO heartbeat ping is "2"
-        this.ws.send('2');
-      }
-    }, 20000);
+    // Engine.IO v4 is server-initiated ping ('2' -> client replies '3' in handleRawMessage).
+    // Sending client-initiated '2' causes Engine.IO v4 servers to close the socket.
+    if (this.heartbeatInterval) {
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = null;
+    }
   }
 
   private cleanupConnection(): void {
@@ -198,8 +248,8 @@ export class ProctoringSocketClient {
     }
 
     if (data.startsWith('0')) {
-      // Send connection packet
-      this.ws?.send(`40{"token":"${this.token}"}`);
+      // Send Engine.IO v4 Socket.IO namespace connect packet with properly serialized auth
+      this.ws?.send(`40${JSON.stringify({ token: this.token })}`);
       return;
     }
 
@@ -225,12 +275,16 @@ export class ProctoringSocketClient {
 
     if (eventName === 'ADMIN_REQUEST_STREAM' || eventName === 'renegotiate_candidate_stream') {
       if (this.localStream && this.studentDetails && this.activeAssessmentId) {
-        this.initiatePeerOfferToAdmin(this.activeAssessmentId, this.studentDetails.studentId);
+        this.initiatePeerOfferToAdmin(this.activeAssessmentId, this.studentDetails.studentId, payload?.adminSocketId);
       }
     }
 
     // 2. Dispatch to registered listeners
     this.trigger(eventName, payload);
+  }
+
+  public isSocketConnected(): boolean {
+    return Boolean(this.ws && this.ws.readyState === WebSocket.OPEN && this.isConnected);
   }
 
   public requestCandidateStreams(assessmentId: string): void {
@@ -290,6 +344,8 @@ export class ProctoringSocketClient {
     // Notify backend that stream is ready
     this.emit('STUDENT_VIDEO_STREAM_READY', {
       studentId: details.studentId,
+      studentName: details.studentName,
+      rollNo: details.rollNo,
       assessmentId: details.assessmentId,
       sessionId: details.sessionId,
       cameraActive: true,
@@ -301,16 +357,17 @@ export class ProctoringSocketClient {
   }
 
   /**
-   * Candidate creates WebRTC Offer and sends it to the admin room
+   * Candidate creates WebRTC Offer and sends it to a specific admin socket (or admin room)
    */
-  public async initiatePeerOfferToAdmin(assessmentId: string, studentId: string): Promise<void> {
+  public async initiatePeerOfferToAdmin(assessmentId: string, studentId: string, adminSocketId?: string): Promise<void> {
     if (!this.localStream) return;
 
     try {
-      const pcKey = `admin-wall-${assessmentId}`;
+      const pcKey = adminSocketId ? `admin-${adminSocketId}` : `admin-wall-${assessmentId}`;
+      const candQueueKey = `candidate-side-${adminSocketId || 'wall'}`;
       let pc = this.peerConnections.get(pcKey);
       if (pc && pc.connectionState === 'connected') {
-        // Already connected and transmitting smooth 30 FPS live video
+        // Already connected to this exact admin peer
         return;
       }
       if (pc && pc.connectionState !== 'closed' && pc.connectionState !== 'failed') {
@@ -319,8 +376,10 @@ export class ProctoringSocketClient {
 
       pc = new RTCPeerConnection({ iceServers: this.iceServers });
       this.peerConnections.set(pcKey, pc);
-      this.peerConnections.set(studentId, pc);
-      this.iceCandidateQueues.set('candidate-side', []);
+      if (!adminSocketId) {
+        this.peerConnections.set(studentId, pc);
+      }
+      this.iceCandidateQueues.set(candQueueKey, []);
 
       this.localStream.getTracks().forEach((track) => {
         pc!.addTrack(track, this.localStream!);
@@ -346,6 +405,7 @@ export class ProctoringSocketClient {
       pc.onicecandidate = (event) => {
         if (event.candidate) {
           this.emit('webrtc_signal', {
+            ...(adminSocketId ? { to: adminSocketId } : {}),
             assessmentId,
             studentId,
             signal: { candidate: event.candidate },
@@ -362,7 +422,7 @@ export class ProctoringSocketClient {
           }
           setTimeout(() => {
             if (this.localStream && this.studentDetails && this.activeAssessmentId) {
-              this.initiatePeerOfferToAdmin(this.activeAssessmentId, this.studentDetails.studentId);
+              this.initiatePeerOfferToAdmin(this.activeAssessmentId, this.studentDetails.studentId, adminSocketId);
             }
           }, 2000);
         }
@@ -375,6 +435,7 @@ export class ProctoringSocketClient {
       await pc.setLocalDescription(offer);
 
       this.emit('webrtc_signal', {
+        ...(adminSocketId ? { to: adminSocketId } : {}),
         assessmentId,
         studentId,
         signal: { sdp: pc.localDescription },
@@ -480,14 +541,18 @@ export class ProctoringSocketClient {
 
     // 2. If Candidate receives an ANSWER from Admin:
     if (this.activeRole === 'student' && signal?.sdp?.type === 'answer') {
-      const pcKey = `admin-wall-${assessmentId || this.activeAssessmentId}`;
-      const pc = this.peerConnections.get(pcKey) || Array.from(this.peerConnections.values())[0];
+      const pcKey = from ? `admin-${from}` : `admin-wall-${assessmentId || this.activeAssessmentId}`;
+      const candQueueKey = `candidate-side-${from || 'wall'}`;
+      const pc =
+        this.peerConnections.get(pcKey) ||
+        this.peerConnections.get(`admin-wall-${assessmentId || this.activeAssessmentId}`) ||
+        Array.from(this.peerConnections.values())[0];
       if (pc && pc.signalingState !== 'stable') {
         try {
           await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
 
           // Drain queued candidates on candidate side
-          const queued = this.iceCandidateQueues.get('candidate-side') || [];
+          const queued = this.iceCandidateQueues.get(candQueueKey) || this.iceCandidateQueues.get('candidate-side') || [];
           while (queued.length > 0) {
             const cand = queued.shift();
             if (cand) {
@@ -505,8 +570,15 @@ export class ProctoringSocketClient {
 
     // 3. ICE Candidate exchange:
     if (signal?.candidate) {
-      const pc = this.peerConnections.get(targetKey) ||
-        this.peerConnections.get(`admin-wall-${assessmentId || this.activeAssessmentId}`) ||
+      const candKey =
+        this.activeRole === 'admin'
+          ? targetKey
+          : from && this.peerConnections.has(`admin-${from}`)
+          ? `admin-${from}`
+          : `admin-wall-${assessmentId || this.activeAssessmentId}`;
+      const pc =
+        this.peerConnections.get(candKey) ||
+        this.peerConnections.get(targetKey) ||
         Array.from(this.peerConnections.values())[0];
 
       if (pc && pc.remoteDescription && pc.remoteDescription.type) {
@@ -514,7 +586,7 @@ export class ProctoringSocketClient {
           await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
         } catch (e) {}
       } else {
-        const queueKey = this.activeRole === 'admin' ? targetKey : 'candidate-side';
+        const queueKey = this.activeRole === 'admin' ? targetKey : `candidate-side-${from || 'wall'}`;
         if (!this.iceCandidateQueues.has(queueKey)) {
           this.iceCandidateQueues.set(queueKey, []);
         }
@@ -568,9 +640,12 @@ export class ProctoringSocketClient {
   }
 
   public closeAllPeers(): void {
-    this.peerConnections.forEach((pc) => pc.close());
+    this.peerConnections.forEach((pc) => {
+      try { pc.close(); } catch {}
+    });
     this.peerConnections.clear();
     this.remoteStreams.clear();
+    this.iceCandidateQueues.clear();
   }
 
   public disconnect(): void {

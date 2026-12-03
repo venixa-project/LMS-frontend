@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import * as XLSX from 'xlsx';
 import { useLocation, useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../lib/store';
 import { usePeopleStore } from '../../lib/peopleStore';
+import { peopleApi } from '../../lib/peopleApiService';
 import { useCourseStore } from '../../lib/courseStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
@@ -125,9 +127,110 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
   // Feedback notifications
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
-  // CSV Import state
+  // CSV / Excel Bulk Import state
+  const csvFileInputRef = useRef<HTMLInputElement>(null);
   const [csvStep, setCsvStep] = useState<'upload' | 'preview' | 'complete'>('upload');
   const [csvFileName, setCsvFileName] = useState<string | null>(null);
+  const [selectedBulkFile, setSelectedBulkFile] = useState<File | null>(null);
+  const [bulkPreviewRows, setBulkPreviewRows] = useState<
+    Array<{ rowNumber: number; name: string; email: string; role: string; issue?: string }>
+  >([]);
+  const [bulkUploadError, setBulkUploadError] = useState<string | null>(null);
+  const [isBulkImporting, setIsBulkImporting] = useState(false);
+  const [bulkImportResult, setBulkImportResult] = useState<{
+    totalProcessed: number;
+    importedCount: number;
+    failedCount: number;
+    invalidRows: Array<{ rowNumber: number; email?: string; issues: string[] }>;
+    generatedCredentials?: Array<{ email: string; role: string; temporaryPassword: string }>;
+  } | null>(null);
+
+  const handleBulkFileSelected = async (file: File) => {
+    setBulkUploadError(null);
+    const extOk = /\.(xlsx|xls|csv)$/i.test(file.name);
+    if (!extOk) {
+      setBulkUploadError('Unsupported file format. Please upload a .xlsx, .xls, or .csv file.');
+      return;
+    }
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const sheetName = wb.SheetNames[0];
+      if (!sheetName || !wb.Sheets[sheetName]) {
+        setBulkUploadError('The uploaded workbook contains no worksheets.');
+        return;
+      }
+      const rows = XLSX.utils.sheet_to_json<Record<string, any>>(wb.Sheets[sheetName], { defval: '' });
+      const nonBlank = rows.filter((r) => Object.values(r).some((v) => String(v ?? '').trim() !== ''));
+      if (nonBlank.length === 0) {
+        setBulkUploadError('The uploaded file contains no data rows.');
+        return;
+      }
+
+      const seen = new Set<string>();
+      const parsed = nonBlank.map((r, idx) => {
+        const email = String(r['email'] || r['Email'] || r['E-mail'] || '').trim().toLowerCase();
+        const firstName = String(r['firstName'] || r['First Name'] || r['first_name'] || '').trim();
+        const lastName = String(r['lastName'] || r['Last Name'] || r['last_name'] || '').trim();
+        const role = String(r['role'] || r['Role'] || r['activeRole'] || 'student').trim();
+        let issue: string | undefined;
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) issue = 'Invalid Email';
+        else if (!firstName) issue = 'Missing First Name';
+        else if (seen.has(email)) issue = 'Duplicate Email';
+        else if (users.some((u) => u.email.toLowerCase() === email)) issue = 'Already Registered';
+        if (email) seen.add(email);
+        return {
+          rowNumber: idx + 2,
+          name: `${firstName} ${lastName}`.trim() || '—',
+          email: email || '—',
+          role,
+          issue,
+        };
+      });
+
+      setSelectedBulkFile(file);
+      setCsvFileName(file.name);
+      setBulkPreviewRows(parsed);
+      setBulkImportResult(null);
+      setCsvStep('preview');
+    } catch {
+      setBulkUploadError('Could not read Excel/CSV file. The file may be corrupted.');
+    }
+  };
+
+  const handleConfirmBulkImport = async () => {
+    if (!selectedBulkFile) return;
+    setIsBulkImporting(true);
+    setBulkUploadError(null);
+    try {
+      const result = await peopleApi.bulkImport(selectedBulkFile);
+      setBulkImportResult(result);
+      setCsvStep('complete');
+      await fetchPeople();
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Bulk import failed.';
+      setBulkUploadError(msg);
+    } finally {
+      setIsBulkImporting(false);
+    }
+  };
+
+  const handleDownloadBulkErrorReport = () => {
+    if (!bulkImportResult?.invalidRows?.length) return;
+    const header = 'Row Number,Email,Issues\n';
+    const body = bulkImportResult.invalidRows
+      .map((r) => `${r.rowNumber},"${(r.email || '').replace(/"/g, '""')}","${r.issues.join('; ').replace(/"/g, '""')}"`)
+      .join('\n');
+    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'import_errors_report.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   const showNotice = (msg: string) => {
     setActionNotice(msg);
@@ -1098,23 +1201,59 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
         </div>
       )}
 
-      {/* Bulk CSV Modal (Preserved from existing implementation) */}
+      {/* Bulk Excel / CSV Import Modal */}
       {isCsvModalOpen && (
-        <div className="modal-overlay" onClick={() => setIsCsvModalOpen(false)}>
-          <div className="modal-card" style={{ maxWidth: '680px' }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay" onClick={() => !isBulkImporting && setIsCsvModalOpen(false)}>
+          <div className="modal-card" style={{ maxWidth: '720px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Bulk People & Enrollment CSV Import</h3>
-              <button onClick={() => setIsCsvModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Bulk People &amp; User Excel/CSV Import</h3>
+              <button
+                type="button"
+                onClick={() => !isBulkImporting && setIsCsvModalOpen(false)}
+                style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}
+              >
                 <X size={20} />
               </button>
             </div>
 
             <div className="modal-body">
+              {bulkUploadError && (
+                <div
+                  style={{
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.35)',
+                    color: '#ef4444',
+                    padding: '10px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    fontSize: '0.82rem',
+                    marginBottom: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <AlertCircle size={15} />
+                  <span>{bulkUploadError}</span>
+                </div>
+              )}
+
               {csvStep === 'upload' && (
                 <div>
                   <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-                    Upload a CSV file containing user names, emails, roles, department codes, and optional cohort assignments.
+                    Upload an Excel (.xlsx / .xls) or CSV file containing user emails, names, roles, department/branch codes, Roll No / Employee IDs, and phone numbers.
                   </p>
+
+                  <input
+                    ref={csvFileInputRef}
+                    type="file"
+                    accept=".xlsx,.xls,.csv"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleBulkFileSelected(f);
+                      e.target.value = '';
+                    }}
+                  />
 
                   <div
                     style={{
@@ -1124,26 +1263,45 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                       textAlign: 'center',
                       background: 'var(--bg-input)',
                       cursor: 'pointer',
-                      marginBottom: '16px'
+                      marginBottom: '16px',
                     }}
-                    onClick={() => {
-                      setCsvFileName('users_batch_q4_2026.csv');
-                      setCsvStep('preview');
+                    onClick={() => csvFileInputRef.current?.click()}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const f = e.dataTransfer.files?.[0];
+                      if (f) handleBulkFileSelected(f);
                     }}
                   >
                     <Upload size={36} color="var(--primary)" style={{ margin: '0 auto 12px' }} />
                     <div style={{ fontWeight: 600, fontSize: '0.95rem', marginBottom: '4px' }}>
-                      Click to choose or drag & drop CSV file
+                      Click to choose or drag &amp; drop Excel / CSV file
                     </div>
-                    <div className="text-muted text-xs">Supports .csv or .xlsx up to 10MB</div>
+                    <div className="text-muted text-xs">Supports .xlsx, .xls, or .csv up to 20MB</div>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                     <button
+                      type="button"
                       className="btn btn-secondary btn-sm"
-                      onClick={() => alert("Downloading mock template: first_name, last_name, email, role, department, cohort_code")}
+                      onClick={() =>
+                        peopleApi.downloadBulkImportTemplate('xlsx').catch((err: any) => {
+                          setBulkUploadError(err?.message || 'Template download failed');
+                        })
+                      }
                     >
-                      <Download size={14} /> Download Sample CSV Template
+                      <Download size={14} /> Download Excel Template (.xlsx)
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() =>
+                        peopleApi.downloadBulkImportTemplate('csv').catch((err: any) => {
+                          setBulkUploadError(err?.message || 'Template download failed');
+                        })
+                      }
+                    >
+                      <Download size={14} /> Download CSV Template (.csv)
                     </button>
                   </div>
                 </div>
@@ -1153,95 +1311,124 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                     <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>File: {csvFileName}</span>
-                    <span className="badge badge-primary">4 Records Parsed</span>
+                    <span className="badge badge-primary">{bulkPreviewRows.length} Records Parsed</span>
                   </div>
 
-                  <div className="table-container" style={{ maxHeight: '220px', overflowY: 'auto', marginBottom: '14px' }}>
+                  <div className="table-container" style={{ maxHeight: '240px', overflowY: 'auto', marginBottom: '14px' }}>
                     <table className="table">
                       <thead>
                         <tr>
-                          <th>#</th>
+                          <th>Row</th>
                           <th>Name</th>
                           <th>Email</th>
                           <th>Role</th>
-                          <th>Validation</th>
+                          <th>Pre-Check</th>
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
-                          <td>1</td>
-                          <td>Daniel Wu</td>
-                          <td>daniel.wu@acmelearning.com</td>
-                          <td>Learner</td>
-                          <td><span className="badge badge-active">Valid</span></td>
-                        </tr>
-                        <tr>
-                          <td>2</td>
-                          <td>Elena Rostova</td>
-                          <td>elena.r@acmelearning.com</td>
-                          <td>Instructor</td>
-                          <td><span className="badge badge-active">Valid</span></td>
-                        </tr>
-                        <tr>
-                          <td>3</td>
-                          <td>Kwame Mensah</td>
-                          <td>kwame.m@acmelearning.com</td>
-                          <td>Learner</td>
-                          <td><span className="badge badge-active">Valid</span></td>
-                        </tr>
-                        <tr style={{ background: 'var(--danger-bg)' }}>
-                          <td>4</td>
-                          <td>Alex Rivera</td>
-                          <td>alex@lms.demo</td>
-                          <td>Learner</td>
-                          <td><span className="badge badge-failed">Duplicate Email</span></td>
-                        </tr>
+                        {bulkPreviewRows.slice(0, 100).map((r) => (
+                          <tr key={r.rowNumber} style={r.issue ? { background: 'var(--danger-bg)' } : undefined}>
+                            <td>{r.rowNumber}</td>
+                            <td>{r.name}</td>
+                            <td>{r.email}</td>
+                            <td>{r.role}</td>
+                            <td>
+                              {r.issue ? (
+                                <span className="badge badge-failed">{r.issue}</span>
+                              ) : (
+                                <span className="badge badge-active">Ready</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
 
-                  <div style={{
-                    background: 'var(--bg-input)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '12px',
-                    fontSize: '0.75rem',
-                    color: 'var(--text-muted)'
-                  }}>
-                    <strong>Row-Level Handling:</strong> Duplicate row #4 will be skipped automatically. 3 new accounts will be provisioned with pending activation tokens.
+                  <div
+                    style={{
+                      background: 'var(--bg-input)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '12px',
+                      fontSize: '0.75rem',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    <strong>Row-Level Handling:</strong> Valid rows will be saved to PostgreSQL with temporary login credentials. Invalid or duplicate rows will be skipped and included in a downloadable error report.
                   </div>
                 </div>
               )}
 
-              {csvStep === 'complete' && (
-                <div style={{ textAlign: 'center', padding: '24px 0' }}>
-                  <CheckCircle2 size={48} color="var(--success)" style={{ margin: '0 auto 16px' }} />
+              {csvStep === 'complete' && bulkImportResult && (
+                <div style={{ textAlign: 'center', padding: '18px 0' }}>
+                  <CheckCircle2 size={48} color="var(--success)" style={{ margin: '0 auto 12px' }} />
                   <h3 style={{ fontSize: '1.25rem', marginBottom: '8px' }}>Import Completed!</h3>
-                  <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-                    Successfully imported 3 users into the directory. 1 duplicate row was ignored.
+                  <p className="text-secondary text-sm" style={{ marginBottom: '14px' }}>
+                    Processed <strong>{bulkImportResult.totalProcessed}</strong> rows: <strong>{bulkImportResult.importedCount}</strong> imported into PostgreSQL,{' '}
+                    <strong>{bulkImportResult.failedCount}</strong> failed/skipped.
                   </p>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => alert("Simulated download of import_errors_report.csv")}
-                  >
-                    <Download size={14} /> Download Error Log (.csv)
-                  </button>
+
+                  {bulkImportResult.invalidRows.length > 0 && (
+                    <div style={{ marginBottom: '12px' }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={handleDownloadBulkErrorReport}
+                      >
+                        <Download size={14} /> Download Error Log (.csv)
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
             <div className="modal-footer">
               {csvStep === 'upload' && (
-                <button className="btn btn-secondary" onClick={() => setIsCsvModalOpen(false)}>Cancel</button>
+                <button type="button" className="btn btn-secondary" onClick={() => setIsCsvModalOpen(false)}>
+                  Cancel
+                </button>
               )}
               {csvStep === 'preview' && (
                 <>
-                  <button className="btn btn-secondary" onClick={() => setCsvStep('upload')}>Back</button>
-                  <button className="btn btn-primary" onClick={() => setCsvStep('complete')}>Confirm & Import 3 Rows</button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={isBulkImporting}
+                    onClick={() => {
+                      setCsvStep('upload');
+                      setBulkUploadError(null);
+                    }}
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={isBulkImporting}
+                    onClick={handleConfirmBulkImport}
+                  >
+                    {isBulkImporting
+                      ? 'Importing to Database...'
+                      : `Confirm & Import ${bulkPreviewRows.filter((r) => !r.issue).length} Valid Rows`}
+                  </button>
                 </>
               )}
               {csvStep === 'complete' && (
-                <button className="btn btn-primary" onClick={() => setIsCsvModalOpen(false)}>Done</button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setIsCsvModalOpen(false);
+                    setCsvStep('upload');
+                    setSelectedBulkFile(null);
+                    setBulkPreviewRows([]);
+                    setBulkImportResult(null);
+                  }}
+                >
+                  Done
+                </button>
               )}
             </div>
           </div>

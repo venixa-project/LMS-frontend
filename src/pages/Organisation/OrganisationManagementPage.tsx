@@ -1,19 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Building2, MapPin, Briefcase, Network, Building } from 'lucide-react';
+import { Building2, MapPin, Briefcase, Network, Building, Tags } from 'lucide-react';
 import { OrganisationProvider } from './context/OrganisationContext';
 import { CompanyProfileView } from './components/CompanyProfileView';
 import { BranchesManagementView } from './components/BranchesManagementView';
 import { DepartmentsDesignationsView } from './components/DepartmentsDesignationsView';
+import { CategoriesDomainsView } from './components/CategoriesDomainsView';
 import { TeamsHierarchyView } from './components/TeamsHierarchyView';
 import { ToastContainer } from './components/ToastContainer';
 import { useOrganisationBranding } from '../../lib/useOrganisationBranding';
 
 interface Props {
-  subNav?: 'ca-company-profile' | 'ca-branches-locations' | 'ca-departments-designations';
+  subNav?: 'ca-company-profile' | 'ca-branches-locations' | 'ca-departments-designations' | 'ca-categories-domains';
 }
 
-type SubNavKey = 'ca-company-profile' | 'ca-branches-locations' | 'ca-departments-designations';
+type SubNavKey = 'ca-company-profile' | 'ca-branches-locations' | 'ca-departments-designations' | 'ca-categories-domains';
 
 interface NavOption {
   id: SubNavKey;
@@ -45,6 +46,13 @@ const subNavItems: NavOption[] = [
     icon: Briefcase,
     description: 'Functional business units, academic departments, and organizational hierarchy.',
   },
+  {
+    id: 'ca-categories-domains',
+    label: 'Categories & Domains',
+    path: '/organisation/categories-domains',
+    icon: Tags,
+    description: 'Organization-wide curriculum categories and subject domains used across Courses, Learning Paths, and Question Banks.',
+  },
 ];
 
 const OrganisationContent: React.FC<Props> = ({ subNav }) => {
@@ -57,6 +65,7 @@ const OrganisationContent: React.FC<Props> = ({ subNav }) => {
     if (subNav) return subNav;
     const path = location.pathname;
     if (path.includes('branches')) return 'ca-branches-locations';
+    if (path.includes('categories') || path.includes('domains')) return 'ca-categories-domains';
     if (path.includes('departments')) return 'ca-departments-designations';
     return 'ca-company-profile';
   };
@@ -163,6 +172,7 @@ const OrganisationContent: React.FC<Props> = ({ subNav }) => {
         {activeSubNav === 'ca-company-profile' && <CompanyProfileView />}
         {activeSubNav === 'ca-branches-locations' && <BranchesManagementView />}
         {activeSubNav === 'ca-departments-designations' && <DepartmentsDesignationsView />}
+        {activeSubNav === 'ca-categories-domains' && <CategoriesDomainsView />}
       </div>
 
       {/* Toast Notification Layer */}

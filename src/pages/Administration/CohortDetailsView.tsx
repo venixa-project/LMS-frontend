@@ -1192,12 +1192,18 @@ export const CohortDetailsView: React.FC<Props> = ({
                   <label className="form-label">Batch Code <span className="required">*</span></label>
                   <input
                     type="text"
-                    required
+                    readOnly
                     className="form-input"
                     value={editCode}
-                    onChange={(e) => setEditCode(e.target.value.toUpperCase())}
-                    style={{ textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}
+                    style={{
+                      textTransform: 'uppercase',
+                      fontFamily: 'var(--font-mono)',
+                      background: 'var(--bg-secondary, #f8fafc)',
+                      cursor: 'not-allowed',
+                      color: 'var(--text-primary)',
+                    }}
                   />
+                  <span className="form-helper">Automatically generated unique code for this organization (cannot be modified).</span>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>

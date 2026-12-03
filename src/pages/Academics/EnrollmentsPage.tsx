@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCourseStore } from '../../lib/courseStore';
 import { useCohortStore } from '../../lib/cohortStore';
@@ -206,7 +206,30 @@ export const EnrollmentsPage: React.FC = () => {
     return true;
   });
 
+  const alreadyEnrolledStudentIds = useMemo(() => {
+    if (!selectedCourse) return new Set<string>();
+    const ids = new Set<string>();
+    const normalizedCourseId = selectedCourse.toLowerCase();
+    enrollments.forEach((e: any) => {
+      if ((e?.courseId || '').toLowerCase() === normalizedCourseId) {
+        if (e.userId) ids.add(e.userId);
+        if (e.studentId) ids.add(e.studentId);
+      }
+    });
+    (storeEnrollments || []).forEach((e: any) => {
+      if ((e?.courseId || '').toLowerCase() === normalizedCourseId && e.userId) {
+        ids.add(e.userId);
+      }
+    });
+    return ids;
+  }, [selectedCourse, enrollments, storeEnrollments]);
+
+  useEffect(() => {
+    setSelectedStudentIds((prev) => prev.filter((id) => !alreadyEnrolledStudentIds.has(id)));
+  }, [alreadyEnrolledStudentIds]);
+
   const toggleStudentSelection = (studentId: string) => {
+    if (alreadyEnrolledStudentIds.has(studentId)) return;
     setSelectedStudentIds((prev) =>
       prev.includes(studentId)
         ? prev.filter((id) => id !== studentId)
@@ -215,12 +238,15 @@ export const EnrollmentsPage: React.FC = () => {
   };
 
   const handleSelectAllFiltered = () => {
-    const filteredIds = filteredStudentsForEnroll.map((s) => s.id);
-    const allSelected = filteredIds.length > 0 && filteredIds.every((id) => selectedStudentIds.includes(id));
+    const eligibleFilteredIds = filteredStudentsForEnroll
+      .filter((s) => !alreadyEnrolledStudentIds.has(s.id))
+      .map((s) => s.id);
+    const allSelected =
+      eligibleFilteredIds.length > 0 && eligibleFilteredIds.every((id) => selectedStudentIds.includes(id));
     if (allSelected) {
-      setSelectedStudentIds((prev) => prev.filter((id) => !filteredIds.includes(id)));
+      setSelectedStudentIds((prev) => prev.filter((id) => !eligibleFilteredIds.includes(id)));
     } else {
-      setSelectedStudentIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
+      setSelectedStudentIds((prev) => Array.from(new Set([...prev, ...eligibleFilteredIds])));
     }
   };
 
@@ -255,15 +281,21 @@ export const EnrollmentsPage: React.FC = () => {
 
   const handleEnrollStudent = (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedStudentIds.length === 0) return;
+    const eligibleIds = selectedStudentIds.filter((id) => !alreadyEnrolledStudentIds.has(id));
+    if (eligibleIds.length === 0) return;
 
     const courseObj = courses.find((c) => c.id === selectedCourse);
     const cohortObj = cohorts.find((co) => co.name === selectedCohort || co.id === selectedCohort);
     const allStudents = getStudents();
-    const studentsToEnroll = allStudents.filter((s) => selectedStudentIds.includes(s.id));
+    const studentsToEnroll = allStudents.filter((s) => eligibleIds.includes(s.id));
 
     if (assignStudentsToCourse && selectedCourse) {
-      assignStudentsToCourse(selectedCourse, selectedStudentIds, cohortObj?.id);
+      const result = assignStudentsToCourse(selectedCourse, eligibleIds, cohortObj?.id);
+      if (result && !result.success) {
+        setEnrollSuccessMessage(result.message);
+        setTimeout(() => setEnrollSuccessMessage(null), 4000);
+        return;
+      }
     }
 
     const newEnrs: ExtendedEnrollment[] = studentsToEnroll.map((s, idx) => ({
@@ -662,9 +694,12 @@ export const EnrollmentsPage: React.FC = () => {
                             fontWeight: 600
                           }}
                         >
-                          {filteredStudentsForEnroll.length > 0 && filteredStudentsForEnroll.every(s => selectedStudentIds.includes(s.id))
-                            ? 'Deselect in View'
-                            : 'Select in View'}
+                          {(() => {
+                            const eligible = filteredStudentsForEnroll.filter((s) => !alreadyEnrolledStudentIds.has(s.id));
+                            return eligible.length > 0 && eligible.every((s) => selectedStudentIds.includes(s.id))
+                              ? 'Deselect in View'
+                              : 'Select in View';
+                          })()}
                         </button>
                       )}
                       {selectedStudentIds.length > 0 && (
@@ -718,7 +753,8 @@ export const EnrollmentsPage: React.FC = () => {
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {filteredStudentsForEnroll.map((s: any) => {
-                          const isSelected = selectedStudentIds.includes(s.id);
+                          const isAlreadyEnrolled = alreadyEnrolledStudentIds.has(s.id);
+                          const isSelected = !isAlreadyEnrolled && selectedStudentIds.includes(s.id);
                           const name = s.displayName || `${s.firstName || ''} ${s.lastName || ''}`.trim() || s.email;
                           const dept = getStudentDepartmentName(s);
                           const initials = name
@@ -731,24 +767,36 @@ export const EnrollmentsPage: React.FC = () => {
                           return (
                             <div
                               key={s.id}
-                              onClick={() => toggleStudentSelection(s.id)}
+                              onClick={() => !isAlreadyEnrolled && toggleStudentSelection(s.id)}
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '10px',
                                 padding: '7px 9px',
                                 borderRadius: 'var(--radius-sm)',
-                                cursor: 'pointer',
-                                background: isSelected ? 'rgba(99, 102, 241, 0.12)' : 'transparent',
-                                border: isSelected ? '1px solid rgba(99, 102, 241, 0.45)' : '1px solid transparent',
+                                cursor: isAlreadyEnrolled ? 'not-allowed' : 'pointer',
+                                opacity: isAlreadyEnrolled ? 0.65 : 1,
+                                background: isSelected
+                                  ? 'rgba(99, 102, 241, 0.12)'
+                                  : isAlreadyEnrolled
+                                  ? 'rgba(16, 185, 129, 0.06)'
+                                  : 'transparent',
+                                border: isSelected
+                                  ? '1px solid rgba(99, 102, 241, 0.45)'
+                                  : '1px solid transparent',
                                 transition: 'all 0.12s ease'
                               }}
                             >
                               <input
                                 type="checkbox"
-                                checked={isSelected}
+                                checked={isSelected || isAlreadyEnrolled}
+                                disabled={isAlreadyEnrolled}
                                 onChange={() => {}} // handled by parent onClick
-                                style={{ cursor: 'pointer', accentColor: 'var(--accent-primary)', flexShrink: 0 }}
+                                style={{
+                                  cursor: isAlreadyEnrolled ? 'not-allowed' : 'pointer',
+                                  accentColor: isAlreadyEnrolled ? '#10b981' : 'var(--accent-primary)',
+                                  flexShrink: 0
+                                }}
                               />
 
                               <div style={{
@@ -772,6 +820,19 @@ export const EnrollmentsPage: React.FC = () => {
                                   <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                                     {name}
                                   </span>
+                                  {isAlreadyEnrolled && (
+                                    <span style={{
+                                      fontSize: '0.66rem',
+                                      fontWeight: 700,
+                                      padding: '1px 6px',
+                                      borderRadius: '999px',
+                                      background: 'rgba(16, 185, 129, 0.15)',
+                                      color: '#10b981',
+                                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                                    }}>
+                                      Already Enrolled
+                                    </span>
+                                  )}
                                   {s.rollNo && (
                                     <span style={{
                                       fontSize: '0.68rem',

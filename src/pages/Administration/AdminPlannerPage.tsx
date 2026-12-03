@@ -6,7 +6,7 @@ import {
   Bell, BellRing, Sparkles, BookOpen, GraduationCap,
   ArrowUpRight, UsersRound, Video, Award, PenTool, Check,
   ExternalLink, Layers, X, Eye, CheckSquare, CalendarDays,
-  ListOrdered, Flag, ArrowRight, Flame, Play
+  ListOrdered, Flag, ArrowRight, Flame, Play, Trash2
 } from 'lucide-react';
 import {
   PlannerActivity,
@@ -1360,6 +1360,25 @@ export const AdminPlannerPage: React.FC = () => {
                 </span>
               </div>
             </div>
+            {selectedDateStr >= getLocalTodayStr() && (
+              <button
+                type="button"
+                onClick={() => handleOpenAddForDate(selectedDateStr)}
+                className="btn btn-primary btn-sm"
+                style={{
+                  marginTop: '10px',
+                  width: '100%',
+                  fontSize: '0.75rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '5px',
+                  padding: '6px 10px',
+                }}
+              >
+                <Plus size={13} /> Schedule Activity
+              </button>
+            )}
           </div>
 
           {/* Activity Cards List */}
@@ -1520,6 +1539,24 @@ export const AdminPlannerPage: React.FC = () => {
                           title="Edit activity"
                         >
                           <PenTool size={11} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteModal(act.originalActivityId || act.id);
+                          }}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: 'var(--danger, #ef4444)',
+                            cursor: 'pointer',
+                            padding: '1px'
+                          }}
+                          title="Delete activity"
+                          aria-label="Delete activity"
+                        >
+                          <Trash2 size={11} />
                         </button>
                       </div>
                     </div>

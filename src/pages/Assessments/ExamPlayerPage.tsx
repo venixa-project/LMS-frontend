@@ -231,7 +231,9 @@ export const ExamPlayerPage: React.FC = () => {
   // Smart Pause & Recovery State
   const [isExamPaused, setIsExamPaused] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const transitionGracePeriodRef = useRef<number>(Date.now() + 3000);
+  const transitionGracePeriodRef = useRef<number>(Date.now() + 800);
+  const fullscreenExitArmedRef = useRef<boolean>(false);
+  const handleSubmitExamRef = useRef<(reason?: any) => void>(() => {});
   const [pauseReason, setPauseReason] = useState<{ title: string; message: string }>({
     title: 'Assessment Paused',
     message: 'A required monitoring stream was interrupted.',
@@ -294,7 +296,7 @@ export const ExamPlayerPage: React.FC = () => {
       setTimeLeftSeconds((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          handleSubmitExam();
+          queueMicrotask(() => handleSubmitExamRef.current('TIME_EXPIRED'));
           return 0;
         }
         return prev - 1;
@@ -333,16 +335,27 @@ export const ExamPlayerPage: React.FC = () => {
   useEffect(() => {
     if (stage !== 'in_exam') return;
 
-    // 1. Tab Visibility Change (Student switched tabs or minimized window)
+    // Synchronize fullscreen status right on entering in_exam so questions cannot be accessed outside fullscreen
+    const initialFs = isCurrentlyFullscreen();
+    setIsFullscreen(initialFs);
+    if (initialFs) {
+      fullscreenExitArmedRef.current = true;
+      lockKeyboard().catch(() => {});
+    } else if (isProctored && policy.requireFullscreen && !hasSubmittedRef.current) {
+      setIsExamPaused(true);
+      setPauseReason({
+        title: 'Full-Screen Exam Lock Required',
+        message:
+          'This examination strictly requires Full-Screen mode. Click "Enter Full-Screen" below to unlock and continue your exam.',
+      });
+    }
+
+    let blurSubmitTimer: ReturnType<typeof setTimeout> | null = null;
+
+    // 1. Tab Visibility Change (Student switched tabs or minimized window) -> Immediate Auto-Submit on Proctored Exams
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        if (Date.now() < transitionGracePeriodRef.current) return;
-        setIsExamPaused(true);
-        setPauseReason({
-          title: 'Assessment Locked: Tab Switch Detected',
-          message:
-            'Navigating to other browser tabs or external applications during the examination is strictly prohibited. Your session is paused to prevent accessing other websites. Return to this window and verify full-screen to continue.',
-        });
+        if (hasSubmittedRef.current || Date.now() < transitionGracePeriodRef.current) return;
 
         if (currentSessionId) {
           logEvent(currentSessionId, {
@@ -360,6 +373,26 @@ export const ExamPlayerPage: React.FC = () => {
           'The assessment tab became hidden. Student switched to another tab or application.'
         );
 
+        if (isProctored) {
+          setForcedSubmissionReason('TAB_SWITCH_VIOLATION');
+          showAlert({
+            title: 'Tab Switch Detected — Auto-Submitting',
+            message: 'Switching browser tabs during a proctored exam is prohibited. Your exam is being submitted automatically.',
+            severity: 'critical',
+            timestamp: new Date().toLocaleTimeString(),
+            recordedForReview: true,
+          });
+          handleSubmitExamRef.current('TAB_SWITCH_VIOLATION');
+          return;
+        }
+
+        setIsExamPaused(true);
+        setPauseReason({
+          title: 'Assessment Locked: Tab Switch Detected',
+          message:
+            'Navigating to other browser tabs or external applications during the examination is strictly prohibited. Your session is paused to prevent accessing other websites. Return to this window and verify full-screen to continue.',
+        });
+
         showAlert({
           title: 'Tab Switch Prohibited',
           message:
@@ -375,20 +408,23 @@ export const ExamPlayerPage: React.FC = () => {
       }
     };
 
-    // 2. Window Blur (Lost OS Focus / Clicked on external window or dual screen / Alt+Tab)
-    const handleWindowBlur = () => {
-      if (stage === 'in_exam') {
-        if (Date.now() < transitionGracePeriodRef.current) return;
-        setIsExamPaused(true);
-        setPauseReason({
-          title: 'Assessment Locked: Window Focus Lost / Alt+Tab Detected',
-          message:
-            'The examination window lost active focus (Alt+Tab, application switch, or external click detected). Operating or viewing external applications or browser tabs is strictly prohibited. Your session is paused to protect exam integrity.',
-        });
+    // 2. Window Blur (Lost OS Focus / Clicked external window or Alt+Tab) -> Debounced Confirm -> Auto-Submit on Proctored Exams
+    const handleWindowFocus = () => {
+      if (blurSubmitTimer) {
+        clearTimeout(blurSubmitTimer);
+        blurSubmitTimer = null;
+      }
+    };
 
-        try {
-          window.focus();
-        } catch (e) {}
+    const handleWindowBlur = () => {
+      if (stage !== 'in_exam' || hasSubmittedRef.current) return;
+      if (Date.now() < transitionGracePeriodRef.current) return;
+
+      if (blurSubmitTimer) clearTimeout(blurSubmitTimer);
+      blurSubmitTimer = setTimeout(() => {
+        if (hasSubmittedRef.current || Date.now() < transitionGracePeriodRef.current) return;
+        const stillLost = document.hidden || !document.hasFocus();
+        if (!stillLost) return;
 
         if (currentSessionId) {
           logEvent(currentSessionId, {
@@ -406,22 +442,29 @@ export const ExamPlayerPage: React.FC = () => {
           'The browser window lost primary OS focus. An external application or monitor was clicked.'
         );
 
-        showAlert({
-          title: 'Window Focus Lost / Tab Switch Prohibited',
+        if (isProctored) {
+          setForcedSubmissionReason('WINDOW_FOCUS_LOST_VIOLATION');
+          showAlert({
+            title: 'Window Focus Lost — Auto-Submitting',
+            message: 'Leaving the exam window is strictly prohibited. Your examination is being submitted automatically.',
+            severity: 'critical',
+            timestamp: new Date().toLocaleTimeString(),
+            recordedForReview: true,
+          });
+          handleSubmitExamRef.current('WINDOW_FOCUS_LOST_VIOLATION');
+          return;
+        }
+
+        setIsExamPaused(true);
+        setPauseReason({
+          title: 'Assessment Locked: Window Focus Lost / Alt+Tab Detected',
           message:
-            'Operating another application or window during the examination is prohibited. The assessment has been paused and locked.',
-          severity: 'critical',
-          timestamp: new Date().toLocaleTimeString(),
-          actionLabel: 'Return to Fullscreen',
-          onAction: () => {
-            enterFullscreen().then((ok) => setIsFullscreen(ok));
-          },
-          recordedForReview: true,
+            'The examination window lost active focus (Alt+Tab, application switch, or external click detected). Operating or viewing external applications or browser tabs is strictly prohibited. Your session is paused to protect exam integrity.',
         });
-      }
+      }, 250);
     };
 
-    // 3. Fullscreen Exit (Student pressed ESC, F11, or browser exit)
+    // 3. Fullscreen Exit (Student pressed ESC, F11, or exited fullscreen) -> Immediate Auto-Submit on Proctored Exams
     const handleFullscreenChange = () => {
       const nowFullscreen = isCurrentlyFullscreen();
       setIsFullscreen(nowFullscreen);
@@ -430,8 +473,8 @@ export const ExamPlayerPage: React.FC = () => {
       }
 
       if (nowFullscreen) {
+        fullscreenExitArmedRef.current = true;
         lockKeyboard().catch(() => {});
-        // If candidate re-entered full-screen, automatically unpause and resume!
         if (isExamPaused) {
           setIsExamPaused(false);
           if (currentSessionId) {
@@ -439,15 +482,8 @@ export const ExamPlayerPage: React.FC = () => {
           }
         }
       } else {
-        if (Date.now() < transitionGracePeriodRef.current) return;
+        if (hasSubmittedRef.current || Date.now() < transitionGracePeriodRef.current) return;
         unlockKeyboard();
-        // Immediately pause exam and lock questions behind overlay
-        setIsExamPaused(true);
-        setPauseReason({
-          title: 'Assessment Locked: Full-Screen Exited',
-          message:
-            'To maintain academic integrity and prevent accessing other websites or unauthorized resources, this assessment is locked outside full-screen mode. Please click below to re-enter full-screen mode immediately.',
-        });
 
         if (currentSessionId) {
           logEvent(currentSessionId, {
@@ -464,6 +500,27 @@ export const ExamPlayerPage: React.FC = () => {
           'Full-Screen Mode Exited',
           'The student exited full-screen mode during the active assessment session.'
         );
+
+        if (isProctored && policy.requireFullscreen) {
+          setForcedSubmissionReason('FULLSCREEN_EXIT_VIOLATION');
+          showAlert({
+            title: 'Full-Screen Exited — Auto-Submitting',
+            message: 'Exiting Full-Screen mode is strictly prohibited. Your examination is being submitted automatically.',
+            severity: 'critical',
+            timestamp: new Date().toLocaleTimeString(),
+            recordedForReview: true,
+          });
+          handleSubmitExamRef.current('FULLSCREEN_EXIT_VIOLATION');
+          return;
+        }
+
+        // Immediately pause exam and lock questions behind overlay
+        setIsExamPaused(true);
+        setPauseReason({
+          title: 'Assessment Locked: Full-Screen Exited',
+          message:
+            'To maintain academic integrity and prevent accessing other websites or unauthorized resources, this assessment is locked outside full-screen mode. Please click below to re-enter full-screen mode immediately.',
+        });
 
         showAlert({
           title: 'Full-Screen Mode Exited',
@@ -680,6 +737,7 @@ export const ExamPlayerPage: React.FC = () => {
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('focus', handleWindowFocus);
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     window.addEventListener('keydown', handleKeyDown, { capture: true, passive: false });
     window.addEventListener('keyup', handleKeyUp, { capture: true, passive: false });
@@ -694,8 +752,10 @@ export const ExamPlayerPage: React.FC = () => {
     window.addEventListener('beforeunload', handleBeforeUnload);
 
     return () => {
+      if (blurSubmitTimer) clearTimeout(blurSubmitTimer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('focus', handleWindowFocus);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       window.removeEventListener('keydown', handleKeyDown, { capture: true } as any);
       window.removeEventListener('keyup', handleKeyUp, { capture: true } as any);
@@ -709,7 +769,7 @@ export const ExamPlayerPage: React.FC = () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, [stage, currentSessionId, serverSessionId, policy]);
+  }, [stage, currentSessionId, serverSessionId, policy, isProctored]);
 
   // Hook for Screen Sharing Track Ending (e.g. user clicked browser "Stop sharing")
   const attachScreenTrackEndedListener = (stream: MediaStream) => {
@@ -1006,6 +1066,10 @@ export const ExamPlayerPage: React.FC = () => {
       });
     } catch (e) {}
 
+    transitionGracePeriodRef.current = Date.now() + 800;
+    const fsNow = isCurrentlyFullscreen();
+    setIsFullscreen(fsNow);
+    fullscreenExitArmedRef.current = fsNow;
     setStage('in_exam');
   };
 
@@ -1261,6 +1325,7 @@ export const ExamPlayerPage: React.FC = () => {
       setIsSubmitting(false);
     }
   };
+  handleSubmitExamRef.current = handleSubmitExam;
 
   // Immediate reaction when proctor/administrator force stops exam
   useEffect(() => {
@@ -1285,7 +1350,7 @@ export const ExamPlayerPage: React.FC = () => {
         console.warn('[ExamPlayer] Termination / Auto-submit signal received:', data);
         const reason = data.reason || 'PROCTORING_THIRD_WARNING';
         setForcedSubmissionReason(reason);
-        handleSubmitExam(reason);
+        handleSubmitExamRef.current(reason);
       }
     };
 
@@ -2382,6 +2447,7 @@ export const ExamPlayerPage: React.FC = () => {
         {isProctored && (
           <StudentProctorWidget
             assessmentId={assessment.id}
+            attemptId={pgAttemptId || undefined}
             sessionId={serverSessionId || currentSessionId || undefined}
             proctoringMode={proctorMode || assessment.proctoringMode || (assessment.proctoringRequired ? 'combined' : 'none')}
             mediaStream={activeUserMediaStream || userMediaStreamRef.current}

@@ -6,6 +6,7 @@ import { useCourseStore, mapBackendCourseToFrontend, getDefaultCourseCover } fro
 import { usePeopleStore } from '../../lib/peopleStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
+import { useDomainStore } from '../../lib/domainStore';
 import {
   Course, CourseModule, Lesson, EntityStatus,
   QuizAssessmentConfig, UploadedDocumentInfo, QuizQuestionItem, VideoLessonInfo
@@ -40,6 +41,11 @@ export const CourseBuilderPage: React.FC = () => {
   const { getFaculty, getStudents, fetchPeople, isLoading: isPeopleLoading } = usePeopleStore();
   const { cohorts, fetchCohorts, isLoading: isCohortsLoading } = useCohortStore();
   const { departments, fetchDepartments, isLoading: isDeptsLoading } = useDepartmentStore();
+  const { domains, fetchDomains, getAllCategoryNames } = useDomainStore();
+
+  useEffect(() => {
+    fetchDomains();
+  }, [fetchDomains]);
   const { getApprovedSignatories, getDefaultSignatoryForUser, hasConfiguredSignature } = useSignatureStore();
 
   const isPlatformAdmin = user?.activeRole === 'platform_admin';
@@ -742,8 +748,16 @@ export const CourseBuilderPage: React.FC = () => {
   // Step 1 Validation
   const validateStep1 = (): boolean => {
     setStep1Error(null);
-    if (!title.trim()) {
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
       setStep1Error('Course Title is required.');
+      return false;
+    }
+    const isDuplicateCourse = (courses || []).some(
+      (c) => c && c.id !== editingCourseId && (c.title || '').trim().toLowerCase() === trimmedTitle.toLowerCase()
+    );
+    if (isDuplicateCourse) {
+      setStep1Error(`A course named "${trimmedTitle}" already exists. Please choose a different course name.`);
       return false;
     }
     if (!courseCode.trim()) {
@@ -1765,6 +1779,13 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   if (step1Error) setStep1Error(null);
                 }}
               />
+              {title.trim() && (courses || []).some(
+                (c) => c && c.id !== editingCourseId && (c.title || '').trim().toLowerCase() === title.trim().toLowerCase()
+              ) && (
+                <span style={{ color: 'var(--danger, #ef4444)', fontSize: '0.78rem', marginTop: '4px', display: 'block' }}>
+                  A course named "{title.trim()}" already exists. Please choose a different course name.
+                </span>
+              )}
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
@@ -1841,13 +1862,11 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 }}
               >
                 <option value="">Select Course Category / Domain...</option>
-                <option value="Frontend Development">Frontend Development</option>
-                <option value="Backend Development">Backend Development</option>
-                <option value="Data Science & ML">Data Science & ML</option>
-                <option value="DevOps & Cloud">DevOps & Cloud</option>
-                <option value="AI & Deep Learning">AI & Deep Learning</option>
-                <option value="Cybersecurity">Cybersecurity</option>
-                <option value="System Architecture">System Architecture</option>
+                {getAllCategoryNames(category ? [category] : []).map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
               </select>
             </div>
 

@@ -658,6 +658,17 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
 
   createPath: (newPath: LearningPath) => {
     const { paths } = get();
+    const trimmedTitle = (newPath.title || '').trim();
+    if (!trimmedTitle) {
+      return { success: false, message: 'Learning Path Name is required.' };
+    }
+    if (paths.some((p) => (p.title || '').trim().toLowerCase() === trimmedTitle.toLowerCase())) {
+      return {
+        success: false,
+        message: `A learning path named "${trimmedTitle}" already exists. Please choose a different name.`,
+      };
+    }
+
     // Validate duplicate ID
     if (paths.some((p) => p.id === newPath.id)) {
       newPath.id = `lp-${Date.now()}`;
@@ -727,6 +738,20 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
     const existing = paths.find((p) => p.id === id);
     if (!existing) {
       return { success: false, message: 'Learning Path not found.' };
+    }
+
+    if (typeof updates.title === 'string') {
+      const trimmedTitle = updates.title.trim();
+      if (!trimmedTitle) {
+        return { success: false, message: 'Learning Path Name cannot be empty.' };
+      }
+      if (paths.some((p) => p.id !== id && (p.title || '').trim().toLowerCase() === trimmedTitle.toLowerCase())) {
+        return {
+          success: false,
+          message: `A learning path named "${trimmedTitle}" already exists. Please choose a different name.`,
+        };
+      }
+      updates = { ...updates, title: trimmedTitle };
     }
 
     // If courses changed, check circular dependency

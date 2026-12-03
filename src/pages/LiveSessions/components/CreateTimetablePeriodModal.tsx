@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuthStore } from '../../../lib/store';
 import { useLiveSessionStore } from '../../../lib/liveSessionStore';
 import { useCohortStore } from '../../../lib/cohortStore';
 import { useCourseStore } from '../../../lib/courseStore';
 import { usePeopleStore } from '../../../lib/peopleStore';
+import { LiveSession } from '../../../types';
 import {
   Calendar, Clock, BookOpen, Users, MapPin, Video,
   X, Check, AlertCircle, Sparkles, Building, Layers,
@@ -15,6 +16,7 @@ interface Props {
   onClose: () => void;
   onSuccess?: (msg: string) => void;
   initialDayOfWeek?: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
+  sessionToEdit?: LiveSession | null;
 }
 
 const DAYS_OF_WEEK: Array<'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday'> = [
@@ -67,10 +69,11 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
   isOpen,
   onClose,
   onSuccess,
-  initialDayOfWeek = 'Monday'
+  initialDayOfWeek = 'Monday',
+  sessionToEdit = null,
 }) => {
   const { user } = useAuthStore();
-  const { addSession } = useLiveSessionStore();
+  const { addSession, updateSession, sessions } = useLiveSessionStore();
   const { cohorts, fetchCohorts } = useCohortStore();
   const { courses, fetchCourses } = useCourseStore();
   const { getFaculty, fetchPeople } = usePeopleStore();
@@ -101,30 +104,88 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Initialize course, cohort and faculty defaults
+  // Initialize course, cohort and faculty defaults (or hydrate when editing)
   useEffect(() => {
-    if (courses.length > 0 && !selectedCourseId) {
+    if (!isOpen) return;
+    setErrorMessage(null);
+    if (sessionToEdit) {
+      const matchedDay = DAYS_OF_WEEK.find(
+        (d) => d.toLowerCase() === (sessionToEdit.dayOfWeek || '').toLowerCase()
+      );
+      if (matchedDay) {
+        setSelectedDay(matchedDay);
+      } else if (sessionToEdit.date) {
+        const parsed = new Date(`${sessionToEdit.date.slice(0, 10)}T00:00:00`);
+        const dayName = parsed.toLocaleDateString('en-US', { weekday: 'long' }) as any;
+        if (DAYS_OF_WEEK.includes(dayName)) setSelectedDay(dayName);
+      }
+
+      const st = sessionToEdit.startTime || '09:00';
+      const et = sessionToEdit.endTime || '10:00';
+      setStartTime(st);
+      setEndTime(et);
+      const matchedPreset = PERIOD_PRESETS.find((p) => p.startTime === st && p.endTime === et);
+      setSelectedPeriodId(matchedPreset ? matchedPreset.id : 'custom');
+
+      setSelectedCourseId(sessionToEdit.courseId || '');
+      setClassTitle(sessionToEdit.title || '');
+      setSelectedCohortId(sessionToEdit.cohortId || '');
+      setSelectedFacultyId(sessionToEdit.instructorId || '');
+      setDescription(sessionToEdit.description || '');
+
+      const isOnline =
+        sessionToEdit.provider === 'Google Meet' || Boolean(sessionToEdit.meetingUrl);
+      setDeliveryMode(isOnline ? 'online' : 'campus');
+      setOnlineMeetingUrl(sessionToEdit.meetingUrl || '');
+
+      const roomVal = sessionToEdit.room || '';
+      if (!isOnline && roomVal) {
+        if (CAMPUS_ROOM_OPTIONS.includes(roomVal)) {
+          setRoomLocation(roomVal);
+          setCustomRoom('');
+        } else {
+          setCustomRoom(roomVal);
+        }
+      }
+    } else {
+      setSelectedDay(initialDayOfWeek);
+      setSelectedPeriodId('p1');
+      setStartTime('09:00');
+      setEndTime('10:00');
+      setDescription('');
+      setCustomRoom('');
+      setOnlineMeetingUrl('');
+      setDeliveryMode('campus');
+      if (courses.length > 0) {
+        setSelectedCourseId(courses[0].id);
+        setClassTitle(`${courses[0].title} Period`);
+      }
+      if (cohorts.length > 0) setSelectedCohortId(cohorts[0].id);
+      if (facultyList.length > 0) setSelectedFacultyId(facultyList[0].id);
+    }
+  }, [isOpen, sessionToEdit]);
+
+  useEffect(() => {
+    if (courses.length > 0 && !selectedCourseId && !sessionToEdit) {
       setSelectedCourseId(courses[0].id);
       if (!classTitle) {
         setClassTitle(`${courses[0].title} Period`);
       }
     }
-  }, [courses, selectedCourseId]);
+  }, [courses, selectedCourseId, sessionToEdit]);
 
   useEffect(() => {
-    if (cohorts.length > 0 && !selectedCohortId) {
+    if (cohorts.length > 0 && !selectedCohortId && !sessionToEdit) {
       setSelectedCohortId(cohorts[0].id);
     }
-  }, [cohorts, selectedCohortId]);
+  }, [cohorts, selectedCohortId, sessionToEdit]);
 
   const facultyList = getFaculty();
   useEffect(() => {
-    if (facultyList.length > 0 && !selectedFacultyId) {
+    if (facultyList.length > 0 && !selectedFacultyId && !sessionToEdit) {
       setSelectedFacultyId(facultyList[0].id);
     }
-  }, [facultyList, selectedFacultyId]);
-
-  if (!isOpen) return null;
+  }, [facultyList, selectedFacultyId, sessionToEdit]);
 
   const handlePeriodPresetSelect = (preset: PeriodPreset) => {
     setSelectedPeriodId(preset.id);
@@ -149,9 +210,54 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
     return diff > 0 ? diff : 60;
   };
 
+  const toMinutes = (t?: string): number => {
+    if (!t) return 0;
+    const [h, m] = t.split(':').map((n) => parseInt(n, 10));
+    if (isNaN(h)) return 0;
+    return h * 60 + (isNaN(m) ? 0 : m);
+  };
+
+  const facultyConflict = useMemo(() => {
+    if (!selectedFacultyId || !startTime || !endTime) return null;
+    const newStart = toMinutes(startTime);
+    const newEnd = toMinutes(endTime);
+    if (newEnd <= newStart) return null;
+
+    const targetDate = getNextDateForDayOfWeek(selectedDay);
+    const targetDayLower = selectedDay.toLowerCase();
+
+    return (sessions || []).find((s) => {
+      if (!s || s.status === 'cancelled') return false;
+      if (sessionToEdit && s.id === sessionToEdit.id) return false;
+      if (s.instructorId !== selectedFacultyId) return false;
+
+      const sameDayOfWeek = s.dayOfWeek && s.dayOfWeek.toLowerCase() === targetDayLower;
+      const sameDate = s.date && s.date.slice(0, 10) === targetDate;
+      if (!sameDayOfWeek && !sameDate) return false;
+
+      const sStart = toMinutes(s.startTime || '00:00');
+      const sEnd = toMinutes(s.endTime || s.startTime || '00:00');
+      return newStart < sEnd && newEnd > sStart;
+    }) || null;
+  }, [sessions, selectedFacultyId, selectedDay, startTime, endTime, sessionToEdit]);
+
+  if (!isOpen) return null;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+
+    if (toMinutes(endTime) <= toMinutes(startTime)) {
+      setErrorMessage('End time must be after start time.');
+      return;
+    }
+
+    if (facultyConflict) {
+      setErrorMessage(
+        `Faculty schedule conflict: This trainer is already assigned to "${facultyConflict.title}" (${facultyConflict.startTime} - ${facultyConflict.endTime}) on ${selectedDay}.`
+      );
+      return;
+    }
 
     const crs = courses.find((c) => c.id === selectedCourseId);
     const coh = cohorts.find((c) => c.id === selectedCohortId);
@@ -166,7 +272,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
 
     setIsSubmitting(true);
     try {
-      await addSession({
+      const payload = {
         title: finalTitle,
         courseId: selectedCourseId || undefined,
         courseTitle: crs ? crs.title : undefined,
@@ -183,11 +289,19 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
         provider: deliveryMode === 'online' ? 'Google Meet' : 'In-Person Class',
         meetingUrl: deliveryMode === 'online' && onlineMeetingUrl ? onlineMeetingUrl : undefined,
         description: description.trim() || `${classType.toUpperCase()} session for ${coh?.name || 'Cohort'} in ${finalRoom}`,
-        status: 'scheduled',
-      });
+        status: sessionToEdit?.status || ('scheduled' as const),
+      };
 
-      if (onSuccess) {
-        onSuccess(`Period successfully scheduled for ${selectedDay} (${startTime} - ${endTime}).`);
+      if (sessionToEdit) {
+        await updateSession({ ...sessionToEdit, ...payload });
+        if (onSuccess) {
+          onSuccess(`Period rescheduled to ${selectedDay} (${startTime} - ${endTime}).`);
+        }
+      } else {
+        await addSession(payload);
+        if (onSuccess) {
+          onSuccess(`Period successfully scheduled for ${selectedDay} (${startTime} - ${endTime}).`);
+        }
       }
       onClose();
     } catch (err: any) {
@@ -215,7 +329,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Period-Wise Schedule</span>
             </div>
             <h3 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-              Schedule Timetable Period
+              {sessionToEdit ? 'Edit / Reschedule Timetable Period' : 'Schedule Timetable Period'}
             </h3>
             <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               Assign a day of the week, period slot, course, instructor, and classroom to the timetable.
@@ -232,20 +346,23 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
           <div className="modal-body" style={{ padding: '16px 24px', display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto', flex: 1, minHeight: 0 }}>
-            {errorMessage && (
+            {(errorMessage || facultyConflict) && (
               <div style={{
                 background: 'rgba(239, 68, 68, 0.1)',
                 border: '1px solid rgba(239, 68, 68, 0.3)',
                 color: '#f87171',
                 padding: '10px 14px',
-                borderRadius: 'var(--radius-md)',
-                fontSize: '0.8rem',
+                borderRadius: '8px',
+                fontSize: '0.82rem',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px'
               }}>
-                <AlertCircle size={16} />
-                <span>{errorMessage}</span>
+                <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                <span>
+                  {errorMessage ||
+                    `Faculty conflict: Selected trainer is already scheduled for "${facultyConflict?.title}" (${facultyConflict?.startTime} - ${facultyConflict?.endTime}) on ${selectedDay}.`}
+                </span>
               </div>
             )}
 
@@ -611,7 +728,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                 disabled={isSubmitting}
                 style={{ fontWeight: 700, padding: '8px 20px', minWidth: '160px' }}
               >
-                {isSubmitting ? 'Saving...' : 'Save & Schedule Period'}
+                {isSubmitting ? 'Saving...' : sessionToEdit ? 'Save Changes' : 'Save & Schedule Period'}
               </button>
             </div>
           </div>
