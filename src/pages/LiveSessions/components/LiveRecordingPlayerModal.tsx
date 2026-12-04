@@ -72,17 +72,25 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
   };
 
   const handleSeek = (timeSecs: number) => {
-    const maxDur = actualDuration > 0 ? actualDuration : totalDuration;
+    const vid = videoRef.current;
+    let maxDur = actualDuration > 0 ? actualDuration : totalDuration;
+    if (vid && vid.seekable && vid.seekable.length > 0) {
+      const seekEnd = vid.seekable.end(vid.seekable.length - 1);
+      if (isFinite(seekEnd) && seekEnd > 0) {
+        maxDur = Math.min(maxDur, seekEnd);
+      }
+    }
     const clamped = Math.max(0, Math.min(timeSecs, maxDur));
     setCurrentTime(clamped);
-    if (videoRef.current) {
+    if (vid) {
+      const shouldResume = isPlaying || !vid.paused;
       try {
-        videoRef.current.currentTime = clamped;
+        vid.currentTime = clamped;
       } catch (err) {
         console.warn('Seek error:', err);
       }
-      if (!isPlaying) {
-        videoRef.current.play().catch(() => {});
+      if (shouldResume) {
+        vid.play().catch(() => {});
         setIsPlaying(true);
       }
     }
@@ -383,15 +391,19 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 const d = vid.duration;
                 if (d && !isNaN(d) && isFinite(d) && d > 0) {
                   setActualDuration(d);
-                } else if (metaDurationSeconds && metaDurationSeconds > 0) {
-                  setActualDuration(metaDurationSeconds);
                 } else {
-                  // Chromium WebM Infinity duration workaround: seek to end to read true duration
+                  if (metaDurationSeconds && metaDurationSeconds > 0) {
+                    setActualDuration(metaDurationSeconds);
+                  }
+                  // Chromium WebM Infinity duration workaround: seek to end to read true duration & index chunks
                   const onTimeUpdateTemp = () => {
                     vid.removeEventListener('timeupdate', onTimeUpdateTemp);
                     vid.currentTime = 0;
                     if (isFinite(vid.duration) && vid.duration > 0) {
                       setActualDuration(vid.duration);
+                    }
+                    if (isPlaying) {
+                      vid.play().catch(() => {});
                     }
                   };
                   vid.addEventListener('timeupdate', onTimeUpdateTemp);
@@ -407,7 +419,21 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
               onTimeUpdate={(e) => {
                 setCurrentTime(Math.floor(e.currentTarget.currentTime));
               }}
+              onSeeked={(e) => {
+                const vid = e.currentTarget;
+                setCurrentTime(Math.floor(vid.currentTime));
+                if (isPlaying && vid.paused && !vid.ended) {
+                  vid.play().catch(() => {});
+                }
+              }}
+              onStalled={(e) => {
+                const vid = e.currentTarget;
+                if (isPlaying && vid.paused && !vid.ended) {
+                  vid.play().catch(() => {});
+                }
+              }}
               onPlay={() => setIsPlaying(true)}
+              onPlaying={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
               onClick={handleTogglePlay}
               style={{ width: '100%', height: '100%', objectFit: 'contain', cursor: 'pointer' }}

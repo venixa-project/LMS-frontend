@@ -1187,6 +1187,16 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                               role={isCreatorOrAdmin ? 'instructor' : 'student'}
                               label={isCreatorOrAdmin ? 'Open Google Meet' : 'Join Now'}
                               size="md"
+                              onLinkMissing={
+                                isCreatorOrAdmin
+                                  ? () => {
+                                      setAttachMeetSession(s);
+                                      setAttachMeetUrlInput(s.meetingUrl || '');
+                                      setAttachMeetError(null);
+                                    }
+                                  : undefined
+                              }
+                              onJoined={() => fetchSessions()}
                               style={{ flex: 1, justifyContent: 'center' }}
                             />
                             {isCreatorOrAdmin && (

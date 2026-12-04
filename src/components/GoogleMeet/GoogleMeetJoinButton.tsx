@@ -43,53 +43,25 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
   const defaultLabel = label || (effectiveHost ? 'Open Google Meet' : 'Join Now');
 
   const [isAutoGenerating, setIsAutoGenerating] = useState(false);
+  const pollTimerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const handleClick = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-
-    if (!isConfigured) {
-      if (sessionId) {
-        setIsAutoGenerating(true);
-        try {
-          const res = await apiClient.post<any>(`/live-sessions/${sessionId}/generate-meet`);
-          const generatedUrl = res?.data?.meetingUrl || res?.data?.joinLink;
-          if (generatedUrl && isValidGoogleMeetUrl(generatedUrl)) {
-            openGoogleMeetSession(generatedUrl);
-            apiClient.post(`/live-sessions/${sessionId}/join`).catch(() => {});
-            if (onJoined) onJoined();
-            setIsAutoGenerating(false);
-            return;
-          }
-        } catch (err) {
-          console.warn('Auto meet generation error:', err);
-        } finally {
-          setIsAutoGenerating(false);
-        }
+  React.useEffect(() => {
+    return () => {
+      if (pollTimerRef.current) {
+        clearInterval(pollTimerRef.current);
+        pollTimerRef.current = null;
       }
+    };
+  }, []);
 
-      if (effectiveHost) {
-        if (onLinkMissing) {
-          onLinkMissing();
-        } else {
-          window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer');
-          setMissingNotice('Google Meet opened in a new tab! Copy the meeting URL and sync it with students.');
-          setTimeout(() => setMissingNotice(null), 5000);
-        }
-      } else {
-        setMissingNotice('The instructor is preparing the Google Meet room. Please wait a moment, it will connect automatically.');
-        setTimeout(() => setMissingNotice(null), 5000);
-      }
-      return;
-    }
-
+  const connectToRoom = (targetUrl: string) => {
     if (sessionId) {
       apiClient.post(`/live-sessions/${sessionId}/join`).catch((err) => {
         console.warn('Auto attendance recording failed:', err);
       });
       if (onJoined) onJoined();
     }
-
-    openGoogleMeetSession(meetingUrl, {
+    openGoogleMeetSession(targetUrl, {
       onMissing: () => {
         if (onLinkMissing) onLinkMissing();
         setMissingNotice('This session does not have a Google Meet link configured yet.');
@@ -100,6 +72,93 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
         setTimeout(() => setMissingNotice(null), 4000);
       },
     });
+  };
+
+  const handleClick = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+
+    if (!isConfigured) {
+      if (effectiveHost) {
+        if (sessionId) {
+          setIsAutoGenerating(true);
+          try {
+            const res = await apiClient.post<any>(`/live-sessions/${sessionId}/generate-meet`);
+            const generatedUrl = res?.data?.meetingUrl || res?.data?.joinLink;
+            if (generatedUrl && isValidGoogleMeetUrl(generatedUrl)) {
+              connectToRoom(generatedUrl);
+              setIsAutoGenerating(false);
+              return;
+            }
+          } catch (err) {
+            console.warn('Auto meet generation error:', err);
+          } finally {
+            setIsAutoGenerating(false);
+          }
+        }
+
+        window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer');
+        if (onLinkMissing) {
+          onLinkMissing();
+        }
+        setMissingNotice('Google Meet opened in a new tab. Paste and save its URL here so students can join the same room!');
+        setTimeout(() => setMissingNotice(null), 7000);
+        return;
+      }
+
+      // Student flow: check latest session state first, then poll until host syncs Meet URL
+      if (sessionId) {
+        setIsAutoGenerating(true);
+        try {
+          const fresh = await apiClient.get<any>(`/live-sessions/${sessionId}`);
+          const freshUrl = fresh?.data?.meetingUrl || fresh?.data?.joinLink;
+          if (freshUrl && isValidGoogleMeetUrl(freshUrl)) {
+            setIsAutoGenerating(false);
+            connectToRoom(freshUrl);
+            return;
+          }
+        } catch {
+          // fall through to polling
+        } finally {
+          setIsAutoGenerating(false);
+        }
+
+        setMissingNotice('Waiting for the instructor to sync the Google Meet room. Will connect automatically once ready...');
+        if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+        let attempts = 0;
+        pollTimerRef.current = setInterval(async () => {
+          attempts += 1;
+          try {
+            const res = await apiClient.get<any>(`/live-sessions/${sessionId}`);
+            const liveUrl = res?.data?.meetingUrl || res?.data?.joinLink;
+            if (liveUrl && isValidGoogleMeetUrl(liveUrl)) {
+              if (pollTimerRef.current) {
+                clearInterval(pollTimerRef.current);
+                pollTimerRef.current = null;
+              }
+              setMissingNotice(null);
+              connectToRoom(liveUrl);
+              return;
+            }
+          } catch {
+            // ignore transient poll errors
+          }
+          if (attempts >= 20) {
+            if (pollTimerRef.current) {
+              clearInterval(pollTimerRef.current);
+              pollTimerRef.current = null;
+            }
+            setMissingNotice('Instructor has not synced the Google Meet link yet. Please click Join Now again shortly.');
+            setTimeout(() => setMissingNotice(null), 5000);
+          }
+        }, 3000);
+      } else {
+        setMissingNotice('The instructor is preparing the Google Meet room. Please wait a moment and try again.');
+        setTimeout(() => setMissingNotice(null), 5000);
+      }
+      return;
+    }
+
+    connectToRoom(meetingUrl!);
   };
 
   const getPaddingAndFont = () => {

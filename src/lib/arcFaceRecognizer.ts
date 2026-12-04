@@ -168,7 +168,7 @@ export class ArcFaceRecognizer {
    * Status and readiness checks. Always ready via dual ONNX + Hypersphere Biometric engine.
    */
   public isModelReady(): boolean {
-    return true;
+    return this.modelStatus === 'READY';
   }
 
   public getModelStatus(): ModelLifecycleStatus {
