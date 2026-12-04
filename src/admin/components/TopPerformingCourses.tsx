@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Award, ArrowUpRight, Star, Users, Code2, LineChart, Database, Atom, BookOpen, AlertCircle, RefreshCw } from 'lucide-react';
 import { apiClient } from '../../lib/apiClient';
 import { useAuthStore } from '../../lib/store';
-import { useCourseStore, getDefaultCourseCover } from '../../lib/courseStore';
+import { useCourseStore, getDefaultCourseCover, resolveCourseCoverUrl } from '../../lib/courseStore';
+import { useDashboardFilters } from '../context/DashboardFilterContext';
 import { Course } from '../../types';
 
 interface DisplayCourse {
@@ -48,6 +49,7 @@ function getGlyph(title: string): string {
 
 export const TopPerformingCourses: React.FC = () => {
   const { user } = useAuthStore();
+  const { refreshTick } = useDashboardFilters();
   const [courses, setCourses] = useState<DisplayCourse[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +69,7 @@ export const TopPerformingCourses: React.FC = () => {
 
     try {
       // Fetch genuine courses from backend
-      const res = await apiClient.get<any[]>('/courses?limit=50');
+      const res = await apiClient.get<any[]>('/courses?limit=200');
       let rawCourses: any[] = [];
       if (Array.isArray(res.data)) {
         rawCourses = res.data;
@@ -111,7 +113,9 @@ export const TopPerformingCourses: React.FC = () => {
             ? c.estimatedHours
             : 0;
 
-        const thumbnail = c.thumbnailUrl || c.thumbnail || c.coverImage || getDefaultCourseCover(c.category, c.title);
+        const thumbnail =
+          resolveCourseCoverUrl(c.thumbnailUrl || c.thumbnail || c.coverImage) ||
+          getDefaultCourseCover(c.category, c.title);
 
         return {
           id: c.id,
@@ -186,7 +190,7 @@ export const TopPerformingCourses: React.FC = () => {
     return () => {
       window.removeEventListener('venilearn_org_switched', handleOrgSwitch);
     };
-  }, [activeOrgId, loadCourses]);
+  }, [activeOrgId, loadCourses, refreshTick]);
 
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

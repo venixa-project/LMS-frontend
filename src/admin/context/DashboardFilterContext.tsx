@@ -35,6 +35,14 @@ export interface DashboardKPISummary {
   retentionRate: string;
 }
 
+export interface RoleBreakdown {
+  students: number;
+  faculty: number;
+  adminStaff: number;
+  otherStaff: number;
+  totalMembers: number;
+}
+
 export interface DashboardFilterContextType {
   departmentId: string;
   courseId: string;
@@ -46,6 +54,7 @@ export interface DashboardFilterContextType {
   periodLabel: string;
   availableCourses: Course[];
   kpiSummary: DashboardKPISummary;
+  roleBreakdown: RoleBreakdown | null;
   monthlyGrowthData: MonthlyGrowthPoint[];
   enrollmentStatsData: CourseStatBarItem[];
   setDepartmentId: (deptId: string) => void;
@@ -55,6 +64,8 @@ export interface DashboardFilterContextType {
   setEndDate: (end: string) => void;
   setCustomDateRange: (start: string, end: string) => void;
   resetFilters: () => void;
+  refreshTick: number;
+  refreshDashboard: () => void;
   isLoading: boolean;
 }
 
@@ -77,6 +88,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
   const [endDate, setEndDateState] = useState<string>(DEFAULT_END_DATE);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [refreshTick, setRefreshTick] = useState<number>(0);
   const [backendKpis, setBackendKpis] = useState<any>(null);
   const [analyticsData, setAnalyticsData] = useState<{
     monthlyGrowthData: MonthlyGrowthPoint[];
@@ -88,11 +100,35 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
 
   const initialLoadedRef = React.useRef(false);
 
-  // Fetch static course catalog and user directory only once on initial mount
+  const refreshDashboard = useCallback(() => {
+    setRefreshTick((t) => t + 1);
+  }, []);
+
+  // Fetch fresh course catalog and user directory on mount and whenever refreshTick increments
   useEffect(() => {
-    fetchCourses().catch(() => {});
+    fetchCourses(true).catch(() => {});
     fetchPeople().catch(() => {});
-  }, [fetchCourses, fetchPeople]);
+  }, [fetchCourses, fetchPeople, refreshTick]);
+
+  // Auto-refresh all dashboard widgets on focus/visibility return and every 30s while visible
+  useEffect(() => {
+    const handleVisibilityOrFocus = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      refreshDashboard();
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    const intervalId = window.setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        refreshDashboard();
+      }
+    }, 30000);
+    return () => {
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.clearInterval(intervalId);
+    };
+  }, [refreshDashboard]);
 
   const loadDashboardData = useCallback(async () => {
     if (!initialLoadedRef.current) {
@@ -140,7 +176,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
       void loadDashboardData();
     }, initialLoadedRef.current ? 200 : 0);
     return () => clearTimeout(timer);
-  }, [loadDashboardData]);
+  }, [loadDashboardData, refreshTick]);
 
   // Clean genuine courses available in current scope
   const cleanCourses = useMemo(() => {
@@ -263,22 +299,23 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
     // Scope to specific course if filtered
     if (courseId !== 'all') {
       const selected = availableCourses.find((c) => c.id === courseId);
-      const courseLearners = selected ? (selected.enrolledLearners || selected.learnerCount || 0) : 0;
+      const courseLearners = backendKpis?.totalEnrolledStudents ?? (selected ? (selected.enrolledLearners || selected.learnerCount || 0) : 0);
+      const activeLearners = backendKpis?.activeLearners ?? courseLearners;
       return {
         totalStudents: baseStudents,
         totalEnrolledStudents: courseLearners,
         totalFaculty: baseFaculty,
-        activeCourses: selected && selected.status === 'published' ? 1 : 0,
-        activeLearners: courseLearners,
-        velocityPct: courseLearners > 0 ? '+100%' : '0%',
-        retentionRate: courseLearners > 0 ? '100%' : '0%',
+        activeCourses: backendKpis?.activeCourses ?? (selected && selected.status === 'published' ? 1 : 0),
+        activeLearners,
+        velocityPct: backendKpis?.velocityPct ?? (courseLearners > 0 ? '+100%' : '0%'),
+        retentionRate: backendKpis?.retentionRate ?? (courseLearners > 0 ? '100%' : '0%'),
       };
     }
 
     const totalEnrolled = backendKpis?.totalEnrolledStudents ??
       availableCourses.reduce((sum, c) => sum + (c.enrolledLearners || c.learnerCount || 0), 0);
     const activeLearners = backendKpis?.activeLearners ?? totalEnrolled;
-    const activeCoursesCount = availableCourses.filter((c) => c.status === 'published').length;
+    const activeCoursesCount = backendKpis?.activeCourses ?? availableCourses.filter((c) => c.status === 'published').length;
 
     return {
       totalStudents: baseStudents,
@@ -287,7 +324,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
       activeCourses: activeCoursesCount,
       activeLearners,
       velocityPct: backendKpis?.velocityPct || (activeLearners > 0 ? '+100%' : '0%'),
-      retentionRate: backendKpis?.retentionRate || (activeLearners > 0 ? '100%' : '0%'),
+      retentionRate: backendKpis?.retentionRate || '0%',
     };
   }, [backendKpis, peopleUsers, courseId, availableCourses]);
 
@@ -302,6 +339,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
     periodLabel,
     availableCourses,
     kpiSummary,
+    roleBreakdown: backendKpis?.roleBreakdown || null,
     monthlyGrowthData: analyticsData.monthlyGrowthData,
     enrollmentStatsData: analyticsData.enrollmentStatsData,
     setDepartmentId,
@@ -311,6 +349,8 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
     setEndDate,
     setCustomDateRange,
     resetFilters,
+    refreshTick,
+    refreshDashboard,
     isLoading,
   };
 

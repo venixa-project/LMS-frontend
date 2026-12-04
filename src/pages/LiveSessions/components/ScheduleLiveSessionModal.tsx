@@ -343,7 +343,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     return sessions.find((s) => {
       if (sessionToEdit && s.id === sessionToEdit.id) return false;
       if (s.date !== date) return false;
-      if (s.status === 'cancelled') return false;
+      if (s.status === 'cancelled' || s.status === 'ended') return false;
       if (!s.startTime) return false;
       const sameInstructor = instructorId && s.instructorId === instructorId;
       const sameCohort = selectedCohortIds.length > 0 && s.cohortId && selectedCohortIds.includes(s.cohortId);

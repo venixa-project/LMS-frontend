@@ -17,6 +17,20 @@ import {
 import { generateJitsiRoomName } from '../../lib/jitsiProctoring';
 import { GoogleMeetIcon } from '../../components/GoogleMeet';
 import { proctoringSuites, PROCTORING_MODEL_SUITES, ProctoringSuiteType } from '../../lib/proctoringSuites';
+import { apiClient, buildFullUrl } from '../../lib/apiClient';
+
+const resolveProctoringMediaUrl = (rawUrl?: string | null): string => {
+  if (!rawUrl) return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  if (/amazonaws\.com/i.test(trimmed)) {
+    const match = trimmed.match(/amazonaws\.com\/(?:[^/]+\/)?((?:exam-verification|proctoring)\/[^?#]+)/i);
+    if (match?.[1]) {
+      return buildFullUrl(`/api/v1/storage/s3/${match[1]}`);
+    }
+  }
+  return buildFullUrl(trimmed);
+};
 
 export const ProctoringPage: React.FC = () => {
   const { user } = useAuthStore();
@@ -61,6 +75,8 @@ export const ProctoringPage: React.FC = () => {
   const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
   const [activeVideoSource, setActiveVideoSource] = useState<string | null>(null);
   const [activeVideoTitle, setActiveVideoTitle] = useState<string>('Exam Video Telemetry');
+  const [videoLoadError, setVideoLoadError] = useState<boolean>(false);
+  const [sessionRecordings, setSessionRecordings] = useState<any[]>([]);
   const videoPlayerRef = React.useRef<HTMLVideoElement | null>(null);
 
   // Filters
@@ -252,6 +268,8 @@ export const ProctoringPage: React.FC = () => {
     setFormError(null);
     setActiveVideoTime(0);
     setIsVideoPlaying(false);
+    setVideoLoadError(false);
+    setSessionRecordings([]);
 
     // Identify first available warning video (15s pre-warning incident proof) or recording
     const warningVideoEvent = session.events.find(
@@ -262,9 +280,32 @@ export const ProctoringPage: React.FC = () => {
           e.evidenceSnapshot.includes('warning') ||
           e.category === 'warning_strike_video')
     );
-    const videoUrl = warningVideoEvent?.evidenceSnapshot || session.recordingUrl || null;
-    setActiveVideoSource(videoUrl);
+    const initialUrl = warningVideoEvent?.evidenceSnapshot || session.recordingUrl || null;
+    setActiveVideoSource(initialUrl ? resolveProctoringMediaUrl(initialUrl) : null);
     setActiveVideoTitle(warningVideoEvent ? `15s Pre-Warning Proof: ${warningVideoEvent.title}` : 'Exam Telemetry Stream');
+
+    // Hydrate recordings from proctoring_recordings table for reliable playback
+    apiClient
+      .get<{ recordings: any[] }>(`/proctoring/recordings?sessionId=${encodeURIComponent(session.id)}&limit=50`)
+      .then((res) => {
+        const recs = res?.data?.recordings || [];
+        if (recs.length > 0) {
+          setSessionRecordings(recs);
+          if (!initialUrl) {
+            const preferred = recs.find((r: any) => r.recordingType === 'strike_video') || recs[0];
+            if (preferred?.videoUrl) {
+              setActiveVideoSource(resolveProctoringMediaUrl(preferred.videoUrl));
+              setActiveVideoTitle(
+                preferred.recordingType === 'strike_video'
+                  ? `15s Pre-Warning Proof: Strike ${preferred.strikeNumber || 1}`
+                  : 'Full Session Screen Recording'
+              );
+              setVideoLoadError(false);
+            }
+          }
+        }
+      })
+      .catch(() => {});
   };
 
   const handleSaveDecision = async (e: React.FormEvent) => {
@@ -1444,14 +1485,14 @@ export const ProctoringPage: React.FC = () => {
                   </div>
 
                   {/* 15-Second Pre-Warning Incident Quick Selector Bar */}
-                  {selectedSession.events.some(
+                  {(selectedSession.events.some(
                     (e) =>
                       e.evidenceSnapshot &&
                       (e.evidenceSnapshot.includes('.webm') ||
                         e.evidenceSnapshot.includes('.mp4') ||
                         e.evidenceSnapshot.includes('warning') ||
                         e.category === 'warning_strike_video')
-                  ) && (
+                  ) || sessionRecordings.length > 0) && (
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
                       {selectedSession.events
                         .filter(
@@ -1463,7 +1504,8 @@ export const ProctoringPage: React.FC = () => {
                               e.category === 'warning_strike_video')
                         )
                         .map((vEvt, idx) => {
-                          const isActive = activeVideoSource === vEvt.evidenceSnapshot;
+                          const resolved = resolveProctoringMediaUrl(vEvt.evidenceSnapshot);
+                          const isActive = activeVideoSource === resolved;
                           return (
                             <button
                               key={vEvt.id || idx}
@@ -1471,7 +1513,8 @@ export const ProctoringPage: React.FC = () => {
                               className={`btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}`}
                               style={{ fontSize: '0.72rem', padding: '3px 10px', display: 'flex', alignItems: 'center', gap: '5px' }}
                               onClick={() => {
-                                setActiveVideoSource(vEvt.evidenceSnapshot!);
+                                setVideoLoadError(false);
+                                setActiveVideoSource(resolved);
                                 setActiveVideoTitle(`15s Pre-Warning Proof: ${vEvt.title}`);
                                 setIsVideoPlaying(true);
                               }}
@@ -1481,13 +1524,40 @@ export const ProctoringPage: React.FC = () => {
                             </button>
                           );
                         })}
+                      {sessionRecordings.map((rec: any, idx: number) => {
+                        const resolved = resolveProctoringMediaUrl(rec.videoUrl);
+                        if (!resolved) return null;
+                        const isActive = activeVideoSource === resolved;
+                        const label =
+                          rec.recordingType === 'strike_video'
+                            ? `Strike ${rec.strikeNumber || idx + 1} Clip`
+                            : 'Full Session Recording';
+                        return (
+                          <button
+                            key={rec.id || idx}
+                            type="button"
+                            className={`btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}`}
+                            style={{ fontSize: '0.72rem', padding: '3px 10px', display: 'flex', alignItems: 'center', gap: '5px' }}
+                            onClick={() => {
+                              setVideoLoadError(false);
+                              setActiveVideoSource(resolved);
+                              setActiveVideoTitle(label);
+                              setIsVideoPlaying(true);
+                            }}
+                          >
+                            <Video size={12} color={isActive ? '#fff' : '#38BDF8'} />
+                            <span>{label}</span>
+                          </button>
+                        );
+                      })}
                       {selectedSession.recordingUrl && (
                         <button
                           type="button"
-                          className={`btn btn-sm ${activeVideoSource === selectedSession.recordingUrl ? 'btn-primary' : 'btn-secondary'}`}
+                          className={`btn btn-sm ${activeVideoSource === resolveProctoringMediaUrl(selectedSession.recordingUrl) ? 'btn-primary' : 'btn-secondary'}`}
                           style={{ fontSize: '0.72rem', padding: '3px 10px' }}
                           onClick={() => {
-                            setActiveVideoSource(selectedSession.recordingUrl!);
+                            setVideoLoadError(false);
+                            setActiveVideoSource(resolveProctoringMediaUrl(selectedSession.recordingUrl));
                             setActiveVideoTitle('Full Session Screen Recording');
                             setIsVideoPlaying(true);
                           }}
@@ -1512,13 +1582,16 @@ export const ProctoringPage: React.FC = () => {
                       overflow: 'hidden',
                     }}
                   >
-                    {activeVideoSource ? (
+                    {activeVideoSource && !videoLoadError ? (
                       <video
                         ref={videoPlayerRef}
                         key={activeVideoSource}
-                        src={activeVideoSource}
+                        src={resolveProctoringMediaUrl(activeVideoSource)}
                         controls
+                        playsInline
+                        preload="metadata"
                         autoPlay={isVideoPlaying}
+                        onError={() => setVideoLoadError(true)}
                         style={{
                           width: '100%',
                           height: '100%',
@@ -1530,10 +1603,12 @@ export const ProctoringPage: React.FC = () => {
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', textAlign: 'center' }}>
                         <Monitor size={48} color="#2563EB" style={{ opacity: 0.6, marginBottom: '12px' }} />
                         <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#fff' }}>
-                          Candidate Proctored Video Telemetry
+                          {videoLoadError ? 'Recording Unavailable for Playback' : 'Candidate Proctored Video Telemetry'}
                         </div>
                         <p style={{ margin: '6px 0 0 0', fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '420px', lineHeight: 1.5 }}>
-                          When a candidate incurs a proctoring violation warning, the 15 seconds of webcam video prior to the event are automatically recorded and playable here.
+                          {videoLoadError
+                            ? 'No playable video stream was found for this session (it may not have been uploaded or was purged).'
+                            : 'When a candidate incurs a proctoring violation warning, the 15 seconds of webcam video prior to the event are automatically recorded and playable here.'}
                         </p>
                         <div className="text-muted text-xs" style={{ marginTop: '8px' }}>
                           Timestamp Bookmark: {activeVideoTime}s into exam
@@ -1624,7 +1699,8 @@ export const ProctoringPage: React.FC = () => {
                                   className="btn btn-secondary btn-sm"
                                   style={{ fontSize: '0.7rem', padding: '2px 8px' }}
                                   onClick={() => {
-                                    setActiveVideoSource(evt.evidenceSnapshot!);
+                                    setVideoLoadError(false);
+                                    setActiveVideoSource(resolveProctoringMediaUrl(evt.evidenceSnapshot));
                                     setActiveVideoTitle(`15s Pre-Warning Proof: ${evt.title}`);
                                     setIsVideoPlaying(true);
                                   }}
@@ -1633,7 +1709,7 @@ export const ProctoringPage: React.FC = () => {
                                 </button>
                               </div>
                               <video
-                                src={evt.evidenceSnapshot}
+                                src={resolveProctoringMediaUrl(evt.evidenceSnapshot)}
                                 controls
                                 preload="metadata"
                                 style={{
@@ -1653,7 +1729,7 @@ export const ProctoringPage: React.FC = () => {
                               <div style={{ fontSize: '0.74rem', color: '#93C5FD', marginBottom: '6px', fontWeight: 600 }}>
                                 Sustained Audio Speech Incident Evidence:
                               </div>
-                              <audio src={evt.evidenceSnapshot} controls style={{ width: '100%' }} />
+                              <audio src={resolveProctoringMediaUrl(evt.evidenceSnapshot)} controls style={{ width: '100%' }} />
                             </div>
                           )}
 

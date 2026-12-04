@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../../lib/apiClient';
 import { useAuthStore } from '../../lib/store';
+import { useDashboardFilters } from '../context/DashboardFilterContext';
 
 interface ActivityRecord {
   id: string;
@@ -56,6 +57,7 @@ function formatActivityTime(timestampStr?: string): string {
 
 export const InstitutionActivitiesFeed: React.FC = () => {
   const { user } = useAuthStore();
+  const { refreshTick } = useDashboardFilters();
   const [activities, setActivities] = useState<ActivityRecord[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -180,7 +182,7 @@ export const InstitutionActivitiesFeed: React.FC = () => {
     return () => {
       window.removeEventListener('venilearn_org_switched', handleOrgSwitch);
     };
-  }, [fetchActivities]);
+  }, [fetchActivities, refreshTick]);
 
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

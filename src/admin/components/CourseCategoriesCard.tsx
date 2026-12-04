@@ -15,6 +15,7 @@ import {
 import { apiClient } from '../../lib/apiClient';
 import { useAuthStore } from '../../lib/store';
 import { useCourseStore } from '../../lib/courseStore';
+import { useDashboardFilters } from '../context/DashboardFilterContext';
 
 interface CategoryItem {
   id: string;
@@ -58,6 +59,7 @@ function getCategoryPalette(categoryName: string, index: number) {
 
 export const CourseCategoriesCard: React.FC = () => {
   const { user } = useAuthStore();
+  const { refreshTick } = useDashboardFilters();
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -230,7 +232,7 @@ export const CourseCategoriesCard: React.FC = () => {
     return () => {
       window.removeEventListener('venilearn_org_switched', handleOrgSwitch);
     };
-  }, [activeOrgId, loadCategories]);
+  }, [activeOrgId, loadCategories, refreshTick]);
 
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

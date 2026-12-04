@@ -61,8 +61,8 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
   const enrolledStudents = kpiSummary.totalEnrolledStudents;
   const faculty = facultyCount ?? kpiSummary.totalFaculty;
   const activeLearners = activeLearnersCount ?? kpiSummary.activeLearners;
-  const coursesCount = availableCourses.filter((c) => c.status === 'published' || c.status === 'in_review').length;
-  const retentionRaw = kpiSummary.retentionRate || '96.4%';
+  const coursesCount = kpiSummary.activeCourses ?? availableCourses.filter((c) => c.status === 'published').length;
+  const retentionRaw = kpiSummary.retentionRate || '0%';
 
   const cards = [
     {

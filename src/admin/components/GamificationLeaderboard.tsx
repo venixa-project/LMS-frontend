@@ -50,6 +50,7 @@ export const GamificationLeaderboard: React.FC = () => {
   const {
     departmentId,
     courseId,
+    refreshTick,
   } = useDashboardFilters();
 
   const [rankingMetric, setRankingMetric] = useState<RankingMetricType>('overall');
@@ -96,7 +97,7 @@ export const GamificationLeaderboard: React.FC = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshTick]);
 
   // Reset pagination when department or course changes
   useEffect(() => {

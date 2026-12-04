@@ -162,18 +162,26 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
   } = useScreenRecorder();
 
   const [recordingGuideSession, setRecordingGuideSession] = useState<LiveSession | null>(null);
+  const [recordingError, setRecordingError] = useState<string | null>(null);
 
   const confirmStartRecording = async (s: LiveSession) => {
-    setRecordingGuideSession(null);
+    setRecordingError(null);
     const res = await startRecording({ id: s.id, title: s.title, withMic: true });
     if (res.success) {
-      showNotice(`Screen recorder active! In Chrome's popup, select the Google Meet tab to capture your webcam, motions & audio.`);
+      setRecordingGuideSession(null);
+      showNotice(`Recording started! Switch back here or click "Stop Recording" when finished.`);
+    } else if ((res as any).cancelled) {
+      setRecordingGuideSession(null);
+      showNotice('Screen selection was cancelled — recording did not start.');
     } else if (res.error) {
-      showNotice(`Recording error: ${res.error}`);
+      setRecordingGuideSession(null);
+      setRecordingError(res.error);
+      showNotice(`Recording failed: ${res.error}`);
     }
   };
 
   const handleStartMeetingRecording = (s: LiveSession) => {
+    setRecordingError(null);
     setRecordingGuideSession(s);
   };
 
@@ -186,9 +194,11 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
     }
     const res = await stopRecording();
     if (res.success) {
+      setRecordingError(null);
       await fetchSessions();
       showNotice(`Live class recording saved and uploaded successfully! Students can now replay it in Recorded Classes.`);
     } else if (res.error) {
+      setRecordingError(res.error);
       showNotice(`Failed to upload recording: ${res.error}`);
     }
   };
@@ -1192,49 +1202,127 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                           </div>
 
                           {/* Companion Screen & Video Recorder for Google Meet */}
-                          {isCreatorOrAdmin && (
-                            <div style={{ display: 'flex', gap: '8px' }}>
-                              {recorderState.isRecording && recorderState.activeSessionId === s.id ? (
-                                <button
-                                  type="button"
-                                  className="btn btn-sm"
-                                  onClick={handleStopAndSaveRecorder}
+                          {isCreatorOrAdmin && (() => {
+                            const isThisRecording = recorderState.isRecording && recorderState.activeSessionId === s.id;
+                            const isThisUploading = recorderState.isUploading && recorderState.activeSessionId === s.id;
+                            const hasSavedVideo = Boolean(
+                              s.recordingUrl &&
+                              (/\.(mp4|webm|mov|mkv)(\?|$)/i.test(s.recordingUrl) || s.recordingUrl.includes('live-recordings'))
+                            );
+                            return (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                <div
                                   style={{
-                                    flex: 1,
-                                    background: 'rgba(239, 68, 68, 0.15)',
-                                    border: '1.5px solid #ef4444',
-                                    color: '#ef4444',
-                                    fontWeight: 700,
-                                    justifyContent: 'center',
-                                    gap: '6px',
-                                    fontSize: '0.8rem',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '8px',
+                                    padding: '6px 10px',
+                                    borderRadius: '8px',
+                                    background: isThisRecording
+                                      ? 'rgba(239, 68, 68, 0.14)'
+                                      : isThisUploading
+                                        ? 'rgba(99, 102, 241, 0.12)'
+                                        : 'rgba(255, 255, 255, 0.03)',
+                                    border: `1px solid ${
+                                      isThisRecording
+                                        ? 'rgba(239, 68, 68, 0.5)'
+                                        : isThisUploading
+                                          ? 'rgba(99, 102, 241, 0.4)'
+                                          : 'var(--border-subtle)'
+                                    }`,
                                   }}
                                 >
-                                  <Square size={13} fill="#ef4444" />
-                                  <span>Stop & Save Recording ({Math.floor(recorderState.duration / 60)}:{(recorderState.duration % 60).toString().padStart(2, '0')})</span>
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  onClick={() => handleStartMeetingRecording(s)}
-                                  style={{
-                                    flex: 1,
-                                    justifyContent: 'center',
-                                    gap: '6px',
-                                    color: '#ef4444',
-                                    borderColor: 'rgba(239, 68, 68, 0.4)',
-                                    fontWeight: 700,
-                                    fontSize: '0.8rem',
-                                  }}
-                                  title="Capture and record your Google Meet video, movements, audio, and presentation in Full HD"
-                                >
-                                  <Radio size={14} color="#ef4444" />
-                                  <span>Record Google Meet Tab & Cam</span>
-                                </button>
-                              )}
-                            </div>
-                          )}
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 700 }}>
+                                    <span
+                                      style={{
+                                        width: '8px',
+                                        height: '8px',
+                                        borderRadius: '50%',
+                                        background: isThisRecording ? '#ef4444' : isThisUploading ? '#6366f1' : hasSavedVideo ? '#22c55e' : '#64748b',
+                                        boxShadow: isThisRecording ? '0 0 8px #ef4444' : 'none',
+                                        animation: isThisRecording && !recorderState.isPaused ? 'pulse 1.2s infinite' : 'none',
+                                      }}
+                                    />
+                                    <span style={{ color: isThisRecording ? '#f87171' : isThisUploading ? '#a5b4fc' : hasSavedVideo ? '#4ade80' : 'var(--text-muted)' }}>
+                                      {isThisRecording
+                                        ? `${recorderState.isPaused ? 'Paused' : 'Recording'} (${Math.floor(recorderState.duration / 60).toString().padStart(2, '0')}:${(recorderState.duration % 60).toString().padStart(2, '0')})`
+                                        : isThisUploading
+                                          ? 'Uploading Video...'
+                                          : hasSavedVideo
+                                            ? 'Video Recorded'
+                                            : 'Not Recording'}
+                                    </span>
+                                  </div>
+
+                                  {isThisRecording ? (
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm"
+                                      onClick={handleStopAndSaveRecorder}
+                                      style={{
+                                        background: '#ef4444',
+                                        borderColor: '#ef4444',
+                                        color: '#ffffff',
+                                        fontWeight: 700,
+                                        gap: '5px',
+                                        fontSize: '0.75rem',
+                                        padding: '4px 10px',
+                                      }}
+                                    >
+                                      <Square size={12} fill="#ffffff" />
+                                      <span>Stop Recording</span>
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="btn btn-secondary btn-sm"
+                                      disabled={isThisUploading}
+                                      onClick={() => handleStartMeetingRecording(s)}
+                                      style={{
+                                        gap: '5px',
+                                        color: '#ef4444',
+                                        borderColor: 'rgba(239, 68, 68, 0.45)',
+                                        fontWeight: 700,
+                                        fontSize: '0.75rem',
+                                        padding: '4px 10px',
+                                      }}
+                                      title="Start recording Google Meet tab & audio"
+                                    >
+                                      <Radio size={13} color="#ef4444" />
+                                      <span>Start Recording</span>
+                                    </button>
+                                  )}
+                                </div>
+
+                                {recordingError && (
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'space-between',
+                                      gap: '8px',
+                                      padding: '6px 10px',
+                                      borderRadius: '6px',
+                                      background: 'rgba(239, 68, 68, 0.12)',
+                                      border: '1px solid rgba(239, 68, 68, 0.35)',
+                                      color: '#fca5a5',
+                                      fontSize: '0.72rem',
+                                    }}
+                                  >
+                                    <span>{recordingError}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setRecordingError(null)}
+                                      style={{ color: '#fca5a5', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
+                                    >
+                                      <X size={13} />
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
 
@@ -1479,6 +1567,23 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 <X size={18} />
               </button>
             </div>
+
+            {!window.isSecureContext && (
+              <div
+                style={{
+                  background: 'rgba(239, 68, 68, 0.12)',
+                  border: '1px solid rgba(239, 68, 68, 0.4)',
+                  borderRadius: '10px',
+                  padding: '10px 14px',
+                  marginBottom: '14px',
+                  fontSize: '0.8rem',
+                  color: '#fca5a5',
+                  lineHeight: 1.45,
+                }}
+              >
+                <strong>HTTPS Required:</strong> You are currently on <code>{window.location.origin}</code>. Browsers block screen recording on non-HTTPS LAN IPs. Open the site via <strong>HTTPS</strong> or <strong>http://localhost</strong> to record.
+              </div>
+            )}
 
             <div
               style={{
@@ -2255,7 +2360,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 style={{ background: '#ef4444', borderColor: '#ef4444', fontWeight: 700 }}
                 onClick={async () => {
                   const inputEl = document.getElementById('conclude-recording-url-input') as HTMLInputElement | null;
-                  const customUrl = inputEl ? inputEl.value.trim() : '';
+                  let customUrl = inputEl ? inputEl.value.trim() : '';
+                  if (recorderState.isRecording && recorderState.activeSessionId === concludeModalSession.id) {
+                    const recRes = await stopRecording();
+                    if (recRes.success && recRes.recordingUrl && !customUrl) {
+                      customUrl = recRes.recordingUrl;
+                    }
+                  }
                   await endSession(concludeModalSession.id, customUrl || undefined);
                   showNotice(`Broadcast concluded for "${concludeModalSession.title}". Saved to Recorded Classes!`);
                   setConcludeModalSession(null);
@@ -2275,6 +2386,25 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
         onResume={resumeRecording}
         onStop={handleStopAndSaveRecorder}
         onCancel={cancelRecording}
+      />
+
+      {/* DELETE SESSION CONFIRMATION MODAL */}
+      <ConfirmationModal
+        isOpen={Boolean(deleteSessionModal)}
+        title="Delete Live Session Record"
+        message={`Are you sure you want to permanently delete "${deleteSessionModal?.title}"? This action cannot be undone.`}
+        confirmLabel="Delete Record"
+        cancelLabel="Cancel"
+        isDestructive={true}
+        onConfirm={async () => {
+          if (deleteSessionModal) {
+            const target = deleteSessionModal;
+            setDeleteSessionModal(null);
+            await deleteSession(target.id);
+            showNotice(`Deleted session record "${target.title}".`);
+          }
+        }}
+        onCancel={() => setDeleteSessionModal(null)}
       />
     </div>
   );

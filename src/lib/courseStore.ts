@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import { Course, Enrollment, EntityStatus } from '../types';
 import { inferVideoInfo } from './videoService';
-import { apiClient } from './apiClient';
+import { apiClient, buildFullUrl } from './apiClient';
 import { useAuthStore } from './store';
 
 interface CourseState {
@@ -256,6 +256,25 @@ function buildSvgCourseBanner(params: {
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
 
+export function resolveCourseCoverUrl(rawUrl?: string | null): string {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const url = rawUrl.trim();
+  if (!url) return '';
+  if (url.startsWith('data:') || url.startsWith('blob:')) return url;
+
+  // Rewrite expiring S3 presigned URLs for course thumbnails to the permanent backend streaming proxy
+  if (url.includes('amazonaws.com') && url.includes('/thumbnails/')) {
+    const idx = url.indexOf('/thumbnails/');
+    const pathAfter = url.slice(idx + 1).split('?')[0];
+    return buildFullUrl(`/api/v1/storage/s3/${pathAfter}`);
+  }
+
+  if (url.startsWith('/api/v1/') || url.startsWith('/storage/')) {
+    return buildFullUrl(url);
+  }
+  return url;
+}
+
 // Guaranteed-to-load high-resolution educational course cover generator
 export function getDefaultCourseCover(category?: string, title?: string): string {
   const t = (title || '').toLowerCase();
@@ -342,7 +361,7 @@ export function mapBackendCourseToFrontend(item: any): Course {
     title: item.title,
     shortDescription: item.shortDescription || (item.description ? item.description.slice(0, 140) + '...' : ''),
     description: item.description || '',
-    thumbnail: item.thumbnailUrl || item.thumbnail || getDefaultCourseCover(item.category, item.title),
+    thumbnail: resolveCourseCoverUrl(item.thumbnailUrl || item.thumbnail) || getDefaultCourseCover(item.category, item.title),
     category: item.category || 'General',
     departmentId: item.departmentId || undefined,
     tags: Array.isArray(item.tags) ? item.tags : [],

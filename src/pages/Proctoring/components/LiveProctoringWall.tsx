@@ -336,7 +336,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
       onStopExam: data.onStopExam,
       onInspect: data.onInspect,
     };
-    setLifecycleToasts((prev) => [...prev.slice(-4), newToast]);
+    setLifecycleToasts((prev) => [...prev.slice(-1), newToast]);
   };
 
   const dismissLifecycleToast = (id: string) => {
@@ -537,6 +537,13 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
     // Handler for notifying the Admin / Trainer about candidate AI integrity violations
     const handleAiViolationNotice = (data: any) => {
       if (!data || !data.studentId) return;
+
+      const rawMessage = String(data.message || data.title || data.reason || '');
+      const isInformationalMatch =
+        data.severity === 'informational' ||
+        /biometric similarity.*\(match\)/i.test(rawMessage) ||
+        data.eventType === 'BIOMETRIC_MATCH';
+      if (isInformationalMatch) return;
 
       // Discreet proctor audio chime
       try {
@@ -1373,7 +1380,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                     />
                   )}
 
-                  {/* TOP OVERLAYS: Connection status, Screen toggle & Enlarge button */}
+                  {/* TOP OVERLAYS: Connection status + Left-corner Warning/Activity Badge, Screen toggle & Enlarge button */}
                   <div
                     style={{
                       position: 'absolute',
@@ -1381,42 +1388,25 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                       left: '8px',
                       right: '8px',
                       display: 'flex',
-                      alignItems: 'center',
+                      alignItems: 'flex-start',
                       justifyContent: 'space-between',
+                      gap: '6px',
                       pointerEvents: 'none',
                     }}
                   >
-                    {/* Live connection badge */}
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        padding: '2px 7px',
-                        borderRadius: '4px',
-                        background: 'rgba(0, 0, 0, 0.75)',
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        color: isTerminated
-                          ? '#ef4444'
-                          : cardViewModes[candidate.id] === 'screen'
-                          ? candidate.screenShareActive ? '#10b981' : '#f59e0b'
-                          : candidate.remoteStream && candidate.remoteStream.getVideoTracks().some((t) => t.readyState === 'live')
-                          ? '#10b981'
-                          : candidate.latestSnapshot
-                          ? '#38bdf8'
-                          : isLive
-                          ? '#10b981'
-                          : '#f59e0b',
-                        backdropFilter: 'blur(4px)',
-                      }}
-                    >
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px', maxWidth: '64%' }}>
+                      {/* Live connection badge */}
                       <span
                         style={{
-                          width: '6px',
-                          height: '6px',
-                          borderRadius: '50%',
-                          background: isTerminated
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          padding: '2px 7px',
+                          borderRadius: '4px',
+                          background: 'rgba(0, 0, 0, 0.75)',
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          color: isTerminated
                             ? '#ef4444'
                             : cardViewModes[candidate.id] === 'screen'
                             ? candidate.screenShareActive ? '#10b981' : '#f59e0b'
@@ -1427,21 +1417,97 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                             : isLive
                             ? '#10b981'
                             : '#f59e0b',
-                          boxShadow: isTerminated ? 'none' : '0 0 6px currentColor',
+                          backdropFilter: 'blur(4px)',
                         }}
-                      />
-                      {isTerminated
-                        ? 'Terminated'
-                        : cardViewModes[candidate.id] === 'screen'
-                        ? candidate.screenShareActive ? 'Live Screen' : 'Screen Paused'
-                        : candidate.remoteStream && candidate.remoteStream.getVideoTracks().some((t) => t.readyState === 'live')
-                        ? 'Live WebRTC'
-                        : candidate.latestSnapshot
-                        ? 'Live Frame'
-                        : isLive
-                        ? 'Live Stream'
-                        : 'Reconnecting'}
-                    </span>
+                      >
+                        <span
+                          style={{
+                            width: '6px',
+                            height: '6px',
+                            borderRadius: '50%',
+                            background: isTerminated
+                              ? '#ef4444'
+                              : cardViewModes[candidate.id] === 'screen'
+                              ? candidate.screenShareActive ? '#10b981' : '#f59e0b'
+                              : candidate.remoteStream && candidate.remoteStream.getVideoTracks().some((t) => t.readyState === 'live')
+                              ? '#10b981'
+                              : candidate.latestSnapshot
+                              ? '#38bdf8'
+                              : isLive
+                              ? '#10b981'
+                              : '#f59e0b',
+                            boxShadow: isTerminated ? 'none' : '0 0 6px currentColor',
+                          }}
+                        />
+                        {isTerminated
+                          ? 'Terminated'
+                          : cardViewModes[candidate.id] === 'screen'
+                          ? candidate.screenShareActive ? 'Live Screen' : 'Screen Paused'
+                          : candidate.remoteStream && candidate.remoteStream.getVideoTracks().some((t) => t.readyState === 'live')
+                          ? 'Live WebRTC'
+                          : candidate.latestSnapshot
+                          ? 'Live Frame'
+                          : isLive
+                          ? 'Live Stream'
+                          : 'Reconnecting'}
+                      </span>
+
+                      {/* Left-corner small warning symbol + live student activity indicator */}
+                      {(() => {
+                        const rawEvent = `${candidate.latestEvent?.type || ''} ${candidate.latestEvent?.reason || ''}`.toLowerCase();
+                        const isPositiveMatch = /biometric similarity.*\(match\)/i.test(rawEvent);
+                        let activityLabel = '';
+                        if (candidate.tabFocused === false) {
+                          activityLabel = 'Tab Switched';
+                        } else if (candidate.faceVerificationStatus === 'MISMATCH') {
+                          activityLabel = 'Face Mismatch';
+                        } else if ((candidate.faceVerificationStatus as string) === 'ABSENT' || candidate.faceVerificationStatus === 'no_face') {
+                          activityLabel = 'No Face';
+                        } else if (candidate.latestEvent && !isPositiveMatch) {
+                          if (rawEvent.includes('phone') || rawEvent.includes('mobile')) activityLabel = 'Phone Detected';
+                          else if (rawEvent.includes('fullscreen')) activityLabel = 'Fullscreen Exit';
+                          else if (rawEvent.includes('tab')) activityLabel = 'Tab Switched';
+                          else if (rawEvent.includes('multiple') || rawEvent.includes('person')) activityLabel = 'Multiple Faces';
+                          else if (rawEvent.includes('gaze') || rawEvent.includes('looking') || rawEvent.includes('head')) activityLabel = 'Looking Away';
+                          else if (rawEvent.includes('audio') || rawEvent.includes('speech') || rawEvent.includes('voice')) activityLabel = 'Speech / Audio';
+                          else {
+                            const clean = candidate.latestEvent.reason.trim();
+                            activityLabel = clean.length > 22 ? `${clean.slice(0, 20)}...` : clean;
+                          }
+                        }
+
+                        if (!activityLabel && warningCount === 0) return null;
+                        const labelText = activityLabel || 'Warning Flagged';
+                        const badgeBg = isCritical ? 'rgba(220, 38, 38, 0.92)' : 'rgba(217, 119, 6, 0.92)';
+
+                        return (
+                          <span
+                            title={`${warningCount} Warning(s) — ${candidate.latestEvent?.reason || labelText}`}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '2px 7px',
+                              borderRadius: '4px',
+                              background: badgeBg,
+                              border: '1px solid rgba(255, 255, 255, 0.25)',
+                              color: '#ffffff',
+                              fontSize: '0.65rem',
+                              fontWeight: 800,
+                              lineHeight: 1.2,
+                              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.45)',
+                              maxWidth: '100%',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            <AlertTriangle size={11} style={{ flexShrink: 0 }} />
+                            <span>{warningCount > 0 ? `${warningCount}W · ` : ''}{labelText}</span>
+                          </span>
+                        );
+                      })()}
+                    </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', pointerEvents: 'auto' }}>
                       {/* View mode switcher: Webcam vs Screen Share */}

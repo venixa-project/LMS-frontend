@@ -7,6 +7,7 @@ import { useAssessmentStore } from '../../lib/assessmentStore';
 import { useMomentumStore } from '../../lib/momentumStore';
 import { apiClient } from '../../lib/apiClient';
 import { generateCertificatePdf } from '../../lib/certificatePdf';
+import { CourseLearningMaterialsPanel } from './components/CourseLearningMaterialsPanel';
 import { Course, Certificate, QuizAssessmentConfig, UploadedDocumentInfo } from '../../types';
 import { LearnerVideoPlayer } from './components/LearnerVideoPlayer';
 import { LearnerQuizRunner } from './components/LearnerQuizRunner';
@@ -1230,6 +1231,9 @@ public final class CourseDataService {
               </div>
             </div>
           )}
+
+          {/* Lesson-wise PDF Learning Materials (Study Materials & Long Questions) */}
+          <CourseLearningMaterialsPanel courseId={course.id} courseTitle={course.title} />
 
           {/* Interactive Personal Notes Box */}
           <div className="card" style={{ padding: '16px' }}>

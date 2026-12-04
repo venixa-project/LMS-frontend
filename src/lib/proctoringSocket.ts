@@ -450,7 +450,7 @@ export class ProctoringSocketClient {
         pc!.addTrack(track, this.localStream!);
       });
 
-      // Adaptive video quality & framerate stabilization (maintain 30 FPS at 500 kbps cap for multi-view efficiency)
+      // Adaptive video quality & resolution preservation (1.2 Mbps cap, balanced degradation so face stays sharp)
       try {
         pc.getSenders().forEach((sender) => {
           if (sender.track?.kind === 'video') {
@@ -458,10 +458,10 @@ export class ProctoringSocketClient {
             if (!params.encodings || params.encodings.length === 0) {
               params.encodings = [{}];
             }
-            params.encodings[0].maxBitrate = 500000; // 500 kbps cap for smooth multi-stream rendering
-            (params.encodings[0] as any).minBitrate = 150000;
-            params.encodings[0].maxFramerate = 30; // 30 FPS target
-            (params as any).degradationPreference = 'maintain-framerate';
+            params.encodings[0].maxBitrate = 1200000; // 1.2 Mbps cap for sharp 640x480 @ 30 FPS
+            params.encodings[0].maxFramerate = 30;
+            params.encodings[0].scaleResolutionDownBy = 1.0;
+            (params as any).degradationPreference = 'balanced';
             sender.setParameters(params).catch(() => {});
           }
         });

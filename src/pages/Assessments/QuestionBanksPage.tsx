@@ -5,9 +5,11 @@ import { exportQuestionsToCsv } from '../Courses/components/csvTemplateUtils';
 import {
   HelpCircle, Plus, Search, Edit2, CheckCircle2, Trash2,
   FileQuestion, Check, X, Eye, Tag, AlertCircle, Download, Upload,
-  Layers, Filter, Sparkles
+  Layers, Filter, Sparkles, BookOpen
 } from 'lucide-react';
 import { BulkUploadModal } from './components/BulkUploadModal';
+import { LessonMaterialsPanel } from './components/LessonMaterialsPanel';
+import { questionBankMaterialsApi } from '../../lib/questionBankMaterialsApi';
 import { ConfirmationModal } from '../Courses/components/ConfirmationModal';
 import {
   getStoredQuestionBanks,
@@ -47,6 +49,7 @@ export const QuestionBanksPage: React.FC = () => {
   const [questions, setQuestions] = useState<Question[]>(() => getStoredQuestions());
 
   // Search & Filter within active bank
+  const [activeBankTab, setActiveBankTab] = useState<'questions' | 'materials'>('questions');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterDifficulty, setFilterDifficulty] = useState<'all' | 'easy' | 'medium' | 'hard'>('all');
   const [filterType, setFilterType] = useState<string>('all');
@@ -67,6 +70,7 @@ export const QuestionBanksPage: React.FC = () => {
             name: b.name,
             owner: b.owner?.displayName || 'Academic Faculty',
             subject: b.subject || 'General',
+            courseId: b.courseId || null,
             tags: b.tags || [],
             questionCount: b._count?.questions || b.questions?.length || 0,
             version: b.version || 1,
@@ -120,6 +124,63 @@ export const QuestionBanksPage: React.FC = () => {
   }, [selectedBank?.id]);
 
   const [isClearBankModalOpen, setIsClearBankModalOpen] = useState(false);
+  const [bankToDelete, setBankToDelete] = useState<QuestionBank | null>(null);
+  const [isDeletingBank, setIsDeletingBank] = useState(false);
+  const [lessonMaterialCounts, setLessonMaterialCounts] = useState<{ lessons: number; pdfs: number }>({ lessons: 0, pdfs: 0 });
+
+  // Fetch lesson & PDF counts for the selected bank
+  useEffect(() => {
+    const id = selectedBank?.id;
+    const isUuid = id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    if (!isUuid) {
+      setLessonMaterialCounts({ lessons: 0, pdfs: 0 });
+      return;
+    }
+    questionBankMaterialsApi
+      .listLessons(id)
+      .then((list) => {
+        const totalPdfs = list.reduce((sum, l) => sum + (l.documents?.length || 0), 0);
+        setLessonMaterialCounts({ lessons: list.length, pdfs: totalPdfs });
+      })
+      .catch(() => {});
+  }, [selectedBank?.id]);
+
+  const handleConfirmDeleteBank = async () => {
+    if (!bankToDelete) return;
+    setIsDeletingBank(true);
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(bankToDelete.id);
+    try {
+      if (isUuid) {
+        await apiClient.delete(`/question-banks/${bankToDelete.id}`);
+      }
+      const nextBanks = banks.filter((b) => b.id !== bankToDelete.id);
+      const nextQuestions = questions.filter((q) => q.bankId !== bankToDelete.id);
+      setBanks(nextBanks);
+      setQuestions(nextQuestions);
+      saveStoredQuestionBanks(nextBanks);
+      saveStoredQuestions(nextQuestions);
+      if (selectedBank.id === bankToDelete.id) {
+        setSelectedBank(nextBanks[0] || {
+          id: 'qb-001',
+          name: 'New Question Bank',
+          owner: 'Trainer',
+          subject: 'General',
+          tags: [],
+          questionCount: 0,
+          version: 1,
+          status: 'published',
+          scope: 'organization',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      setBankToDelete(null);
+    } catch (err: any) {
+      alert(err?.message || 'Failed to delete question bank.');
+    } finally {
+      setIsDeletingBank(false);
+    }
+  };
 
   const handleClearBankQuestions = () => {
     setIsClearBankModalOpen(true);
@@ -334,12 +395,80 @@ export const QuestionBanksPage: React.FC = () => {
     }
   };
 
+  // Sync an existing local-only (qb-...) bank into PostgreSQL
+  const syncBankToServer = async (bank: QuestionBank) => {
+    const res = await apiClient.post<any>('/question-banks', {
+      name: bank.name,
+      subject: bank.subject || 'General',
+      tags: bank.tags || [],
+    });
+    if (res?.data?.id) {
+      const synced: QuestionBank = {
+        ...bank,
+        id: res.data.id,
+        courseId: res.data.courseId || null,
+        createdAt: res.data.createdAt || bank.createdAt,
+        updatedAt: res.data.updatedAt || new Date().toISOString(),
+      } as any;
+      setBanks((prev) => {
+        const next = prev.map((b) => (b.id === bank.id ? synced : b));
+        saveStoredQuestionBanks(next);
+        return next;
+      });
+      setQuestions((prev) => {
+        const next = prev.map((q) => (q.bankId === bank.id ? { ...q, bankId: synced.id } : q));
+        saveStoredQuestions(next);
+        return next;
+      });
+      setSelectedBank(synced);
+    }
+  };
+
   // Handle Create Repository
-  const handleCreateNewBankSubmit = (e: React.FormEvent) => {
+  const handleCreateNewBankSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newBankName.trim()) return;
 
-    const created = createNewQuestionBank(newBankName, newBankSubject || 'General');
+    const bankName = newBankName.trim();
+    const bankSubject = newBankSubject.trim() || 'General';
+
+    try {
+      const res = await apiClient.post<any>('/question-banks', {
+        name: bankName,
+        subject: bankSubject,
+        tags: [],
+      });
+      if (res?.data?.id) {
+        const created: QuestionBank = {
+          id: res.data.id,
+          name: res.data.name || bankName,
+          owner: 'Academic Faculty',
+          subject: res.data.subject || bankSubject,
+          courseId: res.data.courseId || null,
+          tags: res.data.tags || [],
+          questionCount: 0,
+          version: res.data.version || 1,
+          status: res.data.status || 'active',
+          scope: res.data.scope || 'organization',
+          createdAt: res.data.createdAt || new Date().toISOString(),
+          updatedAt: res.data.updatedAt || new Date().toISOString(),
+        } as any;
+        setBanks((prev) => {
+          const next = [created, ...prev];
+          saveStoredQuestionBanks(next);
+          return next;
+        });
+        setSelectedBank(created);
+        setNewBankName('');
+        setNewBankSubject('');
+        setIsNewBankModalOpen(false);
+        return;
+      }
+    } catch (err) {
+      console.warn('Backend create bank failed, falling back to local cache:', err);
+    }
+
+    const created = createNewQuestionBank(bankName, bankSubject);
     const freshBanks = getStoredQuestionBanks();
     setBanks(freshBanks);
     setSelectedBank(created);
@@ -387,7 +516,7 @@ export const QuestionBanksPage: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 300px) minmax(0, 1fr)', gap: '24px', alignItems: 'start' }}>
         {/* Left: Question Banks List */}
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
@@ -419,11 +548,37 @@ export const QuestionBanksPage: React.FC = () => {
                     transition: 'var(--transition)'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ fontWeight: 700, fontSize: '0.875rem', color: isSelected ? 'var(--primary)' : 'var(--text-main)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px', gap: '6px' }}>
+                    <span style={{ fontWeight: 700, fontSize: '0.875rem', color: isSelected ? 'var(--primary)' : 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {b.name}
                     </span>
-                    <span className="badge badge-primary">{count} Qs</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      <span className="badge badge-primary">{count} Qs</span>
+                      <button
+                        type="button"
+                        title={`Delete "${b.name}"`}
+                        aria-label={`Delete ${b.name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setBankToDelete(b);
+                        }}
+                        style={{
+                          background: 'rgba(239, 68, 68, 0.08)',
+                          border: '1px solid rgba(239, 68, 68, 0.2)',
+                          borderRadius: '6px',
+                          color: '#ef4444',
+                          width: '24px',
+                          height: '24px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
                   </div>
                   <div className="text-muted text-xs">
                     Subject: {b.subject} &bull; v{b.version}
@@ -447,6 +602,57 @@ export const QuestionBanksPage: React.FC = () => {
               <span className="badge badge-published">Active Pool</span>
             </div>
           </div>
+
+          {/* Repository Section Tabs: Questions vs Lesson Materials */}
+          <div
+            style={{
+              display: 'flex',
+              gap: '8px',
+              marginBottom: '18px',
+              borderBottom: '1px solid var(--border-subtle)',
+              paddingBottom: '10px',
+            }}
+          >
+            <button
+              type="button"
+              className={`btn btn-sm ${activeBankTab === 'questions' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setActiveBankTab('questions')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <FileQuestion size={14} /> Questions ({bankQuestions.length})
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${activeBankTab === 'materials' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setActiveBankTab('materials')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <BookOpen size={14} />
+              <span>
+                Lesson Materials ({lessonMaterialCounts.lessons} {lessonMaterialCounts.lessons === 1 ? 'Lesson' : 'Lessons'} &bull; {lessonMaterialCounts.pdfs} {lessonMaterialCounts.pdfs === 1 ? 'PDF' : 'PDFs'})
+              </span>
+            </button>
+          </div>
+
+          {activeBankTab === 'materials' ? (
+            <LessonMaterialsPanel
+              bankId={selectedBank.id}
+              bankName={selectedBank.name}
+              bankSubject={selectedBank.subject}
+              initialCourseId={(selectedBank as any).courseId || null}
+              onSyncBankToServer={() => syncBankToServer(selectedBank)}
+              onCountsChange={(lessonCount, pdfCount) =>
+                setLessonMaterialCounts({ lessons: lessonCount, pdfs: pdfCount })
+              }
+              onCourseLinked={(newCourseId) => {
+                setBanks((prev) =>
+                  prev.map((b) => (b.id === selectedBank.id ? ({ ...b, courseId: newCourseId } as any) : b))
+                );
+                setSelectedBank((prev) => ({ ...prev, courseId: newCourseId } as any));
+              }}
+            />
+          ) : (
+            <>
 
           {/* Search & Filter Toolbar */}
           <div style={{ display: 'flex', gap: '10px', marginBottom: '16px', flexWrap: 'wrap' }}>
@@ -622,6 +828,8 @@ export const QuestionBanksPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          )}
+            </>
           )}
         </div>
       </div>
@@ -857,6 +1065,16 @@ export const QuestionBanksPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Delete Question Bank Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={Boolean(bankToDelete)}
+        onCancel={() => setBankToDelete(null)}
+        onConfirm={() => void handleConfirmDeleteBank()}
+        title="Delete Question Bank"
+        message={`Are you sure you want to delete "${bankToDelete?.name || ''}"? All questions, lessons, and uploaded PDFs inside this repository will be removed.`}
+        confirmLabel={isDeletingBank ? 'Deleting...' : 'Delete Bank'}
+      />
 
       {/* Learner Preview Modal */}
       {previewQuestion && (

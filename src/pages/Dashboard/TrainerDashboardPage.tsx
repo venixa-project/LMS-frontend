@@ -65,8 +65,8 @@ const getCourseGlyph = (category?: string, title?: string): { glyph: string; gra
   return { glyph: 'LMS', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 50%, #4f46e5 100%)' };
 };
 
-// Simulated base reference time for demo consistency (October 2026)
-const REFERENCE_TIME = new Date('2026-10-18T10:00:00Z').getTime();
+// Live reference time for accurate date range filtering
+const REFERENCE_TIME = Date.now();
 
 const isDateWithinRange = (
   dateStr: string | undefined,
@@ -110,14 +110,31 @@ const isDateWithinRange = (
 export const TrainerDashboardPage: React.FC = () => {
   const { user } = useAuthStore();
   const allCourses = useCourseStore((s) => s.courses);
+  const fetchCourses = useCourseStore((s) => s.fetchCourses);
   const storeSessions = useLiveSessionStore((s) => s.sessions);
+  const fetchSessions = useLiveSessionStore((s) => s.fetchSessions);
   const { cohorts, fetchCohorts } = useCohortStore();
   const { assessments: storeAssessments, fetchAssessments } = useAssessmentStore();
 
   useEffect(() => {
-    fetchCohorts();
-    fetchAssessments();
-  }, [fetchCohorts, fetchAssessments]);
+    const refreshAll = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      fetchCourses(true).catch(() => {});
+      fetchSessions().catch(() => {});
+      fetchCohorts();
+      fetchAssessments();
+    };
+
+    refreshAll();
+    window.addEventListener('focus', refreshAll);
+    document.addEventListener('visibilitychange', refreshAll);
+    const intervalId = window.setInterval(refreshAll, 30000);
+    return () => {
+      window.removeEventListener('focus', refreshAll);
+      document.removeEventListener('visibilitychange', refreshAll);
+      window.clearInterval(intervalId);
+    };
+  }, [fetchCourses, fetchSessions, fetchCohorts, fetchAssessments]);
 
   const trainerId = user?.id || 'u-004';
   const trainerName = user?.displayName || (user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Dr. James Wilson');

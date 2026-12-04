@@ -28,13 +28,12 @@ interface ExamLifecycleToastProps {
 export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
   toasts,
   onDismiss,
-  autoDismissMs = 12000,
+  autoDismissMs = 5000,
 }) => {
   useEffect(() => {
     if (toasts.length === 0) return;
     const latestToast = toasts[toasts.length - 1];
-    // Violation toasts stay visible longer (18 seconds) so the proctor has ample time to react
-    const timeout = latestToast.type === 'violation' ? 18000 : autoDismissMs;
+    const timeout = latestToast.type === 'violation' ? 7000 : autoDismissMs;
     const timer = setTimeout(() => {
       onDismiss(latestToast.id);
     }, timeout);
@@ -48,14 +47,14 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
       aria-label="Exam Notifications"
       style={{
         position: 'fixed',
-        bottom: '24px',
-        right: '24px',
+        bottom: '16px',
+        right: '16px',
         zIndex: 99999,
         display: 'flex',
         flexDirection: 'column-reverse',
-        gap: '12px',
-        maxWidth: '460px',
-        width: 'calc(100vw - 48px)',
+        gap: '8px',
+        maxWidth: '330px',
+        width: 'calc(100vw - 32px)',
         pointerEvents: 'none',
       }}
     >
@@ -95,17 +94,17 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
               pointerEvents: 'auto',
               background: bgGradient,
               border: `1px solid ${borderColor}`,
-              borderRadius: '12px',
-              padding: '16px',
+              borderRadius: '10px',
+              padding: '10px 12px',
               color: '#FFFFFF',
               boxShadow,
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
               display: 'flex',
               flexDirection: 'column',
-              gap: '10px',
-              animation: 'slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
-              transition: 'all 0.3s ease',
+              gap: '6px',
+              animation: 'slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+              transition: 'all 0.25s ease',
             }}
           >
             {/* Top row: Icon + Status Pill + Close button */}

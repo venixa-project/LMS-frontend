@@ -9,7 +9,7 @@ import { GoogleMeetJoinButton, MeetingProviderBadge } from '../../components/Goo
 import { AnimatedCounter } from '../../components/AnimatedCounter';
 import { apiClient, ApiError, hasBackendAccessToken } from '../../lib/apiClient';
 import { useAuthStore } from '../../lib/store';
-import { useCourseStore, getDefaultCourseCover } from '../../lib/courseStore';
+import { useCourseStore, getDefaultCourseCover, resolveCourseCoverUrl } from '../../lib/courseStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { usePeopleStore } from '../../lib/peopleStore';
 // Authenticated database-driven student dashboard
@@ -386,7 +386,9 @@ export const StudentDashboard: React.FC = () => {
         id: c.id,
         courseId: c.id,
         title: c.title,
-        thumbnail: c.thumbnail || (c as any).thumbnailUrl || getDefaultCourseCover(c.category, c.title),
+        thumbnail:
+          resolveCourseCoverUrl(c.thumbnail || (c as any).thumbnailUrl) ||
+          getDefaultCourseCover(c.category, c.title),
         category: (c.category || 'general').toLowerCase(),
         categoryName: c.category || 'General',
         badge: idx === 0 ? '🔥 #1 Popular' : '⭐ Recommended',
@@ -415,7 +417,7 @@ export const StudentDashboard: React.FC = () => {
   useEffect(() => {
     fetchCohorts();
     fetchPeople();
-    fetchCourses();
+    fetchCourses(true);
     if (fetchNotifications) {
       fetchNotifications();
     }
@@ -483,8 +485,27 @@ export const StudentDashboard: React.FC = () => {
   }, [user]);
 
   useEffect(() => {
+    const refreshAll = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      void loadDashboard();
+      fetchCohorts();
+      fetchPeople();
+      fetchCourses(true);
+      if (fetchNotifications) {
+        fetchNotifications();
+      }
+    };
+
     void loadDashboard();
-  }, [loadDashboard]);
+    window.addEventListener('focus', refreshAll);
+    document.addEventListener('visibilitychange', refreshAll);
+    const intervalId = window.setInterval(refreshAll, 30000);
+    return () => {
+      window.removeEventListener('focus', refreshAll);
+      document.removeEventListener('visibilitychange', refreshAll);
+      window.clearInterval(intervalId);
+    };
+  }, [loadDashboard, fetchCohorts, fetchPeople, fetchCourses, fetchNotifications]);
 
   const displayCohorts = useMemo(() => {
     if (data?.cohorts && data.cohorts.length > 0) {
@@ -528,8 +549,8 @@ export const StudentDashboard: React.FC = () => {
       id: displayContinueLearning.courseId,
       title: displayContinueLearning.courseTitle,
       category: displayContinueLearning.category,
-      thumbnail: displayContinueLearning.courseThumbnail ||
-        courses.find((c) => c.id === displayContinueLearning.courseId)?.thumbnail ||
+      thumbnail: resolveCourseCoverUrl(displayContinueLearning.courseThumbnail) ||
+        resolveCourseCoverUrl(courses.find((c) => c.id === displayContinueLearning.courseId)?.thumbnail) ||
         getDefaultCourseCover(displayContinueLearning.category, displayContinueLearning.courseTitle),
       description: null,
       status: 'in_progress',
@@ -541,9 +562,9 @@ export const StudentDashboard: React.FC = () => {
     }
     : (activeCourseRaw ? {
       ...activeCourseRaw,
-      thumbnail: activeCourseRaw.thumbnail ||
-        activeCourseRaw.thumbnailUrl ||
-        courses.find((c) => c.id === activeCourseRaw.id)?.thumbnail ||
+      thumbnail: resolveCourseCoverUrl(activeCourseRaw.thumbnail) ||
+        resolveCourseCoverUrl(activeCourseRaw.thumbnailUrl) ||
+        resolveCourseCoverUrl(courses.find((c) => c.id === activeCourseRaw.id)?.thumbnail) ||
         getDefaultCourseCover(activeCourseRaw.category, activeCourseRaw.title),
     } : null);
 
@@ -1025,9 +1046,9 @@ export const StudentDashboard: React.FC = () => {
             {data.courses.length > 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {data.courses.slice(0, 3).map((course: any) => {
-                  const courseCover = course.thumbnail ||
-                    course.thumbnailUrl ||
-                    courses.find((c) => c.id === course.id)?.thumbnail ||
+                  const courseCover = resolveCourseCoverUrl(course.thumbnail) ||
+                    resolveCourseCoverUrl(course.thumbnailUrl) ||
+                    resolveCourseCoverUrl(courses.find((c) => c.id === course.id)?.thumbnail) ||
                     getDefaultCourseCover(course.category, course.title);
 
                   return (

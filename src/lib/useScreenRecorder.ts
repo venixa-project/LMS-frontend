@@ -32,10 +32,29 @@ export function useScreenRecorder() {
   const audioContextRef = useRef<AudioContext | null>(null);
   const timerIntervalRef = useRef<any>(null);
   const durationRef = useRef<number>(0);
+  const originalTitleRef = useRef<string | null>(null);
+
+  // Sync browser tab title while recording so host sees status from Google Meet tab
+  useEffect(() => {
+    if (state.isRecording) {
+      if (originalTitleRef.current === null) {
+        originalTitleRef.current = document.title;
+      }
+      const mins = Math.floor(state.duration / 60).toString().padStart(2, '0');
+      const secs = (state.duration % 60).toString().padStart(2, '0');
+      document.title = `${state.isPaused ? 'PAUSED' : 'REC'} ${mins}:${secs} — ${state.activeSessionTitle || 'Live Class'}`;
+    } else if (originalTitleRef.current !== null) {
+      document.title = originalTitleRef.current;
+      originalTitleRef.current = null;
+    }
+  }, [state.isRecording, state.isPaused, state.duration, state.activeSessionTitle]);
 
   // Clean up timer on unmount
   useEffect(() => {
     return () => {
+      if (originalTitleRef.current !== null) {
+        document.title = originalTitleRef.current;
+      }
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       if (combinedStreamRef.current) {
         combinedStreamRef.current.getTracks().forEach((t) => t.stop());
@@ -72,8 +91,10 @@ export function useScreenRecorder() {
         setState((prev) => ({ ...prev, error: null }));
         durationRef.current = 0;
 
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          throw new Error('Screen recording is not supported in this browser. Please use Chrome, Edge, or Firefox.');
+        if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          throw new Error(
+            `Screen recording is blocked on ${window.location.origin} because browsers require HTTPS or http://localhost. Please open the LMS over HTTPS to record.`
+          );
         }
 
         // 1. Capture Google Meet tab / screen stream constrained to 480p SD resolution (854x480)
@@ -227,7 +248,9 @@ export function useScreenRecorder() {
   const resumeRecording = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'paused') {
       mediaRecorderRef.current.resume();
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       timerIntervalRef.current = setInterval(() => {
+        durationRef.current += 1;
         setState((prev) => ({ ...prev, duration: prev.duration + 1 }));
       }, 1000);
       setState((prev) => ({ ...prev, isPaused: false }));

@@ -244,7 +244,18 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             arcFaceRecognizer.setReferenceEmbedding(new Float32Array(emb));
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          // Fallback to student's permanent first-login selfie biometric embedding
+          apiClient
+            .get('/proctoring/my-reference-embedding')
+            .then((userRes: any) => {
+              const userEmb = userRes.data?.data?.embedding || userRes.data?.embedding;
+              if (userEmb && Array.isArray(userEmb) && !arcFaceRecognizer.isLocked()) {
+                arcFaceRecognizer.setReferenceEmbedding(new Float32Array(userEmb));
+              }
+            })
+            .catch(() => {});
+        });
 
       apiClient
         .get(`/proctoring/sessions/${sessionId}/reference-photo`)
@@ -671,9 +682,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
       }
       playAlertChime(strikeNum);
 
-      if (source !== 'manual') {
-        captureWarningVideoProof(strikeNum, data.title || `Warning ${strikeNum} of ${totalAllowed}`, data.reason || data.message || '');
-      }
+      captureWarningVideoProof(strikeNum, data.title || `Warning ${strikeNum} of ${totalAllowed}`, data.reason || data.message || '');
 
       const isThird = Boolean(data.autoSubmitted || strikeNum >= totalAllowed || strikeNum >= 3);
       setActiveStrikeModal({

@@ -2,7 +2,7 @@ import { apiClient } from '../../lib/apiClient';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../lib/store';
-import { useCourseStore, mapBackendCourseToFrontend, getDefaultCourseCover } from '../../lib/courseStore';
+import { useCourseStore, mapBackendCourseToFrontend, getDefaultCourseCover, resolveCourseCoverUrl } from '../../lib/courseStore';
 import { usePeopleStore } from '../../lib/peopleStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
@@ -123,7 +123,7 @@ export const CourseBuilderPage: React.FC = () => {
       .then((uploadRes) => {
         setIsUploadingThumbnail(false);
         if (uploadRes?.data?.url) {
-          setThumbnailUrl(uploadRes.data.url);
+          setThumbnailUrl(resolveCourseCoverUrl(uploadRes.data.url));
           setThumbnailError(null);
         }
       })
@@ -295,7 +295,7 @@ export const CourseBuilderPage: React.FC = () => {
     setCategory(existing.category || '');
     setDifficultyLevel((existing.level as any) || 'intermediate');
     setDurationHours(existing.durationHours !== undefined ? existing.durationHours : '');
-    setThumbnailUrl(existing.thumbnail || '');
+    setThumbnailUrl(resolveCourseCoverUrl(existing.thumbnail) || '');
     setStartDate(existing.startDate || '');
     setEndDate(existing.endDate || '');
     if (existing.completionPolicy) setCompletionPolicy(existing.completionPolicy);
@@ -1999,13 +1999,9 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   }}
                 >
                   <img
-                    src={thumbnailUrl}
+                    src={resolveCourseCoverUrl(thumbnailUrl)}
                     alt="Course Thumbnail Preview"
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    onError={() => {
-                      const fallback = getDefaultCourseCover(category, title);
-                      if (thumbnailUrl !== fallback) setThumbnailUrl(fallback);
-                    }}
                   />
                   <div
                     style={{

@@ -11,6 +11,20 @@ import {
   MessageSquare, User, Eye, Sparkles, Video
 } from 'lucide-react';
 
+const resolveVideoProofUrl = (rawUrl?: string | null): string => {
+  if (!rawUrl) return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  // Rewrite legacy expiring S3 presigned URLs to the permanent backend S3 proxy endpoint
+  if (/amazonaws\.com/i.test(trimmed)) {
+    const match = trimmed.match(/amazonaws\.com\/(?:[^/]+\/)?((?:exam-verification|proctoring)\/[^?#]+)/i);
+    if (match?.[1]) {
+      return buildFullUrl(`/api/v1/storage/s3/${match[1]}`);
+    }
+  }
+  return buildFullUrl(trimmed);
+};
+
 export const MyProctoringReportPage: React.FC = () => {
   const { user } = useAuthStore();
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -50,6 +64,7 @@ export const MyProctoringReportPage: React.FC = () => {
   const [explanationText, setExplanationText] = useState('');
   const [appealText, setAppealText] = useState('');
   const [submissionSuccess, setSubmissionSuccess] = useState<string | null>(null);
+  const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
 
   const displaySession = activeSession || currentSession;
 
@@ -402,8 +417,8 @@ export const MyProctoringReportPage: React.FC = () => {
               description: matchingEvt.description,
               timestamp: matchingEvt.timestamp,
               videoUrl: matchingEvt.evidenceSnapshot
-                ? buildFullUrl(matchingEvt.evidenceSnapshot)
-                : `/storage/proctoring/${displaySession.id}/warning-videos/warning_strike_${strikeNum}.webm`,
+                ? resolveVideoProofUrl(matchingEvt.evidenceSnapshot)
+                : buildFullUrl(`/storage/proctoring/${displaySession.id}/warning-videos/warning_strike_${strikeNum}.webm`),
               occurred: true,
             };
           }
@@ -499,21 +514,43 @@ export const MyProctoringReportPage: React.FC = () => {
                       <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                         <Video size={13} color="#ef4444" /> 10-Second Incident Video Evidence:
                       </div>
-                      <video
-                        controls
-                        playsInline
-                        preload="metadata"
-                        style={{
-                          width: '100%',
-                          maxHeight: '190px',
-                          background: '#000',
-                          borderRadius: '8px',
-                          border: '1px solid #334155',
-                        }}
-                        src={strike.videoUrl}
-                      >
-                        Your browser does not support HTML5 video streaming.
-                      </video>
+                      {failedVideos[`strike-${strike.strikeNum}`] ? (
+                        <div
+                          style={{
+                            padding: '20px 12px',
+                            textAlign: 'center',
+                            background: 'rgba(15, 23, 42, 0.5)',
+                            borderRadius: '8px',
+                            border: '1px dashed rgba(239, 68, 68, 0.35)',
+                            color: 'var(--text-muted)',
+                            fontSize: '0.78rem',
+                          }}
+                        >
+                          Incident video clip unavailable or not recorded for this warning.
+                        </div>
+                      ) : (
+                        <video
+                          controls
+                          playsInline
+                          preload="metadata"
+                          style={{
+                            width: '100%',
+                            maxHeight: '190px',
+                            background: '#000',
+                            borderRadius: '8px',
+                            border: '1px solid #334155',
+                          }}
+                          src={strike.videoUrl}
+                          onError={() =>
+                            setFailedVideos((prev) => ({
+                              ...prev,
+                              [`strike-${strike.strikeNum}`]: true,
+                            }))
+                          }
+                        >
+                          Your browser does not support HTML5 video streaming.
+                        </video>
+                      )}
                     </div>
                   ) : (
                     <div
@@ -625,13 +662,13 @@ export const MyProctoringReportPage: React.FC = () => {
                             borderRadius: '8px',
                             border: '1px solid var(--border-subtle)',
                           }}
-                          src={buildFullUrl(evt.evidenceSnapshot)}
+                          src={resolveVideoProofUrl(evt.evidenceSnapshot)}
                         />
                       ) : evt.evidenceSnapshot.includes('audio-incident') ? (
                         <audio
                           controls
                           style={{ width: '100%', maxWidth: '400px' }}
-                          src={buildFullUrl(evt.evidenceSnapshot)}
+                          src={resolveVideoProofUrl(evt.evidenceSnapshot)}
                         />
                       ) : null}
                     </div>

@@ -1038,9 +1038,33 @@ export const PersonCreatePage: React.FC = () => {
                     <button
                       type="button"
                       className="btn btn-primary"
-                      onClick={() => {
-                        if (createdCredentials.temporaryPassword) {
-                          navigator.clipboard.writeText(createdCredentials.temporaryPassword);
+                      onClick={async () => {
+                        const pwd = createdCredentials.temporaryPassword;
+                        if (!pwd) return;
+                        let success = false;
+                        try {
+                          if (navigator.clipboard && window.isSecureContext) {
+                            await navigator.clipboard.writeText(pwd);
+                            success = true;
+                          }
+                        } catch {}
+                        if (!success) {
+                          try {
+                            const textarea = document.createElement('textarea');
+                            textarea.value = pwd;
+                            textarea.setAttribute('readonly', '');
+                            textarea.style.position = 'fixed';
+                            textarea.style.left = '-9999px';
+                            textarea.style.top = '0';
+                            document.body.appendChild(textarea);
+                            textarea.focus();
+                            textarea.select();
+                            textarea.setSelectionRange(0, pwd.length);
+                            success = document.execCommand('copy');
+                            document.body.removeChild(textarea);
+                          } catch {}
+                        }
+                        if (success) {
                           setCopied(true);
                           setTimeout(() => setCopied(false), 2500);
                         }

@@ -26,7 +26,6 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [currentTime, setCurrentTime] = useState(0);
   const [actualDuration, setActualDuration] = useState<number>(0);
-  const [activeBottomTab, setActiveBottomTab] = useState<'chapters' | 'chat' | 'attendance' | 'takeaways'>('chapters');
   const [realAttendance, setRealAttendance] = useState<any[]>([]);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -210,51 +209,69 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
 
   // Class Attendance Roster dynamically resolved from database
   const attendanceRoster = useMemo(() => {
+    const mapStatus = (rawStatus?: string) => {
+      const s = (rawStatus || '').toLowerCase();
+      if (s === 'present') return 'Present (Joined)';
+      if (s === 'late') return 'Joined Late';
+      if (s === 'excused') return 'Excused';
+      return 'Absent (Did Not Join)';
+    };
+
+    const isAttended = (rawStatus?: string) => {
+      const s = (rawStatus || '').toLowerCase();
+      return s === 'present' || s === 'late';
+    };
+
+    let list: { id: string; name: string; rollNo: string; status: string; attended: boolean; joinTime: string }[] = [];
+
     if (realAttendance.length > 0) {
-      return realAttendance.map((att: any, idx: number) => {
+      list = realAttendance.map((att: any, idx: number) => {
         const isSelf = att.userId === user?.id;
         return {
           id: att.userId || String(idx),
           name: isSelf ? `${user?.displayName || att.name} (You)` : (att.name || 'Scholar'),
           rollNo: isSelf ? (user?.rollNo || att.rollNo || '26') : (att.rollNo || 'STU-001'),
-          status: att.status === 'present' ? 'Present (Checked In)' : att.status === 'late' ? 'Joined Late' : (isSelf ? 'Watched Replay' : 'Absent (Did Not Join)'),
-          joinTime: att.joinedAt ? new Date(att.joinedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (att.status === 'present' ? 'Attended' : (isSelf ? 'Watched Replay' : 'Not Joined')),
+          status: mapStatus(att.status),
+          attended: isAttended(att.status),
+          joinTime: att.joinedAt
+            ? `Joined at ${new Date(att.joinedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+            : (isAttended(att.status) ? 'Attended' : 'Not Joined'),
         };
       });
-    }
-
-    if (session?.attendance && session.attendance.length > 0) {
-      return session.attendance.map((att: any, idx: number) => {
+    } else if (session?.attendance && session.attendance.length > 0) {
+      list = session.attendance.map((att: any, idx: number) => {
         const isSelf = att.userId === user?.id;
         return {
           id: att.userId || String(idx),
           name: isSelf ? `${user?.displayName || att.user?.displayName} (You)` : (att.user?.displayName || 'Scholar'),
           rollNo: isSelf ? (user?.rollNo || att.user?.rollNo || '26') : (att.user?.rollNo || 'STU-001'),
-          status: att.status === 'present' ? 'Present (Checked In)' : att.status === 'late' ? 'Joined Late' : (isSelf ? 'Watched Replay' : 'Absent'),
-          joinTime: att.joinedAt ? new Date(att.joinedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Attended',
+          status: mapStatus(att.status),
+          attended: isAttended(att.status),
+          joinTime: att.joinedAt
+            ? `Joined at ${new Date(att.joinedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+            : (isAttended(att.status) ? 'Attended' : 'Not Joined'),
         };
       });
+    } else {
+      const registeredScholars = usePeopleStore.getState().users.filter(
+        (u) => u.activeRole === 'student' || u.activeRole === 'learner'
+      );
+      if (registeredScholars.length > 0) {
+        list = registeredScholars.map((u, idx) => {
+          const isSelf = u.id === user?.id;
+          return {
+            id: u.id || String(idx),
+            name: isSelf ? `${user?.displayName || u.displayName} (You)` : (u.displayName || 'Scholar'),
+            rollNo: isSelf ? (user?.rollNo || u.rollNo || '26') : (u.rollNo || 'STU-001'),
+            status: 'Absent (Did Not Join)',
+            attended: false,
+            joinTime: 'Not Joined',
+          };
+        });
+      }
     }
 
-    const registeredScholars = usePeopleStore.getState().users.filter(
-      (u) => u.activeRole === 'student' || u.activeRole === 'learner'
-    );
-    if (registeredScholars.length > 0) {
-      return registeredScholars.map((u, idx) => {
-        const isSelf = u.id === user?.id;
-        return {
-          id: u.id || String(idx),
-          name: isSelf ? `${user?.displayName || u.displayName} (You)` : (u.displayName || 'Scholar'),
-          rollNo: isSelf ? (user?.rollNo || u.rollNo || '26') : (u.rollNo || 'STU-001'),
-          status: isSelf ? 'Watched Replay' : 'Absent',
-          joinTime: isSelf ? 'Watched Replay' : 'Not Joined',
-        };
-      });
-    }
-
-    return [
-      { id: '1', name: `${user?.displayName || 'Ravi Varma'} (You)`, rollNo: user?.rollNo || '26', status: 'Watched Replay', joinTime: 'Watched Replay' },
-    ];
+    return list.sort((a, b) => Number(b.attended) - Number(a.attended));
   }, [realAttendance, session?.attendance, user]);
 
   if (!isOpen || !session) return null;
@@ -614,206 +631,38 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Tabbed Navigation: Chapters, Chat Log, Attendance, Takeaways */}
-        <div style={{ display: 'flex', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-card)' }}>
-          <button
-            type="button"
-            onClick={() => setActiveBottomTab('chapters')}
-            style={{
-              flex: 1,
-              padding: '10px 14px',
-              background: activeBottomTab === 'chapters' ? 'var(--bg-surface)' : 'transparent',
-              border: 'none',
-              borderBottom: activeBottomTab === 'chapters' ? '2px solid var(--primary)' : '2px solid transparent',
-              color: activeBottomTab === 'chapters' ? 'var(--text-main)' : 'var(--text-muted)',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <Bookmark size={14} color={activeBottomTab === 'chapters' ? 'var(--primary)' : 'currentColor'} />
-            Timestamp Chapters
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveBottomTab('chat')}
-            style={{
-              flex: 1,
-              padding: '10px 14px',
-              background: activeBottomTab === 'chat' ? 'var(--bg-surface)' : 'transparent',
-              border: 'none',
-              borderBottom: activeBottomTab === 'chat' ? '2px solid var(--primary)' : '2px solid transparent',
-              color: activeBottomTab === 'chat' ? 'var(--text-main)' : 'var(--text-muted)',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <MessageSquare size={14} color={activeBottomTab === 'chat' ? 'var(--primary)' : 'currentColor'} />
-            Live Chat Replay ({chatLog.length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveBottomTab('attendance')}
-            style={{
-              flex: 1,
-              padding: '10px 14px',
-              background: activeBottomTab === 'attendance' ? 'var(--bg-surface)' : 'transparent',
-              border: 'none',
-              borderBottom: activeBottomTab === 'attendance' ? '2px solid var(--primary)' : '2px solid transparent',
-              color: activeBottomTab === 'attendance' ? 'var(--text-main)' : 'var(--text-muted)',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <Users size={14} color={activeBottomTab === 'attendance' ? 'var(--primary)' : 'currentColor'} />
-            Session Attendance ({attendanceRoster.length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveBottomTab('takeaways')}
-            style={{
-              flex: 1,
-              padding: '10px 14px',
-              background: activeBottomTab === 'takeaways' ? 'var(--bg-surface)' : 'transparent',
-              border: 'none',
-              borderBottom: activeBottomTab === 'takeaways' ? '2px solid var(--primary)' : '2px solid transparent',
-              color: activeBottomTab === 'takeaways' ? 'var(--text-main)' : 'var(--text-muted)',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <Sparkles size={14} color={activeBottomTab === 'takeaways' ? 'var(--accent-purple)' : 'currentColor'} />
-            AI Takeaways & Slides
-          </button>
+        {/* Session Attendance Header */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '10px 20px',
+            borderBottom: '1px solid var(--border-subtle)',
+            background: 'var(--bg-card)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
+            <Users size={15} color="var(--primary)" />
+            <span>Session Attendance ({attendanceRoster.length})</span>
+          </div>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--success)' }}>
+            {attendanceRoster.filter((a) => a.attended).length} Joined / {attendanceRoster.length} Total
+          </div>
         </div>
 
-        {/* Tab Body */}
+        {/* Attendance Body */}
         <div style={{ padding: '16px 20px', maxHeight: '230px', overflowY: 'auto' }}>
-          {/* TAB 1: CHAPTERS */}
-          {activeBottomTab === 'chapters' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {chapters.map((ch, idx) => {
-                const isCurrent =
-                  currentTime >= ch.seconds &&
-                  (idx === chapters.length - 1 || currentTime < chapters[idx + 1].seconds);
-                return (
-                  <div
-                    key={idx}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 14px',
-                      borderRadius: '8px',
-                      background: isCurrent ? 'rgba(99, 102, 241, 0.16)' : 'var(--bg-card)',
-                      fontSize: '0.82rem',
-                      cursor: 'pointer',
-                      border: isCurrent ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
-                      transition: 'all 0.15s ease',
-                    }}
-                    onClick={() => handleSeek(ch.seconds)}
-                    title={`Jump to ${ch.title} at ${ch.time}`}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <div
-                        style={{
-                          width: '24px',
-                          height: '24px',
-                          borderRadius: '50%',
-                          background: isCurrent ? 'var(--primary)' : 'rgba(255, 255, 255, 0.08)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <Play size={11} color={isCurrent ? '#ffffff' : 'var(--primary)'} />
-                      </div>
-                      <span style={{ fontWeight: isCurrent ? 700 : 600, color: isCurrent ? 'var(--primary)' : 'var(--text-main)' }}>
-                        {ch.title}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      {isCurrent && (
-                        <span
-                          className="badge"
-                          style={{
-                            background: 'rgba(34, 197, 94, 0.2)',
-                            color: '#22c55e',
-                            border: '1px solid rgba(34, 197, 94, 0.4)',
-                            fontSize: '0.65rem',
-                            padding: '2px 6px',
-                          }}
-                        >
-                          Playing
-                        </span>
-                      )}
-                      <span className="font-mono text-primary text-xs font-semibold">{ch.time}</span>
-                    </div>
-                  </div>
-                );
-              })}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
+              Attendance recorded automatically when students joined the live session.
             </div>
-          )}
-
-          {/* TAB 2: LIVE CHAT REPLAY */}
-          {activeBottomTab === 'chat' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {chatLog.map((msg) => (
-                <div
-                  key={msg.id}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '2px',
-                    padding: '8px 12px',
-                    background: msg.role === 'Host' ? 'rgba(99, 102, 241, 0.1)' : 'var(--bg-card)',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-subtle)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem' }}>
-                    <span style={{ fontWeight: 700, color: msg.role === 'Host' ? 'var(--primary)' : 'var(--text-main)' }}>
-                      {msg.sender} {msg.role === 'Host' && '• Host'}
-                    </span>
-                    <span style={{ color: 'var(--text-muted)' }}>{msg.time}</span>
-                  </div>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                    {msg.text}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* TAB 3: ATTENDANCE ROSTER */}
-          {activeBottomTab === 'attendance' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                Attendance was automatically marked during the live stream check-in window.
+            {attendanceRoster.length === 0 ? (
+              <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+                No attendance records found for this session.
               </div>
-              {attendanceRoster.map((att) => (
+            ) : (
+              attendanceRoster.map((att) => (
                 <div
                   key={att.id}
                   style={{
@@ -836,7 +685,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                       style={{
                         fontSize: '0.72rem',
                         fontWeight: 700,
-                        color: att.status.includes('Present') ? 'var(--success)' : 'var(--warning)',
+                        color: att.attended ? 'var(--success)' : 'var(--warning)',
                       }}
                     >
                       {att.status}
@@ -846,35 +695,9 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                     </span>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-
-          {/* TAB 4: AI TAKEAWAYS & DOWNLOADS */}
-          {activeBottomTab === 'takeaways' && (
-            <div>
-              <p className="text-secondary text-xs" style={{ margin: '0 0 14px 0', lineHeight: 1.6 }}>
-                {session.description || `In this recorded session, ${session.instructorName || 'the faculty trainer'} conducted an interactive walkthrough covering core architectural principles, standard syntax patterns, and student questions.`}
-              </p>
-
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                <button
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => alert('Downloading official lecture slide deck (PDF)')}
-                  style={{ fontSize: '0.78rem', gap: '6px' }}
-                >
-                  <Download size={14} /> Official Slide Deck (PDF)
-                </button>
-                <button
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => alert('Downloading complete lecture transcript and chat log (.txt)')}
-                  style={{ fontSize: '0.78rem', gap: '6px' }}
-                >
-                  <FileText size={14} /> Lecture Transcript (.txt)
-                </button>
-              </div>
-            </div>
-          )}
+              ))
+            )}
+          </div>
         </div>
       </div>
     </div>

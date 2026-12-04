@@ -5,11 +5,13 @@ import { useAuthStore } from '../../lib/store';
 import { usePeopleStore } from '../../lib/peopleStore';
 import { peopleApi } from '../../lib/peopleApiService';
 import { useOrganisationBranding } from '../../lib/useOrganisationBranding';
+import { useDashboardFilters } from '../context/DashboardFilterContext';
 import { User } from '../../types';
 
 export const PlatformOverviewCard: React.FC = () => {
   const { user } = useAuthStore();
   const { companyName } = useOrganisationBranding();
+  const { roleBreakdown } = useDashboardFilters();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const [activeOrgId, setActiveOrgId] = useState<string>(() => {
@@ -71,24 +73,32 @@ export const PlatformOverviewCard: React.FC = () => {
     return !isGlobalPlatformUser && !isOtherTenant;
   });
 
-  // Calculate mutually exclusive category counts from genuine tenant-scoped records
-  const studentsCount = institutionUsers.filter(
-    (u) => u.activeRole === 'student' || u.activeRole === 'learner' || u.activeRole === 'guest'
-  ).length;
+  // Prefer exact database role counts from /reports/kpis (avoids 1000-row client pagination cap)
+  const studentsCount = roleBreakdown
+    ? roleBreakdown.students
+    : institutionUsers.filter(
+        (u) => u.activeRole === 'student' || u.activeRole === 'learner' || u.activeRole === 'guest'
+      ).length;
 
-  const facultyCount = institutionUsers.filter(
-    (u) => u.activeRole === 'trainer' || u.activeRole === 'instructor' || u.activeRole === 'grader'
-  ).length;
+  const facultyCount = roleBreakdown
+    ? roleBreakdown.faculty
+    : institutionUsers.filter(
+        (u) => u.activeRole === 'trainer' || u.activeRole === 'instructor' || u.activeRole === 'grader'
+      ).length;
 
-  const adminStaffCount = institutionUsers.filter(
-    (u) => u.activeRole === 'org_admin' || u.activeRole === 'lms_admin'
-  ).length;
+  const adminStaffCount = roleBreakdown
+    ? roleBreakdown.adminStaff
+    : institutionUsers.filter(
+        (u) => u.activeRole === 'org_admin' || u.activeRole === 'lms_admin'
+      ).length;
 
   // Other staff covers remaining roles, strictly avoiding double-counting
-  const otherStaffCount = Math.max(
-    0,
-    institutionUsers.length - studentsCount - facultyCount - adminStaffCount
-  );
+  const otherStaffCount = roleBreakdown
+    ? roleBreakdown.otherStaff
+    : Math.max(
+        0,
+        institutionUsers.length - studentsCount - facultyCount - adminStaffCount
+      );
 
   // Total members strictly equals sum of all mutually exclusive categories
   const totalMembers = studentsCount + facultyCount + adminStaffCount + otherStaffCount;
