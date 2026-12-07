@@ -1990,28 +1990,48 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
       {/* Configure / Attach Google Meet Modal */}
       {attachMeetSession && (
-        <div className="modal-backdrop" style={{ zIndex: 1100 }}>
-          <div className="modal-content" style={{ maxWidth: '520px', width: '92%' }}>
-            <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="modal-backdrop" style={{ zIndex: 1100, animation: 'fadeIn 0.2s ease-out' }}>
+          <style>{`
+            @keyframes meetModalPop {
+              from { opacity: 0; transform: translateY(14px) scale(0.96); }
+              to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes meetNoticeSlide {
+              from { opacity: 0; transform: translateY(-6px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+            .meet-config-modal {
+              animation: meetModalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            .meet-launch-notice {
+              animation: meetNoticeSlide 0.25s ease-out both;
+            }
+          `}</style>
+          <div className="modal-content meet-config-modal" style={{ maxWidth: '540px', width: '92%', overflow: 'hidden' }}>
+            <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <GoogleMeetIcon size={20} />
-                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
+                <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700 }}>
                   Configure Google Meet Room
                 </h3>
               </div>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                onClick={() => setAttachMeetSession(null)}
+                onClick={() => {
+                  setPendingGoLiveSessionId(null);
+                  setAttachMeetSession(null);
+                  setMeetLaunchedNotice(false);
+                }}
                 style={{ padding: '4px' }}
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '20px 0' }}>
+            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '20px 24px' }}>
               <div>
-                <h4 style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 600 }}>
+                <h4 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)' }}>
                   {attachMeetSession.title}
                 </h4>
                 <p className="text-secondary text-xs" style={{ margin: 0 }}>
@@ -2039,7 +2059,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               {/* Primary Action: Launch Genuine Google Meet in New Tab */}
               <div style={{
                 padding: '14px 16px',
-                borderRadius: '10px',
+                borderRadius: '12px',
                 background: 'linear-gradient(135deg, rgba(0, 172, 71, 0.1) 0%, rgba(0, 131, 45, 0.05) 100%)',
                 border: '1.5px solid rgba(0, 172, 71, 0.35)',
                 display: 'flex',
@@ -2048,12 +2068,12 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
                   <div>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#22c55e', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#15803d', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <GoogleMeetIcon size={18} />
                       <span>Google Meet Virtual Classroom</span>
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                      Auto-generate a persistent room, or launch instant room under your Google account.
+                    <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '3px', lineHeight: 1.45 }}>
+                      Launch a new Google Meet room, copy its link, and paste it below.
                     </div>
                   </div>
 
@@ -2088,6 +2108,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                         color: '#ffffff',
                         fontWeight: 700,
                         gap: '6px',
+                        transition: 'transform 0.15s ease',
                       }}
                     >
                       <GoogleMeetIcon size={14} /> Launch Google Meet
@@ -2096,18 +2117,20 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 </div>
 
                 {meetLaunchedNotice && (
-                  <div style={{
-                    padding: '8px 12px',
-                    borderRadius: '6px',
-                    background: 'rgba(34, 197, 94, 0.15)',
-                    border: '1px solid rgba(34, 197, 94, 0.3)',
+                  <div className="meet-launch-notice" style={{
+                    padding: '9px 12px',
+                    borderRadius: '8px',
+                    background: 'rgba(22, 163, 74, 0.14)',
+                    border: '1px solid rgba(22, 163, 74, 0.35)',
                     fontSize: '0.78rem',
-                    color: '#86efac',
+                    fontWeight: 600,
+                    color: '#15803d',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '6px',
+                    gap: '8px',
+                    lineHeight: 1.4,
                   }}>
-                    <CheckCircle2 size={14} color="#22c55e" />
+                    <CheckCircle2 size={15} color="#16a34a" style={{ flexShrink: 0 }} />
                     <span>Google Meet opened in your new tab! Copy the meeting URL from that tab's address bar and click Paste below:</span>
                   </div>
                 )}
@@ -2118,7 +2141,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 <label style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
                   Google Meet Room URL:
                 </label>
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   <input
                     type="url"
                     className="form-input"
@@ -2128,7 +2151,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                       setAttachMeetUrlInput(e.target.value);
                       setAttachMeetError(null);
                     }}
-                    style={{ flex: 1, fontFamily: 'monospace', fontSize: '0.85rem' }}
+                    style={{ flex: 1, minWidth: 0, fontFamily: 'monospace', fontSize: '0.85rem', padding: '9px 12px' }}
                   />
                   <button
                     type="button"
@@ -2145,41 +2168,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                       }
                     }}
                     title="Paste from clipboard"
-                    style={{ padding: '8px 12px', fontSize: '0.78rem', gap: '4px' }}
+                    style={{ padding: '9px 14px', fontSize: '0.8rem', gap: '5px', whiteSpace: 'nowrap' }}
                   >
-                    <Copy size={13} /> Paste
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={!attachMeetUrlInput.trim()}
-                    onClick={async () => {
-                      setAttachMeetError(null);
-                      const res = await attachGoogleMeet(attachMeetSession.id, attachMeetUrlInput, saveAsDefaultRoom);
-                      if (res.success) {
-                        const targetId = attachMeetSession.id;
-                        const wasPendingGoLive = pendingGoLiveSessionId === targetId || attachMeetSession.status !== 'live';
-                        if (pendingGoLiveSessionId === targetId) {
-                          await startBroadcast(targetId);
-                        }
-                        if (res.meetingUrl && wasPendingGoLive) {
-                          openGoogleMeetSession(res.meetingUrl);
-                        }
-                        showNotice(`Google Meet link saved & synced for students: ${res.meetingUrl}`);
-                        setPendingGoLiveSessionId(null);
-                        setAttachMeetSession(null);
-                        setMeetLaunchedNotice(false);
-                      } else {
-                        setAttachMeetError(res.message || 'Failed to save meeting link.');
-                      }
-                    }}
-                    style={{ whiteSpace: 'nowrap', fontWeight: 700 }}
-                  >
-                    Save & Open for Students
+                    <Copy size={14} /> Paste
                   </button>
                 </div>
 
-                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.82rem', marginTop: '4px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.82rem', marginTop: '4px', color: 'var(--text-main)' }}>
                   <input
                     type="checkbox"
                     checked={saveAsDefaultRoom}
@@ -2188,13 +2183,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   <span>Save as permanent default Google Meet room for all future classes</span>
                 </label>
 
-                <span className="text-muted text-xs">
+                <span className="text-muted text-xs" style={{ lineHeight: 1.45 }}>
                   This room link is saved in PostgreSQL and immediately accessible to all enrolled students without "Check your meeting code" errors.
                 </span>
               </div>
             </div>
 
-            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', paddingTop: '12px' }}>
+            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', padding: '14px 24px', borderTop: '1px solid var(--border-subtle)' }}>
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -2205,6 +2200,34 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 }}
               >
                 Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!attachMeetUrlInput.trim()}
+                onClick={async () => {
+                  setAttachMeetError(null);
+                  const res = await attachGoogleMeet(attachMeetSession.id, attachMeetUrlInput, saveAsDefaultRoom);
+                  if (res.success) {
+                    const targetId = attachMeetSession.id;
+                    const wasPendingGoLive = pendingGoLiveSessionId === targetId || attachMeetSession.status !== 'live';
+                    if (pendingGoLiveSessionId === targetId) {
+                      await startBroadcast(targetId);
+                    }
+                    if (res.meetingUrl && wasPendingGoLive) {
+                      openGoogleMeetSession(res.meetingUrl);
+                    }
+                    showNotice(`Google Meet link saved & synced for students: ${res.meetingUrl}`);
+                    setPendingGoLiveSessionId(null);
+                    setAttachMeetSession(null);
+                    setMeetLaunchedNotice(false);
+                  } else {
+                    setAttachMeetError(res.message || 'Failed to save meeting link.');
+                  }
+                }}
+                style={{ whiteSpace: 'nowrap', fontWeight: 700 }}
+              >
+                Save & Open for Students
               </button>
             </div>
           </div>
