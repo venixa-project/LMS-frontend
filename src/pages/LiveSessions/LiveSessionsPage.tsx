@@ -135,6 +135,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
   const [rosterModalSession, setRosterModalSession] = useState<LiveSession | null>(null);
   const [concludeModalSession, setConcludeModalSession] = useState<LiveSession | null>(null);
   const [meetLaunchedNotice, setMeetLaunchedNotice] = useState(false);
+  const [pendingGoLiveSessionId, setPendingGoLiveSessionId] = useState<string | null>(null);
 
   // Institutional Default Google Meet State
   const [isDefaultMeetModalOpen, setIsDefaultMeetModalOpen] = useState(false);
@@ -478,16 +479,15 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
       if (res?.meetingUrl && isValidGoogleMeetUrl(res.meetingUrl)) {
         currentSession = { ...currentSession, meetingUrl: res.meetingUrl } as LiveSession;
       } else {
-        // No valid meeting room configured yet. Open meet.google.com/new and prompt 1-click sync
-        window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer');
+        // No valid meeting room configured yet. Prompt host to create & paste Meet URL BEFORE going live
         if (currentSession) {
           setAttachMeetSession(currentSession);
           setAttachMeetUrlInput('');
           setAttachMeetError(null);
-          setMeetLaunchedNotice(true);
+          setMeetLaunchedNotice(false);
+          setPendingGoLiveSessionId(sessionId);
         }
-        await startBroadcast(sessionId);
-        showNotice('Google Meet opened in a new tab! Copy your room link and paste it in the sync modal.');
+        showNotice('Create & paste your Google Meet link first so students can join the exact same room.');
         return;
       }
     }
@@ -1180,6 +1180,34 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                       {/* Primary Action Button */}
                       {isLive && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          {isCreatorOrAdmin && !isValidGoogleMeetUrl(s.meetingUrl || s.joinLink) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAttachMeetSession(s);
+                                setAttachMeetUrlInput('');
+                                setAttachMeetError(null);
+                              }}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '8px',
+                                padding: '6px 10px',
+                                borderRadius: '6px',
+                                background: 'rgba(245, 158, 11, 0.14)',
+                                border: '1px solid rgba(245, 158, 11, 0.45)',
+                                color: '#fbbf24',
+                                fontSize: '0.73rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                textAlign: 'left',
+                              }}
+                            >
+                              <span>Meet link not synced — students cannot join yet</span>
+                              <span style={{ textDecoration: 'underline', whiteSpace: 'nowrap' }}>Paste Link</span>
+                            </button>
+                          )}
                           <div style={{ display: 'flex', gap: '8px' }}>
                             <GoogleMeetJoinButton
                               sessionId={s.id}
@@ -2129,7 +2157,16 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                       setAttachMeetError(null);
                       const res = await attachGoogleMeet(attachMeetSession.id, attachMeetUrlInput, saveAsDefaultRoom);
                       if (res.success) {
-                        showNotice(`Google Meet link saved & broadcast to students: ${res.meetingUrl}`);
+                        const targetId = attachMeetSession.id;
+                        const wasPendingGoLive = pendingGoLiveSessionId === targetId || attachMeetSession.status !== 'live';
+                        if (pendingGoLiveSessionId === targetId) {
+                          await startBroadcast(targetId);
+                        }
+                        if (res.meetingUrl && wasPendingGoLive) {
+                          openGoogleMeetSession(res.meetingUrl);
+                        }
+                        showNotice(`Google Meet link saved & synced for students: ${res.meetingUrl}`);
+                        setPendingGoLiveSessionId(null);
                         setAttachMeetSession(null);
                         setMeetLaunchedNotice(false);
                       } else {
@@ -2162,6 +2199,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => {
+                  setPendingGoLiveSessionId(null);
                   setAttachMeetSession(null);
                   setMeetLaunchedNotice(false);
                 }}

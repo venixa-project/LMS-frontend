@@ -96,11 +96,12 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
           }
         }
 
-        window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer');
         if (onLinkMissing) {
           onLinkMissing();
+          return;
         }
-        setMissingNotice('Google Meet opened in a new tab. Paste and save its URL here so students can join the same room!');
+        window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer');
+        setMissingNotice('Google Meet opened in a new tab. Paste and save its URL so students can join the same room!');
         setTimeout(() => setMissingNotice(null), 7000);
         return;
       }
