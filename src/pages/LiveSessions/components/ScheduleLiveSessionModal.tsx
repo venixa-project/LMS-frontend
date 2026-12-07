@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuthStore } from '../../../lib/store';
 import { useLiveSessionStore } from '../../../lib/liveSessionStore';
 import { useCohortStore } from '../../../lib/cohortStore';
@@ -577,7 +577,17 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
       if (!startTime) {
         errs.startTime = 'Start time is required.';
       } else if (!sessionToEdit && date && isDateTimeInPast(date, startTime)) {
-        errs.startTime = 'Start time cannot be in the past for today.';
+        let isBeyondGrace = true;
+        try {
+          const [hh, mm] = startTime.split(':').map(Number);
+          const selectedDt = new Date(`${date}T${String(hh || 0).padStart(2, '0')}:${String(mm || 0).padStart(2, '0')}:00`);
+          if (Date.now() - selectedDt.getTime() <= 3 * 60 * 1000) {
+            isBeyondGrace = false;
+          }
+        } catch {}
+        if (isBeyondGrace) {
+          errs.startTime = 'Start time cannot be in the past for today.';
+        }
       }
       if (!endTime) errs.endTime = 'End time is required.';
       if (durationInfo.isInvalid) {
@@ -603,12 +613,17 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     return Object.keys(errs).length === 0;
   };
 
+  const modalBodyRef = useRef<HTMLDivElement | null>(null);
+
   // Step transitions
   const handleNextStep = () => {
     if (validateStep(currentStep)) {
       if (currentStep < 3) {
         setCurrentStep((prev) => (prev + 1) as StepNumber);
+        modalBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       }
+    } else {
+      modalBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -616,6 +631,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     setErrors({});
     if (currentStep > 1) {
       setCurrentStep((prev) => (prev - 1) as StepNumber);
+      modalBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -948,6 +964,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
         {/* SCROLLABLE BODY                                          */}
         {/* ======================================================== */}
         <div
+          ref={modalBodyRef}
           style={{
             padding: '24px',
             overflowY: 'auto',
@@ -2246,13 +2263,40 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
               borderTop: '1px solid var(--border-subtle)',
               background: 'var(--bg-card)',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px',
+              flexDirection: 'column',
+              gap: '10px',
               flexShrink: 0,
             }}
           >
+            {Object.keys(errors).length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  background: 'rgba(239, 68, 68, 0.12)',
+                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                  color: '#fca5a5',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                }}
+              >
+                <AlertCircle size={15} color="#ef4444" style={{ flexShrink: 0 }} />
+                <span>{Object.values(errors)[0]}</span>
+              </div>
+            )}
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '12px',
+              }}
+            >
             {/* Left Action */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               {currentStep > 1 ? (
@@ -2316,6 +2360,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   </button>
                 </>
               )}
+            </div>
             </div>
           </div>
         )}

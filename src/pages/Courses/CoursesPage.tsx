@@ -627,8 +627,39 @@ const CoursesManagementPage: React.FC = () => {
   }, [dynamicRoster, rosterSearchTerm]);
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '24px', gap: '16px', flexWrap: 'wrap' }}>
+    <div className="courses-page-root">
+      <style>{`
+        @keyframes coursePageFadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes courseCardEnter {
+          from { opacity: 0; transform: translateY(16px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .courses-header-anim {
+          animation: coursePageFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .courses-toolbar-anim {
+          animation: coursePageFadeIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+        }
+        .course-card-animated {
+          animation: courseCardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+          transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .course-card-animated:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 18px 34px -12px rgba(79, 70, 229, 0.26);
+          border-color: rgba(99, 102, 241, 0.45);
+        }
+        .course-card-animated .course-cover-img {
+          transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .course-card-animated:hover .course-cover-img {
+          transform: scale(1.07);
+        }
+      `}</style>
+      <div className="courses-header-anim" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '24px', gap: '16px', flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 480px', minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge badge-primary">
@@ -731,7 +762,7 @@ const CoursesManagementPage: React.FC = () => {
       )}
 
       {/* Filter Toolbar */}
-      <div className="card" style={{ padding: '16px', marginBottom: '20px' }}>
+      <div className="card courses-toolbar-anim" style={{ padding: '16px', marginBottom: '20px' }}>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', flex: 1, minWidth: '280px' }}>
             <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
@@ -885,7 +916,7 @@ const CoursesManagementPage: React.FC = () => {
         </div>
       ) : (
         <div className="grid-3">
-          {filteredCourses.map((c) => {
+          {filteredCourses.map((c, idx) => {
             const leadFacultyInfo = getLeadFacultyInfo(c);
             const courseDeptName = departments.find((d) => d.id === c.departmentId)?.name || c.category;
             const totalLessons = c.modules.reduce((sum, m) => sum + (m.lessons?.length || 0), 0);
@@ -895,7 +926,7 @@ const CoursesManagementPage: React.FC = () => {
             return (
               <div
                 key={c.id}
-                className="card card-interactive"
+                className="card card-interactive course-card-animated"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -903,7 +934,8 @@ const CoursesManagementPage: React.FC = () => {
                   position: 'relative',
                   overflow: 'visible',
                   minHeight: '485px',
-                  zIndex: isManageMenuOpen ? 60 : 1
+                  zIndex: isManageMenuOpen ? 60 : 1,
+                  animationDelay: `${Math.min(idx, 12) * 55}ms`,
                 }}
               >
                 <div>
@@ -922,6 +954,7 @@ const CoursesManagementPage: React.FC = () => {
                     }}
                   >
                     <img
+                      className="course-cover-img"
                       src={c.thumbnail || getDefaultCourseCover(c.category, c.title)}
                       alt={c.title}
                       style={{
@@ -940,6 +973,16 @@ const CoursesManagementPage: React.FC = () => {
                       }}
                     />
 
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'linear-gradient(180deg, rgba(15,23,42,0.28) 0%, rgba(15,23,42,0.05) 55%, rgba(15,23,42,0.45) 100%)',
+                        zIndex: 2,
+                        pointerEvents: 'none',
+                      }}
+                    />
+
                     {/* Category pill */}
                     <div
                       style={{
@@ -952,14 +995,15 @@ const CoursesManagementPage: React.FC = () => {
                         borderRadius: '4px',
                         fontSize: '0.68rem',
                         color: '#ffffff',
-                        fontWeight: 600
+                        fontWeight: 600,
+                        zIndex: 3,
                       }}
                     >
                       {c.category}
                     </div>
 
                     {/* Compact Status Badge */}
-                    <div style={{ position: 'absolute', top: '10px', right: '10px' }}>
+                    <div style={{ position: 'absolute', top: '10px', right: '10px', zIndex: 3 }}>
                       <span
                         className={`badge badge-${c.status === 'published'
                           ? 'active'

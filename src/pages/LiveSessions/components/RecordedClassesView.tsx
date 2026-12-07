@@ -9,26 +9,41 @@ import {
   FileText, Award, Eye, Calendar, ArrowUpDown, List, Grid,
   SlidersHorizontal, Check, RefreshCw, UploadCloud, Edit2, X, ExternalLink
 } from 'lucide-react';
-import { apiClient } from '../../../lib/apiClient';
+import { apiClient, buildFullUrl } from '../../../lib/apiClient';
 
-function formatDisplayDuration(s: LiveSession): string {
+function getRecordingDurationSeconds(
+  s: LiveSession,
+  detectedDurations: Record<string, number> = {}
+): number {
+  const detected = detectedDurations[s.id];
+  if (detected && isFinite(detected) && detected > 0) {
+    return Math.round(detected);
+  }
   if (s.durationSeconds && s.durationSeconds > 0) {
-    if (s.durationSeconds < 60) return `${s.durationSeconds}s`;
-    const mins = Math.floor(s.durationSeconds / 60);
-    const secs = s.durationSeconds % 60;
-    return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+    return Math.round(s.durationSeconds);
   }
   if (Array.isArray(s.materials)) {
     const meta = s.materials.find((m: any) => m && m.type === 'recording_meta');
     if (meta && typeof meta.durationSeconds === 'number' && meta.durationSeconds > 0) {
-      if (meta.durationSeconds < 60) return `${meta.durationSeconds}s`;
-      const mins = Math.floor(meta.durationSeconds / 60);
-      const secs = meta.durationSeconds % 60;
-      return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+      return Math.round(meta.durationSeconds);
     }
   }
-  const mins = s.durationMinutes || s.duration || 60;
-  return `${mins}m`;
+  const mins = s.durationMinutes || s.duration || 0;
+  return mins > 0 ? Math.round(mins * 60) : 0;
+}
+
+function formatDisplayDuration(
+  s: LiveSession,
+  detectedDurations: Record<string, number> = {}
+): string {
+  const totalSecs = getRecordingDurationSeconds(s, detectedDurations);
+  if (totalSecs <= 0) return '0s';
+  if (totalSecs < 60) return `${totalSecs}s`;
+  const hrs = Math.floor(totalSecs / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  const secs = totalSecs % 60;
+  if (hrs > 0) return secs > 0 ? `${hrs}h ${mins}m ${secs}s` : `${hrs}h ${mins}m`;
+  return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
 }
 
 interface Props {
@@ -44,6 +59,9 @@ export const RecordedClassesView: React.FC<Props> = ({
 }) => {
   const { user } = useAuthStore();
   const { toggleBookmark, updateRecordingUrl, fetchSessions } = useLiveSessionStore();
+  const { courses } = useCourseStore();
+  const [failedCoverIds, setFailedCoverIds] = useState<Record<string, boolean>>({});
+  const [detectedDurations, setDetectedDurations] = useState<Record<string, number>>({});
 
   const isTrainer = user?.activeRole === 'trainer' || user?.activeRole === 'instructor';
   const isAdmin = user?.activeRole === 'org_admin' || user?.activeRole === 'platform_admin' || user?.activeRole === 'lms_admin';
@@ -232,8 +250,11 @@ export const RecordedClassesView: React.FC<Props> = ({
   // Overall Stats
   const stats = useMemo(() => {
     const totalCount = recordedSessions.length;
-    const totalMinutes = recordedSessions.reduce((acc, curr) => acc + (curr.durationMinutes || curr.duration || 60), 0);
-    const totalHours = (totalMinutes / 60).toFixed(1);
+    const totalSeconds = recordedSessions.reduce(
+      (acc, curr) => acc + getRecordingDurationSeconds(curr, detectedDurations),
+      0
+    );
+    const totalHours = totalSeconds >= 360 ? `${(totalSeconds / 3600).toFixed(1)} hrs` : totalSeconds >= 60 ? `${Math.floor(totalSeconds / 60)}m ${totalSeconds % 60}s` : `${totalSeconds}s`;
     const completedCount = recordedSessions.filter((s) => (s.watchProgressPercentage ?? 0) === 100).length;
     const inProgressCount = recordedSessions.filter((s) => {
       const p = s.watchProgressPercentage ?? 0;
@@ -242,7 +263,7 @@ export const RecordedClassesView: React.FC<Props> = ({
     const bookmarkedCount = recordedSessions.filter((s) => Boolean(s.isBookmarked)).length;
 
     return { totalCount, totalHours, completedCount, inProgressCount, bookmarkedCount };
-  }, [recordedSessions]);
+  }, [recordedSessions, detectedDurations]);
 
   // Share link handler
   const handleShare = (session: LiveSession) => {
@@ -284,7 +305,7 @@ export const RecordedClassesView: React.FC<Props> = ({
             <Clock size={18} color="#06b6d4" />
           </div>
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#06b6d4' }}>
-            {stats.totalHours} hrs
+            {stats.totalHours}
           </div>
           <span className="text-xs text-muted">With timestamped chapters & AI notes</span>
         </div>
@@ -485,129 +506,246 @@ export const RecordedClassesView: React.FC<Props> = ({
         </div>
       ) : viewMode === 'grid' ? (
         /* GRID CARDS VIEW */
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '20px' }}>
-          {displayedRecordings.map((s) => {
-            const badgeStyle = getCourseBadgeColor(s.courseId);
-            const progress = s.watchProgressPercentage ?? 0;
-            const isCompleted = progress === 100;
-            const isInProgress = progress > 0 && progress < 100;
+        <>
+          <style>{`
+            @keyframes recCardEnter {
+              from { opacity: 0; transform: translateY(14px) scale(0.985); }
+              to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes recCoverFloat {
+              0%, 100% { transform: translate(0px, 0px) scale(1); }
+              50% { transform: translate(8px, -6px) scale(1.06); }
+            }
+            @keyframes recPlayPulse {
+              0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55), 0 8px 24px rgba(0, 0, 0, 0.45); }
+              70% { box-shadow: 0 0 0 14px rgba(99, 102, 241, 0), 0 8px 24px rgba(0, 0, 0, 0.45); }
+              100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0), 0 8px 24px rgba(0, 0, 0, 0.45); }
+            }
+            @keyframes recEqBar {
+              0%, 100% { transform: scaleY(0.45); }
+              50% { transform: scaleY(1); }
+            }
+            .recorded-class-card {
+              animation: recCardEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+              transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+            }
+            .recorded-class-card:hover {
+              transform: translateY(-5px);
+              box-shadow: 0 18px 36px -12px rgba(79, 70, 229, 0.28);
+              border-color: rgba(99, 102, 241, 0.45) !important;
+            }
+            .recorded-class-card .rec-cover-media {
+              transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .recorded-class-card:hover .rec-cover-media {
+              transform: scale(1.07);
+            }
+            .recorded-class-card .rec-play-btn {
+              animation: recPlayPulse 2.4s infinite;
+              transition: transform 0.22s ease, background 0.22s ease;
+            }
+            .recorded-class-card:hover .rec-play-btn {
+              transform: scale(1.12);
+              background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(236, 72, 153, 0.92)) !important;
+            }
+          `}</style>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '20px' }}>
+            {displayedRecordings.map((s, idx) => {
+              const badgeStyle = getCourseBadgeColor(s.courseId);
+              const progress = s.watchProgressPercentage ?? 0;
+              const isCompleted = progress === 100;
+              const isInProgress = progress > 0 && progress < 100;
+              const rawRecUrl = (s.recordingUrl || '').trim();
+              const isDirectVideoCover = Boolean(
+                rawRecUrl &&
+                !failedCoverIds[s.id] &&
+                (/\.(mp4|webm|mov|mkv)(\?|$)/i.test(rawRecUrl) || rawRecUrl.includes('live-recordings') || rawRecUrl.includes('/storage/videos/'))
+              );
+              const linkedCourse = courses.find((c) => c.id === s.courseId);
+              const courseThumb = !failedCoverIds[`course-${s.id}`] && linkedCourse?.thumbnail
+                ? buildFullUrl(linkedCourse.thumbnail)
+                : '';
 
-            return (
-              <div
-                key={s.id}
-                className="card recorded-class-card"
-                style={{
-                  padding: 0,
-                  background: 'var(--bg-surface)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                  borderRadius: 'var(--radius-lg)',
-                  border: '1px solid var(--border-subtle)',
-                  boxShadow: 'var(--shadow-sm)',
-                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                  position: 'relative',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-3px)';
-                  e.currentTarget.style.boxShadow = 'var(--shadow-md)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
-                }}
-              >
-                {/* Video Thumbnail Header */}
+              return (
                 <div
+                  key={s.id}
+                  className="card recorded-class-card"
                   style={{
-                    position: 'relative',
-                    height: '180px',
-                    background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%)',
+                    padding: 0,
+                    background: 'var(--bg-surface)',
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
+                    flexDirection: 'column',
                     overflow: 'hidden',
-                  }}
-                  onClick={() => onPlayRecording(s)}
-                  onTouchEnd={(e) => {
-                    e.preventDefault();
-                    onPlayRecording(s);
+                    borderRadius: 'var(--radius-lg)',
+                    border: '1px solid var(--border-subtle)',
+                    boxShadow: 'var(--shadow-sm)',
+                    position: 'relative',
+                    animationDelay: `${Math.min(idx, 10) * 60}ms`,
                   }}
                 >
-                  {/* Subtle Background Pattern */}
+                  {/* Video Cover Page Header */}
                   <div
                     style={{
-                      position: 'absolute',
-                      inset: 0,
-                      opacity: 0.15,
-                      backgroundImage: 'radial-gradient(circle at 20% 50%, var(--primary) 0%, transparent 60%), radial-gradient(circle at 80% 30%, var(--accent-purple) 0%, transparent 60%)',
-                    }}
-                  />
-
-                  {/* Play Button - All completed live classes are archived & playable */}
-                  <div
-                    style={{
-                      width: '56px',
-                      height: '56px',
-                      borderRadius: '50%',
-                      background: 'rgba(255, 255, 255, 0.2)',
-                      backdropFilter: 'blur(8px)',
-                      border: '1.5px solid rgba(255, 255, 255, 0.4)',
+                      position: 'relative',
+                      height: '190px',
+                      background: 'linear-gradient(135deg, #090d1f 0%, #1e1b4b 48%, #4c1d95 100%)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#ffffff',
-                      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
-                      transition: 'transform 0.15s ease',
-                      zIndex: 2,
+                      cursor: 'pointer',
+                      overflow: 'hidden',
+                    }}
+                    onClick={() => onPlayRecording(s)}
+                    onTouchEnd={(e) => {
+                      e.preventDefault();
+                      onPlayRecording(s);
                     }}
                   >
-                    <Play size={24} style={{ marginLeft: '3px' }} />
-                  </div>
+                    {/* Live Video Frame Cover OR Course Thumbnail Cover */}
+                    {isDirectVideoCover ? (
+                      <video
+                        className="rec-cover-media"
+                        src={`${buildFullUrl(rawRecUrl)}#t=0.5`}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        onLoadedMetadata={(e) => {
+                          const vid = e.currentTarget;
+                          if (vid.duration && isFinite(vid.duration) && vid.duration > 0) {
+                            setDetectedDurations((prev) => ({ ...prev, [s.id]: Math.round(vid.duration) }));
+                          } else {
+                            const onProbe = () => {
+                              vid.removeEventListener('timeupdate', onProbe);
+                              if (vid.duration && isFinite(vid.duration) && vid.duration > 0) {
+                                setDetectedDurations((prev) => ({ ...prev, [s.id]: Math.round(vid.duration) }));
+                              }
+                              vid.currentTime = 0.5;
+                            };
+                            vid.addEventListener('timeupdate', onProbe);
+                            vid.currentTime = 1e101;
+                          }
+                        }}
+                        onDurationChange={(e) => {
+                          const d = e.currentTarget.duration;
+                          if (d && isFinite(d) && d > 0) {
+                            setDetectedDurations((prev) => ({ ...prev, [s.id]: Math.round(d) }));
+                          }
+                        }}
+                        onError={() => setFailedCoverIds((prev) => ({ ...prev, [s.id]: true }))}
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                        }}
+                      />
+                    ) : courseThumb ? (
+                      <img
+                        className="rec-cover-media"
+                        src={courseThumb}
+                        alt={s.title}
+                        onError={() => setFailedCoverIds((prev) => ({ ...prev, [`course-${s.id}`]: true }))}
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                        }}
+                      />
+                    ) : null}
 
-                  {/* Duration Pill */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: '12px',
-                      right: '12px',
-                      background: 'rgba(15, 23, 42, 0.85)',
-                      backdropFilter: 'blur(4px)',
-                      color: '#ffffff',
-                      fontSize: '0.74rem',
-                      fontWeight: 700,
-                      padding: '3px 8px',
-                      borderRadius: '4px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      zIndex: 2,
-                    }}
-                  >
-                    <Clock size={12} />
-                    <span>{formatDisplayDuration(s)}</span>
-                  </div>
+                    {/* Animated Gradient Mesh & Grid Overlay */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: '-10%',
+                        opacity: isDirectVideoCover || courseThumb ? 0.35 : 0.65,
+                        backgroundImage:
+                          'radial-gradient(circle at 18% 32%, rgba(99, 102, 241, 0.55) 0%, transparent 52%), radial-gradient(circle at 82% 72%, rgba(236, 72, 153, 0.45) 0%, transparent 52%)',
+                        animation: 'recCoverFloat 8s ease-in-out infinite',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        opacity: 0.14,
+                        backgroundImage:
+                          'linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px)',
+                        backgroundSize: '22px 22px',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'linear-gradient(180deg, rgba(2,6,23,0.38) 0%, rgba(2,6,23,0.15) 45%, rgba(2,6,23,0.82) 100%)',
+                        pointerEvents: 'none',
+                      }}
+                    />
 
-                  {/* Quality / Status Pill */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '12px',
-                      left: '12px',
-                      background: 'rgba(15, 23, 42, 0.75)',
-                      backdropFilter: 'blur(4px)',
-                      color: '#38bdf8',
-                      fontSize: '0.68rem',
-                      fontWeight: 800,
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      border: '1px solid rgba(56, 189, 248, 0.3)',
-                      zIndex: 2,
-                    }}
-                  >
-                    Lecture Replay Available
-                  </div>
+                    {/* Play Button */}
+                    <div
+                      className="rec-play-btn"
+                      style={{
+                        width: '56px',
+                        height: '56px',
+                        borderRadius: '50%',
+                        background: 'rgba(255, 255, 255, 0.2)',
+                        backdropFilter: 'blur(8px)',
+                        border: '1.5px solid rgba(255, 255, 255, 0.45)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#ffffff',
+                        zIndex: 2,
+                      }}
+                    >
+                      <Play size={24} style={{ marginLeft: '3px' }} />
+                    </div>
+
+                    {/* Cover Title (Bottom Left) */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: '12px',
+                        left: '12px',
+                        right: '82px',
+                        zIndex: 2,
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}>
+                        {s.title}
+                      </div>
+                    </div>
+
+                    {/* Duration Pill */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: '12px',
+                        right: '12px',
+                        background: 'rgba(15, 23, 42, 0.88)',
+                        backdropFilter: 'blur(4px)',
+                        color: '#ffffff',
+                        fontSize: '0.74rem',
+                        fontWeight: 700,
+                        padding: '3px 8px',
+                        borderRadius: '4px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        zIndex: 2,
+                      }}
+                    >
+                      <Clock size={12} />
+                      <span>{formatDisplayDuration(s, detectedDurations)}</span>
+                    </div>
 
                   {/* Bookmark Button */}
                   <button
@@ -838,6 +976,7 @@ export const RecordedClassesView: React.FC<Props> = ({
             );
           })}
         </div>
+        </>
       ) : (
         /* LIST VIEW */
         <div
@@ -917,7 +1056,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                         {s.instructorName || 'Faculty Trainer'}
                       </td>
                       <td style={{ padding: '14px 16px', color: 'var(--text-muted)' }}>
-                        {formatDisplayDuration(s)}
+                        {formatDisplayDuration(s, detectedDurations)}
                       </td>
                       <td style={{ padding: '14px 16px', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                         {s.date || 'Recent'}
