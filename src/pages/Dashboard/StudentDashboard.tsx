@@ -416,12 +416,8 @@ export const StudentDashboard: React.FC = () => {
 
   useEffect(() => {
     fetchCohorts();
-    fetchPeople();
-    fetchCourses(true);
-    if (fetchNotifications) {
-      fetchNotifications();
-    }
-  }, [fetchCohorts, fetchPeople, fetchCourses, fetchNotifications]);
+    fetchCourses();
+  }, [fetchCohorts, fetchCourses]);
 
   // Derive cohorts this student is enrolled in
   const studentCohorts = useMemo(() => {

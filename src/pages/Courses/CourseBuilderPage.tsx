@@ -3517,14 +3517,16 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           >
                             {fac.displayName ? fac.displayName.slice(0, 1) : fac.firstName.slice(0, 1)}
                           </div>
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ fontWeight: 700, fontSize: '0.88rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {fac.displayName || `${fac.firstName} ${fac.lastName}`}
                             </div>
-                            <div className="text-secondary text-xs">
-                              {fac.rollNo || fac.id} &bull; {getDepartmentName(fac.departmentId)}
+                            <div className="text-secondary text-xs" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {fac.rollNo && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(fac.rollNo)
+                                ? `${fac.rollNo} • ${getDepartmentName(fac.departmentId)}`
+                                : getDepartmentName(fac.departmentId)}
                             </div>
-                            <div className="text-muted text-xs">{fac.email}</div>
+                            <div className="text-muted text-xs" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fac.email}</div>
                           </div>
                         </div>
 
@@ -3917,6 +3919,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                               type="checkbox"
                               checked={isChecked || isAlreadyEnrolled}
                               disabled={isDisabled}
+                              onClick={(e) => e.stopPropagation()}
                               onChange={() => !isDisabled && handleToggleStudent(st.id)}
                               style={{ accentColor: 'var(--primary)', cursor: isDisabled ? 'not-allowed' : 'pointer' }}
                             />

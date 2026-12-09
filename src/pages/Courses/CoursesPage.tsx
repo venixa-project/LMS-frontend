@@ -109,6 +109,7 @@ const CoursesManagementPage: React.FC = () => {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [courseScope, setCourseScope] = useState<'all' | 'mine'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const { domains, fetchDomains, getAllCategoryNames } = useDomainStore();
 
@@ -172,42 +173,33 @@ const CoursesManagementPage: React.FC = () => {
     const actualTotalLessons = (courseObj?.modules || []).reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || (courseObj as any)?.lessonsCount || 10;
 
     let localCompletedIds: string[] = [];
-    try {
-      if (typeof window !== 'undefined' && courseId) {
-        const stored = localStorage.getItem(`venilearn_completed_lessons_${courseId}`) || localStorage.getItem(`venilearn_completed_lessons_${courseId.toLowerCase()}`);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) localCompletedIds = parsed;
-        }
-        if (localCompletedIds.length === 0) {
-          const storedAll = localStorage.getItem('venilearn_course_completions');
-          if (storedAll) {
-            const parsedAll = JSON.parse(storedAll);
-            if (parsedAll && Array.isArray(parsedAll[courseId])) {
-              localCompletedIds = parsedAll[courseId];
-            } else if (parsedAll && Array.isArray(parsedAll[courseId.toLowerCase()])) {
-              localCompletedIds = parsedAll[courseId.toLowerCase()];
-            }
+    const enr = enrollments.find((e) => e.courseId?.toLowerCase() === courseId?.toLowerCase());
+    if (enr?.completedLessonIds && enr.completedLessonIds.length > 0) {
+      localCompletedIds = enr.completedLessonIds;
+    } else if (!enr && user?.id) {
+      try {
+        if (typeof window !== 'undefined' && courseId) {
+          const userScoped = localStorage.getItem(`venilearn_completed_lessons_${user.id}_${courseId}`);
+          if (userScoped) {
+            const parsed = JSON.parse(userScoped);
+            if (Array.isArray(parsed)) localCompletedIds = parsed;
           }
         }
-      }
-    } catch {}
-
-    const enr = enrollments.find((e) => e.courseId?.toLowerCase() === courseId?.toLowerCase());
-    if (localCompletedIds.length === 0 && enr?.completedLessonIds && enr.completedLessonIds.length > 0) {
-      localCompletedIds = enr.completedLessonIds;
+      } catch {}
     }
     let progress = enr?.progress ?? 0;
     let completedLessons = localCompletedIds.length;
 
     if (localCompletedIds.length > 0 && actualTotalLessons > 0) {
-      const calculated = Math.min(100, Math.round((localCompletedIds.length / actualTotalLessons) * 100));
-      progress = Math.max(progress, calculated);
+      progress = Math.min(100, Math.round((localCompletedIds.length / actualTotalLessons) * 100));
     } else if (progress > 0 && actualTotalLessons > 0) {
       completedLessons = Math.min(actualTotalLessons, Math.round((progress / 100) * actualTotalLessons));
     }
 
-    const isCompleted = progress >= 100 || enr?.status === 'completed';
+    const isCompleted =
+      actualTotalLessons > 0
+        ? completedLessons >= actualTotalLessons && progress >= 100
+        : progress >= 100 || enr?.status === 'completed';
     return {
       progress,
       completedLessons,
@@ -417,6 +409,11 @@ const CoursesManagementPage: React.FC = () => {
     }
 
     const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
+    if (isFaculty && !isAdmin && courseScope === 'mine') {
+      const uid = user?.id || '';
+      const isMine = Boolean(uid && c.createdBy === uid);
+      if (!isMine) return false;
+    }
     const matchesFaculty = !isFaculty || (
       c.status === 'published' ||
       c.createdBy === user?.id ||
@@ -464,12 +461,12 @@ const CoursesManagementPage: React.FC = () => {
       (isSharma && ['crs-003'].includes(course.id)) ||
       (isRodriguez && ['crs-005'].includes(course.id));
 
-    const isOwner = isCreator || isCohortTrainer || (isAssignedInstructor && (!course.createdBy || course.instructors?.[0] === userId)) || isDemoOwner;
-    const isAuthorizedTrainer = isCreator || isAssignedInstructor || isCohortTrainer || isDemoOwner;
+    const isOwner = isCreator || isDemoOwner;
+    const isAuthorizedTrainer = isOwner || isAssignedInstructor || isCohortTrainer;
 
     return {
-      canEdit: isAuthorizedTrainer,
-      canManageContent: isAuthorizedTrainer,
+      canEdit: isOwner,
+      canManageContent: isOwner,
       canAssignStudents: isAuthorizedTrainer,
       canViewEnrollments: isAuthorizedTrainer,
       canShare: true,
@@ -796,6 +793,17 @@ const CoursesManagementPage: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+              {isFaculty && !isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setCourseScope((prev) => (prev === 'mine' ? 'all' : 'mine'))}
+                  className={`btn btn-sm ${courseScope === 'mine' ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <BookOpen size={14} />
+                  My Courses
+                </button>
+              )}
               {!isLearner && (
                 <select
                   className="form-select"

@@ -678,8 +678,8 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
           </div>
         </div>
 
-        {/* Detailed Question Review List */}
-        {resultData.questionResults && resultData.questionResults.length > 0 && (
+        {/* Detailed Question Review List (only shown after passing to prevent answer leakage on retakes) */}
+        {isPassed && resultData.questionResults && resultData.questionResults.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '8px 0 0' }}>
               Curriculum Review & Verified Solutions

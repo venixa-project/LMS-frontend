@@ -739,10 +739,6 @@ export const useCourseStore = create<CourseState>((set, get) => ({
       return { success: false, message: 'Course is not published for open enrollment.' };
     }
 
-    if (course.shareableLinkEnabled === false) {
-      return { success: false, message: 'Course link has been deactivated by administrator.' };
-    }
-
     if (enrolledCourseIds.includes(course.id)) {
       return { success: false, message: 'You are already enrolled in this course.' };
     }

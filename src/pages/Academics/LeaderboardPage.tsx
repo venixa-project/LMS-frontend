@@ -6,7 +6,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useAuthStore } from '../../lib/store';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Trophy, Award, Crown, Sparkles, BookOpen,
+  Trophy, Award, Crown, Sparkles, BookOpen, Calendar,
   CheckCircle2, Flame, Search, Filter, TrendingUp, TrendingDown,
   Minus, BarChart3, Users, ChevronDown, ChevronUp, ArrowRight,
   GraduationCap, Clock, Star, Zap, X, Mail, Eye, Building2,
@@ -50,7 +50,13 @@ export const LeaderboardPage: React.FC = () => {
 
   // Active filters
   const [timeframe, setTimeframe] = useState<TimeframeFilter>('all_time');
+  const [fromDate, setFromDate] = useState<string>('');
+  const [toDate, setToDate] = useState<string>('');
   const [selectedCohort, setSelectedCohort] = useState<string>('all');
+
+  useEffect(() => {
+    fetchLeaderboard(fromDate || undefined, toDate || undefined);
+  }, [fetchLeaderboard, fromDate, toDate]);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAllMembers, setShowAllMembers] = useState(true);
   const [selectedMember, setSelectedMember] = useState<LeaderboardMember | null>(null);
@@ -378,72 +384,108 @@ export const LeaderboardPage: React.FC = () => {
               border: isLight ? '1px solid #E2E8F0' : '1px solid var(--border-subtle)',
             }}
           >
-            <button
-              onClick={() => setTimeframe('weekly')}
-              className="btn btn-sm"
+            <div
               style={{
-                background: timeframe === 'weekly'
-                  ? (isLight ? '#FFFFFF' : 'linear-gradient(135deg, #2563eb, #3b82f6)')
-                  : 'transparent',
-                color: timeframe === 'weekly'
-                  ? (isLight ? '#2563EB' : '#fff')
-                  : 'var(--text-secondary)',
-                border: timeframe === 'weekly' && isLight ? '1px solid #CBD5E1' : 'none',
-                boxShadow: timeframe === 'weekly' && isLight ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                padding: '7px 16px',
-                fontSize: '0.825rem',
-                fontWeight: 700,
-                borderRadius: '8px',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
+                gap: '10px',
+                flexWrap: 'wrap',
               }}
             >
-              <Flame size={14} color={timeframe === 'weekly' ? (isLight ? '#2563EB' : '#f97316') : 'currentColor'} />
-              <span>Weekly Velocity</span>
-            </button>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+                FILTERS
+              </span>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '6px 14px',
+                  borderRadius: '999px',
+                  background: isLight ? '#FFFFFF' : 'var(--bg-input)',
+                  border: '1px solid var(--border-subtle)',
+                  boxShadow: isLight ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
+                }}
+              >
+                <Calendar size={14} color="#2563EB" />
+                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>From:</span>
+                <input
+                  type="date"
+                  value={fromDate}
+                  max={toDate || undefined}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'var(--text-main)',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    outline: 'none',
+                    cursor: 'pointer',
+                  }}
+                />
+                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>To:</span>
+                <input
+                  type="date"
+                  value={toDate}
+                  min={fromDate || undefined}
+                  onChange={(e) => setToDate(e.target.value)}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'var(--text-main)',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    outline: 'none',
+                    cursor: 'pointer',
+                  }}
+                />
+              </div>
+
+              {(fromDate || toDate) && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => {
+                    setFromDate('');
+                    setToDate('');
+                    setTimeframe('all_time');
+                  }}
+                  style={{
+                    padding: '6px 12px',
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    borderRadius: '999px',
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    color: '#ef4444',
+                    border: '1px solid rgba(239, 68, 68, 0.25)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <X size={13} /> Clear
+                </button>
+              )}
+            </div>
 
             <button
-              onClick={() => setTimeframe('monthly')}
-              className="btn btn-sm"
-              style={{
-                background: timeframe === 'monthly'
-                  ? (isLight ? '#FFFFFF' : 'linear-gradient(135deg, #6366f1, #8b5cf6)')
-                  : 'transparent',
-                color: timeframe === 'monthly'
-                  ? (isLight ? '#4F46E5' : '#fff')
-                  : 'var(--text-secondary)',
-                border: timeframe === 'monthly' && isLight ? '1px solid #CBD5E1' : 'none',
-                boxShadow: timeframe === 'monthly' && isLight ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                padding: '7px 16px',
-                fontSize: '0.825rem',
-                fontWeight: 700,
-                borderRadius: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
+              onClick={() => {
+                setFromDate('');
+                setToDate('');
+                setTimeframe('all_time');
               }}
-            >
-              <BarChart3 size={14} color={timeframe === 'monthly' && isLight ? '#4F46E5' : 'currentColor'} />
-              <span>Monthly Standings</span>
-            </button>
-
-            <button
-              onClick={() => setTimeframe('all_time')}
               className="btn btn-sm"
               style={{
-                background: timeframe === 'all_time'
+                background: !fromDate && !toDate && timeframe === 'all_time'
                   ? (isLight ? '#FFFFFF' : 'linear-gradient(135deg, #f59e0b, #d97706)')
                   : 'transparent',
-                color: timeframe === 'all_time'
+                color: !fromDate && !toDate && timeframe === 'all_time'
                   ? (isLight ? '#B45309' : '#0f172a')
                   : 'var(--text-secondary)',
-                border: timeframe === 'all_time' && isLight ? '1px solid #FCD34D' : 'none',
-                boxShadow: timeframe === 'all_time' && isLight ? '0 1px 4px rgba(245, 158, 11, 0.15)' : 'none',
+                border: !fromDate && !toDate && timeframe === 'all_time' && isLight ? '1px solid #FCD34D' : 'none',
+                boxShadow: !fromDate && !toDate && timeframe === 'all_time' && isLight ? '0 1px 4px rgba(245, 158, 11, 0.15)' : 'none',
                 padding: '7px 16px',
                 fontSize: '0.825rem',
                 fontWeight: 800,

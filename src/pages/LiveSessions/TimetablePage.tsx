@@ -179,7 +179,7 @@ export const TimetablePage: React.FC = () => {
     });
     return hasWeekend
       ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-      : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+      : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   }, [uniqueTimetableSessions]);
 
   const weeklySchedule = useMemo(() => {

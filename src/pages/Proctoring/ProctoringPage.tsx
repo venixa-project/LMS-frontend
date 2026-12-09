@@ -287,8 +287,14 @@ export const ProctoringPage: React.FC = () => {
     // Hydrate recordings from proctoring_recordings table for reliable playback
     apiClient
       .get<{ recordings: any[] }>(`/proctoring/recordings?sessionId=${encodeURIComponent(session.id)}&limit=50`)
-      .then((res) => {
-        const recs = res?.data?.recordings || [];
+      .then(async (res) => {
+        let recs = res?.data?.recordings || [];
+        if (recs.length === 0 && session.learnerId) {
+          const fallbackParams = new URLSearchParams({ studentId: session.learnerId, limit: '50' });
+          if (session.assessmentId) fallbackParams.set('assessmentId', session.assessmentId);
+          const fallbackRes = await apiClient.get<{ recordings: any[] }>(`/proctoring/recordings?${fallbackParams.toString()}`).catch(() => null);
+          recs = fallbackRes?.data?.recordings || [];
+        }
         if (recs.length > 0) {
           setSessionRecordings(recs);
           if (!initialUrl) {
@@ -536,7 +542,7 @@ export const ProctoringPage: React.FC = () => {
               cursor: 'help',
               whiteSpace: 'nowrap',
             }}
-            title={fullSummary}
+            title={`${remainingCount} more events — click Inspect to view full timeline`}
           >
             +{remainingCount} more
           </span>
@@ -562,45 +568,6 @@ export const ProctoringPage: React.FC = () => {
             Explainable telemetry verification, false-positive protection, and human evidence moderation
           </p>
         </div>
-      </div>
-
-      {/* KPI Overview Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '16px',
-        }}
-      >
-        {[
-          { label: 'Total Monitored Sessions', value: totalSessions, sub: 'Across all course cohorts', color: '#5447FF', bg: 'linear-gradient(145deg, rgba(84, 71, 255, 0.08) 0%, var(--bg-card) 65%)', border: 'rgba(84, 71, 255, 0.28)' },
-          { label: 'Sessions with Signals', value: sessionsWithEvents, sub: 'Telemetry flagged for review', color: '#EC4899', bg: 'linear-gradient(145deg, rgba(236, 72, 153, 0.08) 0%, var(--bg-card) 65%)', border: 'rgba(236, 72, 153, 0.28)' },
-          { label: 'Pending Faculty Review', value: pendingReviews, sub: 'Awaiting decision', color: '#F59E0B', bg: 'linear-gradient(145deg, rgba(245, 158, 11, 0.09) 0%, var(--bg-card) 65%)', border: 'rgba(245, 158, 11, 0.3)' },
-          { label: 'Cleared (False Positives)', value: clearedSessions, sub: 'No violation established', color: '#10B981', bg: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 65%)', border: 'rgba(16, 185, 129, 0.28)' },
-          { label: 'Technical Disruptions Accepted', value: acceptedTechnical, sub: 'Hardware / ISP drops excused', color: '#2563EB', bg: 'linear-gradient(145deg, rgba(37, 99, 235, 0.08) 0%, var(--bg-card) 65%)', border: 'rgba(37, 99, 235, 0.28)' },
-        ].map((card, idx) => (
-          <div
-            key={card.label}
-            className="card kpi-card-animated"
-            style={{
-              padding: '16px 18px',
-              background: card.bg,
-              border: `1px solid ${card.border}`,
-              borderTop: `3px solid ${card.color}`,
-              borderRadius: '14px',
-              animationDelay: `${idx * 60}ms`,
-            }}
-          >
-            <div style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{card.label}</div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '6px', color: card.color }}>
-              {card.value}
-            </div>
-            <div className="text-muted text-xs" style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: card.color, flexShrink: 0 }} />
-              <span>{card.sub}</span>
-            </div>
-          </div>
-        ))}
       </div>
 
       {/* Tabs */}
@@ -1356,17 +1323,13 @@ export const ProctoringPage: React.FC = () => {
               <div className="modal-header">
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h3 style={{ fontSize: '1.2rem', margin: 0, fontWeight: 800 }}>
+                    <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 800, color: '#ffffff' }}>
                       Evidence Moderation: {selectedSession.assessmentTitle}
                     </h3>
-                    <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>
-                      {selectedSession.id}
-                    </span>
                   </div>
-                  <p className="text-muted text-xs" style={{ marginTop: '2px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <p style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.92)' }}>
                     <span>
-                      Student: <strong>{selectedSession.learnerName}</strong> ({selectedSession.learnerId}) &bull; Policy:{' '}
-                      {selectedSession.policy.name}
+                      Student: <strong>{selectedSession.learnerName}</strong> &bull; {selectedSession.policy.name}
                     </span>
                     {selectedSession.events.some(e => e.category === 'mobile_phone_detected' || e.title.includes('Mobile')) ? (
                       <span className="badge badge-failed" style={{ fontSize: '0.65rem', padding: '2px 7px' }}>
@@ -1396,8 +1359,8 @@ export const ProctoringPage: React.FC = () => {
                     )}
                   </p>
                 </div>
-                <button onClick={() => setSelectedSession(null)} style={{ color: 'var(--text-muted)' }}>
-                  <X size={20} />
+                <button onClick={() => setSelectedSession(null)} style={{ color: '#ffffff', background: 'rgba(255,255,255,0.15)', borderRadius: '50%', width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <X size={18} />
                 </button>
               </div>
 
@@ -1432,7 +1395,7 @@ export const ProctoringPage: React.FC = () => {
                       <Video size={16} />
                     </div>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.86rem', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <GoogleMeetIcon size={15} />
                         Google Meet Live Video Proctoring Bridge
                       </div>

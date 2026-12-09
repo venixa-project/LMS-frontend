@@ -469,11 +469,11 @@ export const CreateAssessmentModal: React.FC<Props> = ({
       } else if (fileNameLower.endsWith('.csv')) {
         setBulkProgressText('Parsing CSV records and validating columns...');
         summary = await parseCsvQuestions(file, existingNormalized);
-      } else if (fileNameLower.endsWith('.docx') || fileNameLower.endsWith('.pdf')) {
-        setBulkProgressText(`Extracting structured questions from ${fileNameLower.endsWith('.docx') ? 'Word DOCX' : 'PDF'}...`);
+      } else if (fileNameLower.endsWith('.docx')) {
+        setBulkProgressText('Extracting structured questions from Word DOCX...');
         summary = await parseStructuredDocumentQuestions(file, existingNormalized);
       } else {
-        throw new Error(`Unsupported format "${file.name}". Supported formats: XLSX, CSV, DOCX, and PDF.`);
+        throw new Error(`Unsupported format "${file.name}". Supported formats: XLSX, CSV, and DOCX.`);
       }
 
       setBulkSummary(summary);
@@ -1429,7 +1429,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                   {step === 'mode_select'
                     ? 'Configure Quiz / Examination'
                     : step === 'bulk_import'
-                    ? 'Bulk Question Import (XLSX, CSV, Word, PDF)'
+                    ? 'Bulk Question Import (XLSX, CSV, Word)'
                     : step === 'ai_config'
                     ? 'AI Assessment Generation'
                     : step === 'manual_builder'
@@ -1635,7 +1635,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                       <h3 style={{ fontSize: '0.95rem', margin: 0, fontWeight: 700 }}>1. Bulk Question Import</h3>
                     </div>
                     <p className="text-muted text-xs" style={{ lineHeight: '1.4', margin: 0 }}>
-                      Import questions from XLSX, CSV, Word, or PDF files.
+                      Import questions from XLSX, CSV, or Word files.
                     </p>
                   </div>
 
@@ -2693,7 +2693,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
                   <h4 style={{ fontSize: '0.95rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <UploadCloud size={18} color="var(--accent-cyan)" />
-                    Upload Questions File (XLSX, CSV, DOCX, or PDF)
+                    Upload Questions File (XLSX, CSV, or DOCX)
                   </h4>
                   {bulkSummary && (
                     <span className="badge text-xs" style={{ background: 'rgba(6, 182, 212, 0.15)', color: 'var(--accent-cyan)' }}>
@@ -2732,7 +2732,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                   <input
                     ref={bulkFileInputRef}
                     type="file"
-                    accept=".xlsx,.xls,.csv,.docx,.pdf"
+                    accept=".xlsx,.xls,.csv,.docx"
                     style={{ display: 'none' }}
                     onChange={(e) => {
                       if (e.target.files && e.target.files[0]) {
@@ -2788,7 +2788,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                         Drag & drop your question spreadsheet, or <span style={{ color: 'var(--accent-cyan)' }}>browse</span>
                       </div>
                       <div className="text-muted text-xs">
-                        Supports Excel (.xlsx), CSV (.csv), Word (.docx), and PDF (.pdf) up to 25 MB
+                        Supports Excel (.xlsx), CSV (.csv), and Word (.docx) up to 25 MB
                       </div>
                     </div>
                   )}
@@ -5637,15 +5637,18 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                             No digital signature image is saved in your profile. You can configure your authorized signature in your Profile tab.
                           </span>
                         </div>
-                        <a
-                          href="/profile"
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            window.history.pushState({}, '', '/profile');
+                            window.dispatchEvent(new PopStateEvent('popstate'));
+                          }}
                           className="btn btn-secondary text-xs"
                           style={{ whiteSpace: 'nowrap', padding: '4px 10px' }}
                         >
                           Configure Signature
-                        </a>
+                        </button>
                       </div>
                     )}
 

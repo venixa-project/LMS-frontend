@@ -517,20 +517,35 @@ public final class CourseDataService {
     }
   };
 
+  const isCurrentQuiz =
+    currentLesson?.type === 'quiz' || Boolean((currentLesson as any)?.quizConfig);
+  const isCurrentVideo =
+    currentLesson?.type === 'video' || (!isCurrentQuiz && currentLesson?.type !== 'document' && Boolean(currentLesson?.contentUrl));
+  const isCurrentLessonLockedForCompletion =
+    !isCompleted && (isCurrentQuiz || isCurrentVideo);
+
   const toggleComplete = () => {
     // End Date restriction: freeze progress modifications after course end date
     if (isAfterEnd || !currentLesson) return;
+    if (isCurrentLessonLockedForCompletion) return;
     handleToggleLessonComplete(currentLesson.id);
   };
 
   // Toggle individual lesson completion from playlist
   const toggleLessonCompletion = (lessonId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    const target = allLessons.find((l) => l.id === lessonId);
+    const targetIsQuiz = target?.type === 'quiz' || Boolean((target as any)?.quizConfig);
+    const targetIsVideo = target?.type === 'video';
+    if (!completedLessonIds.includes(lessonId) && (targetIsQuiz || targetIsVideo)) {
+      return;
+    }
     handleToggleLessonComplete(lessonId);
   };
 
-  // Next Lesson automatically completes current lesson and advances
+  // Next Lesson automatically completes current reading lesson and advances
   const handleNext = () => {
+    if (isCurrentLessonLockedForCompletion) return;
     if (currentLesson && !completedLessonIds.includes(currentLesson.id)) {
       handleToggleLessonComplete(currentLesson.id);
     }
@@ -634,7 +649,7 @@ public final class CourseDataService {
       }
     }
   };
-  const lessonDuration = currentLesson.duration || (currentLesson as any).durationMinutes || 15;
+  const lessonDuration = currentLesson?.duration || (currentLesson as any)?.durationMinutes || 15;
 
   // RULE 1: Before Start Date - Blocked Access for Students
   if (isBeforeStart && isStudent) {
@@ -1028,7 +1043,14 @@ public final class CourseDataService {
             <button
               type="button"
               onClick={toggleComplete}
-              disabled={isAfterEnd}
+              disabled={isAfterEnd || isCurrentLessonLockedForCompletion}
+              title={
+                isCurrentLessonLockedForCompletion
+                  ? isQuizLesson
+                    ? 'Pass the quiz to complete this lesson'
+                    : 'Watch the video to completion to complete this lesson'
+                  : undefined
+              }
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -1037,7 +1059,8 @@ public final class CourseDataService {
                 borderRadius: 'var(--radius-md)',
                 fontWeight: 600,
                 fontSize: '0.88rem',
-                cursor: isAfterEnd ? 'not-allowed' : 'pointer',
+                cursor: isAfterEnd || isCurrentLessonLockedForCompletion ? 'not-allowed' : 'pointer',
+                opacity: isCurrentLessonLockedForCompletion ? 0.55 : 1,
                 background: isCompleted ? 'rgba(16, 185, 129, 0.15)' : 'rgba(37, 99, 235, 0.08)',
                 border: isCompleted ? '1.5px solid #10b981' : '1px solid #3b82f6',
                 color: isCompleted ? '#10b981' : '#3b82f6',
@@ -1070,7 +1093,15 @@ public final class CourseDataService {
               <button
                 className="btn btn-primary"
                 onClick={handleNext}
-                style={{ gap: '6px', fontWeight: 600 }}
+                disabled={isCurrentLessonLockedForCompletion}
+                title={
+                  isCurrentLessonLockedForCompletion
+                    ? isQuizLesson
+                      ? 'Pass the quiz first to unlock the next lesson'
+                      : 'Finish watching the video to unlock the next lesson'
+                    : undefined
+                }
+                style={{ gap: '6px', fontWeight: 600, opacity: isCurrentLessonLockedForCompletion ? 0.55 : 1 }}
               >
                 Next Lesson <ChevronRight size={16} />
               </button>
@@ -1079,11 +1110,20 @@ public final class CourseDataService {
                 type="button"
                 className="btn btn-primary"
                 onClick={handleCompleteCourseAndClaimCert}
+                disabled={isCurrentLessonLockedForCompletion}
+                title={
+                  isCurrentLessonLockedForCompletion
+                    ? isQuizLesson
+                      ? 'Pass the quiz first to complete the course'
+                      : 'Finish watching the video to complete the course'
+                    : undefined
+                }
                 style={{
                   gap: '6px',
                   fontWeight: 700,
                   background: 'linear-gradient(135deg, #10b981, #059669)',
                   boxShadow: '0 2px 10px rgba(16, 185, 129, 0.35)',
+                  opacity: isCurrentLessonLockedForCompletion ? 0.55 : 1,
                 }}
               >
                 <Award size={16} /> Complete Course & Claim Certificate &rarr;

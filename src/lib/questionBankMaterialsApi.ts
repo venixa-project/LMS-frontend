@@ -63,19 +63,26 @@ export interface StudentCourseMaterialsResponse {
 
 function getAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {};
+  let parsed: any = null;
   try {
     const raw = localStorage.getItem(AUTH_SESSION_KEY) || sessionStorage.getItem(AUTH_SESSION_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
+      parsed = JSON.parse(raw);
       if (parsed?.token) headers['Authorization'] = `Bearer ${parsed.token}`;
     }
-    const activeOrgId =
+    const tenantId =
+      localStorage.getItem('venilearn_active_tenant_id') ||
       sessionStorage.getItem('venilearn_active_org_id') ||
-      localStorage.getItem('venilearn_active_org_id');
-    if (activeOrgId) {
-      headers['x-tenant-id'] = activeOrgId;
+      localStorage.getItem('venilearn_active_org_id') ||
+      parsed?.tenantId ||
+      parsed?.user?.tenantId ||
+      'ac807a3b-9a16-463c-9bc6-242e2c00d550';
+    if (tenantId) {
+      headers['X-Tenant-Id'] = tenantId;
     }
-  } catch {}
+  } catch {
+    headers['X-Tenant-Id'] = 'ac807a3b-9a16-463c-9bc6-242e2c00d550';
+  }
   return headers;
 }
 

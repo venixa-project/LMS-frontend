@@ -1,22 +1,33 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useAuthStore } from '../../lib/store';
-import { PlatformDashboardPage } from '../../platform-admin/pages/PlatformDashboardPage';
-import { InstitutionDashboardPage } from '../../admin/pages/InstitutionDashboardPage';
-import { TrainerDashboardPage } from './TrainerDashboardPage';
-import { StudentDashboard } from './StudentDashboard';
+
+const PlatformDashboardPage = React.lazy(() =>
+  import('../../platform-admin/pages/PlatformDashboardPage').then((m) => ({ default: m.PlatformDashboardPage }))
+);
+const InstitutionDashboardPage = React.lazy(() =>
+  import('../../admin/pages/InstitutionDashboardPage').then((m) => ({ default: m.InstitutionDashboardPage }))
+);
+const TrainerDashboardPage = React.lazy(() =>
+  import('./TrainerDashboardPage').then((m) => ({ default: m.TrainerDashboardPage }))
+);
+const StudentDashboard = React.lazy(() =>
+  import('./StudentDashboard').then((m) => ({ default: m.StudentDashboard }))
+);
+
+const DashboardFallback: React.FC = () => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
+    <div style={{ textAlign: 'center' }}>
+      <div className="pulse-indicator" style={{ width: '14px', height: '14px', margin: '0 auto 12px' }} />
+      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Loading dashboard...</div>
+    </div>
+  </div>
+);
 
 export const DashboardPage: React.FC = () => {
   const { user, isLoading } = useAuthStore();
 
   if (isLoading || !user) {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div className="pulse-indicator" style={{ width: '14px', height: '14px', margin: '0 auto 12px' }} />
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Loading dashboard...</div>
-        </div>
-      </div>
-    );
+    return <DashboardFallback />;
   }
 
   const rawRole = user.activeRole;
@@ -30,21 +41,17 @@ export const DashboardPage: React.FC = () => {
           ? 'platform_admin'
           : 'org_admin';
 
-  // 1. STUDENT DASHBOARD VIEW
-  if (role === 'student') {
-    return <StudentDashboard />;
-  }
-
-  // 2. TRAINER / FACULTY DASHBOARD VIEW
-  if (role === 'trainer') {
-    return <TrainerDashboardPage />;
-  }
-
-  // 3. PLATFORM ADMINISTRATOR COMMAND CENTER
-  if (role === 'platform_admin') {
-    return <PlatformDashboardPage />;
-  }
-
-  // 4. REGULAR ADMIN / INSTITUTION ADMIN COMMAND CENTER
-  return <InstitutionDashboardPage />;
+  return (
+    <Suspense fallback={<DashboardFallback />}>
+      {role === 'student' ? (
+        <StudentDashboard />
+      ) : role === 'trainer' ? (
+        <TrainerDashboardPage />
+      ) : role === 'platform_admin' ? (
+        <PlatformDashboardPage />
+      ) : (
+        <InstitutionDashboardPage />
+      )}
+    </Suspense>
+  );
 };

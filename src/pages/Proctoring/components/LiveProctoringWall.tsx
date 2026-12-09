@@ -48,7 +48,7 @@ const CandidateLiveVideoTile: React.FC<{
       v.defaultMuted = true;
       (v as any).playsInline = true;
       if (v.srcObject !== stream) {
-        v.src = '';
+        if (v.hasAttribute('src')) v.removeAttribute('src');
         v.srcObject = stream;
       }
       v.play()
@@ -153,29 +153,15 @@ const CandidateLiveVideoTile: React.FC<{
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', backgroundColor: '#0a0d14' }}>
-      {/* Permanent Video Element for Smooth 30 FPS WebRTC Stream */}
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        muted
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transform: 'scaleX(-1)',
-          display: isPlayingWebRtc ? 'block' : 'none',
-          backgroundColor: '#0a0d14',
-        }}
-        title={`Live Webcam Stream: ${name}`}
-      />
-
-      {/* Fast fallback frame while WebRTC connects */}
-      {!isPlayingWebRtc && snapshotFallback && (
+      {/* Fast fallback frame underneath while WebRTC connects (prevents black-frame blinking) */}
+      {snapshotFallback && (
         <img
           src={snapshotFallback}
           alt={`Live Frame: ${name}`}
           style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 1,
             width: '100%',
             height: '100%',
             objectFit: 'cover',
@@ -185,6 +171,28 @@ const CandidateLiveVideoTile: React.FC<{
           }}
         />
       )}
+
+      {/* Permanent Video Element for Smooth 30 FPS WebRTC Stream */}
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 2,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          transform: 'scaleX(-1)',
+          opacity: isPlayingWebRtc ? 1 : 0,
+          transition: 'opacity 0.15s ease',
+          pointerEvents: isPlayingWebRtc ? 'auto' : 'none',
+          backgroundColor: 'transparent',
+        }}
+        title={`Live Webcam Stream: ${name}`}
+      />
 
       {/* Connecting placeholder if neither WebRTC nor snapshot is ready */}
       {!isPlayingWebRtc && !snapshotFallback && (
@@ -283,6 +291,128 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
   const watchdogRetriesRef = useRef<Map<string, number>>(new Map());
   const participantsRef = useRef(participants);
   participantsRef.current = participants;
+
+  // Automatic Proctoring Wall Composite Recorder: starts when >=1 student is live, stops & saves when all exit
+  const wallRecorderRef = useRef<MediaRecorder | null>(null);
+  const wallChunksRef = useRef<Blob[]>([]);
+  const wallDrawTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const wallStartedAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    const activeCount = participants.filter((p) => p.status !== 'terminated' && p.status !== 'submitted').length;
+
+    const stopAndUploadWall = () => {
+      if (wallDrawTimerRef.current) {
+        clearInterval(wallDrawTimerRef.current);
+        wallDrawTimerRef.current = null;
+      }
+      const rec = wallRecorderRef.current;
+      if (rec && rec.state !== 'inactive') {
+        rec.stop();
+      }
+      wallRecorderRef.current = null;
+    };
+
+    if (activeCount > 0 && !wallRecorderRef.current && typeof MediaRecorder !== 'undefined') {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1280;
+        canvas.height = 720;
+        const ctx = canvas.getContext('2d');
+        const stream = canvas.captureStream(15);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+          ? 'video/webm;codecs=vp8'
+          : 'video/webm';
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2000000 });
+        wallChunksRef.current = [];
+        wallStartedAtRef.current = Date.now();
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) wallChunksRef.current.push(e.data);
+        };
+
+        recorder.onstop = async () => {
+          const blob = new Blob(wallChunksRef.current, { type: mimeType });
+          wallChunksRef.current = [];
+          if (blob.size < 1024) return;
+          const durationSeconds = Math.max(1, Math.round((Date.now() - wallStartedAtRef.current) / 1000));
+          const formData = new FormData();
+          formData.append('video', blob, `proctoring-wall-${Date.now()}.webm`);
+          formData.append('recordingType', 'proctoring_wall');
+          formData.append('durationSeconds', String(durationSeconds));
+          if (assessmentId) formData.append('assessmentId', assessmentId);
+          if (assessmentTitle) formData.append('assessmentTitle', assessmentTitle);
+          try {
+            await apiClient.post('/proctoring/recordings', formData);
+          } catch (err) {
+            console.warn('[ProctoringWall] Failed to save wall recording:', err);
+          }
+        };
+
+        recorder.start(2000);
+        wallRecorderRef.current = recorder;
+
+        wallDrawTimerRef.current = setInterval(() => {
+          if (!ctx) return;
+          const list = participantsRef.current.filter((p) => p.status !== 'terminated' && p.status !== 'submitted');
+          ctx.fillStyle = '#0a0d14';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Header bar
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(0, 0, canvas.width, 44);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText(`Proctoring Wall • ${assessmentTitle || 'Live Exam'} (${list.length} Live)`, 16, 28);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '13px sans-serif';
+          ctx.fillText(new Date().toLocaleTimeString(), canvas.width - 110, 28);
+
+          const cols = list.length <= 1 ? 1 : list.length <= 4 ? 2 : 3;
+          const rows = Math.max(1, Math.ceil(list.length / cols));
+          const cellW = canvas.width / cols;
+          const cellH = (canvas.height - 44) / rows;
+
+          const videos = Array.from(document.querySelectorAll('video[title^="Live Webcam Stream:"]')) as HTMLVideoElement[];
+          list.forEach((cand, idx) => {
+            const c = idx % cols;
+            const r = Math.floor(idx / cols);
+            const x = c * cellW + 6;
+            const y = 44 + r * cellH + 6;
+            const w = cellW - 12;
+            const h = cellH - 12;
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(x, y, w, h);
+
+            const vid = videos.find((v) => v.title.includes(cand.name));
+            if (vid && vid.readyState >= 2) {
+              try {
+                ctx.drawImage(vid, x, y, w, h - 28);
+              } catch {}
+            }
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.fillRect(x, y + h - 28, w, 28);
+            const warnCount = (cand as any).warningCount ?? (cand as any).warnings ?? 0;
+            ctx.fillStyle = warnCount > 0 ? '#fca5a5' : '#e2e8f0';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText(`${cand.name} • Warnings: ${warnCount}`, x + 10, y + h - 9);
+          });
+        }, 1000 / 15);
+      } catch (err) {
+        console.warn('[ProctoringWall] Auto-recorder initialization failed:', err);
+      }
+    } else if (activeCount === 0 && wallRecorderRef.current) {
+      stopAndUploadWall();
+    }
+
+    return () => {
+      if (participantsRef.current.filter((p) => p.status !== 'terminated' && p.status !== 'submitted').length === 0) {
+        stopAndUploadWall();
+      }
+    };
+  }, [participants, assessmentId, assessmentTitle]);
 
   useEffect(() => {
     if (!assessmentId) return;

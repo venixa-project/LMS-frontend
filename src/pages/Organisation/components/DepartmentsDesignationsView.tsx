@@ -1886,11 +1886,16 @@ export const DepartmentsDesignationsView: React.FC = () => {
                     <option value="">
                       {deptMode === 'sub' ? 'Select Sub-Unit Lead' : 'Select Department Leader'}
                     </option>
-                    {companyEmployees.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.firstName} {e.lastName} ({e.employeeCode})
-                      </option>
-                    ))}
+                    {companyEmployees
+                      .filter((emp: any) => {
+                        const role = String(emp.role || emp.activeRole || '').toLowerCase();
+                        return role !== 'student' && role !== 'learner';
+                      })
+                      .map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {e.firstName} {e.lastName} ({e.employeeCode})
+                        </option>
+                      ))}
                   </select>
                 </div>
 

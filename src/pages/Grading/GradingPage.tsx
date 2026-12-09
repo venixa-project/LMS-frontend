@@ -341,14 +341,19 @@ export const GradingPage: React.FC = () => {
                         {t.submittedAt ? new Date(t.submittedAt).toLocaleDateString() : 'Recent'}
                       </td>
                       <td>
-                        {t.aiPreliminaryScore !== undefined || t.aiSuggestion ? (
-                          <span className="badge badge-info" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 6px', fontSize: '0.75rem' }}>
-                            <Sparkles size={11} /> {t.aiPreliminaryScore !== undefined ? t.aiPreliminaryScore : t.aiSuggestion?.score}/{t.totalMarks}{' '}
-                            <span className="text-muted text-xs" style={{ opacity: 0.85 }}>
-                              ({Math.round((t.aiSuggestion?.confidence || 0.92) * 100)}%)
+                        {t.aiPreliminaryScore !== undefined || t.aiSuggestion ? (() => {
+                          const aiScore = t.aiPreliminaryScore !== undefined ? t.aiPreliminaryScore : (t.aiSuggestion?.score ?? 0);
+                          const total = Number(t.totalMarks) || 0;
+                          const pct = total > 0 ? Math.round((aiScore / total) * 100) : 0;
+                          return (
+                            <span className="badge badge-info" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 6px', fontSize: '0.75rem' }}>
+                              <Sparkles size={11} /> {aiScore}/{t.totalMarks}{' '}
+                              <span className="text-muted text-xs" style={{ opacity: 0.85 }}>
+                                ({pct}%)
+                              </span>
                             </span>
-                          </span>
-                        ) : (t.evaluationStatus as string) === 'unsupported_type' || (t.assessmentType as string) === 'unsupported_type' ? (
+                          );
+                        })() : (t.evaluationStatus as string) === 'unsupported_type' || (t.assessmentType as string) === 'unsupported_type' ? (
                           <span className="badge badge-secondary text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 5px' }}>
                             Manual
                           </span>

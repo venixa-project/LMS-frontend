@@ -40,6 +40,9 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
     return () => clearTimeout(timer);
   }, [toasts, onDismiss, autoDismissMs]);
 
+  // Disabled floating right-side proctoring popups to keep monitoring wall unobstructed at scale
+  return null;
+
   if (!toasts || toasts.length === 0) return null;
 
   return (

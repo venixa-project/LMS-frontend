@@ -36,20 +36,20 @@ function restoreSessionFromStorage(): {
       return null;
     }
 
-    const raw = localStorage.getItem(AUTH_SESSION_KEY);
+    const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
     if (!raw) {
       return null;
     }
 
     const session: StoredSession = JSON.parse(raw);
     if (!session || !session.userId) {
-      localStorage.removeItem(AUTH_SESSION_KEY);
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
       return null;
     }
 
     // Verify session validity and expiration (7 days TTL)
     if (session.expiresAt && Date.now() > session.expiresAt) {
-      localStorage.removeItem(AUTH_SESSION_KEY);
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
       return null;
     }
 
@@ -133,7 +133,7 @@ function persistSession(user: User, role: RoleName, accessToken?: string) {
       expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days full session validity
       userSnapshot: user,
     };
-    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(payload));
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(payload));
     sessionStorage.removeItem(LOGGED_OUT_KEY);
   } catch (err) {
     console.warn('Failed to persist session to localStorage:', err);
@@ -145,6 +145,7 @@ function persistSession(user: User, role: RoleName, accessToken?: string) {
  */
 function clearPersistedSession() {
   try {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
     localStorage.removeItem(AUTH_SESSION_KEY);
     sessionStorage.setItem(LOGGED_OUT_KEY, 'true');
   } catch (err) {
@@ -432,11 +433,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const account = response.data.user;
       const roleAliases: Record<string, RoleName> = {
         platform_admin: 'platform_admin', org_admin: 'org_admin', trainer: 'trainer', student: 'student',
-        learner: 'student', instructor: 'trainer', lms_admin: 'org_admin', industrial_admin: 'org_admin', staff: 'staff',
+        learner: 'student', instructor: 'trainer', lms_admin: 'org_admin', industrial_admin: 'org_admin',
+        institution_admin: 'org_admin', 'institution admin': 'org_admin', admin: 'org_admin', staff: 'staff',
       };
-      const activeRole = roleAliases[account.activeRole] || 'student';
+      const rawActiveRole = String(account.activeRole || '').trim().toLowerCase();
+      const activeRole = roleAliases[rawActiveRole] || 'student';
       const normalizedRolesList = Array.isArray(account.roles)
-        ? Array.from(new Set(account.roles.map((r) => roleAliases[r] || (r as RoleName))))
+        ? Array.from(new Set(account.roles.map((r) => roleAliases[String(r || '').trim().toLowerCase()] || (r as RoleName))))
         : [activeRole];
       if (!normalizedRolesList.includes(activeRole)) {
         normalizedRolesList.unshift(activeRole);

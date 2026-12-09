@@ -214,7 +214,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
     });
     return hasWeekend
       ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-      : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+      : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   }, [uniqueSessions]);
 
   const weeklySchedule = useMemo(() => {

@@ -91,6 +91,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [honorCodeAgreed, setHonorCodeAgreed] = useState(false);
   const [assignmentFilter, setAssignmentFilter] = useState<'all' | 'pending' | 'submitted' | 'graded'>('all');
+  const [breakdownAttempt, setBreakdownAttempt] = useState<any | null>(null);
 
   useEffect(() => {
     fetchAssessments();
@@ -1185,7 +1186,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             <td>
                               <button
                                 className="btn btn-secondary btn-xs"
-                                onClick={() => showNotice(`Assessment "${at.assessment?.title}": Score ${at.score}/${at.assessment?.totalMarks || 100} (${at.percentage}%)`)}
+                                onClick={() => setBreakdownAttempt({ ...at, courseTitle: course?.title || 'Curriculum Course' })}
                               >
                                 <Eye size={12} /> View Breakdown
                               </button>
@@ -1249,6 +1250,110 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
       />
 
       {/* Create Assignment Modal */}
+      {breakdownAttempt && (
+        <div className="modal-overlay" onClick={() => setBreakdownAttempt(null)}>
+          <div className="modal-card" style={{ maxWidth: '680px', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>
+                  {breakdownAttempt.assessment?.title || 'Assessment Score Breakdown'}
+                </h3>
+                <p className="text-muted text-xs" style={{ margin: '4px 0 0 0' }}>
+                  {breakdownAttempt.courseTitle} • {breakdownAttempt.submittedAt ? new Date(breakdownAttempt.submittedAt).toLocaleString() : 'Recent'}
+                </p>
+              </div>
+              <button onClick={() => setBreakdownAttempt(null)} style={{ color: 'var(--text-muted)' }}>
+                <X size={20} />
+              </button>
+            </div>
+            <div className="modal-body" style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
+                <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="text-muted text-xs">Score</div>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                    {breakdownAttempt.score ?? 0} / {breakdownAttempt.assessment?.totalMarks || 100}
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="text-muted text-xs">Percentage</div>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 800, color: breakdownAttempt.passed ? 'var(--success)' : 'var(--danger)' }}>
+                    {breakdownAttempt.percentage ?? 0}%
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="text-muted text-xs">Passing Threshold</div>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                    {breakdownAttempt.assessment?.passMarks ?? 70} marks
+                  </div>
+                </div>
+                <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+                  <div className="text-muted text-xs">Outcome</div>
+                  <div style={{ marginTop: '4px' }}>
+                    <span className={`badge ${breakdownAttempt.passed ? 'badge-success' : 'badge-danger'}`}>
+                      {breakdownAttempt.passed ? 'PASSED' : 'RETAKE REQUIRED'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {Array.isArray(breakdownAttempt.answers) && breakdownAttempt.answers.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                    Question-by-Question Breakdown ({breakdownAttempt.answers.length})
+                  </div>
+                  {breakdownAttempt.answers.map((ans: any, idx: number) => {
+                    const isCorrect = Boolean(ans.isCorrect || (ans.marksAwarded ?? 0) > 0);
+                    return (
+                      <div
+                        key={ans.questionId || idx}
+                        style={{
+                          padding: '12px',
+                          borderRadius: '10px',
+                          border: `1px solid ${isCorrect ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+                          background: isCorrect ? 'rgba(16, 185, 129, 0.04)' : 'rgba(239, 68, 68, 0.04)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                          <span style={{ fontWeight: 700, fontSize: '0.84rem', color: 'var(--text-main)' }}>
+                            Q{idx + 1}. {ans.prompt || ans.questionText || 'Question'}
+                          </span>
+                          <span className={`badge ${isCorrect ? 'badge-success' : 'badge-danger'}`}>
+                            {ans.marksAwarded ?? 0} / {ans.maxMarks ?? ans.points ?? 1} pts
+                          </span>
+                        </div>
+                        <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                          Your Answer: <strong>{String(ans.selectedAnswer ?? ans.answer ?? 'Not answered')}</strong>
+                        </div>
+                        {ans.correctAnswer !== undefined && (
+                          <div className="text-xs" style={{ color: 'var(--success)', marginTop: '2px' }}>
+                            Correct Answer: <strong>{String(ans.correctAnswer)}</strong>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div style={{ padding: '16px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                  Total Questions: <strong>{breakdownAttempt.assessment?.questionsCount ?? breakdownAttempt.totalQuestions ?? 'N/A'}</strong> •
+                  Evaluation Status: <strong>{breakdownAttempt.evaluationStatus || breakdownAttempt.status || 'Evaluated'}</strong>
+                  {breakdownAttempt.feedback && (
+                    <div style={{ marginTop: '8px', color: 'var(--text-main)' }}>
+                      <strong>Instructor Feedback:</strong> {breakdownAttempt.feedback}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="modal-footer">
+              <button type="button" className="btn btn-primary" onClick={() => setBreakdownAttempt(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {isAssignmentModalOpen && (
         <div className="modal-overlay" onClick={() => setIsAssignmentModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '620px' }} onClick={(e) => e.stopPropagation()}>

@@ -82,7 +82,7 @@ export const LoginPage: React.FC = () => {
           justify-content: flex-end;
           padding: 0;
           background: #dbeafe url('/assets/campus_login_bg.jpg') no-repeat center center;
-          background-size: cover;
+          background-size: 100% 100%;
           font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
           overflow: hidden;
           box-sizing: border-box;
@@ -559,7 +559,7 @@ export const LoginPage: React.FC = () => {
             />
             <div style={{ textAlign: 'left', lineHeight: 1.1 }}>
               <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1E1B4B', letterSpacing: '-0.02em' }}>VeniLearn</div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#312E81', letterSpacing: '0.08em' }}>LMS</div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#312E81', letterSpacing: '0.04em' }}>AI-Enabled Learning Management System</div>
             </div>
           </div>
           <div style={{ fontSize: '0.86rem', color: '#4F46E5', fontWeight: 700, marginTop: '2px' }}>Learn • Grow • Achieve</div>

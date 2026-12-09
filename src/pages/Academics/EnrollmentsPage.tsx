@@ -1048,7 +1048,7 @@ export const EnrollmentsPage: React.FC = () => {
                   />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginTop: '8px', color: 'var(--text-muted)' }}>
-                  <span>Completed Lessons: <strong>{selectedEnrollment.completedLessons?.length || (selectedEnrollment.progressPercent > 0 ? 9 : 0)} Modules</strong></span>
+                  <span>Completed Lessons: <strong>{selectedEnrollment.completedLessons?.length ?? 0} Lessons</strong></span>
                   <span className={`badge badge-${selectedEnrollment.status}`}>{selectedEnrollment.status.toUpperCase()}</span>
                 </div>
               </div>

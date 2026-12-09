@@ -1355,7 +1355,7 @@ export const AdminPlannerPage: React.FC = () => {
                 }} title={`Schedule for ${formattedSelectedDate}`}>
                   Schedule for {formattedSelectedDate}
                 </h3>
-                <span style={{ fontSize: '0.675rem', color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', display: 'block', marginTop: '2px' }}>
                   {selectedDateActivities.length} scheduled item{selectedDateActivities.length === 1 ? '' : 's'}
                 </span>
               </div>
@@ -1366,7 +1366,9 @@ export const AdminPlannerPage: React.FC = () => {
                 onClick={() => handleOpenAddForDate(selectedDateStr)}
                 className="btn btn-primary btn-sm"
                 style={{
-                  marginTop: '10px',
+                  marginTop: '12px',
+                  position: 'relative',
+                  zIndex: 1,
                   width: '100%',
                   fontSize: '0.75rem',
                   display: 'inline-flex',

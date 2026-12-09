@@ -97,12 +97,12 @@ export function useScreenRecorder() {
           );
         }
 
-        // 1. Capture Google Meet tab / screen stream constrained to 480p SD resolution (854x480)
+        // 1. Capture Google Meet tab / screen stream constrained to 720p HD resolution (1280x720)
         const screenStream = await navigator.mediaDevices.getDisplayMedia({
           video: {
             displaySurface: 'browser',
-            width: { ideal: 854, max: 854 },
-            height: { ideal: 480, max: 480 },
+            width: { ideal: 1280, max: 1280 },
+            height: { ideal: 720, max: 720 },
             frameRate: { ideal: 30, max: 30 },
           } as any,
           audio: true, // Captures tab audio (Google Meet voices)
@@ -167,16 +167,16 @@ export function useScreenRecorder() {
           }
         }
 
-        // 4. Combine 480p Video + Mixed Audio
+        // 4. Combine 720p Video + Mixed Audio
         const videoTrack = screenStream.getVideoTracks()[0];
         const combinedStream = new MediaStream([videoTrack, ...audioTracks]);
         combinedStreamRef.current = combinedStream;
 
-        // 5. Setup MediaRecorder with 480p target bitrate (1.0 Mbps video + 128 kbps audio)
+        // 5. Setup MediaRecorder with 720p target bitrate (2.5 Mbps video + 128 kbps audio)
         const mimeType = getSupportedMimeType();
         const options: MediaRecorderOptions = {
           ...(mimeType ? { mimeType } : {}),
-          videoBitsPerSecond: 1000000, // 1.0 Mbps standard 480p stream
+          videoBitsPerSecond: 2500000, // 2.5 Mbps standard 720p HD stream
           audioBitsPerSecond: 128000,  // 128 kbps stereo audio
         };
         const mediaRecorder = new MediaRecorder(combinedStream, options);

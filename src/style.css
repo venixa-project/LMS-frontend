@@ -1379,6 +1379,16 @@ select.form-select option {
 /* Light Theme Modal Styling: Native, soft, and high-contrast (kills dark modal shock) */
 [data-theme="light"] .modal-overlay,
 [data-theme="light"] .modal-backdrop {
+  --text-main: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-placeholder: #94A3B8;
+  --border-subtle: #E2E8F0;
+  --border-light: #CBD5E1;
+  --bg-card: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-input: #F8FAFC;
+  color: #0F172A;
   background: rgba(15, 23, 42, 0.45);
 }
 

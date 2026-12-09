@@ -33,15 +33,19 @@ export const AppShell: React.FC = () => {
       fetchNotifications();
       useCourseStore.getState().fetchCourses().catch(() => {});
 
+      const isStudentUser = user.activeRole === 'student' || user.activeRole === 'learner';
+
       // Defer secondary background preloads so the active page renders & loads without contention
       const preloadTimer = setTimeout(() => {
-        usePeopleStore.getState().fetchPeople().catch(() => {});
         useAssessmentStore.getState().fetchAssessments().catch(() => {});
         useCohortStore.getState().fetchCohorts().catch(() => {});
-        useDepartmentStore.getState().fetchDepartments().catch(() => {});
-        useLearningPathStore.getState().fetchPaths().catch(() => {});
         useAnnouncementStore.getState().fetchAnnouncements().catch(() => {});
-      }, 350);
+        if (!isStudentUser) {
+          usePeopleStore.getState().fetchPeople().catch(() => {});
+          useDepartmentStore.getState().fetchDepartments().catch(() => {});
+          useLearningPathStore.getState().fetchPaths().catch(() => {});
+        }
+      }, 600);
 
       // Cross-tab and multi-window sync: refresh notifications on storage changes and BroadcastChannel
       const handleStorage = (e: StorageEvent) => {

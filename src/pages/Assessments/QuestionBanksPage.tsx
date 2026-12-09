@@ -281,7 +281,7 @@ export const QuestionBanksPage: React.FC = () => {
   };
 
   // Handle save (create or update) question
-  const handleSaveQuestion = (e: React.FormEvent) => {
+  const handleSaveQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (editingQuestion) {
@@ -307,19 +307,45 @@ export const QuestionBanksPage: React.FC = () => {
       saveStoredQuestions(updatedList);
     } else {
       // Create new
+      const optionsPayload =
+        qType === 'single_choice' || qType === 'multiple_choice'
+          ? qOptions.map((opt, i) => ({ id: `opt-${i}`, text: opt, isCorrect: qCorrectAnswer === `${i}` }))
+          : undefined;
+      const correctPayload =
+        qType === 'true_false' || qType === 'short_text' ? qCorrectAnswer : undefined;
+      const tagsPayload = [selectedBank.subject.toLowerCase().replace(/\s+/g, '-'), 'manual'];
+
+      let savedId = `q-${Date.now()}`;
+      try {
+        const res = await apiClient.post<any>(`/question-banks/${selectedBank.id}/questions`, {
+          prompt: qPrompt,
+          type: qType,
+          points: qPoints,
+          difficulty: qDifficulty,
+          options: optionsPayload,
+          correctAnswer: correctPayload,
+          explanation: qExplanation,
+          tags: tagsPayload,
+          status: 'published',
+        });
+        if (res.success && res.data?.id) {
+          savedId = res.data.id;
+        }
+      } catch (err) {
+        console.warn('Failed to persist question to backend:', err);
+      }
+
       const newQ: Question = {
-        id: `q-${Date.now()}`,
+        id: savedId,
         bankId: selectedBank.id,
         prompt: qPrompt,
         type: qType as any,
         points: qPoints,
         difficulty: qDifficulty,
-        options: qType === 'single_choice' || qType === 'multiple_choice'
-          ? qOptions.map((opt, i) => ({ id: `opt-${i}`, text: opt, isCorrect: qCorrectAnswer === `${i}` }))
-          : undefined,
-        correctAnswer: qType === 'true_false' || qType === 'short_text' ? qCorrectAnswer : undefined,
+        options: optionsPayload,
+        correctAnswer: correctPayload,
         explanation: qExplanation,
-        tags: [selectedBank.subject.toLowerCase().replace(/\s+/g, '-'), 'manual'],
+        tags: tagsPayload,
         version: 1,
         status: 'published',
         createdAt: new Date().toISOString(),

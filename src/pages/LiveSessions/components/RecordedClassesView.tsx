@@ -11,6 +11,19 @@ import {
 } from 'lucide-react';
 import { apiClient, buildFullUrl } from '../../../lib/apiClient';
 
+function hasActualVideoRecording(s: LiveSession): boolean {
+  const url = (s.recordingUrl || '').trim().toLowerCase();
+  if (!url || url.includes('/recording-stream')) return false;
+  if (url.includes('meet.google.com') || url.includes('meet.venilearn.com/recordings/')) return false;
+  return (
+    /\.(mp4|webm|mov|mkv|m3u8)(\?|$)/i.test(url) ||
+    url.includes('live-recordings') ||
+    url.includes('/storage/videos/') ||
+    url.includes('/storage/s3/') ||
+    url.startsWith('blob:')
+  );
+}
+
 function getRecordingDurationSeconds(
   s: LiveSession,
   detectedDurations: Record<string, number> = {}
@@ -172,11 +185,9 @@ export const RecordedClassesView: React.FC<Props> = ({
     }
   };
 
-  // Filter all recorded and completed live sessions
+  // Filter only sessions that have an actual recorded video
   const recordedSessions = useMemo(() => {
-    return sessions.filter(
-      (s) => s.status === 'ended' || (s.status as string) === 'completed' || Boolean(s.recordingUrl) || isPastSession(s)
-    );
+    return sessions.filter((s) => hasActualVideoRecording(s));
   }, [sessions]);
 
   // Unique instructors list
@@ -888,7 +899,7 @@ export const RecordedClassesView: React.FC<Props> = ({
 
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <Eye size={12} />
-                        <span>{s.recordingViews || 120} views</span>
+                        <span>{s.recordingViews ?? 0} views</span>
                       </span>
                     </div>
 

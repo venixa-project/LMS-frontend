@@ -376,7 +376,7 @@ export const TrainerDashboardPage: React.FC = () => {
     filteredCohorts.forEach((c) => {
       (c.studentIds || []).forEach((id) => studentIds.add(id));
     });
-    return studentIds.size > 0 ? studentIds.size : filteredCohorts.reduce((sum, c) => sum + (c.learnerCount || 0), 0) || 68;
+    return studentIds.size > 0 ? studentIds.size : filteredCohorts.reduce((sum, c) => sum + (c.learnerCount || 0), 0) || 0;
   }, [filteredCohorts]);
 
   const upcomingSessionsCount = useMemo(() => {
@@ -676,7 +676,7 @@ export const TrainerDashboardPage: React.FC = () => {
             icon: UsersRound,
           },
           {
-            to: '/students',
+            to: '/cohorts',
             label: 'Assigned Students',
             value: totalStudentsEnrolled,
             badge: 'Enrolled',
@@ -1135,9 +1135,9 @@ export const TrainerDashboardPage: React.FC = () => {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
               {filteredCourses.map((c) => {
-                const totalLessons = c.modules?.reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || 16;
-                const completionPct = c.completionRate || 68;
-                const completedLessons = Math.min(totalLessons, Math.round(totalLessons * (completionPct / 100)));
+                const totalLessons = c.modules?.reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || (c as any).lessonsCount || 0;
+                const completionPct = c.completionRate ?? 0;
+                const completedLessons = totalLessons > 0 ? Math.min(totalLessons, Math.round(totalLessons * (completionPct / 100))) : 0;
                 const { glyph, gradient } = getCourseGlyph(c.category, c.title);
 
                 return (

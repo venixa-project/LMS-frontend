@@ -116,13 +116,21 @@ export const CohortDetailsView: React.FC<Props> = ({
     });
   }, [allFaculty, trainerDeptFilter, trainerSearch]);
 
-  // All enrolled students full objects
+  // All enrolled students full objects (exclude assigned faculty/instructors and non-student roles)
   const enrolledStudents = useMemo(() => {
     const ids = cohort.studentIds || [];
+    const instructorSet = new Set([
+      ...(cohort.instructorIds || []),
+      ...(cohort.instructors || []),
+    ]);
     return ids
       .map(id => allUsers.find(u => u.id === id))
-      .filter((u): u is User => Boolean(u));
-  }, [cohort.studentIds, allUsers]);
+      .filter((u): u is User =>
+        Boolean(u) &&
+        !instructorSet.has(u!.id) &&
+        (u!.activeRole === 'student' || u!.activeRole === 'learner')
+      );
+  }, [cohort.studentIds, cohort.instructorIds, cohort.instructors, allUsers]);
 
   // Filtered enrolled students for the main table
   const displayedEnrolledStudents = useMemo(() => {

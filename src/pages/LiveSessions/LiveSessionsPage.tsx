@@ -984,7 +984,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 const isScheduled = s.status === 'scheduled';
                 const isEnded = s.status === 'ended';
                 const isCancelled = s.status === 'cancelled';
-                const isCreatorOrAdmin = isAdmin || s.createdBy === user?.id || s.instructorId === user?.id;
+                const isCreatorOrAdmin = isAdmin || (Boolean(user?.id) && s.createdBy === user?.id);
                 const isInPerson = s.provider === 'In-Person Class';
 
                 return (
@@ -1439,7 +1439,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                         </div>
                       )}
 
-                      {isEnded && (
+                      {isEnded && s.recordingUrl && !s.recordingUrl.includes('/recording-stream') ? (
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                           <button
                             className="btn btn-primary"
@@ -1449,7 +1449,22 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             <Play size={15} /> Watch Recording
                           </button>
                         </div>
-                      )}
+                      ) : isEnded ? (
+                        <div
+                          style={{
+                            padding: '7px 10px',
+                            borderRadius: '8px',
+                            background: 'rgba(100, 116, 139, 0.1)',
+                            border: '1px solid var(--border-subtle)',
+                            color: 'var(--text-muted)',
+                            fontSize: '0.76rem',
+                            fontWeight: 600,
+                            textAlign: 'center',
+                          }}
+                        >
+                          No Recording Available
+                        </div>
+                      ) : null}
 
                       {/* Secondary Action Toolbar */}
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>

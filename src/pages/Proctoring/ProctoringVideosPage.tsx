@@ -5,7 +5,8 @@ import {
   Copy, Check, X, ChevronDown, ChevronRight,
   ClipboardCheck, Calendar, BookOpen, User
 } from 'lucide-react';
-import { apiClient } from '../../lib/apiClient';
+import { apiClient, buildFullUrl } from '../../lib/apiClient';
+import { LiveProctoringWall } from './components/LiveProctoringWall';
 
 export interface ProctoringRecording {
   id: string;
@@ -20,7 +21,7 @@ export interface ProctoringRecording {
   courseTitle?: string | null;
   assessmentId: string;
   assessmentTitle?: string | null;
-  recordingType: 'full_session' | 'strike_video' | 'incident_clip';
+  recordingType: 'full_session' | 'strike_video' | 'incident_clip' | 'proctoring_wall';
   strikeNumber?: number | null;
   s3Key: string;
   s3Bucket: string;
@@ -43,6 +44,7 @@ export const ProctoringVideosPage: React.FC = () => {
 
   // Active Video Modal
   const [selectedVideo, setSelectedVideo] = useState<ProctoringRecording | null>(null);
+  const [activeSectionTab, setActiveSectionTab] = useState<'assessments' | 'proctoring_wall'>('assessments');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Delete Confirmation Modal
@@ -191,6 +193,156 @@ export const ProctoringVideosPage: React.FC = () => {
         </p>
       </div>
 
+      {/* Top-Level Section Tabs: Assessment | Proctoring Wall */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+        <button
+          type="button"
+          onClick={() => setActiveSectionTab('assessments')}
+          className={`btn btn-sm ${activeSectionTab === 'assessments' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+        >
+          <ClipboardCheck size={14} />
+          Assessment ({recordings.filter((r) => r.recordingType !== 'proctoring_wall').length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveSectionTab('proctoring_wall')}
+          className={`btn btn-sm ${activeSectionTab === 'proctoring_wall' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+        >
+          <Video size={14} />
+          Proctoring Wall ({recordings.filter((r) => r.recordingType === 'proctoring_wall').length})
+        </button>
+      </div>
+
+      {activeSectionTab === 'proctoring_wall' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <LiveProctoringWall assessmentId="" />
+
+          <div className="card" style={{ padding: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                  Saved Proctoring Wall Recordings
+                </h3>
+                <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
+                  Automatically recorded whenever students are live on the Manual Proctoring Wall.
+                </p>
+              </div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.location.reload()}>
+                <RefreshCw size={13} /> Refresh
+              </button>
+            </div>
+
+            {recordings.filter((r) => r.recordingType === 'proctoring_wall').length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                No Proctoring Wall recordings saved yet. Recording starts automatically when a student starts an exam.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {Object.entries(
+                  recordings
+                    .filter((r) => r.recordingType === 'proctoring_wall')
+                    .reduce<Record<string, { title: string; items: ProctoringRecording[] }>>((acc, rec) => {
+                      const key = rec.assessmentId || rec.assessmentTitle || 'general';
+                      if (!acc[key]) {
+                        acc[key] = { title: rec.assessmentTitle || 'Live Proctoring Wall Session', items: [] };
+                      }
+                      acc[key].items.push(rec);
+                      return acc;
+                    }, {})
+                ).map(([folderKey, folder]) => (
+                  <div
+                    key={folderKey}
+                    style={{
+                      borderRadius: '12px',
+                      border: '1px solid var(--border-subtle)',
+                      background: 'var(--bg-surface)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '12px 16px',
+                        background: 'var(--bg-card)',
+                        borderBottom: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <ClipboardCheck size={16} color="var(--primary)" />
+                        <span style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
+                          {folder.title}
+                        </span>
+                      </div>
+                      <span className="badge badge-info">
+                        {folder.items.length} {folder.items.length === 1 ? 'Recording' : 'Recordings'}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px' }}>
+                      {folder.items.map((rec) => (
+                        <div
+                          key={rec.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '12px',
+                            padding: '10px 14px',
+                            borderRadius: '10px',
+                            border: '1px solid var(--border-subtle)',
+                            background: 'var(--bg-card)',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-main)' }}>
+                              Proctoring Wall Recording
+                            </div>
+                            <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
+                              {formatDateTime(rec.recordedAt)} • {rec.durationSeconds ? `${rec.durationSeconds}s` : 'Recorded'}
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => setSelectedVideo(rec)}
+                            >
+                              <Play size={13} /> Watch Recording
+                            </button>
+                            <a
+                              href={buildFullUrl(rec.videoUrl)}
+                              download
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn btn-secondary btn-sm"
+                              title="Download Recording"
+                            >
+                              <Download size={13} />
+                            </a>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => setDeletingId(rec.id)}
+                              title="Delete Recording"
+                            >
+                              <Trash2 size={13} color="var(--danger)" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
       {/* Assessments & Quizzes Selector Navigation */}
       {assessmentGroups.length > 0 && (
         <div style={{ marginBottom: '24px' }}>
@@ -490,6 +642,9 @@ export const ProctoringVideosPage: React.FC = () => {
       )}
 
       {/* Video Player Modal */}
+        </>
+      )}
+
       {selectedVideo && (
         <div className="modal-backdrop" onClick={() => setSelectedVideo(null)}>
           <div
@@ -516,7 +671,7 @@ export const ProctoringVideosPage: React.FC = () => {
             {/* Video Player Box */}
             <div style={{ background: '#000', aspectRatio: '16/9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <video
-                src={selectedVideo.videoUrl}
+                src={buildFullUrl(selectedVideo.videoUrl)}
                 controls
                 autoPlay
                 playsInline
@@ -600,7 +755,7 @@ export const ProctoringVideosPage: React.FC = () => {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <a
-                  href={selectedVideo.videoUrl}
+                  href={buildFullUrl(selectedVideo.videoUrl)}
                   download={`recording-${selectedVideo.studentRollNo || 'proof'}.webm`}
                   className="btn btn-primary btn-sm"
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}

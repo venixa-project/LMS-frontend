@@ -588,11 +588,11 @@ export const AssessmentConfigModal: React.FC<Props> = ({
         <div
           style={{
             display: 'flex',
-            padding: '0 20px',
+            flexWrap: 'wrap',
+            padding: '4px 16px',
             borderBottom: '1px solid var(--border-subtle)',
             background: 'var(--bg-input)',
             gap: '4px',
-            overflowX: 'auto',
             flexShrink: 0
           }}
         >

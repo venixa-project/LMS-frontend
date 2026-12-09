@@ -76,7 +76,7 @@ export interface QuizRewardResult {
 interface GamificationStoreState {
   leaderboard: any[];
   isLoadingLeaderboard: boolean;
-  fetchLeaderboard: () => Promise<any[]>;
+  fetchLeaderboard: (from?: string, to?: string) => Promise<any[]>;
   stats: { activeLearnersCount: number; averageCompletionRate: number; diplomasIssuedCount: number } | null;
   fetchStats: () => Promise<any>;
   profiles: Record<string, StudentGamificationRecord>;
@@ -338,10 +338,14 @@ export const useGamificationStore = create<GamificationStoreState>((set, get) =>
     }
     return null;
   },
-  fetchLeaderboard: async () => {
+  fetchLeaderboard: async (from?: string, to?: string) => {
     set({ isLoadingLeaderboard: true });
     try {
-      const res = await apiClient.get<any[]>('/gamification/leaderboard');
+      const params = new URLSearchParams();
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      const qs = params.toString();
+      const res = await apiClient.get<any[]>(`/gamification/leaderboard${qs ? `?${qs}` : ''}`);
       if (res && res.data && Array.isArray(res.data)) {
         const currentProfiles = { ...get().profiles };
         const authUser = useAuthStore.getState().user;
