@@ -5,6 +5,7 @@ import { useDashboardFilters, DashboardDateRange, CourseStatBarItem } from '../c
 export const CourseEnrollmentStatsChart: React.FC = () => {
   const {
     enrollmentStatsData,
+    analyticsError,
     dateRange,
     setDateRange,
     periodLabel,
@@ -113,7 +114,11 @@ export const CourseEnrollmentStatsChart: React.FC = () => {
 
       {/* SVG Bar Chart Area */}
       <div style={{ position: 'relative', width: '100%', flex: 1, minHeight: '200px' }}>
-        {isZeroData ? (
+        {analyticsError ? (
+          <div className="text-secondary text-xs" role="alert" style={{ padding: '20px', textAlign: 'center' }}>
+            Unable to load course enrollment analytics: {analyticsError}
+          </div>
+        ) : isZeroData ? (
           <div
             style={{
               display: 'flex',

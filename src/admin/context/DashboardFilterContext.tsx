@@ -57,6 +57,7 @@ export interface DashboardFilterContextType {
   roleBreakdown: RoleBreakdown | null;
   monthlyGrowthData: MonthlyGrowthPoint[];
   enrollmentStatsData: CourseStatBarItem[];
+  analyticsError: string | null;
   setDepartmentId: (deptId: string) => void;
   setCourseId: (courseId: string) => void;
   setDateRange: (range: DashboardDateRange) => void;
@@ -97,6 +98,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
     monthlyGrowthData: [],
     enrollmentStatsData: [],
   });
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
   const initialLoadedRef = React.useRef(false);
 
@@ -143,25 +145,40 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
       if (departmentId && departmentId !== 'all') params.append('departmentId', departmentId);
       const queryStr = params.toString() ? `?${params.toString()}` : '';
 
-      const [kpiRes, analyticsRes] = await Promise.all([
-        apiClient.get<any>(`/reports/kpis${queryStr}`).catch(() => null),
-        apiClient.get<any>(`/reports/dashboard-analytics${queryStr}`).catch(() => null),
+      const [kpiResult, analyticsResult] = await Promise.allSettled([
+        apiClient.get<any>(`/reports/kpis${queryStr}`),
+        apiClient.get<{
+          monthlyGrowthData: MonthlyGrowthPoint[];
+          enrollmentStatsData: CourseStatBarItem[];
+        }>(`/reports/dashboard-analytics${queryStr}`),
       ]);
 
-      if (kpiRes && kpiRes.data) {
-        setBackendKpis(kpiRes.data);
+      if (kpiResult.status === 'fulfilled' && kpiResult.value.data) {
+        setBackendKpis(kpiResult.value.data);
+      } else if (kpiResult.status === 'rejected') {
+        console.warn('Failed to load dashboard KPIs:', kpiResult.reason);
       }
 
-      if (analyticsRes && analyticsRes.data && Array.isArray(analyticsRes.data.monthlyGrowthData) && analyticsRes.data.monthlyGrowthData.length > 0) {
+      if (
+        analyticsResult.status === 'fulfilled' &&
+        Array.isArray(analyticsResult.value.data?.monthlyGrowthData) &&
+        Array.isArray(analyticsResult.value.data?.enrollmentStatsData)
+      ) {
         setAnalyticsData({
-          monthlyGrowthData: analyticsRes.data.monthlyGrowthData,
-          enrollmentStatsData: analyticsRes.data.enrollmentStatsData || [],
+          monthlyGrowthData: analyticsResult.value.data.monthlyGrowthData,
+          enrollmentStatsData: analyticsResult.value.data.enrollmentStatsData,
         });
+        setAnalyticsError(null);
       } else {
         setAnalyticsData({
           monthlyGrowthData: [],
           enrollmentStatsData: [],
         });
+        const error = analyticsResult.status === 'rejected'
+          ? analyticsResult.reason
+          : null;
+        console.warn('Failed to load dashboard analytics:', error || 'Invalid response');
+        setAnalyticsError('Unable to load dashboard analytics. Please try again.');
       }
     } catch (err) {
       console.warn('Failed to load dashboard backend data:', err);
@@ -342,6 +359,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
     roleBreakdown: backendKpis?.roleBreakdown || null,
     monthlyGrowthData: analyticsData.monthlyGrowthData,
     enrollmentStatsData: analyticsData.enrollmentStatsData,
+    analyticsError,
     setDepartmentId,
     setCourseId,
     setDateRange,

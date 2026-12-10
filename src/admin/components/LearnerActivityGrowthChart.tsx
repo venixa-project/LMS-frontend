@@ -14,6 +14,7 @@ import { useDashboardFilters, DashboardDateRange, MonthlyGrowthPoint } from '../
 export const LearnerActivityGrowthChart: React.FC = () => {
   const {
     monthlyGrowthData,
+    analyticsError,
     periodLabel,
     kpiSummary,
   } = useDashboardFilters();
@@ -79,7 +80,7 @@ export const LearnerActivityGrowthChart: React.FC = () => {
   }, [maxActive, baselineY, chartHeight]);
 
   const hoveredPoint = hoveredIndex !== null ? points[hoveredIndex] : null;
-  const isZeroData = kpiSummary.activeLearners === 0;
+  const isZeroData = monthlyGrowthData.every((point) => point.activeLearners === 0);
 
   const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (points.length === 0) return;
@@ -135,7 +136,11 @@ export const LearnerActivityGrowthChart: React.FC = () => {
 
       {/* 3. SVG Chart Area */}
       <div style={{ position: 'relative', width: '100%', flex: 1, minHeight: '200px' }}>
-        {isZeroData ? (
+        {analyticsError ? (
+          <div className="text-secondary text-xs" role="alert" style={{ padding: '20px', textAlign: 'center' }}>
+            Unable to load learner activity analytics: {analyticsError}
+          </div>
+        ) : isZeroData ? (
           <div
             style={{
               display: 'flex',
