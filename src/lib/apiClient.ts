@@ -3,6 +3,7 @@
  * Connects frontend stores and components directly to the production backend.
  */
 import { AUTH_SESSION_KEY } from './authConstants';
+import { readStoredAuthSession } from './authSession';
 import { extractFileMetaFromFormData, useUploadSyncStore } from './uploadSyncStore';
 
 export function getApiBaseUrl(): string {
@@ -69,13 +70,6 @@ export interface ApiErrorResponse {
   details?: unknown;
 }
 
-interface StoredAuthSession {
-  userId: string;
-  email: string;
-  activeRole?: string;
-  token?: string;
-}
-
 export class ApiError extends Error {
   statusCode: number;
   code: string;
@@ -107,15 +101,12 @@ export class ApiError extends Error {
   }
 }
 
+function getStoredAuthSession() {
+  return readStoredAuthSession(AUTH_SESSION_KEY);
+}
+
 function getStoredToken(): string | null {
-  try {
-    const raw = localStorage.getItem(AUTH_SESSION_KEY);
-    if (!raw) return null;
-    const session = JSON.parse(raw);
-    return session.token || null;
-  } catch {
-    return null;
-  }
+  return getStoredAuthSession()?.session.token || null;
 }
 
 let refreshInFlight: Promise<boolean> | null = null;
@@ -155,15 +146,9 @@ function isJwtExpired(token: string | null): boolean {
  * Never elevates roles or falls back to hardcoded passwords.
  */
 async function refreshAccessToken(): Promise<boolean> {
-  const rawSession = localStorage.getItem(AUTH_SESSION_KEY);
-  if (!rawSession) return false;
-
-  let session: StoredAuthSession;
-  try {
-    session = JSON.parse(rawSession) as StoredAuthSession;
-  } catch {
-    return false;
-  }
+  const storedAuth = getStoredAuthSession();
+  if (!storedAuth) return false;
+  const { session, storage } = storedAuth;
 
   try {
     const refreshRes = await fetch(buildFullUrl('/auth/refresh-token'), {
@@ -175,7 +160,7 @@ async function refreshAccessToken(): Promise<boolean> {
       const isJson = refreshRes.headers.get('content-type')?.includes('application/json');
       const body = isJson ? await refreshRes.json() : null;
       if (body?.success && body.data?.accessToken) {
-        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+        storage.setItem(AUTH_SESSION_KEY, JSON.stringify({
           ...session,
           token: body.data.accessToken,
           expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
@@ -195,15 +180,9 @@ async function ensureValidSession(endpoint: string): Promise<void> {
   if (endpoint.replace(/\/+$/, '').endsWith('/auth/refresh-token')) return;
   if (Date.now() - lastFailedReauthTime < 60000) return;
 
-  const rawSession = localStorage.getItem(AUTH_SESSION_KEY);
-  if (!rawSession) return;
-
-  let session: StoredAuthSession;
-  try {
-    session = JSON.parse(rawSession) as StoredAuthSession;
-  } catch {
-    return;
-  }
+  const storedAuth = getStoredAuthSession();
+  if (!storedAuth) return;
+  const { session } = storedAuth;
 
   const token = session.token || null;
   if (!token || isJwtExpired(token)) {
@@ -232,12 +211,9 @@ function getStoredTenantId(): string | null {
     const raw = localStorage.getItem('venilearn_active_tenant_id') || (typeof window !== 'undefined' ? sessionStorage.getItem('venilearn_active_org_id') : null);
     if (raw) return raw;
 
-    const authRaw = localStorage.getItem(AUTH_SESSION_KEY);
-    if (authRaw) {
-      const parsed = JSON.parse(authRaw);
-      if (parsed.tenantId) return parsed.tenantId;
-      if (parsed.user?.tenantId) return parsed.user.tenantId;
-    }
+    const authSession = getStoredAuthSession()?.session;
+    if (authSession?.tenantId) return authSession.tenantId;
+    if (authSession?.user?.tenantId) return authSession.user.tenantId;
     return 'ac807a3b-9a16-463c-9bc6-242e2c00d550';
   } catch {
     return 'ac807a3b-9a16-463c-9bc6-242e2c00d550';
