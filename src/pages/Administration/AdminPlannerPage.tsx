@@ -1311,13 +1311,13 @@ export const AdminPlannerPage: React.FC = () => {
           {/* Header for Selected Date Schedule */}
           <div style={{
             display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: '8px',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            gap: '10px',
             borderBottom: '1px solid var(--border-subtle)',
-            paddingBottom: '10px'
+            paddingBottom: '12px'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, width: '100%' }}>
               <div style={{
                 width: '28px',
                 height: '28px',
@@ -1366,7 +1366,6 @@ export const AdminPlannerPage: React.FC = () => {
                 onClick={() => handleOpenAddForDate(selectedDateStr)}
                 className="btn btn-primary btn-sm"
                 style={{
-                  marginTop: '12px',
                   position: 'relative',
                   zIndex: 1,
                   width: '100%',

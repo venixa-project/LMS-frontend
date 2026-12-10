@@ -213,42 +213,42 @@
    Complete Light Mode Theme (Crisp, High-Contrast Palette)
    ============================================================ */
 [data-theme="light"] {
-  /* 1-7: Surfaces & Layout */
-  --bg-app: #F8FAFC;             /* 1. Application background (Slate-50) */
+  /* 1-7: Surfaces & Layout (Purple / Violet Theme) */
+  --bg-app: #FAF8FF;             /* 1. Application background (Very Light Lavender) */
   --bg-surface: #FFFFFF;         /* 2. Main content background (Pure White) */
-  --bg-sidebar: #0B0B2A;         /* 3. Sidebar background (Strictly #0B0B2A per condition 1) */
+  --bg-sidebar: #0B0B2A;         /* 3. Sidebar background */
   --bg-header: #FFFFFF;          /* 4. Header background */
   --bg-card: #FFFFFF;            /* 5. Primary card background (Pure White) */
-  --bg-card-subtle: #F1F5F9;     /* 6. Secondary card background */
+  --bg-card-subtle: #F3ECFF;     /* 6. Secondary card background (Light Lavender) */
   --bg-surface-elevated: #FFFFFF;/* 7. Elevated surface */
-  --bg-card-hover: #F8FAFC;      /* Card hover state */
-  --bg-overlay: rgba(15, 23, 42, 0.45);
+  --bg-card-hover: #FAF8FF;      /* Card hover state */
+  --bg-overlay: rgba(23, 19, 41, 0.45);
 
-  /* 8-11: Typography Hierarchy (Targeting WCAG 2.2 AA) */
-  --text-main: #0F172A;          /* 8. Primary text (Slate-900, 15.4:1 contrast) */
-  --text-secondary: #334155;     /* 9. Secondary text (Slate-700, 8.9:1 contrast) */
-  --text-muted: #64748B;         /* 10. Muted text (Slate-500, 4.6:1 contrast) */
-  --text-disabled: #94A3B8;      /* 11. Disabled text (Slate-400) */
-  --text-placeholder: #94A3B8;   /* 16. Placeholder text */
+  /* 8-11: Typography Hierarchy */
+  --text-main: #171329;          /* 8. Primary text */
+  --text-secondary: #4A4361;     /* 9. Secondary text */
+  --text-muted: #77718A;         /* 10. Muted text */
+  --text-disabled: #A59EB8;      /* 11. Disabled text */
+  --text-placeholder: #9A93AD;   /* 16. Placeholder text */
   --text-inverse: #FFFFFF;
 
   /* 12-16: Borders, Rings & Form Controls */
-  --border-subtle: #E2E8F0;      /* 12. Primary border */
-  --border-light: #CBD5E1;       /* 13. Subtle border */
-  --border-focus: #2563EB;       /* 23. Focus ring border */
-  --focus-ring: rgba(37, 99, 235, 0.20); /* 23. Focus ring shadow */
-  --bg-input: #F8FAFC;           /* 14. Input background */
-  --border-input: #CBD5E1;       /* 15. Input border */
+  --border-subtle: #E9E2F3;      /* 12. Primary border (Subtle Lavender) */
+  --border-light: #D8CCF0;       /* 13. Subtle border */
+  --border-focus: #7629E8;       /* 23. Focus ring border (Primary Purple) */
+  --focus-ring: rgba(118, 41, 232, 0.20); /* 23. Focus ring shadow */
+  --bg-input: #FAF8FF;           /* 14. Input background */
+  --border-input: #E9E2F3;       /* 15. Input border */
 
   /* 17-18: Actions */
-  --primary: #2563EB;            /* 17. Primary action */
-  --primary-hover: #1D4ED8;
-  --primary-light: rgba(37, 99, 235, 0.08);
-  --primary-glow: rgba(37, 99, 235, 0.12);
+  --primary: #7629E8;            /* 17. Primary action (Primary Purple) */
+  --primary-hover: #5916B5;      /* Deep Purple */
+  --primary-light: #F3ECFF;      /* Light Lavender */
+  --primary-glow: rgba(118, 41, 232, 0.16);
   --btn-secondary-bg: #FFFFFF;   /* 18. Secondary action background */
-  --btn-secondary-border: #E2E8F0;
-  --btn-secondary-text: #0F172A;
-  --btn-secondary-hover-bg: #F8FAFC;
+  --btn-secondary-border: #E9E2F3;
+  --btn-secondary-text: #171329;
+  --btn-secondary-hover-bg: #F3ECFF;
 
   /* 19-22: Status Feedback (WCAG 2.2 AA compliant contrast on light surfaces) */
   --success: #059669;            /* 19. Success (Emerald-600) */
