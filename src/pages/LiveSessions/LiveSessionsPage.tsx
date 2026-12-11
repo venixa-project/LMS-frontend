@@ -1516,7 +1516,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                     Start Live Class Recording
                   </h3>
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Standard 480p SD • Mixed Microphone & Tab Audio
+                    Up to 720p HD • Mixed Microphone & Tab Audio
                   </span>
                 </div>
               </div>

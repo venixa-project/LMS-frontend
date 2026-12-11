@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuthStore } from '../../../lib/store';
 import { useProctoringStore, ProctorParticipant } from '../../../lib/proctoringStore';
 import { useAssessmentStore } from '../../../lib/assessmentStore';
-import { apiClient, buildFullUrl } from '../../../lib/apiClient';
+import { apiClient, buildFullUrl, getStoredAccessToken } from '../../../lib/apiClient';
 import {
   Shield, Eye, AlertTriangle, CheckCircle2, Clock, X,
   Filter, UserCheck, ShieldAlert, FileText, Camera, Video, Monitor,
@@ -179,8 +179,14 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
     if (!selectedAssessmentId || typeof EventSource === 'undefined') return;
     let es: EventSource | null = null;
     try {
-      const sseUrl = buildFullUrl(`/proctoring/assessments/${selectedAssessmentId}/live-stream`);
-      es = new EventSource(sseUrl);
+      const token = getStoredAccessToken();
+      if (!token) return;
+      const sseUrl = new URL(
+        buildFullUrl(`/proctoring/assessments/${selectedAssessmentId}/live-stream`),
+        window.location.origin
+      );
+      sseUrl.searchParams.set('token', token);
+      es = new EventSource(sseUrl.toString());
       es.onmessage = (event) => {
         try {
           if (!event.data || event.data.trim() === ': connected') return;

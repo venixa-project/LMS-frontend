@@ -65,10 +65,10 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
           <Loader2 size={24} className="animate-spin" color="var(--primary)" />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--text-main)' }}>
-              Saving & Archiving 480p Class Recording...
+              Saving & Archiving HD Class Recording...
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-              Compiling 480p SD stream & persisting to cloud storage.
+              Saving the HD recording to cloud storage.
             </div>
           </div>
         </div>
@@ -106,7 +106,11 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
                     border: '1px solid rgba(99, 102, 241, 0.5)',
                   }}
                 >
-                  480p SD
+                  {state.recordingQuality === '720p'
+                    ? '720p HD'
+                    : state.recordingQuality === 'source'
+                    ? 'Source resolution'
+                    : '720p target'}
                 </span>
                 <span
                   style={{

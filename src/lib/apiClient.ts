@@ -109,6 +109,10 @@ function getStoredToken(): string | null {
   return getStoredAuthSession()?.session.token || null;
 }
 
+export function getStoredAccessToken(): string | null {
+  return getStoredToken();
+}
+
 let refreshInFlight: Promise<boolean> | null = null;
 let lastFailedReauthTime = 0;
 

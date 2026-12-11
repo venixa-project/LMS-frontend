@@ -56,6 +56,17 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
     return null;
   }, [session?.durationSeconds, session?.materials]);
 
+  const recordingQualityLabel = useMemo(() => {
+    if (!Array.isArray(session?.materials)) return 'Uploaded recording';
+    const recordingMeta = (session.materials as any[]).find(
+      (item: any) => item?.type === 'recording_meta'
+    );
+    if (recordingMeta?.quality === '720p') return '720p HD';
+    if (recordingMeta?.quality === '480p') return '480p SD';
+    if (recordingMeta?.quality === 'source') return 'Source resolution';
+    return 'Uploaded recording';
+  }, [session?.materials]);
+
   const totalDuration = useMemo(() => {
     if (actualDuration > 0) return Math.floor(actualDuration);
     if (metaDurationSeconds && metaDurationSeconds > 0) return metaDurationSeconds;
@@ -334,7 +345,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 Recorded Live Class Replay
               </span>
               <span className="badge" style={{ background: 'rgba(34, 197, 94, 0.15)', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.3)', fontSize: '0.7rem' }}>
-                Standard 480p Stream
+                {recordingQualityLabel}
               </span>
               <span className="text-muted text-xs font-mono">{session.date || 'Recorded Session'}</span>
               <span className="text-muted text-xs">• {session.instructorName || 'Faculty Trainer'}</span>

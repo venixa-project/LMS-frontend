@@ -18,11 +18,11 @@ export function isValidPhone(value: string): boolean {
   return digits.length >= 7 && digits.length <= 15;
 }
 
-/** Strict email validation (disallows leading '+', '.', '-', '_' in local part). */
+/** Validate common email addresses, including plus-address aliases. */
 export function isValidEmail(value: string): boolean {
   const trimmed = value.trim();
   if (!trimmed) return false;
-  return /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(
+  return /^[A-Za-z0-9](?:[A-Za-z0-9._+-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(
     trimmed
   ) && /\.[A-Za-z]{2,}$/.test(trimmed);
 }

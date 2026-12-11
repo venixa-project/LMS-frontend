@@ -13,7 +13,7 @@ export interface ProctoringRecording {
   tenantId: string;
   sessionId: string;
   attemptId?: string | null;
-  studentId: string;
+  studentId: string | null;
   studentName?: string | null;
   studentRollNo?: string | null;
   studentEmail?: string | null;
@@ -39,6 +39,9 @@ export interface ProctoringRecording {
 export const ProctoringVideosPage: React.FC = () => {
   const [recordings, setRecordings] = useState<ProctoringRecording[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 100, totalPages: 1 });
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<string>('all');
   const [expandedAssessments, setExpandedAssessments] = useState<Record<string, boolean>>({});
 
@@ -52,23 +55,29 @@ export const ProctoringVideosPage: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   // Fetch recordings
-  const fetchData = async () => {
+  const fetchData = async (requestedPage: number) => {
     setLoading(true);
+    setLoadError(null);
     try {
-      const recRes = await apiClient.get<{ recordings: ProctoringRecording[] }>('/proctoring/recordings?limit=200');
+      const recRes = await apiClient.get<{
+        recordings: ProctoringRecording[];
+        pagination: { total: number; page: number; limit: number; totalPages: number };
+      }>(`/proctoring/recordings?page=${requestedPage}&limit=100`);
       if (recRes.data) {
         setRecordings(recRes.data.recordings || []);
+        setPagination(recRes.data.pagination || { total: 0, page: requestedPage, limit: 100, totalPages: 1 });
       }
     } catch (err: any) {
       console.error('Failed to load proctoring videos:', err);
+      setLoadError(err?.message || 'Could not load proctoring recordings.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(page);
+  }, [page]);
 
   // Format bytes helper
   const formatBytes = (bytes: number) => {
@@ -153,10 +162,19 @@ export const ProctoringVideosPage: React.FC = () => {
     try {
       await apiClient.delete(`/proctoring/recordings/${deletingId}`);
       setRecordings((prev) => prev.filter((r) => r.id !== deletingId));
+      const total = Math.max(0, pagination.total - 1);
+      const totalPages = Math.max(1, Math.ceil(total / pagination.limit));
+      const targetPage = Math.min(page, totalPages);
+      setPagination((prev) => ({ ...prev, total, totalPages, page: targetPage }));
       if (selectedVideo?.id === deletingId) {
         setSelectedVideo(null);
       }
       setDeletingId(null);
+      if (targetPage !== page) {
+        setPage(targetPage);
+      } else {
+        await fetchData(targetPage);
+      }
     } catch (err: any) {
       alert(`Could not delete recording: ${err?.message || 'Unknown error'}`);
     } finally {
@@ -183,7 +201,7 @@ export const ProctoringVideosPage: React.FC = () => {
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
           <span className="badge badge-primary">Assessments & Evaluation</span>
-          <span className="badge badge-info">{recordings.length} Total Recordings</span>
+          <span className="badge badge-info">{pagination.total} Total Recordings</span>
         </div>
         <h1 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
           Proctoring Videos
@@ -358,7 +376,7 @@ export const ProctoringVideosPage: React.FC = () => {
               style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: 'var(--radius-full)' }}
             >
               <ClipboardCheck size={14} />
-              All Assessments ({recordings.length})
+              All Assessments ({pagination.total})
             </button>
 
             {/* Individual Assessment Buttons */}
@@ -395,7 +413,14 @@ export const ProctoringVideosPage: React.FC = () => {
           <RefreshCw size={28} className="animate-spin" style={{ color: 'var(--primary)', margin: '0 auto 12px' }} />
           <div className="text-secondary text-sm">Loading proctoring recordings...</div>
         </div>
-      ) : recordings.length === 0 ? (
+      ) : loadError ? (
+        <div className="card" role="alert" style={{ padding: '40px 24px', textAlign: 'center' }}>
+          <div className="text-secondary text-sm" style={{ marginBottom: '12px' }}>{loadError}</div>
+          <button className="btn btn-secondary btn-sm" onClick={() => fetchData(page)}>
+            <RefreshCw size={14} /> Retry
+          </button>
+        </div>
+      ) : pagination.total === 0 ? (
         <div className="card" style={{ padding: '60px 24px', textAlign: 'center' }}>
           <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
             <Video size={28} />
@@ -406,6 +431,10 @@ export const ProctoringVideosPage: React.FC = () => {
           <p className="text-secondary text-sm" style={{ maxWidth: '440px', margin: '0 auto', lineHeight: 1.5 }}>
             When students take exams and warning strikes or session videos are recorded, they will appear here under each assessment in chronological date and time order.
           </p>
+        </div>
+      ) : recordings.length === 0 ? (
+        <div className="card" style={{ padding: '40px 24px', textAlign: 'center' }}>
+          <div className="text-secondary text-sm">No recordings on this page.</div>
         </div>
       ) : (
         /* Grouped Assessments & Quizzes */
@@ -482,6 +511,7 @@ export const ProctoringVideosPage: React.FC = () => {
                   <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     {group.recordings.map((recording, idx) => {
                       const isStrike = recording.recordingType === 'strike_video';
+                      const isWall = recording.recordingType === 'proctoring_wall';
                       const strikeNum = recording.strikeNumber || 1;
                       const isCopied = copiedKey === recording.id;
 
@@ -522,7 +552,7 @@ export const ProctoringVideosPage: React.FC = () => {
                               }}
                             >
                               <video
-                                src={recording.videoUrl}
+                                src={buildFullUrl(recording.videoUrl)}
                                 preload="metadata"
                                 style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.7 }}
                               />
@@ -557,15 +587,19 @@ export const ProctoringVideosPage: React.FC = () => {
                                   alignItems: 'center',
                                   justifyContent: 'center'
                                 }}>
-                                  {(recording.studentName || 'C').slice(0, 2).toUpperCase()}
+                                  {(recording.studentName || (isWall ? 'Wall' : 'Candidate')).slice(0, 2).toUpperCase()}
                                 </div>
                                 <span style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.95rem' }}>
-                                  {recording.studentName || 'Candidate'}
+                                  {recording.studentName || (isWall ? 'Proctoring Wall' : 'Candidate')}
                                 </span>
                               </div>
 
                               <div className="text-secondary text-xs" style={{ marginBottom: '6px' }}>
-                                {recording.studentRollNo ? `Roll: ${recording.studentRollNo}` : recording.studentEmail || 'Registered Student'}
+                                {isWall
+                                  ? 'Composite live-session recording'
+                                  : recording.studentRollNo
+                                  ? `Roll: ${recording.studentRollNo}`
+                                  : recording.studentEmail || 'Registered Student'}
                               </div>
 
                               <div>
@@ -573,6 +607,11 @@ export const ProctoringVideosPage: React.FC = () => {
                                   <span className={`badge ${strikeNum >= 3 ? 'badge-danger' : 'badge-warning'}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                     <AlertTriangle size={12} />
                                     Warning Strike {strikeNum} of 3 {strikeNum >= 3 ? '(Auto-Submit)' : ''}
+                                  </span>
+                                ) : isWall ? (
+                                  <span className="badge badge-info" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                    <Video size={12} />
+                                    Proctoring Wall Recording
                                   </span>
                                 ) : (
                                   <span className="badge badge-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -610,7 +649,7 @@ export const ProctoringVideosPage: React.FC = () => {
                             </button>
 
                             <a
-                              href={recording.videoUrl}
+                              href={buildFullUrl(recording.videoUrl)}
                               download={`recording-${recording.studentRollNo || 'proof'}-${recording.id}.webm`}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -641,6 +680,31 @@ export const ProctoringVideosPage: React.FC = () => {
         </div>
       )}
 
+      {pagination.totalPages > 1 && !loadError && (
+        <div
+          className="card"
+          style={{ padding: '12px 16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}
+        >
+          <button
+            className="btn btn-secondary btn-sm"
+            disabled={page <= 1 || loading}
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+          >
+            Previous
+          </button>
+          <span className="text-secondary text-sm">
+            Page {pagination.page} of {pagination.totalPages} · {pagination.total} recordings
+          </span>
+          <button
+            className="btn btn-secondary btn-sm"
+            disabled={page >= pagination.totalPages || loading}
+            onClick={() => setPage((current) => Math.min(pagination.totalPages, current + 1))}
+          >
+            Next
+          </button>
+        </div>
+      )}
+
       {/* Video Player Modal */}
         </>
       )}
@@ -660,7 +724,10 @@ export const ProctoringVideosPage: React.FC = () => {
                   {selectedVideo.assessmentTitle || 'Assessment Recording'}
                 </h3>
                 <p>
-                  Candidate: <strong>{selectedVideo.studentName || 'Candidate'}</strong> ({selectedVideo.studentRollNo || selectedVideo.studentEmail || 'ID: ' + selectedVideo.studentId})
+                  Candidate: <strong>{selectedVideo.studentName || (selectedVideo.recordingType === 'proctoring_wall' ? 'Proctoring Wall' : 'Candidate')}</strong>
+                  {selectedVideo.recordingType !== 'proctoring_wall' && (
+                    <> ({selectedVideo.studentRollNo || selectedVideo.studentEmail || `ID: ${selectedVideo.studentId || 'unknown'}`})</>
+                  )}
                 </p>
               </div>
               <button onClick={() => setSelectedVideo(null)} className="close-btn">
@@ -710,6 +777,8 @@ export const ProctoringVideosPage: React.FC = () => {
                   <div style={{ fontWeight: 600, color: 'var(--text-main)', marginTop: '2px' }}>
                     {selectedVideo.recordingType === 'strike_video'
                       ? `Strike ${selectedVideo.strikeNumber || 1} Warning (15s)`
+                      : selectedVideo.recordingType === 'proctoring_wall'
+                      ? `${selectedVideo.durationSeconds}s Proctoring Wall Recording`
                       : 'Full Session Recording'}
                   </div>
                 </div>

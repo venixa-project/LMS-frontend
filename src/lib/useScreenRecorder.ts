@@ -11,6 +11,7 @@ export interface RecorderState {
   uploadProgress: number;
   error: string | null;
   hasAudio: boolean;
+  recordingQuality: '720p' | 'source' | null;
 }
 
 export function useScreenRecorder() {
@@ -24,6 +25,7 @@ export function useScreenRecorder() {
     uploadProgress: 0,
     error: null,
     hasAudio: false,
+    recordingQuality: null,
   });
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -83,7 +85,7 @@ export function useScreenRecorder() {
 
   /**
    * Start recording the Google Meet tab / screen and optional microphone audio
-   * Configured for 480p Standard Definition (854x480 @ 30fps) with synchronized audio mixing
+   * Capture up to 720p HD at 30fps with synchronized audio mixing
    */
   const startRecording = useCallback(
     async (session: { id: string; title: string; withMic?: boolean }) => {
@@ -169,14 +171,15 @@ export function useScreenRecorder() {
 
         // 4. Combine 720p Video + Mixed Audio
         const videoTrack = screenStream.getVideoTracks()[0];
+        const recordingQuality = (videoTrack.getSettings().height || 0) >= 720 ? '720p' : 'source';
         const combinedStream = new MediaStream([videoTrack, ...audioTracks]);
         combinedStreamRef.current = combinedStream;
 
-        // 5. Setup MediaRecorder with 720p target bitrate (2.5 Mbps video + 128 kbps audio)
+        // 5. Setup MediaRecorder with an HD target bitrate and synchronized audio
         const mimeType = getSupportedMimeType();
         const options: MediaRecorderOptions = {
           ...(mimeType ? { mimeType } : {}),
-          videoBitsPerSecond: 2500000, // 2.5 Mbps standard 720p HD stream
+          videoBitsPerSecond: 3000000,
           audioBitsPerSecond: 128000,  // 128 kbps stereo audio
         };
         const mediaRecorder = new MediaRecorder(combinedStream, options);
@@ -215,6 +218,7 @@ export function useScreenRecorder() {
           uploadProgress: 0,
           error: null,
           hasAudio: audioActive,
+          recordingQuality,
         });
 
         return { success: true, hasAudio: audioActive };
@@ -330,6 +334,7 @@ export function useScreenRecorder() {
           formData.append('video', file);
           formData.append('durationSeconds', String(durationSec));
           formData.append('durationMinutes', String(durationMin));
+          formData.append('recordingQuality', state.recordingQuality || 'source');
 
           const res = await apiClient.upload<any>(
             `/live-sessions/${currentSessionId}/recording-upload`,
@@ -345,6 +350,7 @@ export function useScreenRecorder() {
             activeSessionId: null,
             activeSessionTitle: null,
             hasAudio: false,
+            recordingQuality: null,
           }));
 
           const recordingUrl = res?.data?.recordingUrl || res?.data?.session?.recordingUrl;
@@ -356,6 +362,7 @@ export function useScreenRecorder() {
             isRecording: false,
             isUploading: false,
             error: uploadErr?.message || 'Failed to upload recorded video',
+            recordingQuality: null,
           }));
           resolve({ success: false, error: uploadErr?.message || 'Upload failed' });
         }
@@ -363,7 +370,7 @@ export function useScreenRecorder() {
 
       recorder.stop();
     });
-  }, [state.activeSessionId, state.activeSessionTitle]);
+  }, [state.activeSessionId, state.activeSessionTitle, state.recordingQuality]);
 
   const cancelRecording = useCallback(() => {
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
@@ -391,6 +398,7 @@ export function useScreenRecorder() {
       uploadProgress: 0,
       error: null,
       hasAudio: false,
+      recordingQuality: null,
     });
   }, []);
 

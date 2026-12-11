@@ -72,6 +72,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
   const [audioLevel, setAudioLevel] = useState<number>(0);
   const [tabFocused, setTabFocused] = useState<boolean>(true);
   const [unacknowledgedWarning, setUnacknowledgedWarning] = useState<any | null>(null);
+  const [recordingUploadError, setRecordingUploadError] = useState<string | null>(null);
 
   // Warning Strike System state (Automated + Manual)
   const [automatedStrikes, setAutomatedStrikes] = useState<number>(0);
@@ -444,7 +445,10 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
 
       apiClient
         .post(`/proctoring/sessions/${sessionId}/warning-video`, formData)
-        .catch((err) => console.warn('Could not upload warning video proof:', err));
+        .catch((err) => {
+          console.error('Could not upload warning video proof:', err);
+          setRecordingUploadError('Warning-video evidence could not be uploaded. Notify the proctor.');
+        });
     } catch (e) {
       console.warn('captureWarningVideoProof notice:', e);
     }
@@ -479,7 +483,10 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               transcript: transcript || reason,
               durationMs: 3500,
             })
-            .catch(() => {});
+            .catch((err) => {
+              console.error('Could not upload audio incident evidence:', err);
+              setRecordingUploadError('Audio incident evidence could not be uploaded. Notify the proctor.');
+            });
         };
         reader.readAsDataURL(blob);
       };
@@ -490,7 +497,9 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
           try { recorder.stop(); } catch (e) {}
         }
       }, 3500);
-    } catch (e) {}
+    } catch (e) {
+      console.warn('Could not capture audio incident evidence:', e);
+    }
   };
 
   // Audio Chime Player
@@ -1551,7 +1560,10 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
 
             apiClient
               .post(`/proctoring/sessions/${sessionId}/video-chunk`, formData)
-              .catch(() => {});
+              .catch((err) => {
+                console.error('Could not upload proctoring video evidence:', err);
+                setRecordingUploadError('Proctoring video evidence could not be uploaded. Check your connection and notify the proctor.');
+              });
           }
         }
       };
@@ -1579,7 +1591,9 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
           formData.append('learnerId', currentLearnerId);
           formData.append('learnerName', currentLearnerName);
           formData.append('audioLevel', String(audioLevelRef.current));
-          apiClient.post(`/proctoring/sessions/${sessionId}/video-chunk`, formData).catch(() => {});
+          apiClient.post(`/proctoring/sessions/${sessionId}/video-chunk`, formData).catch((err) => {
+            console.error('Could not upload final proctoring video evidence:', err);
+          });
         } catch (e) {}
       }
     };
@@ -1820,6 +1834,36 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
 
   return (
     <>
+      {recordingUploadError && (
+        <div
+          role="alert"
+          style={{
+            position: 'fixed',
+            top: '16px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 1200,
+            padding: '10px 14px',
+            borderRadius: '8px',
+            background: '#7f1d1d',
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            maxWidth: 'min(640px, 92vw)',
+          }}
+        >
+          <span>{recordingUploadError}</span>
+          <button
+            type="button"
+            onClick={() => setRecordingUploadError(null)}
+            aria-label="Dismiss recording upload warning"
+            style={{ border: 0, color: 'inherit', background: 'transparent', cursor: 'pointer', fontSize: '1.1rem' }}
+          >
+            x
+          </button>
+        </div>
+      )}
       {/* Floating Discreet Student Proctoring Monitor in Bottom Corner */}
       <div
         style={{
