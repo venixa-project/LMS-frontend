@@ -80,7 +80,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
   onSuccess,
 }) => {
   const { user } = useAuthStore();
-  const { sessions, addSession, updateSession, defaultMeetUrl, fetchDefaultMeetUrl } = useLiveSessionStore();
+  const { sessions, addSession, updateSession } = useLiveSessionStore();
   const { cohorts, fetchCohorts } = useCohortStore();
   const { courses, fetchCourses } = useCourseStore();
   const { departments, fetchDepartments } = useDepartmentStore();
@@ -92,7 +92,6 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
       fetchDepartments();
       fetchCohorts();
       fetchPeople();
-      fetchDefaultMeetUrl();
     }
   }, [isOpen]);
 
@@ -454,7 +453,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
       setDayOfWeek(getDayOfWeekFromDate(todayStr));
       setRoom('Hall 101');
       setProvider('Google Meet');
-      setGoogleMeetUrl(defaultMeetUrl || '');
+      setGoogleMeetUrl('');
       setRecordingEnabled(true);
       setRecordingUrlInput('');
       setNotifyParticipants(true);
@@ -682,11 +681,11 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
         ? 'all_cohort'
         : 'selected_students';
 
-    // Use the actual meeting URL provided by the admin.
-    // Do NOT fall back to meet.google.com/new — it creates a NEW room each time it's opened.
     const finalMeetingUrl =
       provider === 'Google Meet'
-        ? googleMeetUrl.trim()
+        ? sessionToEdit
+          ? googleMeetUrl.trim()
+          : ''
         : provider.includes('Zoom')
         ? googleMeetUrl.trim()
         : provider.includes('Teams')
@@ -719,6 +718,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
           cohortIds: selectedCohortIds,
           cohortNames: selectedCohortsList.map((c) => c.name),
           studentIds: finalStudentIds,
+          studentAudienceType,
         },
       ],
       instructorId: hostTrainer?.id || user?.id || 'u-004',
@@ -1695,41 +1695,37 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         <GoogleMeetIcon size={22} />
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <span>Google Meet Virtual Classroom</span>
-                          <span className="badge badge-success" style={{ fontSize: '0.7rem', padding: '2px 8px', fontWeight: 700 }}>
-                            {defaultMeetUrl ? 'Institutional Room Active' : googleMeetUrl.trim() ? 'Room Link Ready' : 'Link Needed Before Go Live'}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                          {defaultMeetUrl ? (
-                            <span>All participants will join your verified room: <strong style={{ fontFamily: 'monospace', color: '#22c55e' }}>{defaultMeetUrl}</strong></span>
-                          ) : (
-                            <span>Paste a Google Meet link now so students can join immediately when you go live (or leave blank to attach when going live).</span>
-                          )}
-                        </div>
-                        {!defaultMeetUrl && (
-                          <div style={{ display: 'flex', gap: '8px', marginTop: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <input
-                              type="text"
-                              className="form-input"
-                              placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                              value={googleMeetUrl}
-                              onChange={(e) => {
-                                setGoogleMeetUrl(e.target.value);
-                                setIsDirty(true);
-                              }}
-                              style={{ flex: 1, minWidth: '220px', fontSize: '0.8rem', padding: '7px 10px' }}
-                            />
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer')}
-                              style={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-                            >
-                              Create Meet Link
-                            </button>
-                          </div>
+                        {provider === 'Google Meet' ? (
+                          <>
+                            <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)' }}>
+                              New session-specific Google Meet room
+                            </div>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                              A unique room is created under the connected creator's Google account when you schedule. Selected students are invited automatically.
+                              {sessionToEdit?.meetingUrl && (
+                                <span> Existing room: <a href={sessionToEdit.meetingUrl} target="_blank" rel="noreferrer">{sessionToEdit.meetingUrl}</a></span>
+                              )}
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)' }}>
+                              {provider} room link
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', marginTop: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                              <input
+                                type="text"
+                                className="form-input"
+                                placeholder="Enter the meeting URL"
+                                value={googleMeetUrl}
+                                onChange={(e) => {
+                                  setGoogleMeetUrl(e.target.value);
+                                  setIsDirty(true);
+                                }}
+                                style={{ flex: 1, minWidth: '220px', fontSize: '0.8rem', padding: '7px 10px' }}
+                              />
+                            </div>
+                          </>
                         )}
                       </div>
                     </div>

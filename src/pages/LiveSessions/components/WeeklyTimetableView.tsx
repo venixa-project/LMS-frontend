@@ -976,8 +976,8 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                               <GoogleMeetJoinButton
                                 sessionId={s.id}
                                 meetingUrl={s.meetingUrl || s.joinLink}
-                                role={isAdmin || isTrainer ? 'instructor' : 'student'}
-                                label={isLive ? 'Join with Google Meet' : 'Open Google Meet'}
+                                isHost={Boolean(user?.id) && s.createdBy === user?.id}
+                                label={user?.id && s.createdBy === user.id ? 'Join as Host' : isLive ? 'Join with Google Meet' : 'Open Google Meet'}
                                 size="sm"
                               />
                             ) : (
@@ -1096,8 +1096,8 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 <GoogleMeetJoinButton
                                   sessionId={s.id}
                                   meetingUrl={s.meetingUrl || s.joinLink}
-                                  role={isAdmin || isTrainer ? 'instructor' : 'student'}
-                                  label={isLive ? 'Join' : 'Meet'}
+                                  isHost={Boolean(user?.id) && s.createdBy === user?.id}
+                                  label={user?.id && s.createdBy === user.id ? 'Join as Host' : isLive ? 'Join' : 'Meet'}
                                   size="sm"
                                 />
                               ) : (

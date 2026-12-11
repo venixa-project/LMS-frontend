@@ -1215,7 +1215,8 @@ export const TimetablePage: React.FC = () => {
                   <GoogleMeetJoinButton
                     sessionId={selectedDetailSession.id}
                     meetingUrl={selectedDetailSession.meetingUrl || selectedDetailSession.joinLink}
-                    role={isTrainer || isAdmin ? 'instructor' : 'student'}
+                    isHost={Boolean(user?.id) && selectedDetailSession.createdBy === user?.id}
+                    label={user?.id && selectedDetailSession.createdBy === user.id ? 'Join as Host' : 'Join Now'}
                     size="sm"
                   />
                 )}

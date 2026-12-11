@@ -3,6 +3,43 @@ import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './style.css';
 
+const CHUNK_RELOAD_KEY = 'venilearn:last-chunk-reload';
+const CHUNK_RELOAD_PARAM = '__vite_chunk_reload';
+const CHUNK_RELOAD_COOLDOWN_MS = 60_000;
+
+const initialUrl = new URL(window.location.href);
+if (initialUrl.searchParams.has(CHUNK_RELOAD_PARAM)) {
+  initialUrl.searchParams.delete(CHUNK_RELOAD_PARAM);
+  window.history.replaceState(
+    window.history.state,
+    '',
+    `${initialUrl.pathname}${initialUrl.search}${initialUrl.hash}`
+  );
+}
+
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+
+  let shouldReload = false;
+  try {
+    const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY));
+    if (!Number.isFinite(lastReload) || Date.now() - lastReload >= CHUNK_RELOAD_COOLDOWN_MS) {
+      sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+      shouldReload = true;
+    }
+  } catch (storageError) {
+    console.error('Unable to safely retry a failed page chunk load.', storageError, event.payload);
+  }
+
+  if (shouldReload) {
+    const reloadUrl = new URL(window.location.href);
+    reloadUrl.searchParams.set(CHUNK_RELOAD_PARAM, String(Date.now()));
+    window.location.replace(reloadUrl.toString());
+  } else {
+    console.error('A page chunk still failed to load after an automatic reload.', event.payload);
+  }
+});
+
 interface ErrorBoundaryProps {
   children: ReactNode;
 }

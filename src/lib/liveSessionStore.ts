@@ -140,6 +140,7 @@ function mapBackendSession(item: any): LiveSession {
     recordingLink: item.recordingUrl || '',
     instructorId: item.instructorId || item.trainerId || '',
     instructorName: item.instructorName || item.trainer?.displayName || 'Faculty',
+    createdBy: item.createdBy || undefined,
     targetAudienceType: item.targetAudienceType || 'all_enrolled',
     targetStudentIds: item.targetStudentIds || [],
     targetStaffIds: item.targetStaffIds || [],
@@ -305,6 +306,9 @@ export const useLiveSessionStore = create<LiveSessionState>((set, get) => ({
       if (res?.data) {
         persisted = mapBackendSession(res.data);
       } else {
+        if (sessionData.provider === 'Google Meet') {
+          throw new Error('The server did not return the scheduled session or its Google Meet link.');
+        }
         // API returned unexpected shape — build local fallback
         persisted = {
           ...sessionData,
@@ -315,9 +319,9 @@ export const useLiveSessionStore = create<LiveSessionState>((set, get) => ({
         } as LiveSession;
       }
     } catch (e: any) {
-      const status = e?.response?.status;
-      const apiMsg = e?.response?.data?.message || e?.message;
-      if (status && status >= 400 && status < 500) {
+      const status = e?.statusCode || e?.response?.status;
+      const apiMsg = e?.message || e?.response?.data?.message;
+      if (sessionData.provider === 'Google Meet' || (status && status >= 400 && status < 500)) {
         throw new Error(apiMsg || 'Failed to schedule session due to validation or schedule conflict.');
       }
       console.error('Failed to create live session in backend:', e);

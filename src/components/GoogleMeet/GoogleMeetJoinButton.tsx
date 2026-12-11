@@ -11,7 +11,6 @@ interface Props {
   label?: string;
   isHost?: boolean;
   isLive?: boolean;
-  role?: string;
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   variant?: 'primary' | 'secondary' | 'live';
@@ -27,7 +26,6 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
   label,
   isHost = false,
   isLive = false,
-  role,
   size = 'md',
   fullWidth = false,
   variant = isLive ? 'live' : 'primary',
@@ -37,12 +35,13 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
 }) => {
   const [missingNotice, setMissingNotice] = useState<string | null>(null);
 
-  const effectiveHost = isHost || (role ? ['instructor', 'trainer', 'faculty', 'host', 'admin', 'org_admin'].includes(role.toLowerCase()) : false);
+  const effectiveHost = isHost;
   const isConfigured = isValidGoogleMeetUrl(meetingUrl);
 
   const defaultLabel = label || (effectiveHost ? 'Open Google Meet' : 'Join Now');
 
   const [isAutoGenerating, setIsAutoGenerating] = useState(false);
+  const buttonLabel = isAutoGenerating && effectiveHost ? 'Verifying host access...' : defaultLabel;
   const pollTimerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
   React.useEffect(() => {
@@ -77,35 +76,39 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
   const handleClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
 
-    if (!isConfigured) {
-      if (effectiveHost) {
-        if (sessionId) {
-          setIsAutoGenerating(true);
-          try {
-            const res = await apiClient.post<any>(`/live-sessions/${sessionId}/generate-meet`);
-            const generatedUrl = res?.data?.meetingUrl || res?.data?.joinLink;
-            if (generatedUrl && isValidGoogleMeetUrl(generatedUrl)) {
-              connectToRoom(generatedUrl);
-              setIsAutoGenerating(false);
-              return;
-            }
-          } catch (err) {
-            console.warn('Auto meet generation error:', err);
-          } finally {
-            setIsAutoGenerating(false);
-          }
-        }
-
-        if (onLinkMissing) {
-          onLinkMissing();
-          return;
-        }
-        window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer');
-        setMissingNotice('Google Meet opened in a new tab. Paste and save its URL so students can join the same room!');
-        setTimeout(() => setMissingNotice(null), 7000);
+    if (effectiveHost) {
+      if (!sessionId) {
+        setMissingNotice('Host access is available only for a saved live session.');
         return;
       }
 
+      const hostWindow = window.open('about:blank', '_blank');
+      if (hostWindow) hostWindow.opener = null;
+      setIsAutoGenerating(true);
+      setMissingNotice(null);
+      try {
+        const response = await apiClient.get<any>(`/live-sessions/${sessionId}/host-access`, undefined, 0);
+        const hostMeetingUrl = response?.data?.meetingUrl;
+        if (!hostMeetingUrl || !isValidGoogleMeetUrl(hostMeetingUrl)) {
+          throw new Error('The saved Google Meet room could not be verified. Reconnect Google or contact your administrator.');
+        }
+
+        if (onJoined) onJoined();
+        if (hostWindow) {
+          hostWindow.location.replace(hostMeetingUrl);
+        } else {
+          window.location.assign(hostMeetingUrl);
+        }
+      } catch (err) {
+        hostWindow?.close();
+        setMissingNotice(err instanceof Error ? err.message : 'Host access could not be verified. Reconnect your Google account and try again.');
+      } finally {
+        setIsAutoGenerating(false);
+      }
+      return;
+    }
+
+    if (!isConfigured) {
       // Student flow: check latest session state first, then poll until host syncs Meet URL
       if (sessionId) {
         setIsAutoGenerating(true);
@@ -155,6 +158,24 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
       } else {
         setMissingNotice('The instructor is preparing the Google Meet room. Please wait a moment and try again.');
         setTimeout(() => setMissingNotice(null), 5000);
+      }
+      return;
+    }
+
+    if (sessionId && !effectiveHost) {
+      setIsAutoGenerating(true);
+      try {
+        const fresh = await apiClient.get<any>(`/live-sessions/${sessionId}`, undefined, 0);
+        const sessionUrl = fresh?.data?.meetingUrl || fresh?.data?.joinLink;
+        if (!sessionUrl || !isValidGoogleMeetUrl(sessionUrl)) {
+          setMissingNotice('This session does not have a valid saved Google Meet room yet.');
+          return;
+        }
+        connectToRoom(sessionUrl);
+      } catch (err) {
+        setMissingNotice(err instanceof Error ? err.message : "Could not load this session's saved Google Meet room.");
+      } finally {
+        setIsAutoGenerating(false);
       }
       return;
     }
@@ -209,7 +230,8 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
         type="button"
         onClick={handleClick}
         className={`btn ${className}`}
-        title={isConfigured ? `Open Google Meet: ${meetingUrl}` : 'No Google Meet link configured'}
+        disabled={isAutoGenerating}
+        title={effectiveHost ? "Retrieve verified host access to this session's original Google Meet room" : isConfigured ? `Open Google Meet: ${meetingUrl}` : 'No Google Meet link configured'}
         style={{
           width: fullWidth ? '100%' : 'auto',
           display: 'inline-flex',
@@ -227,7 +249,7 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
         }}
       >
         <GoogleMeetIcon size={iconSize} />
-        <span>{defaultLabel}</span>
+        <span>{buttonLabel}</span>
         <ExternalLink size={iconSize - 3} style={{ opacity: 0.8 }} />
       </button>
 
