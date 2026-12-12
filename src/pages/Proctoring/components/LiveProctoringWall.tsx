@@ -296,7 +296,9 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
   const wallRecorderRef = useRef<MediaRecorder | null>(null);
   const wallChunksRef = useRef<Blob[]>([]);
   const wallDrawTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const wallStartedAtRef = useRef<number>(0);
+  const wallSegmentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wallCanvasStreamRef = useRef<MediaStream | null>(null);
+  const wallRecordingEnabledRef = useRef(false);
 
   useEffect(() => {
     const activeCount = participants.filter((p) => p.status !== 'terminated' && p.status !== 'submitted').length;
@@ -306,9 +308,17 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
         clearInterval(wallDrawTimerRef.current);
         wallDrawTimerRef.current = null;
       }
+      if (wallSegmentTimerRef.current) {
+        clearTimeout(wallSegmentTimerRef.current);
+        wallSegmentTimerRef.current = null;
+      }
+      wallRecordingEnabledRef.current = false;
       const rec = wallRecorderRef.current;
       if (rec && rec.state !== 'inactive') {
         rec.stop();
+      } else {
+        wallCanvasStreamRef.current?.getTracks().forEach((track) => track.stop());
+        wallCanvasStreamRef.current = null;
       }
       wallRecorderRef.current = null;
     };
@@ -320,37 +330,52 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
         canvas.height = 720;
         const ctx = canvas.getContext('2d');
         const stream = canvas.captureStream(15);
+        wallCanvasStreamRef.current = stream;
         const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
           ? 'video/webm;codecs=vp8'
           : 'video/webm';
-        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2000000 });
-        wallChunksRef.current = [];
-        wallStartedAtRef.current = Date.now();
-
-        recorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) wallChunksRef.current.push(e.data);
-        };
-
-        recorder.onstop = async () => {
-          const blob = new Blob(wallChunksRef.current, { type: mimeType });
+        wallRecordingEnabledRef.current = true;
+        const startWallSegment = () => {
+          if (!wallRecordingEnabledRef.current) return;
+          const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2000000 });
+          const segmentStartedAt = Date.now();
           wallChunksRef.current = [];
-          if (blob.size < 1024) return;
-          const durationSeconds = Math.max(1, Math.round((Date.now() - wallStartedAtRef.current) / 1000));
-          const formData = new FormData();
-          formData.append('video', blob, `proctoring-wall-${Date.now()}.webm`);
-          formData.append('recordingType', 'proctoring_wall');
-          formData.append('durationSeconds', String(durationSeconds));
-          if (assessmentId) formData.append('assessmentId', assessmentId);
-          if (assessmentTitle) formData.append('assessmentTitle', assessmentTitle);
-          try {
-            await apiClient.post('/proctoring/recordings', formData);
-          } catch (err) {
-            console.warn('[ProctoringWall] Failed to save wall recording:', err);
-          }
-        };
 
-        recorder.start(2000);
-        wallRecorderRef.current = recorder;
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) wallChunksRef.current.push(e.data);
+          };
+
+          recorder.onstop = async () => {
+            const blob = new Blob(wallChunksRef.current, { type: mimeType });
+            wallChunksRef.current = [];
+            if (wallRecordingEnabledRef.current) startWallSegment();
+            else {
+              wallCanvasStreamRef.current?.getTracks().forEach((track) => track.stop());
+              wallCanvasStreamRef.current = null;
+            }
+            if (blob.size < 1024) return;
+
+            const durationSeconds = Math.max(1, Math.round((Date.now() - segmentStartedAt) / 1000));
+            const formData = new FormData();
+            formData.append('video', blob, `proctoring-wall-${segmentStartedAt}.webm`);
+            formData.append('recordingType', 'proctoring_wall');
+            formData.append('durationSeconds', String(durationSeconds));
+            if (assessmentId) formData.append('assessmentId', assessmentId);
+            if (assessmentTitle) formData.append('assessmentTitle', assessmentTitle);
+            try {
+              await apiClient.post('/proctoring/recordings', formData);
+            } catch (err) {
+              console.warn('[ProctoringWall] Failed to save wall recording segment:', err);
+            }
+          };
+
+          recorder.start(1000);
+          wallRecorderRef.current = recorder;
+          wallSegmentTimerRef.current = setTimeout(() => {
+            if (recorder.state === 'recording') recorder.stop();
+          }, 60_000);
+        };
+        startWallSegment();
 
         wallDrawTimerRef.current = setInterval(() => {
           if (!ctx) return;
@@ -413,6 +438,22 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
       }
     };
   }, [participants, assessmentId, assessmentTitle]);
+
+  useEffect(() => {
+    return () => {
+      wallRecordingEnabledRef.current = false;
+      if (wallDrawTimerRef.current) clearInterval(wallDrawTimerRef.current);
+      if (wallSegmentTimerRef.current) clearTimeout(wallSegmentTimerRef.current);
+      const recorder = wallRecorderRef.current;
+      wallRecorderRef.current = null;
+      if (recorder && recorder.state !== 'inactive') {
+        recorder.stop();
+      } else {
+        wallCanvasStreamRef.current?.getTracks().forEach((track) => track.stop());
+        wallCanvasStreamRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!assessmentId) return;

@@ -4,8 +4,6 @@
 import { QuizAssessmentConfig, QuizQuestionItem } from '../types';
 import { apiClient } from '../lib/apiClient';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' ? '/api/v1' : 'http://localhost:5000/api/v1');
-
 export interface BackendAssessmentPayload {
   id?: string;
   title: string;
@@ -74,28 +72,6 @@ export interface BackendAssessmentResponse {
   }>;
   createdAt: string;
   updatedAt: string;
-}
-
-function getAuthHeaders(): Record<string, string> {
-  const token =
-    typeof window !== 'undefined'
-      ? sessionStorage.getItem('venilearn_auth_token') ||
-        localStorage.getItem('venilearn_auth_token') ||
-        'venilearn-token-trainer-dev'
-      : 'venilearn-token-trainer-dev';
-
-  const tenantId =
-    typeof window !== 'undefined'
-      ? sessionStorage.getItem('venilearn_active_org_id') ||
-        localStorage.getItem('venilearn_active_org_id') ||
-        '66206e39-2029-4ce6-8be1-cfa7176fb79f'
-      : '66206e39-2029-4ce6-8be1-cfa7176fb79f';
-
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-    'X-Tenant-ID': tenantId,
-  };
 }
 
 /**

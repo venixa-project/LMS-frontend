@@ -714,7 +714,14 @@ export const ProctoringVideosPage: React.FC = () => {
           <div
             className="modal-dialog"
             onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: '820px', width: '92%', overflow: 'hidden' }}
+            style={{
+              width: '96vw',
+              maxWidth: '1440px',
+              maxHeight: '96vh',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }}
           >
             {/* Modal Header */}
             <div className="modal-header">
@@ -736,20 +743,31 @@ export const ProctoringVideosPage: React.FC = () => {
             </div>
 
             {/* Video Player Box */}
-            <div style={{ background: '#000', aspectRatio: '16/9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div
+              style={{
+                background: '#000',
+                width: '100%',
+                aspectRatio: '16 / 9',
+                maxHeight: '72vh',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
               <video
                 src={buildFullUrl(selectedVideo.videoUrl)}
                 controls
-                autoPlay
                 playsInline
-                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                preload="metadata"
+                style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
               >
                 Your browser does not support HTML5 video playback.
               </video>
             </div>
 
             {/* Modal Body / Metadata Grid */}
-            <div className="modal-body" style={{ padding: '20px 24px' }}>
+            <div className="modal-body" style={{ padding: '20px 24px', overflowY: 'auto' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '16px', fontSize: '0.8rem' }}>
                 <div>
                   <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Assessment / Quiz</span>

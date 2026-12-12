@@ -443,19 +443,19 @@ export const StudentDashboard: React.FC = () => {
     });
   }, [cohorts, user]);
 
-  const loadDashboard = useCallback(async () => {
-    setIsLoading(true);
+  const loadDashboard = useCallback(async (showLoading = true) => {
+    if (showLoading) setIsLoading(true);
     setError(null);
     if (!hasBackendAccessToken()) {
       if (!user) {
         setData(null);
         setError('Sign in to view your student dashboard.');
-        setIsLoading(false);
+        if (showLoading) setIsLoading(false);
         return;
       }
       setData(getEmptyDashboardData());
       setIsDemoPreview(false);
-      setIsLoading(false);
+      if (showLoading) setIsLoading(false);
       return;
     }
 
@@ -469,21 +469,21 @@ export const StudentDashboard: React.FC = () => {
       }
     } catch (loadError) {
       if (user) {
-        setData(getEmptyDashboardData());
+        if (showLoading) setData(getEmptyDashboardData());
       } else {
         setError(loadError instanceof ApiError && loadError.statusCode < 500
           ? loadError.message
           : 'Unable to load your dashboard. Please try again.');
       }
     } finally {
-      setIsLoading(false);
+      if (showLoading) setIsLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
     const refreshAll = () => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      void loadDashboard();
+      void loadDashboard(false);
       fetchCohorts();
       fetchPeople();
       fetchCourses(true);

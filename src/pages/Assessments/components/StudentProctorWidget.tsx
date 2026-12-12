@@ -147,14 +147,14 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
   });
 
   // Face & Room Integrity analysis tracking
-  const [faceStatus, setFaceStatus] = useState<'single_face' | 'no_face' | 'multiple_faces' | 'device_detected' | 'scanning' | 'camera_covered'>('scanning');
+  const [faceStatus, setFaceStatus] = useState<'single_face' | 'no_face' | 'multiple_faces' | 'device_detected' | 'scanning' | 'camera_covered' | 'model_unavailable'>('scanning');
   const lastViolationTimeRef = useRef<number>(0);
   const consecutiveAbsentSecondsRef = useRef<number>(0);
   const consecutiveMultiFaceSecondsRef = useRef<number>(0);
   const consecutiveDeviceSecondsRef = useRef<number>(0);
 
   // YOLO Face & Mobile Phone Detection, Object Tracking & ArcFace state
-  const [yoloStatus, setYoloStatus] = useState<string>('ready');
+  const [yoloStatus, setYoloStatus] = useState<string>('loading');
   const [trackedPhones, setTrackedPhones] = useState<TrackedObject[]>([]);
   const [trackedFaces, setTrackedFaces] = useState<TrackedObject[]>([]);
   const [faceVerificationStatus, setFaceVerificationStatus] = useState<'MATCH' | 'MISMATCH' | 'UNCERTAIN' | 'INCONCLUSIVE' | 'SCANNING'>('SCANNING');
@@ -227,56 +227,70 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
     }
   };
 
-  // Lock reference biometric identity
+  // Load the exam-specific reference first; do not compare against legacy profile embeddings.
   useEffect(() => {
-    if (candidateEmbedding) {
-      arcFaceRecognizer.setReferenceEmbedding(candidateEmbedding);
-    } else if (candidatePhoto) {
-      arcFaceRecognizer.generateEmbedding(candidatePhoto).then((emb) => {
-        arcFaceRecognizer.setReferenceEmbedding(emb);
-      }).catch(() => {});
-    } else if (sessionId) {
-      // Reconnect/refresh recovery: retrieve locked reference embedding and photo from backend
-      apiClient
-        .get(`/proctoring/sessions/${sessionId}/reference-embedding`)
-        .then((res: any) => {
-          const emb = res.data?.data?.embedding || res.data?.embedding;
-          if (emb && Array.isArray(emb)) {
-            arcFaceRecognizer.setReferenceEmbedding(new Float32Array(emb));
-          }
-        })
-        .catch(() => {
-          // Fallback to student's permanent first-login selfie biometric embedding
-          apiClient
-            .get('/proctoring/my-reference-embedding')
-            .then((userRes: any) => {
-              const userEmb = userRes.data?.data?.embedding || userRes.data?.embedding;
-              if (userEmb && Array.isArray(userEmb) && !arcFaceRecognizer.isLocked()) {
-                arcFaceRecognizer.setReferenceEmbedding(new Float32Array(userEmb));
-              }
-            })
-            .catch(() => {});
-        });
+    let cancelled = false;
+    const lockReference = (embedding: Float32Array): boolean =>
+      arcFaceRecognizer.isLocked() || arcFaceRecognizer.setReferenceEmbedding(embedding);
 
-      apiClient
-        .get(`/proctoring/sessions/${sessionId}/reference-photo`)
-        .then((res: any) => {
-          const photoUrl = res.data?.data?.photoUrl || res.data?.photoUrl;
-          if (photoUrl && !arcFaceRecognizer.isLocked() && arcFaceRecognizer.isModelReady()) {
-            arcFaceRecognizer.generateEmbedding(photoUrl).then((emb) => {
-              arcFaceRecognizer.setReferenceEmbedding(emb);
-            }).catch(() => {});
+    const loadReference = async () => {
+      try {
+        if (!(await arcFaceRecognizer.initialize())) {
+          throw new Error(arcFaceRecognizer.getModelErrorMessage() || 'Face recognition model is unavailable');
+        }
+
+        if (candidateEmbedding) {
+          if (!lockReference(candidateEmbedding)) throw new Error('Candidate reference embedding is invalid');
+        } else if (candidatePhoto) {
+          const embedding = await arcFaceRecognizer.generateEmbedding(candidatePhoto);
+          if (!lockReference(embedding)) throw new Error('Candidate reference embedding is invalid');
+        } else if (sessionId) {
+          let sessionEmbedding: number[] | null = null;
+          try {
+            const response = await apiClient.get(`/proctoring/sessions/${sessionId}/reference-embedding`);
+            const value = response.data?.data?.embedding || response.data?.embedding;
+            if (Array.isArray(value) && value.every(Number.isFinite)) sessionEmbedding = value;
+          } catch {
+            // The exam photo endpoint below is the recovery source when the vector is unavailable.
           }
-        })
-        .catch(() => {});
-    }
+
+          if (sessionEmbedding && !lockReference(new Float32Array(sessionEmbedding))) {
+            const photoResponse = await apiClient.get(`/proctoring/sessions/${sessionId}/reference-photo`);
+            const photoUrl = photoResponse.data?.data?.photoUrl || photoResponse.data?.photoUrl;
+            if (!photoUrl) throw new Error('Exam reference photo is unavailable');
+            const embedding = await arcFaceRecognizer.generateEmbedding(photoUrl);
+            if (!lockReference(embedding)) throw new Error('Exam reference photo could not be embedded');
+          } else if (!sessionEmbedding) {
+            const photoResponse = await apiClient.get(`/proctoring/sessions/${sessionId}/reference-photo`);
+            const photoUrl = photoResponse.data?.data?.photoUrl || photoResponse.data?.photoUrl;
+            if (!photoUrl) throw new Error('Exam reference photo is unavailable');
+            const embedding = await arcFaceRecognizer.generateEmbedding(photoUrl);
+            if (!lockReference(embedding)) throw new Error('Exam reference photo could not be embedded');
+          }
+        } else {
+          throw new Error('Exam-specific identity reference is unavailable');
+        }
+
+        if (!cancelled) setUncertainGuidance(null);
+      } catch (error) {
+        if (!cancelled) {
+          setFaceVerificationStatus('INCONCLUSIVE');
+          setUncertainGuidance(error instanceof Error ? error.message : 'Identity verification is unavailable');
+        }
+      }
+    };
+
+    void loadReference();
+    return () => {
+      cancelled = true;
+    };
   }, [candidateEmbedding, candidatePhoto, sessionId]);
 
   useEffect(() => {
     yoloMobileDetector.initialize().then(() => {
       setYoloStatus(yoloMobileDetector.getStatus());
     });
-    arcFaceRecognizer.initialize();
+    void arcFaceRecognizer.initialize();
 
     const unsubscribe = aiEventEngine.onEvent((event) => {
       if (event.eventType === 'MOBILE_PHONE_DETECTED') {
@@ -1330,6 +1344,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
   useEffect(() => {
     if (!isExamActive) return;
 
+    let isVisionCheckRunning = false;
     const faceCheckTimer = setInterval(async () => {
       const v = videoRef.current;
       if (!v) return;
@@ -1337,13 +1352,26 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
         v.play().catch(() => {});
       }
       if (v.videoWidth === 0 || v.videoHeight === 0) return;
+      if (isVisionCheckRunning) return;
 
+      isVisionCheckRunning = true;
       try {
         // Step 1: YOLO Multi-Class Object Detection (Faces & Phones) & ByteTrack
-        let yoloDetections: YOLODetectionResult[] = [];
-        try {
-          yoloDetections = await yoloMobileDetector.detect(v);
-        } catch (e) {}
+        const yoloDetections: YOLODetectionResult[] = await yoloMobileDetector.detect(v);
+        setYoloStatus(yoloMobileDetector.getStatus());
+        if (yoloMobileDetector.getStatus() !== 'ready') {
+          byteObjectTracker.reset();
+          aiEventEngine.reset();
+          setTrackedPhones([]);
+          setTrackedFaces([]);
+          setFaceStatus('model_unavailable');
+          setFaceVerificationStatus('INCONCLUSIVE');
+          setSimilarityScore(0);
+          setUncertainGuidance(
+            yoloMobileDetector.getErrorMessage() || 'Vision models are unavailable; identity and phone checks are paused.'
+          );
+          return;
+        }
 
         const activeTracks = byteObjectTracker.update(yoloDetections, Date.now());
         const phoneTracks = activeTracks.filter((t) => t.classId === 67 || t.className === 'cell phone');
@@ -1357,7 +1385,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
         for (const ft of faceTracks) {
           try {
             const quality = arcFaceRecognizer.assessFaceQuality(v, ft.box);
-            const candidateEmb = await arcFaceRecognizer.generateEmbedding(v, ft.box);
+            const candidateEmb = await arcFaceRecognizer.generateEmbedding(v, ft.box, ft.landmarks);
             const ver = arcFaceRecognizer.verifyAgainstReference(candidateEmb, quality);
             faceVerificationMap.set(ft.trackingId, ver);
 
@@ -1365,7 +1393,13 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               setSimilarityScore(ver.similarity);
               setFaceVerificationStatus(ver.status);
             }
-          } catch (e) {}
+          } catch (error) {
+            if (ft === faceTracks[0]) {
+              setFaceVerificationStatus('INCONCLUSIVE');
+              setSimilarityScore(0);
+              setUncertainGuidance(error instanceof Error ? error.message : 'Face embedding could not be generated');
+            }
+          }
         }
 
         // Step 3: Run AI Event Engine (Absence, Multiple Faces, ArcFace Identity)
@@ -1396,7 +1430,9 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             if (res?.telemetry) {
               setSuiteTelemetry(res.telemetry);
             }
-          }).catch(() => {});
+          }).catch((error) => {
+            setUncertainGuidance(error instanceof Error ? error.message : 'Alternative vision analysis failed');
+          });
         }
 
         const confirmedFaces = byteObjectTracker.getConfirmedFaceTracks();
@@ -1489,7 +1525,12 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
           consecutiveDeviceSecondsRef.current = 0;
           consecutiveMultiFaceSecondsRef.current = 0;
         }
-      } catch (err) {}
+      } catch (error) {
+        setFaceVerificationStatus('INCONCLUSIVE');
+        setUncertainGuidance(error instanceof Error ? error.message : 'Proctoring vision analysis failed');
+      } finally {
+        isVisionCheckRunning = false;
+      }
     }, 800);
 
     return () => clearInterval(faceCheckTimer);
@@ -1497,6 +1538,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
 
   // 30 FPS Hardware Compressed Video Recording & Low-Latency Streaming Loop (WebM / VP8)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordingUploadQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     const activeStream = getActiveStream();
@@ -1531,6 +1573,42 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
 
       const recorder = new MediaRecorder(activeStream, recorderOptions);
 
+      const enqueueRecordingUpload = (blob: Blob, filename: string) => {
+        if (!sessionId) return;
+
+        const upload = async () => {
+          const formData = new FormData();
+          formData.append('video', blob, filename);
+          formData.append('assessmentId', assessmentId);
+          formData.append('learnerId', currentLearnerId);
+          formData.append('learnerName', currentLearnerName);
+          formData.append('audioLevel', String(audioLevelRef.current));
+
+          let lastError: unknown;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              await apiClient.post(`/proctoring/sessions/${sessionId}/video-chunk`, formData);
+              setRecordingUploadError(null);
+              return;
+            } catch (err) {
+              lastError = err;
+              if (attempt < 2) {
+                await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+              }
+            }
+          }
+          throw lastError;
+        };
+
+        const queuedUpload = recordingUploadQueueRef.current
+          .catch(() => undefined)
+          .then(upload);
+        recordingUploadQueueRef.current = queuedUpload.catch((err) => {
+          console.error('Could not upload proctoring video evidence:', err);
+          setRecordingUploadError('Proctoring video evidence could not be uploaded. Check your connection and notify the proctor.');
+        });
+      };
+
       recorder.ondataavailable = async (e) => {
         if (e.data && e.data.size > 0) {
           const videoBlob = e.data;
@@ -1549,22 +1627,16 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             status: 'connected',
           });
 
-          // 2. Transmit compressed video chunk to backend storage for 7-day retention proof
-          if (sessionId) {
-            const formData = new FormData();
-            formData.append('video', videoBlob, `chunk_${Date.now()}.webm`);
-            formData.append('assessmentId', assessmentId);
-            formData.append('learnerId', currentLearnerId);
-            formData.append('learnerName', currentLearnerName);
-            formData.append('audioLevel', String(audioLevelRef.current));
+          enqueueRecordingUpload(videoBlob, `chunk_${Date.now()}.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`);
+        }
+      };
 
-            apiClient
-              .post(`/proctoring/sessions/${sessionId}/video-chunk`, formData)
-              .catch((err) => {
-                console.error('Could not upload proctoring video evidence:', err);
-                setRecordingUploadError('Proctoring video evidence could not be uploaded. Check your connection and notify the proctor.');
-              });
-          }
+      recorder.onstop = () => {
+        const finalChunks = rollingVideoBufferRef.current.map((chunk) => chunk.blob);
+        if (finalChunks.length > 0) {
+          const extension = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const finalBlob = new Blob(finalChunks, { type: mimeType || 'video/webm' });
+          enqueueRecordingUpload(finalBlob, `final_session_${sessionId}.${extension}`);
         }
       };
 
@@ -1578,22 +1650,6 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
         try {
           mediaRecorderRef.current.stop();
-        } catch (e) {}
-      }
-
-      // When exam ends, upload final accumulated proctoring recording to S3
-      if (rollingVideoBufferRef.current.length > 0 && sessionId) {
-        try {
-          const finalBlob = new Blob(rollingVideoBufferRef.current.map((c) => c.blob), { type: 'video/webm' });
-          const formData = new FormData();
-          formData.append('video', finalBlob, `final_session_${sessionId}.webm`);
-          formData.append('assessmentId', assessmentId);
-          formData.append('learnerId', currentLearnerId);
-          formData.append('learnerName', currentLearnerName);
-          formData.append('audioLevel', String(audioLevelRef.current));
-          apiClient.post(`/proctoring/sessions/${sessionId}/video-chunk`, formData).catch((err) => {
-            console.error('Could not upload final proctoring video evidence:', err);
-          });
         } catch (e) {}
       }
     };
@@ -1762,8 +1818,16 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
         rollNo: user?.rollNo || getShortNumericId(currentLearnerId),
         assessmentId,
         sessionId,
-        eventType: faceVerificationStatus === 'MISMATCH' ? 'face_mismatch' : 'face_verified',
-        title: faceVerificationStatus === 'MISMATCH' ? 'Face Identity Mismatch' : 'Face Biometric Verified',
+        eventType: faceVerificationStatus === 'MISMATCH'
+          ? 'face_mismatch'
+          : faceVerificationStatus === 'MATCH'
+          ? 'face_verified'
+          : 'face_uncertain',
+        title: faceVerificationStatus === 'MISMATCH'
+          ? 'Face Identity Mismatch'
+          : faceVerificationStatus === 'MATCH'
+          ? 'Face Biometric Verified'
+          : 'Face Verification Inconclusive',
         message: `Biometric similarity: ${Math.round(similarityScore * 100)}% (${faceVerificationStatus})`,
         faceStatus: faceVerificationStatus,
         similarityScore,
@@ -2033,7 +2097,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 const heightPct = track.normalizedBox.height * 100;
 
                 const isMainFace = idx === 0;
-                const isVerified = isMainFace && (faceVerificationStatus === 'MATCH' || similarityScore >= 0.65);
+                const isVerified = isMainFace && faceVerificationStatus === 'MATCH';
                 const isMismatch = isMainFace && faceVerificationStatus === 'MISMATCH';
                 const isExtra = !isMainFace;
                 const isExtraConfirmed = isExtra && (track.isTemporallyConfirmed || track.hits >= 8);
@@ -2227,7 +2291,11 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
 
         {/* Small footer information */}
         <div style={{ padding: '6px 8px', fontSize: '0.7rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          {faceStatus === 'multiple_faces' ? (
+          {faceStatus === 'model_unavailable' ? (
+            <span style={{ color: '#f59e0b', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
+              <AlertTriangle size={11} color="#f59e0b" /> Vision Models Unavailable
+            </span>
+          ) : faceStatus === 'multiple_faces' ? (
             <span style={{ color: '#ef4444', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
               <AlertTriangle size={11} color="#ef4444" /> Multiple Persons Confirmed ({trackedFaces.length})
             </span>
@@ -2273,6 +2341,9 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               : 'SCRFD • ArcFace • SORT • RT-DETR (OpenVINO)'}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ color: yoloStatus === 'ready' ? '#10b981' : '#f59e0b' }}>
+              Vision {yoloStatus}
+            </span>
             <button
               type="button"
               onClick={handleResyncCamera}

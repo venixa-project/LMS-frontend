@@ -28,15 +28,15 @@ describe('YOLO-Based Mobile Phone Detection, Tracking & AI Event Engine', () => 
   });
 
   describe('1. YOLO Object Detection Specification & Initial State', () => {
-    it('initializes with target cell phone class 67 and configurable confidence threshold', async () => {
+    it('does not report ready when ONNX Runtime is unavailable', async () => {
       assert.strictEqual(detector.getConfidenceThreshold(), 0.50);
       detector.setConfidenceThreshold(0.75);
       assert.strictEqual(detector.getConfidenceThreshold(), 0.75);
       
       const ok = await detector.initialize();
-      assert.strictEqual(ok, true);
-      assert.strictEqual(detector.getStatus(), 'ready');
-      assert.strictEqual(detector.getErrorMessage(), null);
+      assert.strictEqual(ok, false);
+      assert.strictEqual(detector.getStatus(), 'error');
+      assert.match(detector.getErrorMessage() || '', /ONNX Runtime Web is unavailable/);
     });
 
     it('rejects uninitialized video frames safely returning empty detections', async () => {

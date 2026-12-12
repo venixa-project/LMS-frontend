@@ -106,7 +106,23 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
   };
 
   // Faculty & Learner course reactive subscription
-  const { courses: assignedCourses, fetchCourses: fetchAllCourses } = useCourseStore();
+  const { courses, enrollments, fetchCourses: fetchAllCourses } = useCourseStore();
+  const cohorts = useCohortStore((state) => state.cohorts);
+  const fetchCohorts = useCohortStore((state) => state.fetchCohorts);
+  useEffect(() => {
+    if (isLearner) void fetchCohorts();
+  }, [fetchCohorts, isLearner]);
+  const accessibleCourseIds = new Set([
+    ...enrollments
+      .filter((enrollment) => enrollment.status === 'active' && enrollment.courseId)
+      .map((enrollment) => enrollment.courseId as string),
+    ...cohorts
+      .filter((cohort) => cohort.courseId && cohort.studentIds?.includes(user?.id || ''))
+      .map((cohort) => cohort.courseId as string),
+  ]);
+  const assignedCourses = isLearner
+    ? courses.filter((course) => accessibleCourseIds.has(course.id))
+    : courses;
   useEffect(() => {
     fetchAllCourses();
   }, [fetchAllCourses]);
@@ -366,7 +382,8 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
   const filteredAssessments = assessments.filter((a) => {
     const matchesCourse = selectedCourseFilter === 'all' || a.courseId === selectedCourseFilter || a.courseId === 'all';
     const matchesFaculty = !isFaculty || a.courseId === 'all' || assignedCourses.some((c) => c.id === a.courseId);
-    return matchesCourse && matchesFaculty;
+    const matchesEnrollment = !isLearner || !a.courseId || a.courseId === 'all' || accessibleCourseIds.has(a.courseId);
+    return matchesCourse && matchesFaculty && matchesEnrollment;
   });
 
   const filteredDrafts = drafts.filter((d) => {

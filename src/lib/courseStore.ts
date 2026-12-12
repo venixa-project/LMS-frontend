@@ -8,6 +8,7 @@ import { Course, Enrollment, EntityStatus } from '../types';
 import { inferVideoInfo } from './videoService';
 import { apiClient, buildFullUrl } from './apiClient';
 import { useAuthStore } from './store';
+import { normalizeCourseCoverUrl } from './courseCoverUrl';
 
 interface CourseState {
   courses: Course[];
@@ -257,22 +258,7 @@ function buildSvgCourseBanner(params: {
 }
 
 export function resolveCourseCoverUrl(rawUrl?: string | null): string {
-  if (!rawUrl || typeof rawUrl !== 'string') return '';
-  const url = rawUrl.trim();
-  if (!url) return '';
-  if (url.startsWith('data:') || url.startsWith('blob:')) return url;
-
-  // Rewrite expiring S3 presigned URLs for course thumbnails to the permanent backend streaming proxy
-  if (url.includes('amazonaws.com') && url.includes('/thumbnails/')) {
-    const idx = url.indexOf('/thumbnails/');
-    const pathAfter = url.slice(idx + 1).split('?')[0];
-    return buildFullUrl(`/api/v1/storage/s3/${pathAfter}`);
-  }
-
-  if (url.startsWith('/api/v1/') || url.startsWith('/storage/')) {
-    return buildFullUrl(url);
-  }
-  return url;
+  return normalizeCourseCoverUrl(rawUrl, buildFullUrl);
 }
 
 // Guaranteed-to-load high-resolution educational course cover generator

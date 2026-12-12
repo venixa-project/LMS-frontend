@@ -233,9 +233,9 @@ export const VeniGuardSetup: React.FC<Props> = ({
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
 
-    // Pre-initialize face detection and biometric recognition models in background
-    yoloMobileDetector.initialize().catch(() => {});
-    arcFaceRecognizer.initialize().catch(() => {});
+    arcFaceRecognizer.reset();
+    void yoloMobileDetector.initialize();
+    void arcFaceRecognizer.initialize();
 
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
@@ -668,16 +668,23 @@ export const VeniGuardSetup: React.FC<Props> = ({
     setPhotoStatus('capturing');
     setIsCapturingPhoto(true);
     setPhotoFeedback(null);
+    setPhotoVerified(false);
+    setCandidateEmbedding(null);
+    arcFaceRecognizer.reset();
 
     try {
-      // Step A: Detect candidate face in webcam frame using YOLO Face Detector
-      let detectedFaces: any[] = [];
-      try {
-        await yoloMobileDetector.initialize();
-        detectedFaces = await yoloMobileDetector.detectFaces(v);
-      } catch (detErr) {
-        console.warn('YOLO Face detection notice:', detErr);
+      const [visionReady, biometricReady] = await Promise.all([
+        yoloMobileDetector.initialize(),
+        arcFaceRecognizer.initialize(),
+      ]);
+      if (!visionReady) {
+        throw new Error(yoloMobileDetector.getErrorMessage() || 'Face and phone detection models are unavailable');
       }
+      if (!biometricReady) {
+        throw new Error(arcFaceRecognizer.getModelErrorMessage() || 'Face recognition model is unavailable');
+      }
+
+      const detectedFaces = await yoloMobileDetector.detectFaces(v);
 
       // Step B: Validation Gate 1 - Exactly one face required
       if (detectedFaces.length === 0) {
@@ -712,8 +719,6 @@ export const VeniGuardSetup: React.FC<Props> = ({
       }
 
       // Step D: Extract standardized 15% margin face crop canvas matching live verification
-      const faceCropCanvas = arcFaceRecognizer.extractFaceCrop(v, primaryFace.box, 0.15);
-
       // Step E: Full frame canvas for proctor review & private S3 exam audit storage
       const fullCanvas = document.createElement('canvas');
       fullCanvas.width = v.videoWidth || 640;
@@ -765,7 +770,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
       let activeEmb: Float32Array | undefined = undefined;
       let calculatedSimilarity: number | null = null;
       try {
-        const liveEmbedding = await arcFaceRecognizer.generateEmbedding(faceCropCanvas);
+        const liveEmbedding = await arcFaceRecognizer.generateEmbedding(v, primaryFace.box, primaryFace.landmarks);
         activeEmb = liveEmbedding;
 
         // Check official admin-registered photo on file for this candidate
@@ -774,13 +779,13 @@ export const VeniGuardSetup: React.FC<Props> = ({
             const adminEmb = await arcFaceRecognizer.generateEmbedding(adminOfficialPhoto);
             calculatedSimilarity = arcFaceRecognizer.calculateCosineSimilarity(liveEmbedding, adminEmb);
             setAdminMatchSimilarity(calculatedSimilarity);
+            const minMatchScore = arcFaceRecognizer.getMatchThreshold();
 
-            // If mismatch with admin-registered photo (similarity < 0.40):
-            if (calculatedSimilarity < 0.40) {
+            if (calculatedSimilarity < minMatchScore) {
               setPhotoStatus('capture_failed');
               setPhotoFeedback({
                 type: 'error',
-                message: `Biometric Identity Mismatch: The captured face does not match the official profile photo registered by your administrator (${Math.round(calculatedSimilarity * 100)}% match, minimum 45% required). Only the registered student (${candidateName}) is permitted to write this examination.`,
+                message: `Biometric identity could not be verified against the administrator's profile photo (${Math.round(calculatedSimilarity * 100)}% similarity; ${Math.round(minMatchScore * 100)}% required). Please retry in good lighting or contact your administrator.`,
               });
               return { success: false };
             }
@@ -790,10 +795,12 @@ export const VeniGuardSetup: React.FC<Props> = ({
         }
 
         // Lock verified reference for this examination session
-        arcFaceRecognizer.setReferenceEmbedding(liveEmbedding);
+        if (!arcFaceRecognizer.setReferenceEmbedding(liveEmbedding)) {
+          throw new Error('Could not lock the candidate face embedding for this exam session');
+        }
         setCandidateEmbedding(liveEmbedding);
       } catch (embErr: any) {
-        console.warn('Biometric model standby notice:', embErr?.message);
+        throw new Error(`Face embedding failed: ${embErr?.message || 'Unknown biometric inference error'}`);
       }
 
       setPhotoVerified(true);
@@ -835,7 +842,10 @@ export const VeniGuardSetup: React.FC<Props> = ({
 
   // CRITICAL REQUIREMENT: Camera connectivity NEVER counts as successful photo capture.
   // Real candidate face photo MUST be captured, validated, and confirmed in private S3 storage.
-  const isPhotoSatisfied = !needsWebcam || isPhotoPausedForTesting || (photoStatus === 'verified' && Boolean(candidatePhoto) && Boolean(uploadedPhotoUrl));
+  const isPhotoSatisfied =
+    !needsWebcam ||
+    isPhotoPausedForTesting ||
+    (photoStatus === 'verified' && Boolean(candidatePhoto) && Boolean(uploadedPhotoUrl) && Boolean(candidateEmbedding));
 
   const hardwareAndConsentReady =
     isScreenSatisfied &&

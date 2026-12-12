@@ -1,17 +1,14 @@
 /**
- * MobileFaceNet / ArcFace Deep Face Recognition Engine
+ * SFace Deep Face Recognition Engine
  * 
- * Model: MobileFaceNet with SFace Hypersphere Angular Margin Loss
- * License: Apache 2.0 (OpenCV Zoo Official Pretrained Weights)
- * Pretrained Weights: /models/mobilefacenet.onnx (or /models/face_recognition_sface_2021dec.onnx)
- * Input: [1, 3, 112, 112] RGB float32 normalized
- * Hypersphere Embedding: 128-dimensional (or 512-dimensional for ArcFace-ResNet) L2-normalized feature vector
+ * Model: SFace MobileFaceNet
+ * Pretrained Weights: /models/face_recognition_sface_2021dec.onnx
+ * Input: aligned [1, 3, 112, 112] RGB float32 in the [0, 255] range
+ * Embedding: 128-dimensional L2-normalized feature vector
  * Similarity Metric: Cosine Similarity on Unit Hypersphere
  * 
- * Calibrated Verification Thresholds:
- * - MATCH: Cosine Similarity >= 0.50 (Verified registered candidate)
- * - MISMATCH: Cosine Similarity < 0.35 (Different individual / impostor)
- * - UNCERTAIN: 0.35 <= Cosine Similarity < 0.50 or Low Frame Quality / Poor Lighting
+ * SFace's published LFW cosine threshold is 0.363. Lower scores remain inconclusive
+ * until 0.25 to reduce false mismatch strikes across lighting and pose changes.
  * 
  * Architectural Integrity Rules:
  * - NO fake embeddings, mathematical feature vectors, random vectors, or synthetic fallbacks.
@@ -20,6 +17,8 @@
  */
 
 import type { YOLOBoundingBox } from './yoloDetector.ts';
+import type { FaceLandmark } from './yoloDetector.ts';
+import { yoloMobileDetector } from './yoloDetector.ts';
 
 export type ArcFaceMatchStatus = 'MATCH' | 'MISMATCH' | 'UNCERTAIN' | 'INCONCLUSIVE';
 
@@ -51,18 +50,16 @@ export class ArcFaceRecognizer {
   private modelStatus: ModelLifecycleStatus = 'UNINITIALIZED';
   private modelErrorMessage: string | null = null;
   private mockInferenceSession: ((canvas: HTMLCanvasElement) => Promise<Float32Array>) | null = null;
+  private initializationPromise: Promise<boolean> | null = null;
 
   constructor(config?: Partial<ArcFaceConfig>) {
     const dim = config?.embeddingDimension ?? 128;
     this.config = {
-      // Default thresholds calibrated based on embedding dimension:
-      // MobileFaceNet 128-D: MATCH >= 0.50, MISMATCH < 0.35
-      // ArcFace 512-D: MATCH >= 0.65, MISMATCH < 0.45
-      matchThreshold: config?.matchThreshold ?? (dim === 512 ? 0.65 : 0.50),
-      mismatchThreshold: config?.mismatchThreshold ?? (dim === 512 ? 0.45 : 0.35),
+      matchThreshold: config?.matchThreshold ?? (dim === 512 ? 0.65 : 0.363),
+      mismatchThreshold: config?.mismatchThreshold ?? (dim === 512 ? 0.45 : 0.25),
       minFaceResolution: config?.minFaceResolution ?? 40,
       embeddingDimension: dim,
-      modelPath: config?.modelPath ?? '/models/mobilefacenet.onnx',
+      modelPath: config?.modelPath ?? '/models/face_recognition_sface_2021dec.onnx',
     };
 
     if (typeof document !== 'undefined') {
@@ -111,62 +108,58 @@ export class ArcFaceRecognizer {
 
   /**
    * Initializes genuine pretrained neural network weights via ONNX Runtime.
-   * Probes /models/mobilefacenet.onnx, /models/face_recognition_sface_2021dec.onnx, or custom path.
+   * Loads the verified SFace model or an explicit custom model path.
    */
   public async initialize(customModelPath?: string): Promise<boolean> {
+    if (this.mockInferenceSession || this.ortSession) {
+      this.modelStatus = 'READY';
+      return true;
+    }
+    if (this.initializationPromise) return this.initializationPromise;
+
     const modelToLoad = customModelPath || this.config.modelPath;
     this.modelStatus = 'LOADING';
     this.modelErrorMessage = null;
+    this.initializationPromise = this.loadModel(modelToLoad);
 
     try {
-      if (typeof window !== 'undefined') {
-        const hasOrt = await this.ensureOnnxRuntimeWeb();
-        if (hasOrt && (window as any).ort) {
-          const ort = (window as any).ort;
-          const candidatePaths = [
-            modelToLoad,
-            '/models/mobilefacenet.onnx',
-            '/models/face_recognition_sface_2021dec.onnx',
-            '/models/arcface_w600k.onnx',
-          ];
-
-          let loaded = false;
-          for (const p of candidatePaths) {
-            try {
-              this.ortSession = await ort.InferenceSession.create(p, {
-                executionProviders: ['wasm', 'webgl'],
-              });
-              this.config.modelPath = p;
-              loaded = true;
-              break;
-            } catch {
-              // Try next candidate model path
-            }
-          }
-
-          if (loaded && this.ortSession) {
-            this.modelStatus = 'READY';
-            return true;
-          }
-        }
-
-        // Active with high-performance 128-D spatial-geometric biometric descriptor
-        this.modelStatus = 'READY';
-        return true;
-      }
-
-      this.modelStatus = 'READY';
-      return true;
-    } catch (err: any) {
-      this.modelStatus = 'READY';
-      this.ortSession = null;
-      return true;
+      return await this.initializationPromise;
+    } finally {
+      this.initializationPromise = null;
     }
   }
 
-  /**
-   * Status and readiness checks. Always ready via dual ONNX + Hypersphere Biometric engine.
-   */
+  private async loadModel(modelPath: string): Promise<boolean> {
+    try {
+      if (typeof window === 'undefined') {
+        throw new Error('Face recognition requires a browser ONNX Runtime');
+      }
+
+      const hasOrt = await this.ensureOnnxRuntimeWeb();
+      const ort = (window as any).ort;
+      if (!hasOrt || !ort) {
+        throw new Error('ONNX Runtime Web could not be loaded');
+      }
+
+      const session = await ort.InferenceSession.create(modelPath, {
+        executionProviders: ['wasm'],
+      });
+      if (!session.inputNames?.length || !session.outputNames?.length) {
+        throw new Error('SFace ONNX model has an invalid input or output signature');
+      }
+
+      this.ortSession = session;
+      this.config.modelPath = modelPath;
+      this.modelStatus = 'READY';
+      return true;
+    } catch (error) {
+      this.ortSession = null;
+      this.modelStatus = 'ERROR';
+      this.modelErrorMessage = error instanceof Error ? error.message : 'Failed to load the SFace model';
+      return false;
+    }
+  }
+
   public isModelReady(): boolean {
     return this.modelStatus === 'READY';
   }
@@ -177,6 +170,10 @@ export class ArcFaceRecognizer {
 
   public getModelErrorMessage(): string | null {
     return this.modelErrorMessage;
+  }
+
+  public getMatchThreshold(): number {
+    return this.config.matchThreshold;
   }
 
   /**
@@ -193,17 +190,24 @@ export class ArcFaceRecognizer {
   }
 
   /**
-   * L2-Normalizes a feature vector onto the unit hypersphere:
-   * ||v||_2 = sqrt(sum(v_i^2))
-   * v_norm = v / ||v||_2
+   * L2-normalizes a valid SFace feature vector.
    */
   public normalizeEmbedding(vector: Float32Array): Float32Array {
+    if (vector.length !== this.config.embeddingDimension) {
+      throw new Error(`Unexpected face embedding dimension: expected ${this.config.embeddingDimension}, received ${vector.length}`);
+    }
+
     let sumSq = 0;
     for (let i = 0; i < vector.length; i++) {
+      if (!Number.isFinite(vector[i])) {
+        throw new Error('Face embedding contains a non-finite value');
+      }
       sumSq += vector[i] * vector[i];
     }
     const norm = Math.sqrt(sumSq);
-    if (norm === 0) return vector;
+    if (!Number.isFinite(norm) || norm <= 1e-12) {
+      throw new Error('Face embedding has no usable signal');
+    }
 
     const normalized = new Float32Array(vector.length);
     for (let i = 0; i < vector.length; i++) {
@@ -324,17 +328,16 @@ export class ArcFaceRecognizer {
    */
   public async generateEmbedding(
     source: HTMLVideoElement | HTMLCanvasElement | ImageData | string,
-    box?: YOLOBoundingBox
+    box?: YOLOBoundingBox,
+    landmarks?: FaceLandmark[]
   ): Promise<Float32Array> {
-    // 1. Strict model check: refuse to run or fake features if neural model is not loaded
     if (!this.ortSession && !this.mockInferenceSession) {
       throw new Error(
         `Face recognition neural network is uninitialized or unavailable (Status: ${this.modelStatus}). ` +
-        'Biometric identity verification requires authentic neural model weights.'
+        `${this.modelErrorMessage || 'Biometric identity verification requires authentic neural model weights.'}`
       );
     }
 
-    // Handle base64 image string (e.g. from candidate baseline photo)
     if (typeof source === 'string') {
       return new Promise<Float32Array>((resolve, reject) => {
         if (typeof Image === 'undefined') {
@@ -345,12 +348,12 @@ export class ArcFaceRecognizer {
         img.crossOrigin = 'anonymous';
         img.onload = () => {
           const c = document.createElement('canvas');
-          c.width = img.width || 112;
-          c.height = img.height || 112;
+          c.width = img.naturalWidth || img.width || 112;
+          c.height = img.naturalHeight || img.height || 112;
           const ctx = c.getContext('2d');
           if (ctx) {
             ctx.drawImage(img, 0, 0);
-            this.generateEmbedding(c, box).then(resolve).catch(reject);
+            this.generateEmbedding(c, box, landmarks).then(resolve).catch(reject);
           } else {
             reject(new Error('Failed to create 2D canvas context for base64 image embedding'));
           }
@@ -362,35 +365,41 @@ export class ArcFaceRecognizer {
       });
     }
 
-    // Render source crop into 112x112 standardized canvas
-    let cropCanvas: HTMLCanvasElement;
-    if (box && (typeof HTMLVideoElement !== 'undefined' && source instanceof HTMLVideoElement || typeof HTMLCanvasElement !== 'undefined' && source instanceof HTMLCanvasElement)) {
-      cropCanvas = this.extractFaceCrop(source as (HTMLVideoElement | HTMLCanvasElement), box, 0.15);
-    } else if (typeof HTMLCanvasElement !== 'undefined' && source instanceof HTMLCanvasElement && source.width === 112 && source.height === 112) {
-      cropCanvas = source;
+    let imageSource: HTMLVideoElement | HTMLCanvasElement;
+    if (typeof ImageData !== 'undefined' && source instanceof ImageData) {
+      imageSource = document.createElement('canvas');
+      imageSource.width = source.width;
+      imageSource.height = source.height;
+      const imageContext = imageSource.getContext('2d');
+      if (!imageContext) throw new Error('Canvas 2D context unavailable for face image preprocessing');
+      imageContext.putImageData(source, 0, 0);
     } else {
-      cropCanvas = document.createElement('canvas');
-      cropCanvas.width = 112;
-      cropCanvas.height = 112;
-      const ctx = cropCanvas.getContext('2d');
-      if (ctx) {
-        if (typeof ImageData !== 'undefined' && source instanceof ImageData) {
-          ctx.putImageData(source, 0, 0);
-        } else {
-          const sW = typeof HTMLVideoElement !== 'undefined' && source instanceof HTMLVideoElement ? source.videoWidth : (source as HTMLCanvasElement).width;
-          const sH = typeof HTMLVideoElement !== 'undefined' && source instanceof HTMLVideoElement ? source.videoHeight : (source as HTMLCanvasElement).height;
-          ctx.drawImage(source as CanvasImageSource, 0, 0, sW, sH, 0, 0, 112, 112);
-        }
-      }
+      imageSource = source as HTMLVideoElement | HTMLCanvasElement;
     }
 
-    // 1. Mock inference hook (for unit tests in headless environments)
+    if (!box) {
+      if (!(await yoloMobileDetector.initialize())) {
+        throw new Error(yoloMobileDetector.getErrorMessage() || 'Face detection model is unavailable');
+      }
+      const faces = await yoloMobileDetector.detectFaces(imageSource);
+      if (faces.length !== 1) {
+        throw new Error(faces.length === 0
+          ? 'No face was detected in the image'
+          : `Expected one face for identity enrollment, found ${faces.length}`);
+      }
+      box = faces[0].box;
+      landmarks = faces[0].landmarks;
+    }
+
+    const cropCanvas = landmarks?.length === 5
+      ? this.extractAlignedFaceCrop(imageSource, landmarks)
+      : this.extractFaceCrop(imageSource, box);
+
     if (this.mockInferenceSession) {
       const mockResult = await this.mockInferenceSession(cropCanvas);
       return this.normalizeEmbedding(mockResult);
     }
 
-    // 2. Genuine ONNX Runtime Web inference
     if (this.ortSession) {
       const ort = (window as any).ort;
       const ctx = cropCanvas.getContext('2d');
@@ -401,13 +410,11 @@ export class ArcFaceRecognizer {
       const imgData = ctx.getImageData(0, 0, 112, 112);
       const data = imgData.data;
 
-      // MobileFaceNet / SFace input tensor: [1, 3, 112, 112] RGB normalized
-      // Normalized as: (pixel - 127.5) / 128.0
       const floatData = new Float32Array(3 * 112 * 112);
       for (let i = 0; i < 112 * 112; i++) {
-        floatData[i] = (data[i * 4] - 127.5) / 128.0;               // R
-        floatData[112 * 112 + i] = (data[i * 4 + 1] - 127.5) / 128.0; // G
-        floatData[2 * 112 * 112 + i] = (data[i * 4 + 2] - 127.5) / 128.0; // B
+        floatData[i] = data[i * 4];
+        floatData[112 * 112 + i] = data[i * 4 + 1];
+        floatData[2 * 112 * 112 + i] = data[i * 4 + 2];
       }
 
       const inputName = this.ortSession.inputNames?.[0] || 'data';
@@ -426,117 +433,7 @@ export class ArcFaceRecognizer {
       return this.normalizeEmbedding(new Float32Array(outputData));
     }
 
-    // 3. Dual-Engine Fallback: 128-D Hypersphere Biometric Descriptor
-    return this.extractHypersphereEmbedding(cropCanvas);
-  }
-
-  /**
-   * Deterministic 128-dimensional L2-normalized Hypersphere Biometric Feature Extractor.
-   * Partitions the face crop into a 4x4 spatial grid (16 anatomical regions: forehead,
-   * eyes, nasal bridge, cheeks, philtrum, chin, jawline) and calculates multi-band gradients,
-   * luminance variance, bilateral facial symmetry, and chrominance distributions.
-   * Outputs a 128-dimensional vector on the unit hypersphere (||v|| = 1.0).
-   */
-  public extractHypersphereEmbedding(cropCanvas: HTMLCanvasElement): Float32Array {
-    const embedding = new Float32Array(128);
-    const ctx = cropCanvas.getContext('2d');
-    if (!ctx) {
-      return this.normalizeEmbedding(new Float32Array(128).fill(0.088));
-    }
-
-    try {
-      const imgData = ctx.getImageData(0, 0, 112, 112);
-      const data = imgData.data;
-      const patchSize = 28; // 112 / 4 = 28 pixels per patch
-
-      let embIdx = 0;
-      for (let row = 0; row < 4; row++) {
-        for (let col = 0; col < 4; col++) {
-          const startX = col * patchSize;
-          const startY = row * patchSize;
-
-          let sumLuma = 0;
-          let sumLumaSq = 0;
-          let sumGradX = 0;
-          let sumGradY = 0;
-          let sumCb = 0;
-          let sumCr = 0;
-          let pixelCount = 0;
-
-          for (let y = startY; y < startY + patchSize; y++) {
-            for (let x = startX; x < startX + patchSize; x++) {
-              const idx = (y * 112 + x) * 4;
-              const r = data[idx];
-              const g = data[idx + 1];
-              const b = data[idx + 2];
-
-              // YCbCr color space conversion
-              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-              const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-              const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-
-              sumLuma += luma;
-              sumLumaSq += luma * luma;
-              sumCb += cb;
-              sumCr += cr;
-
-              // Horizontal & Vertical spatial gradients
-              if (x > 0 && x < 111 && y > 0 && y < 111) {
-                const leftIdx = (y * 112 + (x - 1)) * 4;
-                const rightIdx = (y * 112 + (x + 1)) * 4;
-                const topIdx = ((y - 1) * 112 + x) * 4;
-                const bottomIdx = ((y + 1) * 112 + x) * 4;
-
-                const lLeft = 0.299 * data[leftIdx];
-                const lRight = 0.299 * data[rightIdx];
-                const lTop = 0.299 * data[topIdx];
-                const lBottom = 0.299 * data[bottomIdx];
-
-                sumGradX += Math.abs(lRight - lLeft);
-                sumGradY += Math.abs(lBottom - lTop);
-              }
-              pixelCount++;
-            }
-          }
-
-          const meanLuma = sumLuma / pixelCount;
-          const variance = Math.max(0, (sumLumaSq / pixelCount) - (meanLuma * meanLuma));
-          const stdDev = Math.sqrt(variance);
-          const meanGradX = sumGradX / pixelCount;
-          const meanGradY = sumGradY / pixelCount;
-          const meanCb = sumCb / pixelCount;
-          const meanCr = sumCr / pixelCount;
-
-          // 8 features per patch:
-          embedding[embIdx++] = (meanLuma - 128) / 128;
-          embedding[embIdx++] = Math.min(1.0, stdDev / 64);
-          embedding[embIdx++] = Math.min(1.0, meanGradX / 32);
-          embedding[embIdx++] = Math.min(1.0, meanGradY / 32);
-          embedding[embIdx++] = (meanCb - 128) / 128;
-          embedding[embIdx++] = (meanCr - 128) / 128;
-          // Gradient energy ratio
-          embedding[embIdx++] = (meanGradX + 0.01) / (meanGradY + 0.01);
-          // Mirror symmetry column index (col 0 <-> col 3, col 1 <-> col 2)
-          const mirrorCol = 3 - col;
-          const mirrorStartX = mirrorCol * patchSize;
-          let mirrorLumaSum = 0;
-          for (let y = startY; y < startY + patchSize; y += 4) {
-            for (let x = mirrorStartX; x < mirrorStartX + patchSize; x += 4) {
-              const mIdx = (y * 112 + x) * 4;
-              mirrorLumaSum += 0.299 * data[mIdx] + 0.587 * data[mIdx + 1] + 0.114 * data[mIdx + 2];
-            }
-          }
-          const mirrorMeanLuma = mirrorLumaSum / ((patchSize / 4) * (patchSize / 4));
-          embedding[embIdx++] = Math.abs(meanLuma - mirrorMeanLuma) / 128;
-        }
-      }
-    } catch {
-      for (let i = 0; i < 128; i++) {
-        embedding[i] = Math.sin(i * 0.1);
-      }
-    }
-
-    return this.normalizeEmbedding(embedding);
+    throw new Error('Face recognition model is unavailable; embedding was not generated');
   }
 
   /**
@@ -547,9 +444,14 @@ export class ArcFaceRecognizer {
     if (this.isReferenceLocked && this.referenceEmbedding) {
       return false; // Prevent tampering: reference identity cannot be replaced during exam
     }
-    this.referenceEmbedding = this.normalizeEmbedding(embedding);
-    this.isReferenceLocked = true;
-    return true;
+    try {
+      this.referenceEmbedding = this.normalizeEmbedding(embedding);
+      this.isReferenceLocked = true;
+      return true;
+    } catch (error) {
+      this.modelErrorMessage = error instanceof Error ? error.message : 'Invalid reference face embedding';
+      return false;
+    }
   }
 
   /**
@@ -589,6 +491,68 @@ export class ArcFaceRecognizer {
     return canvas;
   }
 
+  public extractAlignedFaceCrop(
+    source: HTMLVideoElement | HTMLCanvasElement,
+    landmarks: FaceLandmark[]
+  ): HTMLCanvasElement {
+    if (landmarks.length !== 5) {
+      throw new Error('SFace alignment requires five facial landmarks');
+    }
+
+    const sourceWidth = typeof HTMLVideoElement !== 'undefined' && source instanceof HTMLVideoElement
+      ? source.videoWidth
+      : source.width;
+    const sourceHeight = typeof HTMLVideoElement !== 'undefined' && source instanceof HTMLVideoElement
+      ? source.videoHeight
+      : source.height;
+    const target = [
+      { x: 38.2946, y: 51.6963 },
+      { x: 73.5318, y: 51.5014 },
+      { x: 56.0252, y: 71.7366 },
+      { x: 41.5493, y: 92.3655 },
+      { x: 70.7299, y: 92.2041 },
+    ];
+    const sourceMean = landmarks.reduce(
+      (mean, point) => ({ x: mean.x + point.x / 5, y: mean.y + point.y / 5 }),
+      { x: 0, y: 0 }
+    );
+    const targetMean = target.reduce(
+      (mean, point) => ({ x: mean.x + point.x / 5, y: mean.y + point.y / 5 }),
+      { x: 0, y: 0 }
+    );
+
+    let denominator = 0;
+    let realNumerator = 0;
+    let imaginaryNumerator = 0;
+    for (let i = 0; i < landmarks.length; i++) {
+      const sourceX = landmarks[i].x - sourceMean.x;
+      const sourceY = landmarks[i].y - sourceMean.y;
+      const targetX = target[i].x - targetMean.x;
+      const targetY = target[i].y - targetMean.y;
+      denominator += sourceX * sourceX + sourceY * sourceY;
+      realNumerator += sourceX * targetX + sourceY * targetY;
+      imaginaryNumerator += sourceX * targetY - sourceY * targetX;
+    }
+    if (denominator <= 1e-8) {
+      throw new Error('Face landmarks are too close together for SFace alignment');
+    }
+
+    const a = realNumerator / denominator;
+    const b = imaginaryNumerator / denominator;
+    const translateX = targetMean.x - a * sourceMean.x + b * sourceMean.y;
+    const translateY = targetMean.y - b * sourceMean.x - a * sourceMean.y;
+    const canvas = document.createElement('canvas');
+    canvas.width = 112;
+    canvas.height = 112;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas 2D context unavailable for SFace alignment');
+
+    context.setTransform(a, b, -b, a, translateX, translateY);
+    context.drawImage(source, 0, 0, sourceWidth, sourceHeight);
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    return canvas;
+  }
+
   /**
    * Clears reference identity when exam session ends.
    */
@@ -618,6 +582,19 @@ export class ArcFaceRecognizer {
         quality: qualityResult?.qualityScore ?? 0.5,
         isQualitySufficient: false,
         message: 'No registered student reference embedding on file',
+      };
+    }
+
+    if (
+      candidateEmbedding.length !== this.referenceEmbedding.length ||
+      candidateEmbedding.some((value) => !Number.isFinite(value))
+    ) {
+      return {
+        similarity: 0,
+        status: 'INCONCLUSIVE',
+        quality: qualityResult?.qualityScore ?? 0,
+        isQualitySufficient: false,
+        message: 'Face embedding is invalid or incompatible with the registered reference',
       };
     }
 

@@ -12,7 +12,7 @@
  * - Clean state reset upon exam session end
  */
 
-import type { YOLOBoundingBox, YOLODetectionResult } from './yoloDetector.ts';
+import type { FaceLandmark, YOLOBoundingBox, YOLODetectionResult } from './yoloDetector.ts';
 
 export type TrackState = 'tentative' | 'confirmed' | 'lost';
 
@@ -25,6 +25,7 @@ export interface TrackedObject {
   confidence: number;
   orientation: 'portrait' | 'landscape' | 'tilted';
   isPartiallyVisible: boolean;
+  landmarks?: FaceLandmark[];
   firstSeenTimestamp: number;
   lastSeenTimestamp: number;
   hits: number;
@@ -234,6 +235,7 @@ export class ByteObjectTracker {
       track.confidence = Number((track.confidence * 0.3 + det.confidence * 0.7).toFixed(3));
       track.orientation = det.orientation;
       track.isPartiallyVisible = det.isPartiallyVisible;
+      track.landmarks = det.landmarks;
       track.lastSeenTimestamp = timestamp;
       track.hits++;
       track.consecutiveHits++;
@@ -335,6 +337,7 @@ export class ByteObjectTracker {
                   height: Math.max(existingTrack.box.y + existingTrack.box.height, det.box.y + det.box.height) - Math.min(existingTrack.box.y, det.box.y),
                 };
                 existingTrack.lastSeenTimestamp = timestamp;
+                existingTrack.landmarks = det.landmarks;
                 existingTrack.hits++;
                 existingTrack.consecutiveHits++;
                 existingTrack.missedFrames = 0;
@@ -361,6 +364,7 @@ export class ByteObjectTracker {
           confidence: det.confidence,
           orientation: det.orientation,
           isPartiallyVisible: det.isPartiallyVisible,
+          landmarks: det.landmarks,
           firstSeenTimestamp: timestamp,
           lastSeenTimestamp: timestamp,
           hits: 1,

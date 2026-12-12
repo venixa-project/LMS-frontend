@@ -46,8 +46,9 @@ describe('Advanced Face Proctoring: YOLO Face Detection, ByteTrack & ArcFace AI 
   describe('1. YOLO Multi-Class Detection: Faces & Mobile Phones', () => {
     it('initializes and provides class-separated helper filters', async () => {
       const ok = await detector.initialize();
-      assert.strictEqual(ok, true);
-      assert.strictEqual(detector.getStatus(), 'ready');
+      assert.strictEqual(ok, false);
+      assert.strictEqual(detector.getStatus(), 'error');
+      assert.match(detector.getErrorMessage() || '', /ONNX Runtime Web is unavailable/);
 
       // Uninitialized / empty source handling
       const emptyFaces = await detector.detectFaces(null as any);
@@ -1140,7 +1141,7 @@ describe('Advanced Face Proctoring: YOLO Face Detection, ByteTrack & ArcFace AI 
     it('Scenario 12: Session refresh / reconnect -> Reference embedding preserved and continuous verification', () => {
       // Simulate retrieving locked embedding from backend on refresh
       const sessionSerializedEmb = Array.from(registeredEmbedding);
-      const rehydratedArcFace = new ArcFaceRecognizer();
+      const rehydratedArcFace = new ArcFaceRecognizer({ embeddingDimension: 512 });
       rehydratedArcFace.setReferenceEmbedding(new Float32Array(sessionSerializedEmb));
 
       assert.strictEqual(rehydratedArcFace.isLocked(), true);
@@ -1241,11 +1242,11 @@ describe('Advanced Face Proctoring: YOLO Face Detection, ByteTrack & ArcFace AI 
       assert.ok(Math.abs(simOrthogonal) < 1e-3, 'Orthogonal vectors must have cosine similarity ~0.0');
     });
 
-    it('verifies calibrated 128-D MobileFaceNet thresholds (MATCH >= 0.50, MISMATCH < 0.35)', () => {
+    it('uses the published SFace cosine threshold and keeps low scores inconclusive', () => {
       const recognizer = new ArcFaceRecognizer({
         embeddingDimension: 128,
-        matchThreshold: 0.50,
-        mismatchThreshold: 0.35,
+        matchThreshold: 0.363,
+        mismatchThreshold: 0.25,
       });
 
       const refEmb = new Float32Array(128).fill(1 / Math.sqrt(128));
@@ -1263,17 +1264,24 @@ describe('Advanced Face Proctoring: YOLO Face Detection, ByteTrack & ArcFace AI 
 
       const mismatchResult = recognizer.verifyAgainstReference(impostorEmb);
       assert.strictEqual(mismatchResult.status, 'MISMATCH');
-      assert.ok(mismatchResult.similarity < 0.35);
+      assert.ok(mismatchResult.similarity < 0.25);
 
-      // 3. Ambiguous test: similarity ~ 0.42 -> UNCERTAIN (between 0.35 and 0.50)
+      // 3. Ambiguous test: similarity ~ 0.30 -> UNCERTAIN (between the two thresholds)
       const uncertainEmb = new Float32Array(128);
       for (let i = 0; i < 128; i++) {
-        uncertainEmb[i] = 0.42 * refEmb[i] + Math.sqrt(1 - 0.42 * 0.42) * impostorEmb[i];
+        uncertainEmb[i] = 0.30 * refEmb[i] + Math.sqrt(1 - 0.30 * 0.30) * impostorEmb[i];
       }
       const normUncertain = recognizer.normalizeEmbedding(uncertainEmb);
       const uncertainResult = recognizer.verifyAgainstReference(normUncertain);
       assert.strictEqual(uncertainResult.status, 'UNCERTAIN');
-      assert.ok(uncertainResult.similarity >= 0.35 && uncertainResult.similarity < 0.50);
+      assert.ok(uncertainResult.similarity >= 0.25 && uncertainResult.similarity < 0.363);
+    });
+
+    it('reports the SFace model unavailable rather than marking it ready without ONNX', async () => {
+      const recognizer = new ArcFaceRecognizer({ embeddingDimension: 128 });
+      assert.strictEqual(await recognizer.initialize(), false);
+      assert.strictEqual(recognizer.getModelStatus(), 'ERROR');
+      assert.match(recognizer.getModelErrorMessage() || '', /browser ONNX Runtime/);
     });
 
     it('strictly refuses fake or mathematical fallback when neural network is uninitialized', async () => {

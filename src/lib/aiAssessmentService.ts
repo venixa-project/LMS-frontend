@@ -14,16 +14,7 @@ import {
   QuizOption
 } from '../types';
 import { generateContextualQuestions } from '../pages/Courses/components/aiQuestionGenerator';
-
-export const getApiBaseUrl = (): string => {
-  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
-  if (typeof window !== 'undefined') {
-    return '/api/v1';
-  }
-  return 'http://localhost:5000/api/v1';
-};
-
-export const API_BASE_URL = getApiBaseUrl();
+import { ApiError, apiClient } from './apiClient';
 
 export interface AIProviderStatus {
   configured: boolean;
@@ -969,48 +960,21 @@ export function convertSchemaToQuestion(
   };
 }
 
-/**
- * Retrieve auth context token and tenant ID from localStorage session
- */
-function getAuthContext(): { token: string; tenantId: string } {
-  try {
-    const raw = localStorage.getItem('venilearn_auth_session');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        token: parsed.token || 'venilearn-token-admin-dev',
-        tenantId: parsed.tenantId || '66206e39-2029-4ce6-8be1-cfa7176fb79f',
-      };
-    }
-  } catch {}
-  return {
-    token: 'venilearn-token-trainer-dev',
-    tenantId: '66206e39-2029-4ce6-8be1-cfa7176fb79f',
-  };
+function rethrowAuthenticationFailure(error: unknown): void {
+  if (error instanceof ApiError && (error.statusCode === 401 || error.statusCode === 403)) {
+    throw error;
+  }
 }
 
 /**
  * Query LMS Backend AI Gateway Provider Status (GET /api/v1/ai/provider-status)
  */
 export async function fetchAIProviderStatus(): Promise<AIProviderStatus> {
-  const { token, tenantId } = getAuthContext();
   try {
-    const res = await fetch(`${API_BASE_URL}/ai/provider-status`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-        'X-Tenant-ID': tenantId,
-      },
-    });
-
-    if (res.ok) {
-      const json = await res.json();
-      if (json.data) {
-        return json.data as AIProviderStatus;
-      }
-    }
+    const res = await apiClient.get<AIProviderStatus>('/ai/provider-status');
+    if (res.data) return res.data;
   } catch (err) {
+    rethrowAuthenticationFailure(err);
     console.warn('Unable to reach backend AI provider status endpoint, using local detection:', err);
   }
 
@@ -1031,49 +995,36 @@ export async function fetchAIProviderStatus(): Promise<AIProviderStatus> {
 export async function generateAssessmentQuestionsViaGateway(
   params: AIGatewayQueryParams
 ): Promise<AIGatewayResult> {
-  const { token, tenantId } = getAuthContext();
-
   try {
-    const res = await fetch(`${API_BASE_URL}/ai/generate-questions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-        'X-Tenant-ID': tenantId,
-      },
-      body: JSON.stringify(params),
-    });
+    const res = await apiClient.post<any>('/ai/generate-questions', params);
+    if (res.data && Array.isArray(res.data.questions)) {
+      const quizQuestions: QuizQuestionItem[] = res.data.questions.map((q: any, idx: number) => ({
+        id: q.id || `q-ai-${Date.now()}-${idx + 1}`,
+        prompt: q.prompt,
+        type: q.type || 'single_choice',
+        options: (q.options || []).map((opt: any, oIdx: number) => ({
+          id: opt.id || `opt-${idx}-${oIdx + 1}`,
+          text: opt.text,
+          isCorrect: Boolean(opt.isCorrect),
+        })),
+        points: q.points || (q.difficulty === 'hard' ? 10 : q.difficulty === 'medium' ? 5 : 2),
+        explanation: q.explanation || 'Grounded in uploaded curriculum reading.',
+        difficulty: q.difficulty || params.difficulty || 'medium',
+        topic: q.topic || params.topic || 'Curriculum Analysis',
+        correctAnswerText: q.correctAnswer || q.modelAnswer || (q.options?.find((o: any) => o.isCorrect)?.text),
+        needsReview: Boolean(q.needsReview),
+        source: 'ai',
+      }));
 
-    if (res.ok) {
-      const json = await res.json();
-      if (json.data && Array.isArray(json.data.questions)) {
-        const quizQuestions: QuizQuestionItem[] = json.data.questions.map((q: any, idx: number) => ({
-          id: q.id || `q-ai-${Date.now()}-${idx + 1}`,
-          prompt: q.prompt,
-          type: q.type || 'single_choice',
-          options: (q.options || []).map((opt: any, oIdx: number) => ({
-            id: opt.id || `opt-${idx}-${oIdx + 1}`,
-            text: opt.text,
-            isCorrect: Boolean(opt.isCorrect),
-          })),
-          points: q.points || (q.difficulty === 'hard' ? 10 : q.difficulty === 'medium' ? 5 : 2),
-          explanation: q.explanation || 'Grounded in uploaded curriculum reading.',
-          difficulty: q.difficulty || params.difficulty || 'medium',
-          topic: q.topic || params.topic || 'Curriculum Analysis',
-          correctAnswerText: q.correctAnswer || q.modelAnswer || (q.options?.find((o: any) => o.isCorrect)?.text),
-          needsReview: Boolean(q.needsReview),
-          source: 'ai',
-        }));
-
-        return {
-          success: true,
-          questions: quizQuestions,
-          providerUsed: json.data.providerUsed || 'LMS AI Gateway',
-          isGroundedFallback: Boolean(json.data.isGroundedFallback),
-        };
-      }
+      return {
+        success: true,
+        questions: quizQuestions,
+        providerUsed: res.data.providerUsed || 'LMS AI Gateway',
+        isGroundedFallback: Boolean(res.data.isGroundedFallback),
+      };
     }
   } catch (networkErr) {
+    rethrowAuthenticationFailure(networkErr);
     console.warn('Network error reaching LMS AI gateway, activating local grounded engine fallback:', networkErr);
   }
 

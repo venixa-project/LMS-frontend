@@ -2,27 +2,24 @@
  * Acuity LMS Enterprise — Unified Frontend API Client
  * Connects frontend stores and components directly to the production backend.
  */
-import { AUTH_SESSION_KEY } from './authConstants';
-import { readStoredAuthSession } from './authSession';
-import { extractFileMetaFromFormData, useUploadSyncStore } from './uploadSyncStore';
+import { AUTH_SESSION_EXPIRED_EVENT, AUTH_SESSION_KEY, LOGGED_OUT_KEY } from './authConstants.ts';
+import { readStoredAuthSession } from './authSession.ts';
+import { extractFileMetaFromFormData, useUploadSyncStore } from './uploadSyncStore.ts';
 
 export function getApiBaseUrl(): string {
   const env = (import.meta as any)?.env;
+  const configuredApiUrl = env?.VITE_API_BASE_URL || env?.VITE_API_URL;
 
-  // In browser, use relative '/api/v1' so Vite dev proxy forwards requests cleanly
-  // without CORS or Private Network Access (PNA) issues when accessed via LAN IP (e.g. 192.168.0.9)
+  // Use relative requests by default for Vite proxy and LAN access; honor a configured remote API.
   if (typeof window !== 'undefined') {
-    if (env?.VITE_API_BASE_URL && !env.VITE_API_BASE_URL.includes('localhost') && !env.VITE_API_BASE_URL.includes('127.0.0.1')) {
-      return env.VITE_API_BASE_URL as string;
+    if (configuredApiUrl && !configuredApiUrl.includes('localhost') && !configuredApiUrl.includes('127.0.0.1')) {
+      return configuredApiUrl as string;
     }
     return '/api/v1';
   }
 
-  if (env?.VITE_API_BASE_URL) {
-    return env.VITE_API_BASE_URL as string;
-  }
-  if (env?.VITE_API_URL) {
-    return env.VITE_API_URL as string;
+  if (configuredApiUrl) {
+    return configuredApiUrl as string;
   }
   return 'http://localhost:5000/api/v1';
 }
@@ -113,8 +110,7 @@ export function getStoredAccessToken(): string | null {
   return getStoredToken();
 }
 
-let refreshInFlight: Promise<boolean> | null = null;
-let lastFailedReauthTime = 0;
+let refreshInFlight: Promise<string | null> | null = null;
 
 function isMockAuthToken(token: string | null): boolean {
   if (!token) return false;
@@ -126,7 +122,7 @@ function isJwtExpired(token: string | null): boolean {
   if (isMockAuthToken(token)) return false;
   try {
     const parts = token.split('.');
-    if (parts.length !== 3) return false;
+    if (parts.length !== 3) return true;
     const base64Url = parts[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
     const jsonPayload = decodeURIComponent(
@@ -139,9 +135,9 @@ function isJwtExpired(token: string | null): boolean {
     if (typeof payload.exp === 'number') {
       return Date.now() >= (payload.exp * 1000 - 30000);
     }
-    return false;
+    return true;
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -149,59 +145,99 @@ function isJwtExpired(token: string | null): boolean {
  * Standard authorized session refresh using HttpOnly cookie or stored refresh session.
  * Never elevates roles or falls back to hardcoded passwords.
  */
-async function refreshAccessToken(): Promise<boolean> {
-  const storedAuth = getStoredAuthSession();
-  if (!storedAuth) return false;
-  const { session, storage } = storedAuth;
+async function refreshAccessToken(): Promise<string | null> {
+  if (refreshInFlight) return refreshInFlight;
 
-  try {
-    const refreshRes = await fetch(buildFullUrl('/auth/refresh-token'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-    });
-    if (refreshRes.ok) {
+  const refreshPromise = (async (): Promise<string | null> => {
+    const storedAuth = getStoredAuthSession();
+    if (!storedAuth) return null;
+    const { session, storage } = storedAuth;
+
+    try {
+      const refreshRes = await fetch(buildFullUrl('/auth/refresh-token'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+      });
+      if (!refreshRes.ok) {
+        console.warn(`Access-token refresh failed with HTTP ${refreshRes.status}`);
+        return null;
+      }
+
       const isJson = refreshRes.headers.get('content-type')?.includes('application/json');
       const body = isJson ? await refreshRes.json() : null;
-      if (body?.success && body.data?.accessToken) {
-        storage.setItem(AUTH_SESSION_KEY, JSON.stringify({
-          ...session,
-          token: body.data.accessToken,
-          expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
-        }));
-        return true;
+      const accessToken = body?.success && typeof body.data?.accessToken === 'string'
+        ? body.data.accessToken
+        : null;
+      if (!accessToken) {
+        console.warn('Access-token refresh response did not contain an access token');
+        return null;
       }
-    }
-  } catch (err) {
-    console.warn('Silent refresh-token failed:', err);
-  }
 
-  return false;
+      storage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+        ...session,
+        token: accessToken,
+        expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+      }));
+      return accessToken;
+    } catch (err) {
+      console.warn('Silent refresh-token failed:', err);
+      return null;
+    }
+  })();
+
+  refreshInFlight = refreshPromise;
+  try {
+    return await refreshPromise;
+  } finally {
+    if (refreshInFlight === refreshPromise) {
+      refreshInFlight = null;
+    }
+  }
+}
+
+function isAuthenticationEndpoint(endpoint: string): boolean {
+  const normalized = endpoint.replace(/\/+$/, '');
+  return ['/auth/login', '/auth/register', '/auth/refresh-token'].some((path) => normalized.endsWith(path));
+}
+
+function sessionExpiredError(): ApiError {
+  return new ApiError({
+    success: false,
+    statusCode: 401,
+    message: 'Your session expired or is no longer valid. Please sign in again.',
+    code: 'SESSION_EXPIRED',
+  });
+}
+
+function expireStoredSession(): void {
+  if (typeof window === 'undefined') return;
+
+  for (const storage of [sessionStorage, localStorage]) {
+    try {
+      storage.removeItem(AUTH_SESSION_KEY);
+      storage.removeItem('venilearn_auth_token');
+    } catch (error) {
+      console.warn('Unable to clear expired authentication storage:', error);
+    }
+  }
+  try {
+    sessionStorage.setItem(LOGGED_OUT_KEY, 'true');
+  } catch (error) {
+    console.warn('Unable to persist the expired-session state:', error);
+  }
+  window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
 }
 
 async function ensureValidSession(endpoint: string): Promise<void> {
-  if (endpoint.replace(/\/+$/, '').endsWith('/auth/login')) return;
-  if (endpoint.replace(/\/+$/, '').endsWith('/auth/refresh-token')) return;
-  if (Date.now() - lastFailedReauthTime < 60000) return;
+  if (isAuthenticationEndpoint(endpoint)) return;
 
-  const storedAuth = getStoredAuthSession();
-  if (!storedAuth) return;
-  const { session } = storedAuth;
+  const token = getStoredToken();
+  if (!token || isMockAuthToken(token) || !isJwtExpired(token)) return;
 
-  const token = session.token || null;
-  if (!token || isJwtExpired(token)) {
-    if (!refreshInFlight) {
-      refreshInFlight = refreshAccessToken().then((success) => {
-        if (!success) {
-          lastFailedReauthTime = Date.now();
-        } else {
-          lastFailedReauthTime = 0;
-        }
-        return success;
-      });
-    }
-    await refreshInFlight;
-    refreshInFlight = null;
+  if (!(await refreshAccessToken())) {
+    expireStoredSession();
+    throw sessionExpiredError();
   }
 }
 
@@ -226,7 +262,8 @@ function getStoredTenantId(): string | null {
 
 async function request<T = any>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  authRetry = false
 ): Promise<ApiResponse<T>> {
   await ensureValidSession(endpoint);
   const url = buildFullUrl(endpoint);
@@ -237,11 +274,11 @@ async function request<T = any>(
   };
 
   const token = getStoredToken();
-  if (token && !headers['Authorization']) {
+  if (token && (!headers['Authorization'] || authRetry)) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const isAuthRoute = endpoint.includes('/auth/login') || endpoint.includes('/auth/register');
+  const isAuthRoute = isAuthenticationEndpoint(endpoint);
   const tenantId = getStoredTenantId();
   if (tenantId && !headers['X-Tenant-Id'] && !isAuthRoute) {
     headers['X-Tenant-Id'] = tenantId;
@@ -299,18 +336,13 @@ async function request<T = any>(
   if (!response.ok) {
     // Only attempt silent token refresh on 401 Unauthorized (expired token).
     // On 403 Forbidden, NEVER retry with another role or elevate permissions.
-    if (response.status === 401 && !(options.headers as any)?._isRetry) {
-      const recovered = await refreshAccessToken();
-      if (recovered) {
-        return request<T>(endpoint, {
-          ...options,
-          headers: {
-            ...(options.headers as Record<string, string>),
-            _isRetry: 'true',
-            Authorization: `Bearer ${getStoredToken()}`,
-          },
-        });
+    if (response.status === 401 && !authRetry && !isAuthRoute) {
+      const refreshedToken = await refreshAccessToken();
+      if (refreshedToken) {
+        return request<T>(endpoint, options, true);
       }
+      expireStoredSession();
+      throw sessionExpiredError();
     }
 
     if (isJson && body && body.success === false) {

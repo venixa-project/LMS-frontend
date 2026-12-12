@@ -6,7 +6,6 @@ import { useCourseStore, mapBackendCourseToFrontend, getDefaultCourseCover, reso
 import { usePeopleStore } from '../../lib/peopleStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
-import { useDomainStore } from '../../lib/domainStore';
 import {
   Course, CourseModule, Lesson, EntityStatus,
   QuizAssessmentConfig, UploadedDocumentInfo, QuizQuestionItem, VideoLessonInfo
@@ -41,11 +40,6 @@ export const CourseBuilderPage: React.FC = () => {
   const { getFaculty, getStudents, fetchPeople, isLoading: isPeopleLoading } = usePeopleStore();
   const { cohorts, fetchCohorts, isLoading: isCohortsLoading } = useCohortStore();
   const { departments, fetchDepartments, isLoading: isDeptsLoading } = useDepartmentStore();
-  const { domains, fetchDomains, getAllCategoryNames } = useDomainStore();
-
-  useEffect(() => {
-    fetchDomains();
-  }, [fetchDomains]);
   const { getApprovedSignatories, getDefaultSignatoryForUser, hasConfiguredSignature } = useSignatureStore();
 
   const isPlatformAdmin = user?.activeRole === 'platform_admin';
@@ -187,7 +181,7 @@ export const CourseBuilderPage: React.FC = () => {
   // -------------------------------------------------------------
   // Completion, Certificate & Rewards State
   // -------------------------------------------------------------
-  const [certificateEnabled, setCertificateEnabled] = useState(true);
+  const [certificateEnabled, setCertificateEnabled] = useState(false);
   const [certTitle, setCertTitle] = useState('Certificate of Course Completion');
   const [certIssuingOrg, setCertIssuingOrg] = useState((user as any)?.organizationName || 'VeniLearn Academic Institution');
   const [certRequireAllLessons, setCertRequireAllLessons] = useState(true);
@@ -293,6 +287,7 @@ export const CourseBuilderPage: React.FC = () => {
     setDescription(existing.description || '');
     setDepartmentId(existing.departmentId || '');
     setCategory(existing.category || '');
+    setCertificateEnabled(existing.certificateConfig?.enabled ?? false);
     setDifficultyLevel((existing.level as any) || 'intermediate');
     setDurationHours(existing.durationHours !== undefined ? existing.durationHours : '');
     setThumbnailUrl(resolveCourseCoverUrl(existing.thumbnail) || '');
@@ -343,7 +338,6 @@ export const CourseBuilderPage: React.FC = () => {
     }
 
     if (existing.certificateConfig) {
-      setCertificateEnabled(existing.certificateConfig.enabled ?? true);
       if (existing.certificateConfig.title) setCertTitle(existing.certificateConfig.title);
       if (existing.certificateConfig.issuingOrganization) setCertIssuingOrg(existing.certificateConfig.issuingOrganization);
       if (existing.certificateConfig.requireAllLessons !== undefined) setCertRequireAllLessons(existing.certificateConfig.requireAllLessons);
@@ -408,7 +402,7 @@ export const CourseBuilderPage: React.FC = () => {
     setSelectedCohortId('all');
     setStudentSearchQuery('');
     setFacultySearchQuery('');
-    setCertificateEnabled(true);
+    setCertificateEnabled(false);
     setCertTitle('Certificate of Course Completion');
     setCertIssuingOrg((user as any)?.organizationName || 'VeniLearn Academic Institution');
     setCertRequireAllLessons(true);
@@ -770,10 +764,6 @@ export const CourseBuilderPage: React.FC = () => {
     }
     if (!departmentId) {
       setStep1Error('Department selection is required.');
-      return false;
-    }
-    if (!category) {
-      setStep1Error('Course Category selection is required.');
       return false;
     }
     if (!difficultyLevel) {
@@ -1354,7 +1344,7 @@ export const CourseBuilderPage: React.FC = () => {
         title: title.trim(),
         description: description.trim(),
         shortDescription: description.trim().slice(0, 140) + '...',
-        category,
+        category: category || 'General',
         departmentId: departmentId || undefined,
         level: (difficultyLevel as any) || 'beginner',
         durationHours: Number(durationHours) || 1,
@@ -1846,28 +1836,6 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               <span className="text-muted text-xs" style={{ display: 'block', marginTop: '4px' }}>
                 Used to filter and prioritize faculty & students in Step 3
               </span>
-            </div>
-
-            {/* Course Category */}
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label" style={{ fontWeight: 600 }}>
-                Course Category / Domain
-              </label>
-              <select
-                className="form-select"
-                value={category}
-                onChange={(e) => {
-                  setCategory(e.target.value);
-                  if (step1Error) setStep1Error(null);
-                }}
-              >
-                <option value="">Select Course Category / Domain...</option>
-                {getAllCategoryNames(category ? [category] : []).map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
             </div>
 
             {/* Difficulty Level */}

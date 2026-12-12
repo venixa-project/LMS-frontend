@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuthStore } from '../../lib/store';
-import { useCourseStore, getDefaultCourseCover } from '../../lib/courseStore';
+import { useCourseStore, getDefaultCourseCover, resolveCourseCoverUrl } from '../../lib/courseStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { usePeopleStore } from '../../lib/peopleStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
@@ -963,7 +963,7 @@ const CoursesManagementPage: React.FC = () => {
                   >
                     <img
                       className="course-cover-img"
-                      src={c.thumbnail || getDefaultCourseCover(c.category, c.title)}
+                      src={resolveCourseCoverUrl(c.thumbnail) || getDefaultCourseCover(c.category, c.title)}
                       alt={c.title}
                       style={{
                         position: 'absolute',

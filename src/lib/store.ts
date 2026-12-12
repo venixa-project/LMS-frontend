@@ -7,7 +7,8 @@ import { getPermissionsForRole, getNavigationForRole, can, type NavItem } from '
 import type { Permission, PermissionAction, PermissionResource } from '../types';
 import { mockUsers } from '../data/mockUsers';
 import { apiClient, hasBackendAccessToken } from './apiClient';
-import { AUTH_SESSION_KEY, LOGGED_OUT_KEY } from './authConstants';
+import { AUTH_SESSION_EXPIRED_EVENT, AUTH_SESSION_KEY, LOGGED_OUT_KEY } from './authConstants';
+import { readStoredAuthSession } from './authSession';
 import { playNotificationSound } from './notificationPrefs';
 
 export { AUTH_SESSION_KEY, LOGGED_OUT_KEY } from './authConstants';
@@ -107,15 +108,7 @@ function restoreSessionFromStorage(): {
 }
 
 function getPersistedAccessToken(): string | undefined {
-  try {
-    const raw = localStorage.getItem(AUTH_SESSION_KEY);
-    if (!raw) return undefined;
-    const session: StoredSession = JSON.parse(raw);
-    return session.token?.split('.').length === 3 ? session.token : undefined;
-  } catch (err) {
-    console.warn('Failed to read access token while updating profile:', err);
-    return undefined;
-  }
+  return readStoredAuthSession(AUTH_SESSION_KEY)?.session.token;
 }
 
 /**
@@ -124,7 +117,12 @@ function getPersistedAccessToken(): string | undefined {
 function persistSession(user: User, role: RoleName, accessToken?: string) {
   try {
     const existingToken = accessToken || getPersistedAccessToken();
-    const token = existingToken || `venilearn-token-${user.id}-${Date.now()}`;
+    const isProductionBuild = Boolean((import.meta as any)?.env?.PROD);
+    const token = existingToken || (isProductionBuild ? undefined : `venilearn-token-${user.id}-${Date.now()}`);
+    if (!token) {
+      console.error('Refusing to persist an authenticated session without a backend-issued access token.');
+      return;
+    }
     const payload: StoredSession = {
       userId: user.id,
       email: user.email,
@@ -147,6 +145,8 @@ function clearPersistedSession() {
   try {
     sessionStorage.removeItem(AUTH_SESSION_KEY);
     localStorage.removeItem(AUTH_SESSION_KEY);
+    sessionStorage.removeItem('venilearn_auth_token');
+    localStorage.removeItem('venilearn_auth_token');
     sessionStorage.setItem(LOGGED_OUT_KEY, 'true');
   } catch (err) {
     console.warn('Failed to clear session from storage:', err);
@@ -480,6 +480,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const permissions = getPermissionsForRole(activeRole);
       const navigation = getNavigationForRole(activeRole);
       localStorage.setItem('venilearn_active_tenant_id', account.tenantId);
+      if (typeof response.data?.accessToken !== 'string' || response.data.accessToken.split('.').length !== 3) {
+        throw new Error('Backend sign-in did not return a valid access token.');
+      }
       persistSession(authenticatedUser, activeRole, response.data.accessToken);
       const notifications = getUserNotifications(authenticatedUser);
       set({
@@ -1083,3 +1086,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     };
   },
 }));
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(AUTH_SESSION_EXPIRED_EVENT, () => {
+    useAuthStore.getState().logout();
+  });
+}
