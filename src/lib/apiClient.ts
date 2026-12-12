@@ -198,7 +198,13 @@ async function refreshAccessToken(): Promise<string | null> {
 
 function isAuthenticationEndpoint(endpoint: string): boolean {
   const normalized = endpoint.replace(/\/+$/, '');
-  return ['/auth/login', '/auth/register', '/auth/refresh-token'].some((path) => normalized.endsWith(path));
+  return [
+    '/auth/login',
+    '/auth/register',
+    '/auth/refresh-token',
+    '/auth/forgot-password',
+    '/auth/verify-password-reset-otp',
+  ].some((path) => normalized.endsWith(path));
 }
 
 function sessionExpiredError(): ApiError {
