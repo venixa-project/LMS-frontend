@@ -324,10 +324,15 @@ async function request<T = any>(
       fetchErr.message?.includes('NetworkError');
 
     if (isNetworkError) {
+      const isLocalOrigin =
+        typeof window !== 'undefined' &&
+        ['localhost', '127.0.0.1'].includes(window.location.hostname);
       throw new ApiError({
         success: false,
         statusCode: 503,
-        message: 'Cannot connect to LMS backend server at http://localhost:5000. Please ensure the backend server is running.',
+        message: isLocalOrigin
+          ? `Cannot connect to LMS backend server (${API_BASE_URL}). Please ensure the backend server is running.`
+          : `Unable to reach the LMS server (${API_BASE_URL}). Please check your internet connection or try again shortly.`,
         code: 'BACKEND_OFFLINE',
       });
     }
@@ -365,7 +370,7 @@ async function request<T = any>(
 
     let friendlyMessage: string;
     if (isProxyError) {
-      friendlyMessage = 'Cannot connect to LMS backend server on port 5000. Please ensure the backend server is running.';
+      friendlyMessage = `Cannot connect to LMS backend server (${API_BASE_URL}). Please ensure the backend server is running.`;
     } else if (typeof body === 'string' && body.trim() && !body.includes('<!DOCTYPE')) {
       friendlyMessage = body.trim();
     } else if (body && typeof body === 'object') {
