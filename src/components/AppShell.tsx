@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../lib/store';
+import { apiClient, expireStoredSession, getStoredAccessToken, hasBackendAccessToken } from '../lib/apiClient';
+import { proctoringSocket } from '../lib/proctoringSocket';
 import { isRouteAllowedForRole } from '../lib/permissions';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
@@ -107,21 +109,75 @@ export const AppShell: React.FC = () => {
 
       checkScheduledExams();
 
-      // Periodic refresh for new notifications and scheduled exams (paused when tab is hidden)
+      // Connect real-time socket to receive immediate account suspension / force-logout events
+      const token = getStoredAccessToken();
+      if (token && hasBackendAccessToken()) {
+        const socketRole = isStudentUser ? 'student' : 'admin';
+        proctoringSocket.connect(token, undefined, socketRole);
+      }
+      const unsubSuspended = proctoringSocket.on('account:suspended', () => {
+        expireStoredSession();
+      });
+
+      const verifyActiveAccount = () => {
+        if (hasBackendAccessToken()) {
+          apiClient.get('/auth/me', undefined, 0).catch(() => {});
+        }
+      };
+
+      verifyActiveAccount();
+
+      // Cross-tab instant suspension check (for same-browser testing across tabs)
+      const statusBc = typeof BroadcastChannel !== 'undefined'
+        ? new BroadcastChannel('venilearn_account_status_v1')
+        : null;
+      if (statusBc) {
+        statusBc.onmessage = (ev) => {
+          if (
+            ev.data?.userId === user.id &&
+            (ev.data?.status === 'suspended' || ev.data?.status === 'deactivated')
+          ) {
+            expireStoredSession();
+          }
+        };
+      }
+
+      // Periodic refresh for new notifications, scheduled exams, and active account status (paused when tab is hidden)
       const pollTimer = setInterval(() => {
         if (typeof document !== 'undefined' && document.hidden) return;
+        verifyActiveAccount();
         fetchNotifications();
         checkScheduledExams();
-      }, 30000);
+      }, 10000);
+
+      // Re-verify active session/account status immediately when returning to the tab
+      const handleVisibilityOrFocus = () => {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        verifyActiveAccount();
+        fetchNotifications();
+      };
+      window.addEventListener('focus', handleVisibilityOrFocus);
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
       return () => {
         clearTimeout(preloadTimer);
+        unsubSuspended?.();
         window.removeEventListener('storage', handleStorage);
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+        document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
         if (notifBc) notifBc.close();
+        if (statusBc) statusBc.close();
         clearInterval(pollTimer);
       };
     }
   }, [isAuthenticated, user?.id, user?.activeRole, fetchNotifications]);
+
+  // Verify account status on every route navigation so suspended users cannot browse pages
+  useEffect(() => {
+    if (isAuthenticated && user && hasBackendAccessToken()) {
+      apiClient.get('/auth/me', undefined, 0).catch(() => {});
+    }
+  }, [isAuthenticated, user?.id, location.pathname]);
 
   // 2. UI Layout States
   const [mobileOpen, setMobileOpen] = useState(false);

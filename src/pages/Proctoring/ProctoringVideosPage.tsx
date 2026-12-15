@@ -235,7 +235,7 @@ export const ProctoringVideosPage: React.FC = () => {
 
       {activeSectionTab === 'proctoring_wall' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <LiveProctoringWall assessmentId="" />
+          <LiveProctoringWall assessmentId={selectedAssessmentId || 'all'} />
 
           <div className="card" style={{ padding: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>

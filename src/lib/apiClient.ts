@@ -216,7 +216,7 @@ function sessionExpiredError(): ApiError {
   });
 }
 
-function expireStoredSession(): void {
+export function expireStoredSession(): void {
   if (typeof window === 'undefined') return;
 
   for (const storage of [sessionStorage, localStorage]) {

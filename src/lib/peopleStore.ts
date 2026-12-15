@@ -77,7 +77,7 @@ export const usePeopleStore = create<PeopleState>((set, get) => ({
   fetchPeople: async (params?: ListPeopleParams) => {
     set({ isLoading: true });
     try {
-      const res = await peopleApi.list(params);
+      const res = await peopleApi.list({ limit: 500, ...params });
       const fetched = res.users || [];
       if (typeof window !== 'undefined') {
         try {
@@ -273,6 +273,13 @@ export const usePeopleStore = create<PeopleState>((set, get) => ({
       const actualStatus = serverUser?.status || nextStatus;
       const updated = users.map((u) => (u.id === id ? { ...u, status: actualStatus, updatedAt: new Date().toISOString() } : u));
       set({ users: updated });
+      if ((actualStatus === 'suspended' || actualStatus === 'deactivated') && typeof BroadcastChannel !== 'undefined') {
+        try {
+          const bc = new BroadcastChannel('venilearn_account_status_v1');
+          bc.postMessage({ userId: id, status: actualStatus });
+          bc.close();
+        } catch {}
+      }
       return {
         success: true,
         message: serverUser?.mustChangePassword

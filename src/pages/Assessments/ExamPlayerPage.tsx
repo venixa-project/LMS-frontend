@@ -6,7 +6,7 @@ import { useAssessmentStore } from '../../lib/assessmentStore';
 import { StudentProctorWidget } from './components/StudentProctorWidget';
 import { useProctoringStore, DEFAULT_PROCTORING_POLICIES } from '../../lib/proctoringStore';
 import { getAssessmentApi, startAttemptApi, saveAnswerApi, submitAttemptApi } from '../../api/assessment.api';
-import { apiClient } from '../../lib/apiClient';
+import { apiClient, expireStoredSession } from '../../lib/apiClient';
 import { proctoringSocket, getShortNumericId } from '../../lib/proctoringSocket';
 import {
   Clock, Shield, AlertTriangle, CheckCircle2, Circle, Flag,
@@ -1362,10 +1362,15 @@ export const ExamPlayerPage: React.FC = () => {
         reason: data?.reason || 'PROCTORING_THIRD_WARNING',
       });
     });
+    const unsubSuspended = proctoringSocket.on('account:suspended', () => {
+      expireStoredSession();
+      window.location.assign('/login');
+    });
     return () => {
       unsubTerm?.();
       unsubStop?.();
       unsubAuto?.();
+      unsubSuspended?.();
     };
   }, [stage, candidateId, user?.id, user?.rollNo]);
 
