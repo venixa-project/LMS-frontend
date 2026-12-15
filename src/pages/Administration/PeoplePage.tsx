@@ -271,10 +271,16 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
     }
 
     // Search query
+    const q = search.trim().toLowerCase();
+    const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim().toLowerCase();
     const matchesSearch =
-      u.displayName.toLowerCase().includes(search.toLowerCase()) ||
-      u.email.toLowerCase().includes(search.toLowerCase()) ||
-      (u.rollNo && u.rollNo.toLowerCase().includes(search.toLowerCase()));
+      !q ||
+      (u.displayName || '').toLowerCase().includes(q) ||
+      (u.firstName || '').toLowerCase().includes(q) ||
+      (u.lastName || '').toLowerCase().includes(q) ||
+      fullName.includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      Boolean(u.rollNo && u.rollNo.toLowerCase().includes(q));
 
     // Role filter
     const matchesRole = roleFilter === 'all' || u.activeRole === roleFilter;

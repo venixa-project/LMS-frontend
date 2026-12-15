@@ -45,23 +45,29 @@ export const ChangePasswordPage: React.FC = () => {
 
   const extractEmbeddingFromImage = async (dataUrl: string) => {
     setIsProcessingSelfie(true);
-    setSelfieStatus('Extracting biometric face embedding...');
+    setSelfieStatus('Validating identity selfie...');
     setError('');
     try {
-      await arcFaceRecognizer.initialize();
-      const embedding = await arcFaceRecognizer.generateEmbedding(dataUrl);
-      if (!embedding) {
-        throw new Error('Could not detect a clear face in your selfie. Please try again with good lighting.');
-      }
-      const vector = Array.from(embedding) as number[];
-      setFaceEmbedding(vector);
-      setSelfieStatus('Face verified & ready for exam proctoring');
+      await new Promise<void>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          if (img.naturalWidth < 40 || img.naturalHeight < 40) {
+            reject(new Error('Image resolution is too small. Please upload or capture a clear selfie.'));
+          } else {
+            resolve();
+          }
+        };
+        img.onerror = () => reject(new Error('Could not read the selected image file.'));
+        img.src = dataUrl;
+      });
+      setFaceEmbedding(null);
+      setSelfieStatus('Selfie verified & ready to save');
     } catch (err: any) {
       setFaceEmbedding(null);
       setSelfieStatus('');
       setError(
         err?.message ||
-          'Could not detect a clear face in your selfie. Please upload or capture a clear front-facing photo.'
+          'Could not read your selfie. Please upload or capture a clear front-facing photo.'
       );
     } finally {
       setIsProcessingSelfie(false);

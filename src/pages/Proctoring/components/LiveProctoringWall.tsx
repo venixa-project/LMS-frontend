@@ -363,7 +363,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             if (assessmentId) formData.append('assessmentId', assessmentId);
             if (assessmentTitle) formData.append('assessmentTitle', assessmentTitle);
             try {
-              await apiClient.post('/proctoring/recordings', formData);
+              await apiClient.upload('/proctoring/recordings', formData);
             } catch (err) {
               console.warn('[ProctoringWall] Failed to save wall recording segment:', err);
             }

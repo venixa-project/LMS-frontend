@@ -347,12 +347,16 @@ export class ArcFaceRecognizer {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
+          const maxDim = 640;
+          const rawW = img.naturalWidth || img.width || 112;
+          const rawH = img.naturalHeight || img.height || 112;
+          const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
           const c = document.createElement('canvas');
-          c.width = img.naturalWidth || img.width || 112;
-          c.height = img.naturalHeight || img.height || 112;
+          c.width = Math.max(112, Math.round(rawW * scale));
+          c.height = Math.max(112, Math.round(rawH * scale));
           const ctx = c.getContext('2d');
           if (ctx) {
-            ctx.drawImage(img, 0, 0);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
             this.generateEmbedding(c, box, landmarks).then(resolve).catch(reject);
           } else {
             reject(new Error('Failed to create 2D canvas context for base64 image embedding'));
