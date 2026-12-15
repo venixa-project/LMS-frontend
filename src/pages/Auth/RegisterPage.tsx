@@ -211,18 +211,18 @@ export const RegisterPage: React.FC = () => {
 
         .venilearn-glass-card {
           width: 100%;
-          max-width: 440px;
-          margin-right: 6.5%;
-          background: rgba(255, 255, 255, 0.76);
+          max-width: 490px;
+          margin-right: 5%;
+          background: rgba(255, 255, 255, 0.88);
           backdrop-filter: blur(28px) saturate(190%);
           -webkit-backdrop-filter: blur(28px) saturate(190%);
-          border: 1.5px solid rgba(255, 255, 255, 0.88);
-          border-radius: 32px;
+          border: 1.5px solid rgba(255, 255, 255, 0.94);
+          border-radius: 28px;
           box-shadow: 
             0 24px 60px -12px rgba(15, 23, 42, 0.16),
             0 8px 24px -4px rgba(15, 23, 42, 0.08),
             inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
-          padding: 30px 32px;
+          padding: 26px 28px;
           z-index: 10;
           position: relative;
           box-sizing: border-box;
@@ -309,22 +309,26 @@ export const RegisterPage: React.FC = () => {
 
         .campus-input-field {
           width: 100%;
-          height: 42px;
+          height: 40px;
           padding: 0 12px 0 38px;
           border-radius: 12px;
-          border: 1px solid rgba(203, 213, 225, 0.8);
-          background: rgba(255, 255, 255, 0.85);
-          font-size: 0.85rem;
-          color: #0f172a;
+          border: 1px solid #CBD5E1;
+          background: #FFFFFF;
+          font-size: 0.84rem;
+          color: #0F172A;
           box-sizing: border-box;
           outline: none;
           transition: all 0.2s ease;
         }
 
+        .campus-input-field::placeholder {
+          color: #94A3B8;
+        }
+
         .campus-input-field:focus {
-          border-color: #6366f1;
-          background: #ffffff;
-          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+          border-color: #7C3AED;
+          background: #FFFFFF;
+          box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
         }
 
         .campus-submit-btn {
@@ -455,13 +459,13 @@ export const RegisterPage: React.FC = () => {
             </p>
 
             <div style={{
-              background: '#0d051e',
-              border: '1px solid rgba(147, 51, 234, 0.4)',
+              background: '#F8FAFC',
+              border: '1px solid #E2E8F0',
               borderRadius: '16px',
               padding: '14px 16px',
               textAlign: 'left',
               fontSize: '0.78rem',
-              color: '#cbd5e1',
+              color: '#334155',
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
@@ -634,18 +638,18 @@ export const RegisterPage: React.FC = () => {
                     <Zap size={14} color="#f59e0b" />
                     Select Academy Plan
                   </span>
-                  <div style={{ display: 'flex', gap: '4px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', padding: '2px', borderRadius: '8px' }}>
+                  <div style={{ display: 'flex', gap: '4px', background: '#F1F5F9', border: '1px solid #E2E8F0', padding: '3px', borderRadius: '10px' }}>
                     <button
                       type="button"
                       onClick={() => setBillingFrequency('monthly')}
                       style={{
-                        padding: '3px 9px',
-                        fontSize: '0.68rem',
+                        padding: '4px 10px',
+                        fontSize: '0.72rem',
                         fontWeight: 700,
-                        borderRadius: '6px',
+                        borderRadius: '7px',
                         border: 'none',
-                        background: billingFrequency === 'monthly' ? '#f59e0b' : 'transparent',
-                        color: billingFrequency === 'monthly' ? '#000000' : '#94a3b8',
+                        background: billingFrequency === 'monthly' ? '#6D28D9' : 'transparent',
+                        color: billingFrequency === 'monthly' ? '#FFFFFF' : '#475569',
                         cursor: 'pointer'
                       }}
                     >
@@ -753,28 +757,28 @@ export const RegisterPage: React.FC = () => {
             {/* Step 2: Campus & Administrator Details */}
             {currentInstStep === 2 && (
               <div>
-                <div style={{ maxHeight: '280px', overflowY: 'auto', paddingRight: '4px', marginBottom: '12px' }}>
+                <div style={{ maxHeight: '420px', overflowY: 'auto', paddingRight: '4px', marginBottom: '12px' }}>
                   <div className="campus-field-group">
                     <label className="campus-field-label">Institution / Academy Name *</label>
                     <input
                       type="text"
                       required
                       className="campus-input-field"
-                      style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                      style={{ paddingLeft: '12px' }}
                       placeholder="e.g. Apex Institute of Technology"
                       value={institutionName}
                       onChange={(e) => setInstitutionName(e.target.value)}
                     />
                   </div>
 
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
                       <label className="campus-field-label">Dean / Director Name *</label>
                       <input
                         type="text"
                         required
                         className="campus-input-field"
-                        style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                        style={{ paddingLeft: '12px' }}
                         placeholder="Prof. K. Venkatesh"
                         value={adminName}
                         onChange={(e) => setAdminName(e.target.value)}
@@ -784,7 +788,7 @@ export const RegisterPage: React.FC = () => {
                       <label className="campus-field-label">Category *</label>
                       <select
                         className="campus-input-field"
-                        style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                        style={{ paddingLeft: '12px' }}
                         value={businessType}
                         onChange={(e) => setBusinessType(e.target.value)}
                       >
@@ -796,14 +800,14 @@ export const RegisterPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
                       <label className="campus-field-label">Official Work Email *</label>
                       <input
                         type="email"
                         required
                         className="campus-input-field"
-                        style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                        style={{ paddingLeft: '12px' }}
                         placeholder="dean@apex.edu.in"
                         value={instEmail}
                         onChange={(e) => setInstEmail(e.target.value)}
@@ -824,14 +828,14 @@ export const RegisterPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
                       <label className="campus-field-label">City *</label>
                       <input
                         type="text"
                         required
                         className="campus-input-field"
-                        style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                        style={{ paddingLeft: '12px' }}
                         placeholder="Vijayawada"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
@@ -843,7 +847,7 @@ export const RegisterPage: React.FC = () => {
                         type="text"
                         required
                         className="campus-input-field"
-                        style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                        style={{ paddingLeft: '12px' }}
                         placeholder="Andhra Pradesh"
                         value={state}
                         onChange={(e) => setState(e.target.value)}
@@ -851,13 +855,13 @@ export const RegisterPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
                       <label className="campus-field-label">GSTIN (Optional)</label>
                       <input
                         type="text"
                         className="campus-input-field"
-                        style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                        style={{ paddingLeft: '12px' }}
                         placeholder="37AAACV9012H1Z1"
                         value={gstin}
                         onChange={(e) => setGstin(e.target.value)}
@@ -869,7 +873,7 @@ export const RegisterPage: React.FC = () => {
                         type="password"
                         required
                         className="campus-input-field"
-                        style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                        style={{ paddingLeft: '12px' }}
                         placeholder="Min 8 characters"
                         value={instPassword}
                         onChange={(e) => setInstPassword(e.target.value)}
@@ -877,12 +881,12 @@ export const RegisterPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="campus-field-group">
+                  <div className="campus-field-group" style={{ marginBottom: 4 }}>
                     <label className="campus-field-label">Campus Physical Address</label>
                     <input
                       type="text"
                       className="campus-input-field"
-                      style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                      style={{ paddingLeft: '12px' }}
                       placeholder="Campus Avenue, Tech Corridor"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
@@ -891,7 +895,7 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 {/* Sticky Action Buttons Step 2 */}
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
                   <button
                     type="button"
                     onClick={() => setCurrentInstStep(1)}
@@ -899,12 +903,13 @@ export const RegisterPage: React.FC = () => {
                       flex: 1,
                       padding: '10px 14px',
                       borderRadius: '12px',
-                      border: '1px solid rgba(147, 51, 234, 0.4)',
-                      background: '#0d051e',
-                      color: '#cbd5e1',
+                      border: '1px solid #CBD5E1',
+                      background: '#F8FAFC',
+                      color: '#334155',
                       fontSize: '0.82rem',
                       fontWeight: 700,
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
                     }}
                   >
                     ← Back to Plans
@@ -927,10 +932,12 @@ export const RegisterPage: React.FC = () => {
                       background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%)',
                       color: '#ffffff',
                       fontWeight: 800,
+                      fontSize: '0.84rem',
+                      whiteSpace: 'nowrap',
                       boxShadow: '0 6px 18px rgba(109, 40, 217, 0.35)'
                     }}
                   >
-                    <span>Proceed to Review & Confirm</span>
+                    <span>Proceed to Review &amp; Confirm</span>
                     <ArrowRight size={17} />
                   </button>
                 </div>
@@ -940,51 +947,51 @@ export const RegisterPage: React.FC = () => {
             {/* Step 3: Review, Confirm & Pay */}
             {currentInstStep === 3 && (
               <div>
-                <div style={{ background: '#0d051e', borderRadius: '14px', padding: '14px', border: '1px solid rgba(147, 51, 234, 0.4)', marginBottom: '12px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <div style={{ background: '#F8FAFC', borderRadius: '16px', padding: '16px', border: '1px solid #E2E8F0', marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                     <div>
-                      <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#f8fafc' }}>
+                      <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0F172A' }}>
                         {selectedPlanTier.toUpperCase()} PLAN
                       </div>
-                      <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
+                      <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
                         Billed {billingFrequency === 'annual' ? 'Annually (10% Off)' : 'Monthly'}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fbbf24' }}>
+                      <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#6D28D9' }}>
                         ₹{((selectedPlanTier === 'enterprise' ? 6499 : selectedPlanTier === 'starter' ? 1899 : 3999) * (billingFrequency === 'annual' ? 12 * 0.9 : 1)).toLocaleString('en-IN')}
                       </div>
-                      <div style={{ fontSize: '0.62rem', color: '#94a3b8' }}>+ 18% GST Applicable</div>
+                      <div style={{ fontSize: '0.65rem', color: '#64748B' }}>+ 18% GST Applicable</div>
                     </div>
                   </div>
 
-                  <div style={{ borderTop: '1px dashed rgba(147, 51, 234, 0.3)', paddingTop: '8px', fontSize: '0.72rem', color: '#cbd5e1' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
-                      <span style={{ color: '#94a3b8' }}>Institution:</span>
-                      <span style={{ fontWeight: 600, color: '#fff' }}>{institutionName}</span>
+                  <div style={{ borderTop: '1px dashed #CBD5E1', paddingTop: '10px', fontSize: '0.76rem', color: '#334155' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                      <span style={{ color: '#64748B' }}>Institution:</span>
+                      <span style={{ fontWeight: 700, color: '#0F172A' }}>{institutionName}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
-                      <span style={{ color: '#94a3b8' }}>Dean/Admin:</span>
-                      <span style={{ fontWeight: 600, color: '#fff' }}>{adminName}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                      <span style={{ color: '#64748B' }}>Dean/Admin:</span>
+                      <span style={{ fontWeight: 700, color: '#0F172A' }}>{adminName}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
-                      <span style={{ color: '#94a3b8' }}>Official Email:</span>
-                      <span style={{ fontWeight: 600, color: '#fff' }}>{instEmail}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                      <span style={{ color: '#64748B' }}>Official Email:</span>
+                      <span style={{ fontWeight: 700, color: '#0F172A' }}>{instEmail}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: '#94a3b8' }}>Campus Location:</span>
-                      <span style={{ fontWeight: 600, color: '#fff' }}>{city}, {state}</span>
+                      <span style={{ color: '#64748B' }}>Campus Location:</span>
+                      <span style={{ fontWeight: 700, color: '#0F172A' }}>{city}, {state}</span>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.7rem', color: '#34d399', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '6px 10px', borderRadius: '10px', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: '#047857', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '8px 12px', borderRadius: '10px', marginBottom: '12px', fontWeight: 600 }}>
                   <Shield size={14} />
                   <span>Auto-onboards client into Product Admin upon successful payment</span>
                 </div>
 
                 {/* Sticky Action Buttons Step 3 */}
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '10px' }}>
                   <button
                     type="button"
                     onClick={() => setCurrentInstStep(2)}
@@ -992,12 +999,13 @@ export const RegisterPage: React.FC = () => {
                       flex: 1,
                       padding: '10px 14px',
                       borderRadius: '12px',
-                      border: '1px solid rgba(147, 51, 234, 0.4)',
-                      background: '#0d051e',
-                      color: '#cbd5e1',
+                      border: '1px solid #CBD5E1',
+                      background: '#F8FAFC',
+                      color: '#334155',
                       fontSize: '0.82rem',
                       fontWeight: 700,
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
                     }}
                   >
                     ← Back to Edit

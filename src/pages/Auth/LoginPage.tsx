@@ -35,6 +35,30 @@ export const LoginPage: React.FC = () => {
   const redirectQuery = searchParams.get('redirect');
   const from = (location.state as { from?: { pathname?: string } })?.from?.pathname || (redirectQuery ? decodeURIComponent(redirectQuery) : undefined);
 
+  const REMEMBER_LOGIN_KEY = 'venilearn_remembered_login';
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(REMEMBER_LOGIN_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.rememberMe === false) {
+          setRememberMe(false);
+          return;
+        }
+        if (parsed?.email) {
+          setEmail(parsed.email);
+          if (typeof parsed?.password === 'string' && parsed.password.length > 0) {
+            setPassword(parsed.password);
+          }
+          setRememberMe(true);
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, []);
+
   useEffect(() => {
     if (isAuthenticated && user) {
       if (user.mustChangePassword) {
@@ -44,6 +68,26 @@ export const LoginPage: React.FC = () => {
       navigate(from && from !== '/login' ? from : '/dashboard', { replace: true });
     }
   }, [isAuthenticated, user, navigate, from]);
+
+  const handleRememberMeChange = (checked: boolean) => {
+    setRememberMe(checked);
+    try {
+      if (!checked) {
+        localStorage.setItem(REMEMBER_LOGIN_KEY, JSON.stringify({ rememberMe: false }));
+      } else if (email.trim()) {
+        localStorage.setItem(
+          REMEMBER_LOGIN_KEY,
+          JSON.stringify({
+            email: email.trim().toLowerCase(),
+            password: password || '',
+            rememberMe: true,
+          })
+        );
+      }
+    } catch {
+      // Ignore storage write errors
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,15 +101,35 @@ export const LoginPage: React.FC = () => {
     }
     sessionStorage.removeItem('venilearn_logged_out');
     clearError();
-    await login(email.trim(), password, searchParams.get('tenantId') || undefined);
+    const normalizedEmail = email.trim().toLowerCase();
+    await login(normalizedEmail, password, searchParams.get('tenantId') || undefined);
     const storeState = useAuthStore.getState();
     if (storeState.isAuthenticated && storeState.user) {
+      try {
+        if (rememberMe) {
+          localStorage.setItem(
+            REMEMBER_LOGIN_KEY,
+            JSON.stringify({ email: normalizedEmail, password, rememberMe: true })
+          );
+        } else {
+          localStorage.setItem(REMEMBER_LOGIN_KEY, JSON.stringify({ rememberMe: false }));
+        }
+      } catch {
+        // Ignore storage write errors
+      }
       if (storeState.user.mustChangePassword) {
         navigate('/change-password', { replace: true });
         return;
       }
       const target = from && from !== '/login' ? from : '/dashboard';
       navigate(target, { replace: true });
+    } else if (rememberMe) {
+      try {
+        localStorage.setItem(
+          REMEMBER_LOGIN_KEY,
+          JSON.stringify({ email: normalizedEmail, rememberMe: true })
+        );
+      } catch {}
     }
   };
 
@@ -650,7 +714,7 @@ export const LoginPage: React.FC = () => {
               <input
                 type="checkbox"
                 checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
+                onChange={(e) => handleRememberMeChange(e.target.checked)}
                 className="campus-remember-checkbox"
               />
               <span>Remember me</span>
