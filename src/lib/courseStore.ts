@@ -738,9 +738,13 @@ export const useCourseStore = create<CourseState>((set, get) => ({
     }
 
     const currentEnrolled = course.enrolledLearners ?? course.learnerCount ?? 0;
-    const capacityLimit = course.enrollmentCapacity ?? 100;
-    if (currentEnrolled >= capacityLimit) {
-      return { success: false, message: 'This course has reached its maximum seat capacity.' };
+    const capacityLimit =
+      course.enrollmentCapacity && course.enrollmentCapacity > 0
+        ? course.enrollmentCapacity
+        : Infinity;
+    if (capacityLimit !== Infinity && currentEnrolled >= capacityLimit) {
+      // Allow backend /courses/:id/enroll to verify authoritative seat count
+      console.warn('Local course seat count reached capacity; verifying with backend.');
     }
 
     if (course.enrollmentApprovalRequired) {

@@ -170,7 +170,7 @@ export const StudentCoursePlayer: React.FC = () => {
                 <p><a href={currentLesson.contentUrl} target="_blank" rel="noreferrer">Open lesson material</a></p>
               )}
               {!currentLesson.content && !currentLesson.contentUrl && <p className="text-secondary">No lesson material has been published yet.</p>}
-              <p className="text-muted text-xs">Lesson duration: {currentLesson.durationMinutes} minutes</p>
+              <p className="text-muted text-xs">Lesson duration: {currentLesson.durationMinutes || 20} minutes</p>
               <button type="button" className={isComplete ? 'btn btn-secondary' : 'btn btn-primary'} disabled={saving || isComplete} onClick={() => void markCurrentLessonComplete()}>
                 {saving ? 'Saving progress...' : isComplete ? 'Lesson completed' : 'Mark lesson complete'}
               </button>

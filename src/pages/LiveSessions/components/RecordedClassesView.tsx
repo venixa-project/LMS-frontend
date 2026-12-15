@@ -72,7 +72,7 @@ export const RecordedClassesView: React.FC<Props> = ({
 }) => {
   const { user } = useAuthStore();
   const { toggleBookmark, updateRecordingUrl, fetchSessions } = useLiveSessionStore();
-  const { courses } = useCourseStore();
+  const { courses, enrolledCourseIds } = useCourseStore();
   const [failedCoverIds, setFailedCoverIds] = useState<Record<string, boolean>>({});
   const [detectedDurations, setDetectedDurations] = useState<Record<string, number>>({});
 
@@ -185,10 +185,20 @@ export const RecordedClassesView: React.FC<Props> = ({
     }
   };
 
-  // Filter only sessions that have an actual recorded video
+  // Filter only sessions that have an actual recorded video (and for students, only enrolled courses)
   const recordedSessions = useMemo(() => {
-    return sessions.filter((s) => hasActualVideoRecording(s));
-  }, [sessions]);
+    const enrolledSet = new Set(enrolledCourseIds || []);
+    courses.forEach((c: any) => {
+      if (c?.isEnrolled && c?.id) enrolledSet.add(c.id);
+    });
+    return sessions.filter((s) => {
+      if (!hasActualVideoRecording(s)) return false;
+      if (!canManage && s.courseId) {
+        return enrolledSet.has(s.courseId);
+      }
+      return true;
+    });
+  }, [sessions, canManage, enrolledCourseIds, courses]);
 
   // Unique instructors list
   const instructorsList = useMemo(() => {

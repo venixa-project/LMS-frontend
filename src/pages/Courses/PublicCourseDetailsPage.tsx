@@ -158,7 +158,10 @@ export const PublicCourseDetailsPage: React.FC = () => {
     ? new Date() > new Date(course.enrollmentDeadline)
     : false;
   const currentLearners = course.enrolledLearners ?? course.learnerCount ?? 0;
-  const maxCapacity = course.enrollmentCapacity ?? 100;
+  const maxCapacity =
+    course.enrollmentCapacity && course.enrollmentCapacity > 0
+      ? course.enrollmentCapacity
+      : Infinity;
   const isCapacityFull = currentLearners >= maxCapacity;
 
   const canJoin = isPublished && !isLinkDeactivated && !isDeadlinePassed && !isCapacityFull && !alreadyEnrolled;

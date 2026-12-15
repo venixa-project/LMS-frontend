@@ -922,6 +922,21 @@ public final class CourseDataService {
               }}
               onNextLesson={handleNext}
             />
+          ) : !currentLesson ? (
+            <div style={{
+              background: 'var(--bg-card)',
+              borderRadius: 'var(--radius-xl)',
+              border: '1px solid var(--border-subtle)',
+              padding: '48px 24px',
+              textAlign: 'center',
+              color: 'var(--text-muted)',
+            }}>
+              <BookOpen size={36} style={{ margin: '0 auto 12px', opacity: 0.6 }} />
+              <h3 style={{ margin: '0 0 6px', color: 'var(--text-main)' }}>No Lessons Published Yet</h3>
+              <p style={{ margin: 0, fontSize: '0.9rem' }}>
+                This course does not have any published lessons yet. Check back soon or explore another module.
+              </p>
+            </div>
           ) : (
             <div style={{
               background: 'var(--bg-card)',
@@ -940,11 +955,11 @@ public final class CourseDataService {
                         <BookOpen size={12} /> Reading Material &bull; {currentModule?.title || 'Core Curriculum'}
                       </span>
                       <span className="text-muted text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Clock size={12} /> {currentLesson.durationMinutes || 20} mins reading
+                        <Clock size={12} /> {currentLesson?.durationMinutes || 20} mins reading
                       </span>
                     </div>
                     <h2 style={{ fontSize: '1.4rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                      {currentLesson.title}
+                      {currentLesson?.title || 'Course Lesson'}
                     </h2>
                     {activeDoc?.name && (
                       <div className="text-muted text-xs" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
@@ -1203,7 +1218,7 @@ public final class CourseDataService {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <Download size={18} color="var(--primary)" />
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{currentLesson.title.slice(0, 24)}-StudyGuide.md</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{(currentLesson?.title || 'Lesson').slice(0, 24)}-StudyGuide.md</div>
                       <div className="text-muted text-xs">1.8 MB &bull; Lecture Guide</div>
                     </div>
                   </div>
@@ -1212,9 +1227,10 @@ public final class CourseDataService {
                     className="btn btn-secondary btn-sm"
                     style={{ fontSize: '0.75rem', padding: '4px 10px' }}
                     onClick={() => {
-                      const notes = `# ${course.title} - ${currentLesson.title}\n\n` +
+                      const lessonName = currentLesson?.title || 'Lesson';
+                      const notes = `# ${course.title} - ${lessonName}\n\n` +
                         `## Module: ${currentModule?.title || 'Core Concepts'}\n` +
-                        `Estimated Study Duration: ${currentLesson.durationMinutes || 20} minutes\n\n` +
+                        `Estimated Study Duration: ${currentLesson?.durationMinutes || 20} minutes\n\n` +
                         `### Core Curriculum Principles\n` +
                         `1. Architectural integrity, JVM memory management, and enterprise software standards.\n` +
                         `2. Rigorous object-oriented patterns, strict type safety, and defensive encapsulation.\n` +

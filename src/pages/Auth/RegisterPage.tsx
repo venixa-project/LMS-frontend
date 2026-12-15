@@ -13,26 +13,13 @@ import {
   ArrowLeft,
   Check,
   AlertCircle,
-  GraduationCap,
-  User,
   CheckCircle2,
-  Building2,
   Zap,
   CreditCard,
   Shield,
-  Phone,
-  MapPin,
 } from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
-  type RoleTab = 'student' | 'trainer' | 'institution';
-  const [activeRoleTab, setActiveRoleTab] = useState<RoleTab>('student');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -65,56 +52,31 @@ export const RegisterPage: React.FC = () => {
     });
   }, []);
 
-  const handleStudentTrainerSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    setSuccessMessage(null);
-
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password.trim()) {
-      setErrorMessage('Please fill in all required fields.');
-      return;
+  const validateInstitutionDetails = (): string | null => {
+    const instTrim = institutionName.trim();
+    if (instTrim.length < 2 || !/[A-Za-z]/.test(instTrim)) {
+      return 'Institution / Academy Name must contain at least 2 characters with letters.';
     }
-
-    if (!isValidEmail(email)) {
-      setErrorMessage('Please enter a valid email address (e.g. name@example.com).');
-      return;
+    const adminTrim = adminName.trim();
+    if (adminTrim.length < 2 || /\d/.test(adminTrim) || !/^[A-Za-z\s.'-]+$/.test(adminTrim)) {
+      return 'Dean / Director Name can only contain letters, spaces, dots, and hyphens (no numbers).';
     }
-
-    if (password.length < 8) {
-      setErrorMessage('Password must be at least 8 characters long.');
-      return;
+    if (!isValidEmail(instEmail)) {
+      return 'Please enter a valid institution email address (e.g. admin@institute.edu).';
     }
-
-    if (!/\d/.test(password)) {
-      setErrorMessage('Password must contain at least one number.');
-      return;
+    const cleanPhone = instPhone.replace(/[^\d]/g, '');
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      return 'Enter a valid 10-digit Indian mobile number starting with 6–9.';
     }
-
-    if (password !== confirmPassword) {
-      setErrorMessage('Passwords do not match.');
-      return;
+    const cityTrim = city.trim();
+    const stateTrim = state.trim();
+    if (cityTrim.length < 2 || /\d/.test(cityTrim) || stateTrim.length < 2 || /\d/.test(stateTrim)) {
+      return 'City and State must be valid names without numbers.';
     }
-
-    setIsLoading(true);
-
-    try {
-      await apiClient.post('/auth/register', {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim().toLowerCase(),
-        password,
-        role: activeRoleTab,
-      });
-
-      setSuccessMessage('Account created successfully! Logging you in...');
-      await login(email.trim().toLowerCase(), password);
-      navigate('/dashboard', { replace: true });
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Registration failed. Please check your details.';
-      setErrorMessage(msg);
-    } finally {
-      setIsLoading(false);
+    if (!instPassword || instPassword.length < 8 || !/[A-Za-z]/.test(instPassword) || !/\d/.test(instPassword)) {
+      return 'Admin Password must be at least 8 characters with at least one letter and one number.';
     }
+    return null;
   };
 
   const handleInstitutionSubmit = async (e: React.FormEvent) => {
@@ -424,36 +386,8 @@ export const RegisterPage: React.FC = () => {
       <div className="venilearn-glass-card">
         {/* Header */}
         <div className="campus-card-header">
-          <h1 className="campus-card-title">Create Account</h1>
-          <p className="campus-card-subtitle">Register to start your learning journey</p>
-        </div>
-
-        {/* Role Selection Tabs */}
-        <div className="campus-role-tabs">
-          <button
-            type="button"
-            className={`campus-role-tab ${activeRoleTab === 'student' ? 'active' : ''}`}
-            onClick={() => setActiveRoleTab('student')}
-          >
-            <GraduationCap size={15} />
-            <span>Student</span>
-          </button>
-          <button
-            type="button"
-            className={`campus-role-tab ${activeRoleTab === 'trainer' ? 'active' : ''}`}
-            onClick={() => setActiveRoleTab('trainer')}
-          >
-            <User size={15} />
-            <span>Trainer</span>
-          </button>
-          <button
-            type="button"
-            className={`campus-role-tab ${activeRoleTab === 'institution' ? 'active' : ''}`}
-            onClick={() => setActiveRoleTab('institution')}
-          >
-            <Building2 size={15} />
-            <span>Institution</span>
-          </button>
+          <h1 className="campus-card-title">Register Institution</h1>
+          <p className="campus-card-subtitle">Set up your institution administration account in 3 steps</p>
         </div>
 
         {/* Error / Success Alerts */}
@@ -582,8 +516,8 @@ export const RegisterPage: React.FC = () => {
               <ArrowRight size={17} />
             </button>
           </div>
-        ) : activeRoleTab === 'institution' ? (
-          /* Institution 3-Step Wizard styled with Inventory Dark Glassmorphic Theme */
+        ) : (
+          /* Institution 3-Step Wizard */
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {/* Stepper Navigation */}
             <div style={{
@@ -591,8 +525,8 @@ export const RegisterPage: React.FC = () => {
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '14px',
-              background: '#0d051e',
-              border: '1px solid rgba(147, 51, 234, 0.4)',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
               padding: '8px 14px',
               borderRadius: '14px'
             }}>
@@ -603,8 +537,8 @@ export const RegisterPage: React.FC = () => {
                   alignItems: 'center', 
                   gap: '6px', 
                   cursor: 'pointer',
-                  color: currentInstStep === 1 ? '#fbbf24' : currentInstStep > 1 ? '#34d399' : '#64748b',
-                  fontWeight: currentInstStep === 1 ? 800 : 500,
+                  color: currentInstStep === 1 ? '#5b21b6' : currentInstStep > 1 ? '#059669' : '#64748b',
+                  fontWeight: currentInstStep === 1 ? 800 : 600,
                   fontSize: '0.74rem'
                 }}
               >
@@ -612,9 +546,8 @@ export const RegisterPage: React.FC = () => {
                   width: '20px',
                   height: '20px',
                   borderRadius: '50%',
-                  background: currentInstStep === 1 ? '#f59e0b' : currentInstStep > 1 ? '#10b981' : '#1e113b',
-                  color: currentInstStep === 1 ? '#000' : '#fff',
-                  border: currentInstStep === 1 ? 'none' : currentInstStep > 1 ? 'none' : '1px solid rgba(147, 51, 234, 0.5)',
+                  background: currentInstStep === 1 ? '#6d28d9' : currentInstStep > 1 ? '#10b981' : '#cbd5e1',
+                  color: '#fff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -626,7 +559,7 @@ export const RegisterPage: React.FC = () => {
                 <span>1. Plan</span>
               </div>
 
-              <div style={{ width: '18px', height: '1.5px', background: currentInstStep > 1 ? '#10b981' : 'rgba(147, 51, 234, 0.4)' }} />
+              <div style={{ width: '18px', height: '1.5px', background: currentInstStep > 1 ? '#10b981' : '#cbd5e1' }} />
 
               <div 
                 onClick={() => {
@@ -752,8 +685,8 @@ export const RegisterPage: React.FC = () => {
                         style={{
                           padding: '10px 8px',
                           borderRadius: '12px',
-                          border: isSel ? '2px solid #f59e0b' : '1px solid rgba(147, 51, 234, 0.3)',
-                          background: isSel ? 'linear-gradient(180deg, rgba(245, 158, 11, 0.18) 0%, rgba(88, 28, 135, 0.45) 100%)' : '#0d051e',
+                          border: isSel ? '2px solid #6d28d9' : '1px solid #e2e8f0',
+                          background: isSel ? '#f5f3ff' : '#ffffff',
                           cursor: 'pointer',
                           textAlign: 'left',
                           position: 'relative',
@@ -765,8 +698,8 @@ export const RegisterPage: React.FC = () => {
                             position: 'absolute',
                             top: '-7px',
                             right: '6px',
-                            background: '#f59e0b',
-                            color: '#000',
+                            background: '#6d28d9',
+                            color: '#ffffff',
                             fontSize: '0.55rem',
                             fontWeight: 800,
                             padding: '1px 5px',
@@ -775,12 +708,12 @@ export const RegisterPage: React.FC = () => {
                             POPULAR
                           </span>
                         )}
-                        <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#f8fafc' }}>{p.name}</div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 900, color: '#fbbf24', marginTop: '2px' }}>
+                        <div style={{ fontSize: '0.74rem', fontWeight: 800, color: isSel ? '#4c1d95' : '#0f172a' }}>{p.name}</div>
+                        <div style={{ fontSize: '0.9rem', fontWeight: 900, color: '#6d28d9', marginTop: '2px' }}>
                           ₹{fee.toLocaleString('en-IN')}
-                          <span style={{ fontSize: '0.62rem', fontWeight: 400, color: '#94a3b8' }}>/{billingFrequency === 'annual' ? 'yr' : 'mo'}</span>
+                          <span style={{ fontSize: '0.62rem', fontWeight: 500, color: '#64748b' }}>/{billingFrequency === 'annual' ? 'yr' : 'mo'}</span>
                         </div>
-                        <div style={{ fontSize: '0.65rem', color: '#cbd5e1', marginTop: '4px' }}>
+                        <div style={{ fontSize: '0.65rem', color: isSel ? '#5b21b6' : '#64748b', marginTop: '4px', fontWeight: 500 }}>
                           Up to {p.userLimit === 999 ? 'Unlimited' : p.userLimit} Students
                         </div>
                       </div>
@@ -788,13 +721,13 @@ export const RegisterPage: React.FC = () => {
                   })}
                 </div>
 
-                <div style={{ background: '#0d051e', padding: '10px 12px', borderRadius: '12px', border: '1px solid rgba(147, 51, 234, 0.3)', marginBottom: '14px' }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fbbf24', marginBottom: '4px' }}>Included with your subscription:</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', fontSize: '0.68rem', color: '#cbd5e1' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#34d399" /> Live Classes & Tests</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#34d399" /> Auto Grading & LMS</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#34d399" /> Student Portals</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#34d399" /> 24/7 Priority Support</div>
+                <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '14px' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#5b21b6', marginBottom: '4px' }}>Included with your subscription:</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', fontSize: '0.68rem', color: '#334155' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> Live Classes & Tests</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> Auto Grading & LMS</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> Student Portals</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> 24/7 Priority Support</div>
                   </div>
                 </div>
 
@@ -804,10 +737,10 @@ export const RegisterPage: React.FC = () => {
                   onClick={() => setCurrentInstStep(2)}
                   className="campus-submit-btn"
                   style={{
-                    background: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
-                    color: '#000000',
+                    background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%)',
+                    color: '#ffffff',
                     fontWeight: 800,
-                    boxShadow: '0 4px 14px rgba(245, 158, 11, 0.35)',
+                    boxShadow: '0 6px 18px rgba(109, 40, 217, 0.35)',
                     marginTop: '6px'
                   }}
                 >
@@ -881,11 +814,12 @@ export const RegisterPage: React.FC = () => {
                       <input
                         type="tel"
                         required
+                        maxLength={10}
                         className="campus-input-field"
-                        style={{ paddingLeft: '12px', background: '#0d051e', border: '1px solid rgba(147, 51, 234, 0.4)', color: '#fff' }}
+                        style={{ paddingLeft: '12px' }}
                         placeholder="9490012345"
                         value={instPhone}
-                        onChange={(e) => setInstPhone(e.target.value)}
+                        onChange={(e) => setInstPhone(e.target.value.replace(/[^\d]/g, '').slice(0, 10))}
                       />
                     </div>
                   </div>
@@ -978,12 +912,9 @@ export const RegisterPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      if (!institutionName.trim() || !adminName.trim() || !instEmail.trim() || !instPhone.trim() || !instPassword.trim()) {
-                        setErrorMessage('Please fill in all required campus details.');
-                        return;
-                      }
-                      if (instPassword.length < 8) {
-                        setErrorMessage('Admin password must be at least 8 characters.');
+                      const err = validateInstitutionDetails();
+                      if (err) {
+                        setErrorMessage(err);
                         return;
                       }
                       setErrorMessage(null);
@@ -993,10 +924,10 @@ export const RegisterPage: React.FC = () => {
                     style={{
                       flex: 2,
                       margin: 0,
-                      background: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
-                      color: '#000000',
+                      background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%)',
+                      color: '#ffffff',
                       fontWeight: 800,
-                      boxShadow: '0 4px 14px rgba(245, 158, 11, 0.35)'
+                      boxShadow: '0 6px 18px rgba(109, 40, 217, 0.35)'
                     }}
                   >
                     <span>Proceed to Review & Confirm</span>
@@ -1092,116 +1023,6 @@ export const RegisterPage: React.FC = () => {
               </div>
             )}
           </div>
-        ) : (
-          /* Student / Trainer Registration Form */
-          <form onSubmit={handleStudentTrainerSubmit}>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <div className="campus-field-group" style={{ flex: 1 }}>
-                <label className="campus-field-label">First Name</label>
-                <div className="campus-input-wrapper">
-                  <input
-                    type="text"
-                    className="campus-input-field"
-                    style={{ paddingLeft: '12px' }}
-                    placeholder="John"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="campus-field-group" style={{ flex: 1 }}>
-                <label className="campus-field-label">Last Name</label>
-                <div className="campus-input-wrapper">
-                  <input
-                    type="text"
-                    className="campus-input-field"
-                    style={{ paddingLeft: '12px' }}
-                    placeholder="Doe"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="campus-field-group">
-              <label className="campus-field-label">Email Address</label>
-              <div className="campus-input-wrapper">
-                <Mail className="campus-input-icon" size={16} />
-                <input
-                  type="email"
-                  className="campus-input-field"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="campus-field-group">
-              <label className="campus-field-label">Password (min. 8 characters with 1 number)</label>
-              <div className="campus-input-wrapper">
-                <Lock className="campus-input-icon" size={16} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className="campus-input-field"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: 'absolute',
-                    right: '12px',
-                    background: 'none',
-                    border: 'none',
-                    color: '#64748b',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center'
-                  }}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </div>
-
-            <div className="campus-field-group">
-              <label className="campus-field-label">Confirm Password</label>
-              <div className="campus-input-wrapper">
-                <Lock className="campus-input-icon" size={16} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className="campus-input-field"
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="campus-submit-btn"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <span>Creating Account...</span>
-              ) : (
-                <>
-                  <span>Create Account</span>
-                  <ArrowRight size={17} strokeWidth={2.4} />
-                </>
-              )}
-            </button>
-          </form>
         )}
 
         {/* Footer */}

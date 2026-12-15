@@ -2578,7 +2578,7 @@ const CoursesManagementPage: React.FC = () => {
                   <GraduationCap size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+                  <h3 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#0F172A' }}>
                     Course Enrollment Confirmation
                   </h3>
                   <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
