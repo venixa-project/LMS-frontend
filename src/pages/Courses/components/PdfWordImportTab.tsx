@@ -50,8 +50,8 @@ export const PdfWordImportTab: React.FC<Props> = ({
 
   const handleProcessDocument = async (uploadedFile: File) => {
     setErrorMessage(null);
-    if (!uploadedFile.name.match(/\.(pdf|docx|doc|txt)$/i)) {
-      setErrorMessage('Unsupported document type. Please upload a .pdf, .docx, or .txt file.');
+    if (!uploadedFile.name.match(/\.(docx|doc|txt)$/i)) {
+      setErrorMessage('Unsupported document type. Please upload a Word (.docx, .doc) or Text (.txt) file.');
       return;
     }
 
@@ -199,7 +199,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
           </div>
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-              Import Questions from PDF / Word Document
+              Import Questions from Word / Text Document
             </div>
             <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
               Extract questions, answer choices, marks, and answer keys directly from exam papers and reading materials.
@@ -208,7 +208,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
         </div>
 
         <span className="badge badge-secondary" style={{ fontSize: '0.72rem' }}>
-          Supports .pdf, .docx, .doc (Max 25MB)
+          Supports .docx, .doc, .txt (Max 25MB)
         </span>
       </div>
 
@@ -241,7 +241,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf, .docx, .doc, application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/msword"
+            accept=".docx, .doc, .txt, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/msword, text/plain"
             style={{ display: 'none' }}
             onChange={(e) => {
               if (e.target.files && e.target.files[0]) {
@@ -267,7 +267,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
           </div>
 
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '4px' }}>
-            Click to upload or drag & drop a PDF / Word question paper
+            Click to upload or drag & drop a Word / Text question paper
           </div>
           <p className="text-secondary text-xs" style={{ margin: 0 }}>
             Ideal for existing question sheets, midterm test documents, and curriculum handouts
