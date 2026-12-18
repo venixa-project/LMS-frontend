@@ -21,6 +21,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { VideoLessonInfo } from '../../../types';
+import { buildFullUrl } from '../../../lib/apiClient';
 import {
   normalizeVideoUrl,
   formatVideoDuration,
@@ -90,21 +91,36 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
     Boolean(videoInfo?.fileName?.toLowerCase().endsWith('.wav')) ||
     Boolean(videoInfo?.fileName?.toLowerCase().endsWith('.m4a'));
 
-  // Local/Direct streaming video URL with guaranteed 420p compressed stream
+  const resolveRemoteUrl = (candidate: string): string => {
+    const trimmed = candidate.trim();
+    if (!trimmed) return '';
+    if (trimmed.startsWith('/storage/') || trimmed.startsWith('/api/v1/')) {
+      return buildFullUrl(trimmed);
+    }
+    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') && !trimmed.startsWith('blob:') && !trimmed.startsWith('data:')) {
+      if (trimmed.startsWith('storage/') || trimmed.startsWith('api/v1/')) {
+        return buildFullUrl(`/${trimmed}`);
+      }
+    }
+    return trimmed;
+  };
+
+  // Local/Direct streaming video URL with backend origin resolution
   const resolvePlayableSource = (): string => {
     if (isExternalEmbed && embedUrl) return embedUrl;
-    if (videoInfo?.qualities?.['420p']) {
-      return videoInfo.qualities['420p'];
-    }
     if (videoInfo?.id) {
       const reg = getActiveVideoFile(videoInfo.id) || (videoInfo.fileName ? getActiveVideoFile(videoInfo.fileName) : undefined);
       if (reg) return reg.objectUrl;
     }
+    const q420 = videoInfo?.qualities?.['420p'];
+    if (q420 && q420.trim() && !q420.startsWith('blob:')) {
+      return resolveRemoteUrl(q420);
+    }
     if (videoInfo?.url && videoInfo.url.trim() && !videoInfo.url.startsWith('blob:')) {
-      return videoInfo.url;
+      return resolveRemoteUrl(videoInfo.url);
     }
     if (contentUrl && contentUrl.trim() && !contentUrl.startsWith('blob:')) {
-      return contentUrl;
+      return resolveRemoteUrl(contentUrl);
     }
     return DEFAULT_LECTURE_STREAM_URL;
   };
@@ -438,7 +454,18 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
         onTimeUpdate={handleTimeUpdate}
         onError={() => {
           setIsLoading(false);
-          if (streamSource !== DEFAULT_LECTURE_STREAM_URL) {
+          const directUrl =
+            (videoInfo?.url && !videoInfo.url.startsWith('blob:') ? resolveRemoteUrl(videoInfo.url) : '') ||
+            (contentUrl && !contentUrl.startsWith('blob:') ? resolveRemoteUrl(contentUrl) : '');
+          if (directUrl && streamSource !== directUrl && streamSource !== DEFAULT_LECTURE_STREAM_URL && streamSource !== SECONDARY_LECTURE_STREAM_URL) {
+            setStreamSource(directUrl);
+            setUsingFallbackStream(false);
+            setHasError(false);
+            setIsLoading(true);
+            if (videoRef.current) {
+              videoRef.current.load();
+            }
+          } else if (!directUrl && streamSource !== DEFAULT_LECTURE_STREAM_URL) {
             console.warn('Switching to verified local lecture stream:', DEFAULT_LECTURE_STREAM_URL);
             setStreamSource(DEFAULT_LECTURE_STREAM_URL);
             setUsingFallbackStream(true);
@@ -447,7 +474,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
             if (videoRef.current) {
               videoRef.current.load();
             }
-          } else if (streamSource === DEFAULT_LECTURE_STREAM_URL) {
+          } else if (!directUrl && streamSource === DEFAULT_LECTURE_STREAM_URL) {
             console.warn('Switching to secondary verified lecture stream:', SECONDARY_LECTURE_STREAM_URL);
             setStreamSource(SECONDARY_LECTURE_STREAM_URL);
             setUsingFallbackStream(true);

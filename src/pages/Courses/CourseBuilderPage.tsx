@@ -83,6 +83,7 @@ export const CourseBuilderPage: React.FC = () => {
   const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [isDraggingThumbnail, setIsDraggingThumbnail] = useState(false);
   const thumbnailFileInputRef = useRef<HTMLInputElement>(null);
+  const thumbnailUploadPromiseRef = useRef<Promise<string | null> | null>(null);
 
   const handleThumbnailFileSelect = (file: File) => {
     setThumbnailError(null);
@@ -113,27 +114,43 @@ export const CourseBuilderPage: React.FC = () => {
     // 1. Physically upload to backend S3 / persistent storage
     const formData = new FormData();
     formData.append('thumbnail', file);
-    apiClient.upload<any>('/courses/upload-thumbnail', formData)
+    const uploadPromise = apiClient.upload<any>('/courses/upload-thumbnail', formData)
       .then((uploadRes) => {
         setIsUploadingThumbnail(false);
         if (uploadRes?.data?.url) {
-          setThumbnailUrl(resolveCourseCoverUrl(uploadRes.data.url));
+          const resolved = resolveCourseCoverUrl(uploadRes.data.url);
+          setThumbnailUrl(resolved);
           setThumbnailError(null);
+          return resolved;
         }
+        return null;
       })
       .catch((uploadErr) => {
         setIsUploadingThumbnail(false);
         console.warn('Thumbnail upload note (falling back to preview):', uploadErr);
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const result = e.target?.result as string;
-          if (result) {
-            setThumbnailUrl(result);
-            setThumbnailError(null);
-          }
-        };
-        reader.readAsDataURL(file);
+        return new Promise<string | null>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const result = e.target?.result as string;
+            if (result) {
+              setThumbnailUrl(result);
+              setThumbnailError(null);
+              resolve(result);
+            } else {
+              resolve(null);
+            }
+          };
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        });
+      })
+      .finally(() => {
+        if (thumbnailUploadPromiseRef.current === uploadPromise) {
+          thumbnailUploadPromiseRef.current = null;
+        }
       });
+
+    thumbnailUploadPromiseRef.current = uploadPromise;
 
     if (thumbnailFileInputRef.current) thumbnailFileInputRef.current.value = '';
   };
@@ -1242,6 +1259,11 @@ export const CourseBuilderPage: React.FC = () => {
     setIsSavingDraft(true);
     setSaveDraftNotice('Saving course draft to database...');
     try {
+      let resolvedThumbnail = thumbnailUrl?.trim();
+      if (thumbnailUploadPromiseRef.current) {
+        const pendingUrl = await thumbnailUploadPromiseRef.current;
+        if (pendingUrl) resolvedThumbnail = pendingUrl.trim();
+      }
       const generatedId = editingCourseId || `crs-${courseCode.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString().slice(-4)}`;
       const assignedInstructors = isFaculty
         ? (user?.id ? [user.id] : [])
@@ -1264,7 +1286,7 @@ export const CourseBuilderPage: React.FC = () => {
         level: (difficultyLevel as any) || 'beginner',
         durationHours: Number(durationHours) || 1,
         completionPolicy,
-        thumbnail: thumbnailUrl?.trim() || getDefaultCourseCover(category, title),
+        thumbnail: resolvedThumbnail || getDefaultCourseCover(category, title),
         status: 'draft',
         version: 1,
         modules,
@@ -1327,6 +1349,11 @@ export const CourseBuilderPage: React.FC = () => {
     setPublishError(null);
 
     try {
+      let resolvedThumbnail = thumbnailUrl?.trim();
+      if (thumbnailUploadPromiseRef.current) {
+        const pendingUrl = await thumbnailUploadPromiseRef.current;
+        if (pendingUrl) resolvedThumbnail = pendingUrl.trim();
+      }
       const generatedId = editingCourseId || `crs-${courseCode.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString().slice(-4)}`;
       const assignedInstructors = isFaculty
         ? (user?.id ? [user.id] : [])
@@ -1349,7 +1376,7 @@ export const CourseBuilderPage: React.FC = () => {
         level: (difficultyLevel as any) || 'beginner',
         durationHours: Number(durationHours) || 1,
         completionPolicy,
-        thumbnail: thumbnailUrl?.trim() || getDefaultCourseCover(category, title),
+        thumbnail: resolvedThumbnail || getDefaultCourseCover(category, title),
         status: 'published',
         version: 1,
         modules,

@@ -10,6 +10,7 @@ import {
   saveAnswerApi,
   submitAttemptApi,
   getAttemptResultApi,
+  getMyAttemptsApi,
   mapBackendResponseToConfig
 } from '../../../api/assessment.api';
 import {
@@ -79,36 +80,69 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
   const [secondsRemaining, setSecondsRemaining] = useState<number | null>(null);
   const [resultData, setResultData] = useState<AttemptResultData | null>(null);
   const [attemptsCount, setAttemptsCount] = useState(0);
+  const [existingAttempts, setExistingAttempts] = useState<any[]>([]);
   const timerRef = useRef<any>(null);
 
-  // Sync / Fetch assessment from PostgreSQL if ID is present
+  const resolvedAssessmentId = assessmentId || quizConfig?.id || activeConfig?.id;
+  const localAttemptsStorageKey = useMemo(
+    () => `lms_local_quiz_attempts_${courseId}_${lessonId || resolvedAssessmentId || title}`,
+    [courseId, lessonId, resolvedAssessmentId, title]
+  );
+
+  // Sync / Fetch assessment and learner attempts from PostgreSQL if ID is present
   useEffect(() => {
     const targetId = assessmentId || quizConfig?.id;
+
+    // Reset runner state when switching between lessons or assessments
+    if (timerRef.current) clearInterval(timerRef.current);
+    setQuizState('intro');
+    setCurrentAttemptId(null);
+    setActiveQuestionIndex(0);
+    setAnswers({});
+    setFlaggedQuestionIds(new Set());
+    setSecondsRemaining(null);
+    setResultData(null);
+    setErrorMessage(null);
+
     if (targetId && targetId.length === 36) {
       setIsLoading(true);
-      getAssessmentApi(targetId)
-        .then((resp) => {
+      Promise.all([
+        getAssessmentApi(targetId),
+        getMyAttemptsApi(targetId).catch(() => []),
+      ])
+        .then(([resp, attempts]) => {
           const cfg = mapBackendResponseToConfig(resp);
           setActiveConfig(cfg);
           if (cfg.questions && cfg.questions.length > 0) {
             setQuestions(cfg.questions);
           }
+          const attemptList = Array.isArray(attempts) ? attempts : [];
+          setExistingAttempts(attemptList);
+          setAttemptsCount(attemptList.length);
           setIsLoading(false);
         })
         .catch((err) => {
           console.warn('Notice: Could not load PostgreSQL assessment, using fallback config:', err);
           setIsLoading(false);
-          // Fall back gracefully to passed quizConfig
           if (quizConfig) {
             setActiveConfig(quizConfig);
             setQuestions(quizConfig.questions || []);
           }
         });
-    } else if (quizConfig) {
-      setActiveConfig(quizConfig);
-      setQuestions(quizConfig.questions || []);
+    } else {
+      if (quizConfig) {
+        setActiveConfig(quizConfig);
+        setQuestions(quizConfig.questions || []);
+      }
+      setExistingAttempts([]);
+      try {
+        const storedCount = Number(localStorage.getItem(localAttemptsStorageKey) || '0');
+        setAttemptsCount(Number.isFinite(storedCount) && storedCount > 0 ? storedCount : 0);
+      } catch {
+        setAttemptsCount(0);
+      }
     }
-  }, [assessmentId, quizConfig]);
+  }, [assessmentId, quizConfig, localAttemptsStorageKey]);
 
   // Countdown timer when quiz is active
   useEffect(() => {
@@ -136,16 +170,39 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
+  const allowedAttempts = activeConfig?.allowedAttempts ?? 0;
+  const hasInProgressAttempt = existingAttempts.some((a) => a.status === 'in_progress');
+  const completedAttempts = existingAttempts.filter((a) => a.status !== 'in_progress');
+  const latestCompletedAttempt = completedAttempts[0] || null;
+  const isTerminated = existingAttempts.some((a) => a.status === 'terminated');
+  const hasPassedExisting = completedAttempts.some((a) => Boolean(a.passed));
+  const isAttemptLimitExhausted =
+    !hasInProgressAttempt &&
+    allowedAttempts > 0 &&
+    attemptsCount >= allowedAttempts;
+  const isLockedByAttempts = isTerminated || hasPassedExisting || isAttemptLimitExhausted;
+
   // Start the quiz
   const handleStartQuiz = async () => {
+    if (isLockedByAttempts) {
+      setErrorMessage(
+        isTerminated
+          ? 'Your examination session was terminated by an administrator and cannot be resumed or restarted.'
+          : hasPassedExisting
+          ? 'You have already completed and passed this assessment.'
+          : `Maximum attempts (${allowedAttempts}) reached for this assessment.`
+      );
+      return;
+    }
+
     setErrorMessage(null);
     setIsLoading(true);
 
     const targetId = activeConfig?.id || assessmentId;
 
-    try {
-      if (targetId && targetId.length === 36) {
-        // Start live attempt in PostgreSQL
+    if (targetId && targetId.length === 36) {
+      try {
+        // Start live attempt in PostgreSQL (backend enforces maxAttempts & completion rules)
         const startRes = await startAttemptApi(targetId);
         const resolvedAttempt = (startRes && typeof startRes === 'object' && 'data' in startRes && (startRes as any).data)
           ? (startRes as any).data
@@ -168,13 +225,21 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
             }))
           );
         }
+      } catch (err: any) {
+        // Do NOT fall back to a local attempt when the backend rejects starting an attempt
+        console.warn('Backend attempt start blocked:', err);
+        setErrorMessage(err?.message || 'Unable to start assessment attempt.');
+        getMyAttemptsApi(targetId)
+          .then((attempts) => {
+            setExistingAttempts(attempts);
+            setAttemptsCount(attempts.length);
+          })
+          .catch(() => {});
+        setIsLoading(false);
+        return;
       }
-    } catch (err: any) {
-      console.warn('Backend attempt start notice:', err);
-      if (err?.message) {
-        setErrorMessage(err.message);
-      }
-      // Fallback: generate local attempt id
+    } else {
+      // Local-only non-UUID quiz attempt
       setCurrentAttemptId('local-att-' + Date.now());
     }
 
@@ -365,7 +430,26 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
       questionResults: detailedReview,
     });
 
-    setAttemptsCount((c) => c + 1);
+    const targetId = activeConfig?.id || assessmentId;
+    if (targetId && targetId.length === 36) {
+      getMyAttemptsApi(targetId)
+        .then((attempts) => {
+          setExistingAttempts(attempts);
+          setAttemptsCount(attempts.length);
+        })
+        .catch(() => {
+          setAttemptsCount((c) => c + 1);
+        });
+    } else {
+      setAttemptsCount((c) => {
+        const nextCount = c + 1;
+        try {
+          localStorage.setItem(localAttemptsStorageKey, String(nextCount));
+        } catch {}
+        return nextCount;
+      });
+    }
+
     setQuizState('results');
     setIsLoading(false);
 
@@ -493,6 +577,42 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
           </div>
         </div>
 
+        {/* Previous Attempt / Lock Notice */}
+        {isLockedByAttempts && (
+          <div
+            style={{
+              padding: '16px 20px',
+              borderRadius: 'var(--radius-md)',
+              background: hasPassedExisting ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.08)',
+              border: `1px solid ${hasPassedExisting ? 'var(--success)' : 'var(--danger)'}`,
+              marginBottom: '20px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px',
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: hasPassedExisting ? 'var(--success)' : 'var(--danger)' }}>
+                {isTerminated
+                  ? 'Attempt Terminated by Administrator'
+                  : hasPassedExisting
+                  ? 'Assessment Completed & Passed'
+                  : `Maximum Attempts Reached (${attemptsCount} / ${allowedAttempts})`}
+              </div>
+              {latestCompletedAttempt && (
+                <div className="text-secondary text-xs" style={{ marginTop: '4px' }}>
+                  Last Score: <strong>{Number(latestCompletedAttempt.score ?? 0)} / {latestCompletedAttempt.totalMarks ?? activeConfig?.totalMarks ?? 0}</strong> ({Number(latestCompletedAttempt.percentage ?? 0)}%) &bull; Status: <strong>{latestCompletedAttempt.passed ? 'Passed' : 'Not Passed'}</strong>
+                </div>
+              )}
+            </div>
+            <span className={`badge ${hasPassedExisting ? 'badge-success' : 'badge-danger'}`}>
+              {hasPassedExisting ? 'Completed' : 'No Attempts Left'}
+            </span>
+          </div>
+        )}
+
         {errorMessage && (
           <div
             style={{
@@ -512,18 +632,26 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
         {/* Start Action */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
           <div className="text-muted text-xs">
-            Answers are auto-evaluated and saved to PostgreSQL. You can review your solutions upon completion.
+            {allowedAttempts > 0
+              ? `Attempts used: ${attemptsCount} of ${allowedAttempts}. Answers are auto-evaluated and saved.`
+              : 'Answers are auto-evaluated and saved to PostgreSQL. You can review your solutions upon completion.'}
           </div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={handleStartQuiz}
-            disabled={isLoading || questions.length === 0}
-            style={{ padding: '12px 28px', fontSize: '1rem', fontWeight: 600, gap: '8px' }}
-          >
-            {isLoading ? 'Starting Assessment...' : 'Start Assessment'}
-            <ArrowRight size={18} />
-          </button>
+          {!isLockedByAttempts && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleStartQuiz}
+              disabled={isLoading || questions.length === 0}
+              style={{ padding: '12px 28px', fontSize: '1rem', fontWeight: 600, gap: '8px' }}
+            >
+              {isLoading
+                ? 'Starting Assessment...'
+                : hasInProgressAttempt
+                ? 'Resume Assessment'
+                : 'Start Assessment'}
+              <ArrowRight size={18} />
+            </button>
+          )}
         </div>
       </div>
     );
@@ -654,7 +782,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
 
           {/* Navigation Action Buttons */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
-            {(!activeConfig?.allowedAttempts || attemptsCount < activeConfig.allowedAttempts) && (
+            {!isPassed && (!activeConfig?.allowedAttempts || attemptsCount < activeConfig.allowedAttempts) && (
               <button
                 type="button"
                 className="btn btn-secondary"

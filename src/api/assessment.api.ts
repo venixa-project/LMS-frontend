@@ -335,3 +335,12 @@ export async function getAttemptResultApi(attemptId: string): Promise<{
   return res.data;
 }
 
+/**
+ * Get Current Learner's Attempts (optionally filtered by assessmentId)
+ */
+export async function getMyAttemptsApi(assessmentId?: string): Promise<any[]> {
+  const query = assessmentId ? `?assessmentId=${encodeURIComponent(assessmentId)}` : '';
+  const res = await apiClient.get<any[]>(`/assessments/my-attempts${query}`);
+  return Array.isArray(res.data) ? res.data : [];
+}
+

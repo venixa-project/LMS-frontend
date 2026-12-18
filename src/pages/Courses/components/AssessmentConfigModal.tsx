@@ -618,7 +618,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
             <FileSpreadsheet size={15} /> 1. Import Excel / CSV
           </button>
 
-          {/* Option 2: Import PDF / Word */}
+          {/* Option 2: Import Word / Text */}
           <button
             type="button"
             onClick={() => setActiveTab('pdf_word')}
@@ -637,7 +637,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               whiteSpace: 'nowrap'
             }}
           >
-            <FileText size={15} /> 2. Import PDF / Word
+            <FileText size={15} /> 2. Import Word / Text
           </button>
 
           {/* Option 3: AI Question Generator */}

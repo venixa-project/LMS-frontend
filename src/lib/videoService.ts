@@ -1,17 +1,13 @@
 import { VideoLessonInfo, VideoCropMetadata, VideoQualityOption } from '../types';
 import { generateQualityVariants } from './videoProcessingService';
 import { useUploadSyncStore } from './uploadSyncStore';
+import { API_BASE_URL as CLIENT_API_BASE_URL, buildFullUrl } from './apiClient';
+import { AUTH_SESSION_KEY } from './authConstants';
+import { readStoredAuthSession } from './authSession';
 
-export const getApiBaseUrl = (): string => {
-  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
-  if (typeof window !== 'undefined') {
-    // Relative URL automatically routes through Vite dev server proxy on any IP or host
-    return '/api/v1';
-  }
-  return 'http://localhost:5000/api/v1';
-};
+export const getApiBaseUrl = (): string => CLIENT_API_BASE_URL;
 
-export const API_BASE_URL = getApiBaseUrl();
+export const API_BASE_URL = CLIENT_API_BASE_URL;
 
 // Reliable streaming educational lecture video source for local media backup
 // Uses locally hosted verified MP4 in public directory first, with external secondary fallback
@@ -203,10 +199,19 @@ export function inferVideoInfo(
     !rawUrl.startsWith('https://')
   ) {
     finalSourceType = 'upload';
-    embedUrl = rawUrl;
-  } else if (rawUrl.startsWith('blob:') || rawUrl.startsWith('/uploads/') || rawUrl.startsWith('/storage/')) {
+    embedUrl = rawUrl.startsWith('/storage/') || rawUrl.startsWith('/api/v1/')
+      ? buildFullUrl(rawUrl)
+      : rawUrl;
+  } else if (
+    rawUrl.startsWith('blob:') ||
+    rawUrl.startsWith('/uploads/') ||
+    rawUrl.startsWith('/storage/') ||
+    rawUrl.startsWith('/api/v1/storage/')
+  ) {
     finalSourceType = 'upload';
-    embedUrl = rawUrl;
+    embedUrl = rawUrl.startsWith('/storage/') || rawUrl.startsWith('/api/v1/')
+      ? buildFullUrl(rawUrl)
+      : rawUrl;
   } else if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
     if (/youtu\.?be/i.test(rawUrl)) {
       finalSourceType = 'youtube';
@@ -239,16 +244,16 @@ export function inferVideoInfo(
 }
 
 /**
- * Retrieve auth token and active tenant from localStorage session
+ * Retrieve auth token and active tenant from active browser session storage
  */
 function getAuthContext(): { token: string; tenantId: string } {
-  let token = 'venilearn-token-admin-dev';
-  let tenantId = '871abf8a-e563-4d0f-afc7-416d8da3df14';
+  let token = '';
+  let tenantId = 'ac807a3b-9a16-463c-9bc6-242e2c00d550';
 
   try {
-    const raw = localStorage.getItem('venilearn_auth_session');
-    if (raw) {
-      const parsed = JSON.parse(raw);
+    const stored = readStoredAuthSession(AUTH_SESSION_KEY);
+    const parsed = stored?.session as any;
+    if (parsed) {
       if (parsed.token) token = parsed.token;
       if (parsed.tenantId) tenantId = parsed.tenantId;
       else if (parsed.user?.tenantId) tenantId = parsed.user.tenantId;
@@ -333,10 +338,14 @@ export function uploadVideoFile(params: {
         try {
           const res = JSON.parse(xhr.responseText);
           const v = res.data;
-          const streamUrl = v.playbackUrl || v.url || `/storage/videos/${v.storageKey || v.fileName}`;
-          
-          // Generate 360p and 420p compressed stream endpoints
-          const qualityData = await generateQualityVariants(file, v.id, file.size);
+          const rawStreamUrl = v.playbackUrl || v.url || `/storage/videos/${v.storageKey || v.fileName}`;
+          const streamUrl =
+            rawStreamUrl.startsWith('/storage/') || rawStreamUrl.startsWith('/api/v1/')
+              ? buildFullUrl(rawStreamUrl)
+              : rawStreamUrl;
+
+          // Generate 360p and 420p stream URLs backed by the real server URL (never ephemeral blob: URLs)
+          const qualityData = await generateQualityVariants(streamUrl, v.id, file.size);
 
           const videoInfo: VideoLessonInfo = {
             id: v.id,
@@ -349,7 +358,7 @@ export function uploadVideoFile(params: {
             durationSeconds: v.durationSeconds || durationSeconds,
             durationFormatted: formatVideoDuration(v.durationSeconds || durationSeconds),
             mimeType: v.mimeType || file.type || 'video/mp4',
-            url: streamUrl,
+            url: rawStreamUrl,
             embedUrl: streamUrl,
             videoId: v.id,
             uploadedAt: v.createdAt || new Date().toISOString(),
@@ -359,63 +368,35 @@ export function uploadVideoFile(params: {
           };
           registerVideoFile(v.id, file, streamUrl);
           resolve(videoInfo);
-        } catch (err) {
-          fallbackLocalUpload(resolve);
+        } catch (err: any) {
+          useUploadSyncStore.getState().failUpload(uploadId, 'Invalid server response after video upload.');
+          reject(new Error(err?.message || 'Invalid server response after video upload.'));
         }
       } else {
-        console.warn(`Video upload endpoint returned ${xhr.status}; falling back to local media buffer`);
-        fallbackLocalUpload(resolve);
+        let errMsg = `Video upload failed (HTTP ${xhr.status}). Please sign in again or retry.`;
+        try {
+          const parsed = JSON.parse(xhr.responseText);
+          if (parsed?.message) errMsg = parsed.message;
+        } catch {}
+        useUploadSyncStore.getState().failUpload(uploadId, errMsg);
+        reject(new Error(errMsg));
       }
     };
 
     xhr.onerror = () => {
-      console.warn('Network error during video upload; falling back to client-side video buffer');
-      fallbackLocalUpload(resolve);
+      const errMsg = 'Network error while uploading video to server. Please check your connection and try again.';
+      useUploadSyncStore.getState().failUpload(uploadId, errMsg);
+      reject(new Error(errMsg));
     };
 
     xhr.onabort = () => {
       reject(new Error('Upload cancelled'));
     };
 
-    async function fallbackLocalUpload(resCb: (val: VideoLessonInfo) => void) {
-      useUploadSyncStore.getState().completeUpload(uploadId);
-      if (onProgress) onProgress(100);
-      const generatedId = `vid-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-      let localUrl = '';
-      try {
-        localUrl = URL.createObjectURL(file);
-        registerVideoFile(generatedId, file, localUrl);
-      } catch (e) {
-        localUrl = DEFAULT_LECTURE_STREAM_URL;
-      }
-
-      // Generate 360p and 420p compressed stream endpoints
-      const qualityData = await generateQualityVariants(file, generatedId, file.size);
-
-      const fallbackInfo: VideoLessonInfo = {
-        id: generatedId,
-        sourceType: 'upload',
-        title: title || file.name.replace(/\.[^/.]+$/, ''),
-        description,
-        fileName: file.name,
-        originalName: file.name,
-        fileSize: file.size,
-        durationSeconds: durationSeconds || 300,
-        durationFormatted: formatVideoDuration(durationSeconds || 300),
-        mimeType: file.type || 'video/mp4',
-        url: localUrl,
-        embedUrl: localUrl,
-        uploadedAt: new Date().toISOString(),
-        qualities: qualityData.qualities,
-        qualityOptions: qualityData.qualityOptions,
-        cropMetadata,
-      };
-      resCb(fallbackInfo);
-    }
-
     xhr.open('POST', endpoint, true);
-    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-    xhr.setRequestHeader('X-Tenant-ID', tenantId);
+    xhr.withCredentials = true;
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    if (tenantId) xhr.setRequestHeader('X-Tenant-ID', tenantId);
     xhr.send(formData);
   });
 }

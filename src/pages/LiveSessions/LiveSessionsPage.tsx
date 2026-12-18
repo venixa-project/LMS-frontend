@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 
 import { ScheduleLiveSessionModal } from './components/ScheduleLiveSessionModal';
-import { GoogleMeetAccountControl } from './components/GoogleMeetAccountControl';
 import { CreateTimetablePeriodModal } from './components/CreateTimetablePeriodModal';
 import { LiveClassroomDemoModal } from './components/LiveClassroomDemoModal';
 import { LiveRecordingPlayerModal } from './components/LiveRecordingPlayerModal';
@@ -604,28 +603,6 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
       {/* 3. LIVE SESSIONS HUB */}
       {activeTab === 'live_sessions' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* New Google Meet rooms are created under the connected session creator's account. */}
-          {!isStudent && (
-            <>
-              <GoogleMeetAccountControl />
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', padding: '10px 14px', border: '1px solid var(--border-subtle)', borderRadius: '9px', color: 'var(--text-secondary)', fontSize: '0.76rem' }}>
-                <span>Legacy default rooms are not used for newly scheduled sessions.</span>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    const existing = defaultMeetUrl || (typeof window !== 'undefined' ? localStorage.getItem('venilearn_default_meet_url') : '') || '';
-                    setDefaultMeetInput(existing);
-                    setDefaultMeetError(null);
-                    setIsDefaultMeetModalOpen(true);
-                  }}
-                  style={{ fontSize: '0.74rem' }}
-                >
-                  Manage legacy default
-                </button>
-              </div>
-            </>
-          )}
 
           {/* Live Sessions Animations & Card Polish */}
           <style>{`
