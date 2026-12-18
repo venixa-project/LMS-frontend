@@ -48,9 +48,6 @@ export const LoginPage: React.FC = () => {
         }
         if (parsed?.email) {
           setEmail(parsed.email);
-          if (typeof parsed?.password === 'string' && parsed.password.length > 0) {
-            setPassword(parsed.password);
-          }
           setRememberMe(true);
         }
       }
@@ -651,7 +648,7 @@ export const LoginPage: React.FC = () => {
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} autoComplete="off" noValidate>
           {/* Email Address Field */}
           <div className="campus-field-group">
             <div className="campus-field-label-row">
@@ -664,7 +661,7 @@ export const LoginPage: React.FC = () => {
                 type="email"
                 required
                 data-allow-custom="true"
-                autoComplete="email"
+                autoComplete="off"
                 placeholder="Email Address"
                 value={email}
                 onChange={(e) => {
@@ -688,7 +685,7 @@ export const LoginPage: React.FC = () => {
                 type={showPassword ? 'text' : 'password'}
                 required
                 data-allow-custom="true"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => {
