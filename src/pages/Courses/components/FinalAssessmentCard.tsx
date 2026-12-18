@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, Sparkles, Clock, CheckCircle2, Trash2, Edit2, Plus, Shield } from 'lucide-react';
 import { QuizAssessmentConfig } from '../../../types';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   assessment?: QuizAssessmentConfig;
@@ -15,6 +16,7 @@ export const FinalAssessmentCard: React.FC<Props> = ({
   onConfigure,
   onRemove,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   return (
     <div
       style={{
@@ -57,19 +59,19 @@ export const FinalAssessmentCard: React.FC<Props> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 800 }}>
-                Section C: Final Course Assessment
+                {_ts('section_c_final_course_assessmen_f2e625')}
               </h3>
               <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
-                Course-Wide Capstone
+                {_ts('course_wide_capstone_79a383')}
               </span>
               {assessment && (
                 <span className="badge badge-success" style={{ fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                  <CheckCircle2 size={11} /> Configured & Ready
+                  <CheckCircle2 size={11} /> {_ts('configured_ready_6a8a53')}
                 </span>
               )}
             </div>
             <p className="text-secondary text-xs" style={{ margin: '3px 0 0' }}>
-              A comprehensive final examination assessing student mastery across all syllabus modules, lessons, and learning documents.
+              {_ts('a_comprehensive_final_examinatio_e0b279')}
             </p>
           </div>
         </div>
@@ -83,13 +85,13 @@ export const FinalAssessmentCard: React.FC<Props> = ({
                 onClick={onConfigure}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
               >
-                <Edit2 size={13} /> Edit Final Assessment
+                <Edit2 size={13} /> {_ts('edit_final_assessment_559409')}
               </button>
               <button
                 type="button"
                 className="btn-icon"
                 onClick={onRemove}
-                title="Remove Final Assessment"
+                title={_ts('remove_final_assessment_d91113')}
                 style={{ color: 'var(--danger)', padding: '6px' }}
               >
                 <Trash2 size={15} />
@@ -109,7 +111,7 @@ export const FinalAssessmentCard: React.FC<Props> = ({
                 padding: '8px 16px',
               }}
             >
-              <Sparkles size={14} /> + Configure Final Assessment (AI or Manual)
+              <Sparkles size={14} /> {_ts('configure_final_assessment_ai_or_6c008c')}
             </button>
           )}
         </div>
@@ -136,7 +138,7 @@ export const FinalAssessmentCard: React.FC<Props> = ({
             </div>
 
             <span className="badge badge-secondary" style={{ textTransform: 'capitalize', fontSize: '0.72rem' }}>
-              Difficulty: {assessment.difficulty}
+              {_ts('difficulty_3abaf5')} {assessment.difficulty}
             </span>
           </div>
 
@@ -152,25 +154,25 @@ export const FinalAssessmentCard: React.FC<Props> = ({
             }}
           >
             <div>
-              <span className="text-muted text-xs">Questions:</span>
-              <div style={{ fontWeight: 700 }}>{assessment?.questions?.length || 0} Items</div>
+              <span className="text-muted text-xs">{_ts('questions_80280a')}</span>
+              <div style={{ fontWeight: 700 }}>{assessment?.questions?.length || 0} {_ts('items_9dea40')}</div>
             </div>
             <div>
-              <span className="text-muted text-xs">Total Marks:</span>
-              <div style={{ fontWeight: 700, color: 'var(--primary)' }}>{assessment.totalMarks} Points</div>
+              <span className="text-muted text-xs">{_ts('total_marks_7f38ee')}</span>
+              <div style={{ fontWeight: 700, color: 'var(--primary)' }}>{assessment.totalMarks} {_ts('points_75dd5f')}</div>
             </div>
             <div>
-              <span className="text-muted text-xs">Passing Requirement:</span>
-              <div style={{ fontWeight: 700, color: 'var(--success)' }}>{assessment.passingPercentage}% Minimum</div>
+              <span className="text-muted text-xs">{_ts('passing_requirement_fb0dcc')}</span>
+              <div style={{ fontWeight: 700, color: 'var(--success)' }}>{assessment.passingPercentage}{_ts('minimum_176384')}</div>
             </div>
             <div>
-              <span className="text-muted text-xs">Time Limit:</span>
-              <div style={{ fontWeight: 700 }}>{assessment.timeLimitMinutes} Minutes</div>
+              <span className="text-muted text-xs">{_ts('time_limit_87e054')}</span>
+              <div style={{ fontWeight: 700 }}>{assessment.timeLimitMinutes} {_ts('minutes_f670ea')}</div>
             </div>
             <div>
-              <span className="text-muted text-xs">Max Attempts:</span>
+              <span className="text-muted text-xs">{_ts('max_attempts_7e860a')}</span>
               <div style={{ fontWeight: 700 }}>
-                {assessment.allowedAttempts === 0 ? 'Unlimited' : `${assessment.allowedAttempts} Allowed`}
+                {assessment.allowedAttempts === 0 ? _ts('unlimited_545f6c') : `${assessment.allowedAttempts} Allowed`}
               </div>
             </div>
           </div>
@@ -192,10 +194,10 @@ export const FinalAssessmentCard: React.FC<Props> = ({
           }}
         >
           <span>
-            No final course assessment configured yet. You can attach a course-wide assessment to evaluate students before issuing verified certificates.
+            {_ts('no_final_course_assessment_confi_54f61d')}
           </span>
           <span style={{ fontSize: '0.75rem', color: 'var(--primary)', fontWeight: 600 }}>
-            Supports AI questions synthesized from all modules
+            {_ts('supports_ai_questions_synthesize_981b4f')}
           </span>
         </div>
       )}

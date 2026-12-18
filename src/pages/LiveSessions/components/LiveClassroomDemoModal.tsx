@@ -8,6 +8,7 @@ import {
   Sparkles, Send, Hand, Maximize2, HelpCircle
 } from 'lucide-react';
 import { ConfirmationModal } from '../../../components/ConfirmationModal';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   session: LiveSession | null;
@@ -22,6 +23,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
   onClose,
   onSessionEnded,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { endSession } = useLiveSessionStore();
 
@@ -124,14 +126,14 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Sparkles size={14} color="#818cf8" />
           <span>
-            <strong>Interactive Live Classroom Demo:</strong> Real-time WebRTC audio/video stream simulation with interactive chat and telemetry.
+            <strong>{_ts('interactive_live_classroom_demo_045c35')}</strong> {_ts('real_time_webrtc_audio_video_str_663494')}
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span className="badge badge-active font-mono" style={{ fontSize: '0.7rem' }}>
-            Broadcasting 1080p @ 60 FPS
+            {_ts('broadcasting_1080p_60_fps_0480fb')}
           </span>
-          <span style={{ color: '#94a3b8' }}>Session ID: {session.id}</span>
+          <span style={{ color: '#94a3b8' }}>{_ts('session_id_080021')} {session.id}</span>
         </div>
       </div>
 
@@ -173,16 +175,16 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                 animation: 'pulse 1.5s infinite',
               }}
             />
-            LIVE NOW
+            {_ts('live_now_ef155c')}
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#f8fafc' }}>
               {session.title}
             </h3>
             <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', gap: '10px' }}>
-              <span>Faculty: {session.instructorName || 'Dr. James Wilson'}</span>
-              <span>&bull;</span>
-              <span>Provider: {session.provider}</span>
+              <span>{_ts('faculty_4ae773')} {session.instructorName || 'Dr. James Wilson'}</span>
+              <span>{_ts('bull_8d0ebc')}</span>
+              <span>{_ts('provider_6105eb')} {session.provider}</span>
             </div>
           </div>
         </div>
@@ -201,7 +203,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
               border: '1px solid #334155',
             }}
           >
-            Elapsed: {formatTimer(elapsedSeconds)}
+            {_ts('elapsed_97ce22')} {formatTimer(elapsedSeconds)}
           </div>
 
           <button
@@ -210,7 +212,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
             style={{ gap: '6px', fontWeight: 700 }}
           >
             <PhoneOff size={15} />
-            {isHost ? 'End Broadcast' : 'Leave Room'}
+            {isHost ? _ts('end_broadcast_94113d') : _ts('leave_room_a71a01')}
           </button>
         </div>
       </div>
@@ -257,10 +259,10 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
               >
                 <div style={{ fontSize: '2rem', marginBottom: '8px' }}>💻</div>
                 <div style={{ fontWeight: 700, color: '#f8fafc' }}>
-                  {session.instructorName || 'Dr. James Wilson'} is sharing their screen
+                  {session.instructorName || 'Dr. James Wilson'} {_ts('is_sharing_their_screen_61c4fe')}
                 </div>
                 <div style={{ fontSize: '0.8rem', marginTop: '4px' }}>
-                  IDE Code Walkthrough: src/optimistic/mutations.tsx (Line 42–98)
+                  {_ts('ide_code_walkthrough_src_optimis_a6cf90')}
                 </div>
               </div>
             ) : isVideoOn ? (
@@ -292,13 +294,13 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                     border: '4px solid #1e293b',
                   }}
                 >
-                  JW
+                  {_ts('jw_80e389')}
                 </div>
                 <div style={{ marginTop: '14px', fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc' }}>
                   {session.instructorName || 'Dr. James Wilson'}
                 </div>
                 <div style={{ fontSize: '0.8rem', color: '#38bdf8' }}>
-                  Lead Faculty &bull; Active Speaker
+                  {_ts('lead_faculty_bull_active_speaker_0d70bf')}
                 </div>
 
                 {/* Animated Voice Indicator */}
@@ -319,13 +321,13 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                   }}
                 >
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22c55e' }} />
-                  <span>Microphone: Broadcasting (Noise cancelled)</span>
+                  <span>{_ts('microphone_broadcasting_noise_ca_0b37aa')}</span>
                 </div>
               </div>
             ) : (
               <div style={{ color: '#64748b', textAlign: 'center' }}>
                 <VideoOff size={48} style={{ opacity: 0.4, margin: '0 auto 12px' }} />
-                <div>Camera is currently muted by speaker</div>
+                <div>{_ts('camera_is_currently_muted_by_spe_b78ebf')}</div>
               </div>
             )}
           </div>
@@ -407,10 +409,10 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                 borderRadius: '8px',
                 padding: '8px 12px',
               }}
-              title={isMicOn ? 'Mute Microphone' : 'Unmute Microphone'}
+              title={isMicOn ? _ts('mute_microphone_770556') : _ts('unmute_microphone_4f6857')}
             >
               {isMicOn ? <Mic size={17} /> : <MicOff size={17} />}
-              <span style={{ fontSize: '0.75rem' }}>{isMicOn ? 'Mute' : 'Unmuted'}</span>
+              <span style={{ fontSize: '0.75rem' }}>{isMicOn ? _ts('mute_00cd7b') : _ts('unmuted_5e8eef')}</span>
             </button>
 
             {/* Camera Toggle */}
@@ -424,10 +426,10 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                 borderRadius: '8px',
                 padding: '8px 12px',
               }}
-              title={isVideoOn ? 'Turn Off Camera' : 'Turn On Camera'}
+              title={isVideoOn ? _ts('turn_off_camera_7b5542') : _ts('turn_on_camera_ca8838')}
             >
               {isVideoOn ? <Video size={17} /> : <VideoOff size={17} />}
-              <span style={{ fontSize: '0.75rem' }}>{isVideoOn ? 'Stop Video' : 'Start Video'}</span>
+              <span style={{ fontSize: '0.75rem' }}>{isVideoOn ? _ts('stop_video_58eef2') : _ts('start_video_8c4e0c')}</span>
             </button>
 
             {/* Screen Share */}
@@ -441,10 +443,10 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                 borderRadius: '8px',
                 padding: '8px 12px',
               }}
-              title="Share Screen"
+              title={_ts('share_screen_1f0c8b')}
             >
               <Share2 size={17} />
-              <span style={{ fontSize: '0.75rem' }}>Share</span>
+              <span style={{ fontSize: '0.75rem' }}>{_ts('share_5a95a4')}</span>
             </button>
 
             {/* Raise Hand */}
@@ -458,10 +460,10 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                 borderRadius: '8px',
                 padding: '8px 12px',
               }}
-              title="Raise Hand"
+              title={_ts('raise_hand_f9ba38')}
             >
               <Hand size={17} />
-              <span style={{ fontSize: '0.75rem' }}>{isHandRaised ? 'Hand Raised' : 'Raise Hand'}</span>
+              <span style={{ fontSize: '0.75rem' }}>{isHandRaised ? _ts('hand_raised_9fe0ff') : _ts('raise_hand_f9ba38')}</span>
             </button>
 
             <div style={{ width: '1px', height: '24px', background: '#334155', margin: '0 6px' }} />
@@ -479,7 +481,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
               }}
             >
               <MessageSquare size={17} />
-              <span style={{ fontSize: '0.75rem' }}>Chat ({chatMessages.length})</span>
+              <span style={{ fontSize: '0.75rem' }}>{_ts('chat_3bf63c')}{chatMessages.length})</span>
             </button>
 
             {/* Participants Toggle */}
@@ -495,7 +497,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
               }}
             >
               <Users size={17} />
-              <span style={{ fontSize: '0.75rem' }}>Scholars ({participants.length})</span>
+              <span style={{ fontSize: '0.75rem' }}>{_ts('scholars_7c205f')}{participants.length})</span>
             </button>
           </div>
         </div>
@@ -532,7 +534,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                 cursor: 'pointer',
               }}
             >
-              In-Room Chat
+              {_ts('in_room_chat_74114b')}
             </button>
             <button
               onClick={() => setActiveTab('participants')}
@@ -548,7 +550,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
                 cursor: 'pointer',
               }}
             >
-              Participants ({participants.length})
+              {_ts('participants_08fb69')}{participants.length})
             </button>
           </div>
 
@@ -593,7 +595,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
               >
                 <input
                   type="text"
-                  placeholder="Ask a question or comment..."
+                  placeholder={_ts('ask_a_question_or_comment_3c814f')}
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   style={{
@@ -620,7 +622,7 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
             /* Participants List */
             <div style={{ flex: 1, overflowY: 'auto', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>
-                Active in Session
+                {_ts('active_in_session_2c99e0')}
               </div>
               {participants.map((p) => (
                 <div
@@ -668,8 +670,8 @@ export const LiveClassroomDemoModal: React.FC<Props> = ({
 
       <ConfirmationModal
         isOpen={isConfirmEndOpen}
-        title="Conclude Live Classroom"
-        message="Are you sure you want to conclude and record this live session for all students? All participant streams will end."
+        title={_ts('conclude_live_classroom_8e3db8')}
+        message={_ts('are_you_sure_you_want_to_conclud_f48b45')}
         confirmLabel="End Session"
         cancelLabel="Continue Live"
         isDestructive={true}

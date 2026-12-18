@@ -16,8 +16,10 @@ import { ScheduleLiveSessionModal } from './components/ScheduleLiveSessionModal'
 import { LiveClassroomDemoModal } from './components/LiveClassroomDemoModal';
 import { GoogleMeetIcon, GoogleMeetJoinButton, MeetingProviderBadge } from '../../components/GoogleMeet';
 import { ConfirmationModal } from '../../components/ConfirmationModal';
+import { useTranslation } from 'react-i18next';
 
 export const TimetablePage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
 
   const isTrainer = user?.activeRole === 'trainer' || user?.activeRole === 'instructor';
@@ -325,10 +327,10 @@ export const TimetablePage: React.FC = () => {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '1.85rem', margin: '0 0 4px 0', fontWeight: 800 }}>
-            Classes & Timetable
+            {_ts('classes_timetable_f05027')}
           </h1>
           <p className="text-secondary text-sm" style={{ margin: 0 }}>
-            View and manage class schedules, cohorts, and timetable assignments.
+            {_ts('view_and_manage_class_schedules__46d639')}
           </p>
         </div>
 
@@ -343,7 +345,7 @@ export const TimetablePage: React.FC = () => {
               }}
               style={{ gap: '8px', padding: '10px 20px', fontWeight: 700 }}
             >
-              <Plus size={18} /> Create Schedule
+              <Plus size={18} /> {_ts('create_schedule_071ea0')}
             </button>
           )}
         </div>
@@ -372,7 +374,7 @@ export const TimetablePage: React.FC = () => {
               onClick={goToToday}
               style={{ fontWeight: 600, fontSize: '0.8rem', padding: '6px 12px' }}
             >
-              Today
+              {_ts('today_1dd1c5')}
             </button>
             <div
               style={{
@@ -387,7 +389,7 @@ export const TimetablePage: React.FC = () => {
               <button
                 className="btn btn-icon btn-sm"
                 onClick={goToPrevWeek}
-                title="Previous week"
+                title={_ts('previous_week_cb2c29')}
                 style={{ border: 'none', background: 'transparent', padding: '6px 8px', borderRadius: 0 }}
               >
                 <ChevronLeft size={16} />
@@ -395,7 +397,7 @@ export const TimetablePage: React.FC = () => {
               <button
                 className="btn btn-icon btn-sm"
                 onClick={goToNextWeek}
-                title="Next week"
+                title={_ts('next_week_a6f718')}
                 style={{ border: 'none', background: 'transparent', padding: '6px 8px', borderRadius: 0 }}
               >
                 <ChevronRight size={16} />
@@ -423,21 +425,21 @@ export const TimetablePage: React.FC = () => {
                 onClick={() => setTimetableMode('week')}
                 style={{ padding: '4px 12px', fontSize: '0.8rem', fontWeight: 600, borderRadius: '4px' }}
               >
-                Week
+                {_ts('week_d2ce00')}
               </button>
               <button
                 className={`btn btn-sm ${timetableMode === 'day' ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setTimetableMode('day')}
                 style={{ padding: '4px 12px', fontSize: '0.8rem', fontWeight: 600, borderRadius: '4px' }}
               >
-                Day
+                {_ts('day_03727a')}
               </button>
               <button
                 className={`btn btn-sm ${timetableMode === 'list' ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setTimetableMode('list')}
                 style={{ padding: '4px 12px', fontSize: '0.8rem', fontWeight: 600, borderRadius: '4px' }}
               >
-                List
+                {_ts('list_4ee29c')}
               </button>
             </div>
 
@@ -447,7 +449,7 @@ export const TimetablePage: React.FC = () => {
               <input
                 type="text"
                 className="input"
-                placeholder="Search course or class..."
+                placeholder={_ts('search_course_or_class_9f0df7')}
                 value={timetableSearch}
                 onChange={(e) => setTimetableSearch(e.target.value)}
                 style={{ paddingLeft: '32px', height: '34px', fontSize: '0.8rem', width: '100%' }}
@@ -462,13 +464,13 @@ export const TimetablePage: React.FC = () => {
                 onChange={(e) => setTimetableCohort(e.target.value)}
                 style={{ height: '34px', fontSize: '0.8rem', width: '100%' }}
               >
-                <option value="all">All Cohorts</option>
+                <option value="all">{_ts('all_cohorts_b4575d')}</option>
                 {cohorts.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
-                <option value="Spring 2026 Engineering">Spring 2026 Engineering</option>
-                <option value="Summer 2026 Cloud">Summer 2026 Cloud</option>
-                <option value="Fall 2026 Data Science">Fall 2026 Data Science</option>
+                <option value="Spring 2026 Engineering">{_ts('spring_2026_engineering_3bf29c')}</option>
+                <option value="Summer 2026 Cloud">{_ts('summer_2026_cloud_c3ad45')}</option>
+                <option value="Fall 2026 Data Science">{_ts('fall_2026_data_science_e6b8ec')}</option>
               </select>
             </div>
 
@@ -481,7 +483,7 @@ export const TimetablePage: React.FC = () => {
                 }}
                 style={{ height: '34px', fontSize: '0.78rem' }}
               >
-                Clear
+                {_ts('clear_dc30bc')}
               </button>
             )}
           </div>
@@ -491,9 +493,9 @@ export const TimetablePage: React.FC = () => {
         {uniqueTimetableSessions.length === 0 ? (
           <div className="card" style={{ padding: '48px 24px', textAlign: 'center', background: 'var(--bg-surface)' }}>
             <Calendar size={40} color="var(--text-muted)" style={{ margin: '0 auto 12px' }} />
-            <h4 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 700 }}>No Timetable Classes Found</h4>
+            <h4 style={{ margin: '0 0 6px', fontSize: '1.05rem', fontWeight: 700 }}>{_ts('no_timetable_classes_found_e5a70f')}</h4>
             <p className="text-secondary text-sm" style={{ maxWidth: '440px', margin: '0 auto 18px' }}>
-              There are no scheduled classes matching your current filter criteria or permissions.
+              {_ts('there_are_no_scheduled_classes_m_406d14')}
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
               {(timetableCohort !== 'all' || timetableSearch.trim() !== '') && (
@@ -504,7 +506,7 @@ export const TimetablePage: React.FC = () => {
                     setTimetableSearch('');
                   }}
                 >
-                  Reset Filters
+                  {_ts('reset_filters_937d34')}
                 </button>
               )}
               {(isAdmin || isTrainer) && (
@@ -515,7 +517,7 @@ export const TimetablePage: React.FC = () => {
                     setIsScheduleModalOpen(true);
                   }}
                 >
-                  <Plus size={14} /> Create Schedule
+                  <Plus size={14} /> {_ts('create_schedule_071ea0')}
                 </button>
               )}
             </div>
@@ -592,7 +594,7 @@ export const TimetablePage: React.FC = () => {
                               background: 'var(--bg-card)',
                             }}
                           >
-                            No classes
+                            {_ts('no_classes_e485dc')}
                           </div>
                         ) : (
                           dayPlan.slots.map((slot) => {
@@ -689,7 +691,7 @@ export const TimetablePage: React.FC = () => {
                                   {slot.rawSession.meetingUrl ? (
                                     <>
                                       <GoogleMeetIcon size={12} />
-                                      <span style={{ color: '#10b981', fontWeight: 600 }}>Google Meet</span>
+                                      <span style={{ color: '#10b981', fontWeight: 600 }}>{_ts('google_meet_8ecf06')}</span>
                                     </>
                                   ) : (
                                     <>
@@ -763,10 +765,10 @@ export const TimetablePage: React.FC = () => {
                       <div className="card" style={{ padding: '36px', textAlign: 'center', background: 'var(--bg-surface)' }}>
                         <Clock size={32} color="var(--text-muted)" style={{ margin: '0 auto 10px' }} />
                         <h4 style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 700 }}>
-                          No classes scheduled for {activeDayName}
+                          {_ts('no_classes_scheduled_for_cad086')} {activeDayName}
                         </h4>
                         <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                          Enjoy the break or schedule a new class for this day.
+                          {_ts('enjoy_the_break_or_schedule_a_ne_c895f5')}
                         </p>
                       </div>
                     );
@@ -834,7 +836,7 @@ export const TimetablePage: React.FC = () => {
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                                   <span>
-                                    <strong>Course:</strong> {s.courseTitle || useCourseStore.getState().courses.find((c) => c.id === s.courseId)?.title || 'Core Subject'}
+                                    <strong>{_ts('course_a3ba97')}</strong> {s.courseTitle || useCourseStore.getState().courses.find((c) => c.id === s.courseId)?.title || 'Core Subject'}
                                   </span>
                                   <span>•</span>
                                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -849,7 +851,7 @@ export const TimetablePage: React.FC = () => {
                                   <span>•</span>
                                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                     {s.meetingUrl ? <GoogleMeetIcon size={12} /> : <Building2 size={12} />}
-                                    {s.meetingUrl ? 'Google Meet' : roomDisplay}
+                                    {s.meetingUrl ? _ts('google_meet_8ecf06') : roomDisplay}
                                   </span>
                                 </div>
                               </div>
@@ -859,12 +861,12 @@ export const TimetablePage: React.FC = () => {
                             <div>
                               {s.status === 'live' ? (
                                 <span className="badge badge-active" style={{ background: '#ef4444', color: '#fff', fontSize: '0.7rem' }}>
-                                  ● LIVE NOW
+                                  {_ts('live_now_e6f783')}
                                 </span>
                               ) : s.status === 'ended' ? (
-                                <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>Ended</span>
+                                <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>{_ts('ended_0157fb')}</span>
                               ) : (
-                                <span className="badge badge-published" style={{ fontSize: '0.7rem' }}>Scheduled</span>
+                                <span className="badge badge-published" style={{ fontSize: '0.7rem' }}>{_ts('scheduled_2b7dab')}</span>
                               )}
                             </div>
                           </div>
@@ -891,14 +893,14 @@ export const TimetablePage: React.FC = () => {
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.82rem' }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-card)' }}>
-                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>Date</th>
-                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>Time</th>
-                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>Class / Course</th>
-                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>Trainer</th>
-                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>Cohort</th>
-                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>Room</th>
-                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>Status</th>
-                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)', textAlign: 'right' }}>Actions</th>
+                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('date_447497')}</th>
+                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('time_a76d4e')}</th>
+                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('class_course_6e8ed2')}</th>
+                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('trainer_6a637f')}</th>
+                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('cohort_d9f82a')}</th>
+                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('room_cc3abc')}</th>
+                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('status_ec53a8')}</th>
+                        <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--text-secondary)', textAlign: 'right' }}>{_ts('actions_06df33')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -946,7 +948,7 @@ export const TimetablePage: React.FC = () => {
                             <td style={{ padding: '12px 14px', color: 'var(--text-muted)' }}>
                               {s.meetingUrl ? (
                                 <span style={{ color: '#10b981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                  <GoogleMeetIcon size={13} /> Google Meet
+                                  <GoogleMeetIcon size={13} /> {_ts('google_meet_8ecf06')}
                                 </span>
                               ) : (
                                 <span>{s.room || 'Campus Hall'}</span>
@@ -955,12 +957,12 @@ export const TimetablePage: React.FC = () => {
                             <td style={{ padding: '12px 14px' }}>
                               {s.status === 'live' ? (
                                 <span className="badge badge-active" style={{ background: '#ef4444', color: '#fff', fontSize: '0.65rem' }}>
-                                  LIVE
+                                  {_ts('live_f35d25')}
                                 </span>
                               ) : s.status === 'ended' ? (
-                                <span className="badge badge-secondary" style={{ fontSize: '0.65rem' }}>Ended</span>
+                                <span className="badge badge-secondary" style={{ fontSize: '0.65rem' }}>{_ts('ended_0157fb')}</span>
                               ) : (
-                                <span className="badge badge-published" style={{ fontSize: '0.65rem' }}>Scheduled</span>
+                                <span className="badge badge-published" style={{ fontSize: '0.65rem' }}>{_ts('scheduled_2b7dab')}</span>
                               )}
                             </td>
                             <td style={{ padding: '12px 14px', textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
@@ -968,15 +970,15 @@ export const TimetablePage: React.FC = () => {
                                 <button
                                   className="btn btn-secondary btn-sm"
                                   onClick={() => setSelectedDetailSession(s)}
-                                  title="View Details"
+                                  title={_ts('view_details_5d5cd2')}
                                   style={{ padding: '4px 8px', fontSize: '0.72rem' }}
                                 >
-                                  View
+                                  {_ts('view_4351cf')}
                                 </button>
                                 {canEdit && (
                                   <button
                                     className="btn btn-icon btn-sm"
-                                    title="Edit Schedule"
+                                    title={_ts('edit_schedule_67d85e')}
                                     onClick={() => {
                                       setSessionToEdit(s);
                                       setIsScheduleModalOpen(true);
@@ -989,7 +991,7 @@ export const TimetablePage: React.FC = () => {
                                 {canDelete && (
                                   <button
                                     className="btn btn-icon btn-sm"
-                                    title="Delete Schedule"
+                                    title={_ts('delete_schedule_4ae472')}
                                     onClick={() => {
                                       setDeleteSessionModal({ id: s.id, title: s.title });
                                     }}
@@ -1094,7 +1096,7 @@ export const TimetablePage: React.FC = () => {
             >
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Date & Day
+                  {_ts('date_day_72ea79')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                   {formatSessionDate(selectedDetailSession)}
@@ -1103,7 +1105,7 @@ export const TimetablePage: React.FC = () => {
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Time Slot
+                  {_ts('time_slot_c74537')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
                   {selectedDetailSession.startTime && selectedDetailSession.endTime
@@ -1114,7 +1116,7 @@ export const TimetablePage: React.FC = () => {
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Assigned Trainer
+                  {_ts('assigned_trainer_08c2c2')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                   {selectedDetailSession.instructorName || 'Faculty Trainer'}
@@ -1123,7 +1125,7 @@ export const TimetablePage: React.FC = () => {
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Cohort / Class
+                  {_ts('cohort_class_da3690')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                   {selectedDetailSession.cohortName ||
@@ -1135,7 +1137,7 @@ export const TimetablePage: React.FC = () => {
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Room / Location
+                  {_ts('room_location_297cc3')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                   {selectedDetailSession.room || (selectedDetailSession.meetingUrl ? 'Google Meet' : 'Campus Hall')}
@@ -1144,24 +1146,24 @@ export const TimetablePage: React.FC = () => {
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Meeting Provider
+                  {_ts('meeting_provider_c94216')}
                 </span>
                 <MeetingProviderBadge provider={selectedDetailSession.provider || 'Google Meet'} hasLink={Boolean(selectedDetailSession.meetingUrl || selectedDetailSession.joinLink)} />
               </div>
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Status
+                  {_ts('status_ec53a8')}
                 </span>
                 <span>
                   {selectedDetailSession.status === 'live' ? (
                     <span className="badge badge-active" style={{ background: '#ef4444', color: '#fff', fontSize: '0.68rem' }}>
-                      ● LIVE NOW
+                      {_ts('live_now_e6f783')}
                     </span>
                   ) : selectedDetailSession.status === 'ended' ? (
-                    <span className="badge badge-secondary" style={{ fontSize: '0.68rem' }}>Ended</span>
+                    <span className="badge badge-secondary" style={{ fontSize: '0.68rem' }}>{_ts('ended_0157fb')}</span>
                   ) : (
-                    <span className="badge badge-published" style={{ fontSize: '0.68rem' }}>Scheduled</span>
+                    <span className="badge badge-published" style={{ fontSize: '0.68rem' }}>{_ts('scheduled_2b7dab')}</span>
                   )}
                 </span>
               </div>
@@ -1170,7 +1172,7 @@ export const TimetablePage: React.FC = () => {
             {selectedDetailSession.description && (
               <div style={{ marginBottom: '16px' }}>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '4px' }}>
-                  Session Objectives / Agenda
+                  {_ts('session_objectives_agenda_57c655')}
                 </span>
                 <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
                   {selectedDetailSession.description}
@@ -1192,7 +1194,7 @@ export const TimetablePage: React.FC = () => {
                     }}
                     style={{ gap: '4px' }}
                   >
-                    <Edit2 size={13} /> Edit Schedule
+                    <Edit2 size={13} /> {_ts('edit_schedule_67d85e')}
                   </button>
                 )}
 
@@ -1205,7 +1207,7 @@ export const TimetablePage: React.FC = () => {
                     }}
                     style={{ color: 'var(--danger)', gap: '4px' }}
                   >
-                    <Trash2 size={13} /> Delete
+                    <Trash2 size={13} /> {_ts('delete_f2a6c4')}
                   </button>
                 )}
               </div>
@@ -1216,7 +1218,7 @@ export const TimetablePage: React.FC = () => {
                     sessionId={selectedDetailSession.id}
                     meetingUrl={selectedDetailSession.meetingUrl || selectedDetailSession.joinLink}
                     isHost={Boolean(user?.id) && selectedDetailSession.createdBy === user?.id}
-                    label={user?.id && selectedDetailSession.createdBy === user.id ? 'Join as Host' : 'Join Now'}
+                    label={user?.id && selectedDetailSession.createdBy === user.id ? _ts('join_as_host_a5905b') : _ts('join_now_329183')}
                     size="sm"
                   />
                 )}
@@ -1224,7 +1226,7 @@ export const TimetablePage: React.FC = () => {
                   className="btn btn-secondary btn-sm"
                   onClick={() => setSelectedDetailSession(null)}
                 >
-                  Close
+                  {_ts('close_d3d2e6')}
                 </button>
               </div>
             </div>
@@ -1243,7 +1245,7 @@ export const TimetablePage: React.FC = () => {
       {/* Delete Timetable Schedule Confirmation Modal */}
       <ConfirmationModal
         isOpen={Boolean(deleteSessionModal)}
-        title="Remove from Timetable"
+        title={_ts('remove_from_timetable_cca45f')}
         message={`Are you sure you want to remove "${deleteSessionModal?.title}" from the timetable? This action cannot be undone.`}
         confirmLabel="Delete"
         cancelLabel="Cancel"

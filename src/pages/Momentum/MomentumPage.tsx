@@ -16,8 +16,10 @@ import {
   formatDuration,
   getMonthCalendarGrid,
 } from './momentumData';
+import { useTranslation } from 'react-i18next';
 
 export const MomentumPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const userName = user?.displayName || (user as any)?.name || user?.firstName || 'Learner';
   const { courses } = useCourseStore();
@@ -309,7 +311,7 @@ export const MomentumPage: React.FC = () => {
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={isLight ? '#E2E8F0' : 'rgba(255, 255, 255, 0.08)'}
+          stroke={isLight ? '#E2E8F0' : _ts('rgba_255_255_255_0_08_07b160')}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -401,14 +403,14 @@ export const MomentumPage: React.FC = () => {
             gap: '8px',
             flexWrap: 'wrap'
           }}>
-            <span>Your Learning</span>
+            <span>{_ts('your_learning_513148')}</span>
             <span style={{
               background: isLight ? 'linear-gradient(90deg, #ffffff 0%, #fbcfe8 100%)' : 'linear-gradient(90deg, #c084fc 0%, #f472b6 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               display: 'inline-block'
             }}>
-              Momentum
+              {_ts('momentum_373237')}
             </span>
             <span style={{ display: 'inline-block' }}>🚀</span>
           </h1>
@@ -419,7 +421,7 @@ export const MomentumPage: React.FC = () => {
             lineHeight: 1.5,
             fontWeight: 400
           }}>
-            Keep going! You're making great progress in your learning journey.
+            {_ts('keep_going_you_re_making_great_p_5ca749')}
           </p>
         </div>
 
@@ -523,11 +525,11 @@ export const MomentumPage: React.FC = () => {
           {/* Right: Info & Mini Progress Bar */}
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, marginLeft: '16px', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '14px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>Course Progress</span>
+              <span style={{ fontSize: '14px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>{_ts('course_progress_537f91')}</span>
               <BookOpen size={16} color="#3b82f6" />
             </div>
             <span style={{ fontSize: '12px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px' }}>
-              {completedLessons} / {totalLessons} Lessons
+              {completedLessons} / {totalLessons} {_ts('lessons_454723')}
             </span>
             <div style={{
               width: '100%',
@@ -573,14 +575,14 @@ export const MomentumPage: React.FC = () => {
           {/* Right: Info & Trend */}
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, marginLeft: '16px', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '14px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>Study Time</span>
+              <span style={{ fontSize: '14px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>{_ts('study_time_830caa')}</span>
               <Clock size={16} color="#06b6d4" />
             </div>
             <span style={{ fontSize: '12px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px' }}>
-              This Week
+              {_ts('this_week_983268')}
             </span>
             <span style={{ fontSize: '12px', fontWeight: 700, color: '#10b981', marginTop: '6px' }}>
-              {weekPercent}% of weekly goal
+              {weekPercent}{_ts('of_weekly_goal_a1fe33')}
             </span>
           </div>
         </div>
@@ -610,14 +612,14 @@ export const MomentumPage: React.FC = () => {
           {/* Right: Info */}
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, marginLeft: '16px', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '14px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>Achievements</span>
+              <span style={{ fontSize: '14px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>{_ts('achievements_f5c792')}</span>
               <Trophy size={16} color="#8b5cf6" />
             </div>
             <span style={{ fontSize: '12px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px' }}>
-              Verified Credentials
+              {_ts('verified_credentials_48a9b1')}
             </span>
             <span style={{ fontSize: '12px', fontWeight: 600, color: isLight ? '#7c3aed' : '#c084fc', marginTop: '6px' }}>
-              {badgesCount} {badgesCount === 1 ? 'Badge' : 'Badges'}
+              {badgesCount} {badgesCount === 1 ? _ts('badge_454a5c') : _ts('badges_ff5627')}
             </span>
           </div>
         </div>
@@ -647,14 +649,14 @@ export const MomentumPage: React.FC = () => {
           {/* Right: Info */}
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, marginLeft: '16px', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '14px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>Study Streak</span>
+              <span style={{ fontSize: '14px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>{_ts('study_streak_ecd015')}</span>
               <Flame size={16} color="#f97316" />
             </div>
             <span style={{ fontSize: '12px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px' }}>
-              Days
+              {_ts('days_e807d3')}
             </span>
             <span style={{ fontSize: '12px', fontWeight: 700, color: isLight ? '#ea580c' : '#fb923c', marginTop: '6px' }}>
-              Active Streak 🔥
+              {_ts('active_streak_c44c99')}
             </span>
           </div>
         </div>
@@ -693,7 +695,7 @@ export const MomentumPage: React.FC = () => {
               }}>
                 <BarChart2 size={18} />
               </div>
-              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: isLight ? '#0F172A' : '#ffffff' }}>Learning Progress</h2>
+              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: isLight ? '#0F172A' : '#ffffff' }}>{_ts('learning_progress_2e669a')}</h2>
             </div>
 
             {/* Time Filter Pill */}
@@ -793,7 +795,7 @@ export const MomentumPage: React.FC = () => {
                   return (
                     <svg width="140" height="140" viewBox="0 0 140 140" style={{ transform: 'rotate(-90deg)' }}>
                       {/* Background Track */}
-                      <circle cx="70" cy="70" r="54" stroke={isLight ? '#E2E8F0' : 'rgba(255, 255, 255, 0.08)'} strokeWidth="12" fill="none" />
+                      <circle cx="70" cy="70" r="54" stroke={isLight ? '#E2E8F0' : _ts('rgba_255_255_255_0_08_07b160')} strokeWidth="12" fill="none" />
                       {/* Green segment (Completed Lessons) */}
                       {greenDash > 0 && (
                         <circle
@@ -844,7 +846,7 @@ export const MomentumPage: React.FC = () => {
 
                 <div style={{ position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                   <span style={{ fontSize: '24px', fontWeight: 800, color: isLight ? '#0F172A' : '#ffffff', lineHeight: 1 }}>{progressPercent}%</span>
-                  <span style={{ fontSize: '10px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px', fontWeight: 600 }}>Overall Progress</span>
+                  <span style={{ fontSize: '10px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px', fontWeight: 600 }}>{_ts('overall_progress_e9d52e')}</span>
                 </div>
               </div>
 
@@ -853,21 +855,21 @@ export const MomentumPage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} />
-                    <span style={{ color: isLight ? '#334155' : '#cbd5e1' }}>Completed Lessons</span>
+                    <span style={{ color: isLight ? '#334155' : '#cbd5e1' }}>{_ts('completed_lessons_6770b5')}</span>
                   </div>
                   <span style={{ fontWeight: 600, color: isLight ? '#0F172A' : '#ffffff' }}>{completedLessons} / {totalLessons}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#00d2ff' }} />
-                    <span style={{ color: isLight ? '#334155' : '#cbd5e1' }}>In Progress</span>
+                    <span style={{ color: isLight ? '#334155' : '#cbd5e1' }}>{_ts('in_progress_c9413d')}</span>
                   </div>
                   <span style={{ fontWeight: 600, color: isLight ? '#0F172A' : '#ffffff' }}>{inProgressLessons} / {totalLessons}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#a855f7' }} />
-                    <span style={{ color: isLight ? '#334155' : '#cbd5e1' }}>Not Started</span>
+                    <span style={{ color: isLight ? '#334155' : '#cbd5e1' }}>{_ts('not_started_10db56')}</span>
                   </div>
                   <span style={{ fontWeight: 600, color: isLight ? '#0F172A' : '#ffffff' }}>{notStartedLessons} / {totalLessons}</span>
                 </div>
@@ -897,7 +899,7 @@ export const MomentumPage: React.FC = () => {
                       <text x="0" y={grid.y + 3} fill={isLight ? '#64748B' : '#64748b'} fontSize="9" fontWeight="500">
                         {grid.label}
                       </text>
-                      <line x1="30" y1={grid.y} x2="280" y2={grid.y} stroke={isLight ? '#E2E8F0' : 'rgba(255, 255, 255, 0.06)'} strokeWidth="1" />
+                      <line x1="30" y1={grid.y} x2="280" y2={grid.y} stroke={isLight ? '#E2E8F0' : _ts('rgba_255_255_255_0_06_188c3f')} strokeWidth="1" />
                     </g>
                   ))}
 
@@ -982,7 +984,7 @@ export const MomentumPage: React.FC = () => {
               }}>
                 <Calendar size={18} />
               </div>
-              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: isLight ? '#0F172A' : '#ffffff' }}>Learning Calendar</h2>
+              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: isLight ? '#0F172A' : '#ffffff' }}>{_ts('learning_calendar_5b2530')}</h2>
             </div>
 
             {/* Navigation: < Month Year > */}
@@ -1038,13 +1040,13 @@ export const MomentumPage: React.FC = () => {
               fontWeight: 700,
               color: isLight ? '#475569' : '#64748b'
             }}>
-              <span>Mon</span>
-              <span>Tue</span>
-              <span>Wed</span>
-              <span>Thu</span>
-              <span>Fri</span>
-              <span>Sat</span>
-              <span>Sun</span>
+              <span>{_ts('mon_fd2945')}</span>
+              <span>{_ts('tue_2ddecd')}</span>
+              <span>{_ts('wed_510c29')}</span>
+              <span>{_ts('thu_ed5e83')}</span>
+              <span>{_ts('fri_ac616f')}</span>
+              <span>{_ts('sat_13c7d2')}</span>
+              <span>{_ts('sun_ef6572')}</span>
             </div>
 
             {/* Dates Grid */}
@@ -1160,7 +1162,7 @@ export const MomentumPage: React.FC = () => {
                 marginTop: '2px'
               }}>
                 {selectedMinutes > 0
-                  ? 'Keep the momentum going! 🚀'
+                  ? _ts('keep_the_momentum_going_caa907')
                   : selectedDateStr === todayDate
                   ? 'Start a lesson or the study timer below to build your streak! ⏳'
                   : 'Select an active date with a dot to view recorded sessions.'}
@@ -1203,7 +1205,7 @@ export const MomentumPage: React.FC = () => {
               }}>
                 <Zap size={18} />
               </div>
-              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: isLight ? '#0F172A' : '#ffffff' }}>Recent Activity</h2>
+              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: isLight ? '#0F172A' : '#ffffff' }}>{_ts('recent_activity_737755')}</h2>
             </div>
 
             <Link
@@ -1218,7 +1220,7 @@ export const MomentumPage: React.FC = () => {
                 gap: '4px'
               }}
             >
-              <span>View All</span>
+              <span>{_ts('view_all_d8d7ad')}</span>
               <span>→</span>
             </Link>
           </div>
@@ -1296,10 +1298,10 @@ export const MomentumPage: React.FC = () => {
             }}>
               <Clock size={24} color={isLight ? '#64748B' : '#64748b'} style={{ margin: '0 auto 8px', opacity: 0.7 }} />
               <p style={{ margin: '0 0 4px', fontSize: '13px', fontWeight: 700, color: isLight ? '#0F172A' : '#ffffff' }}>
-                No study activity recorded {selectedDateStr === todayDate ? 'today' : 'on this date'}
+                {_ts('no_study_activity_recorded_48184c')} {selectedDateStr === todayDate ? 'today' : _ts('on_this_date_f421f9')}
               </p>
               <p style={{ margin: 0, fontSize: '12px', color: isLight ? '#64748B' : '#94a3b8' }}>
-                Complete a course lesson or start the study timer to record your learning momentum.
+                {_ts('complete_a_course_lesson_or_star_d58e0a')}
               </p>
             </div>
           )}
@@ -1332,10 +1334,10 @@ export const MomentumPage: React.FC = () => {
               }}>
                 <Timer size={18} />
               </div>
-              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: isLight ? '#0F172A' : '#ffffff' }}>Study Timer</h2>
+              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: isLight ? '#0F172A' : '#ffffff' }}>{_ts('study_timer_ebd418')}</h2>
             </div>
             <p style={{ fontSize: '12px', color: isLight ? '#64748B' : '#94a3b8', margin: '4px 0 0 0' }}>
-              Track your study time manually
+              {_ts('track_your_study_time_manually_187211')}
             </p>
           </div>
 
@@ -1364,7 +1366,7 @@ export const MomentumPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleStartTimer}
-                  title={activeSession && !isTimerPaused ? 'Pause Timer' : 'Start Timer'}
+                  title={activeSession && !isTimerPaused ? _ts('pause_timer_76375a') : _ts('start_timer_bf97b5')}
                   style={{
                     width: '36px',
                     height: '36px',
@@ -1387,7 +1389,7 @@ export const MomentumPage: React.FC = () => {
                   )}
                 </button>
                 <span style={{ fontSize: '11px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px', fontWeight: 600 }}>
-                  {activeSession && !isTimerPaused ? 'Pause' : 'Start'}
+                  {activeSession && !isTimerPaused ? _ts('pause_105b29') : _ts('start_a6122a')}
                 </span>
               </div>
 
@@ -1397,7 +1399,7 @@ export const MomentumPage: React.FC = () => {
                   type="button"
                   onClick={handlePauseTimer}
                   disabled={!activeSession || isTimerPaused}
-                  title="Pause Timer"
+                  title={_ts('pause_timer_76375a')}
                   style={{
                     width: '36px',
                     height: '36px',
@@ -1418,7 +1420,7 @@ export const MomentumPage: React.FC = () => {
                   <Pause size={16} />
                 </button>
                 <span style={{ fontSize: '11px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px', fontWeight: 600 }}>
-                  Pause
+                  {_ts('pause_105b29')}
                 </span>
               </div>
 
@@ -1428,7 +1430,7 @@ export const MomentumPage: React.FC = () => {
                   type="button"
                   onClick={handleEndTimer}
                   disabled={!activeSession}
-                  title="End Session"
+                  title={_ts('end_session_b84591')}
                   style={{
                     width: '36px',
                     height: '36px',
@@ -1449,7 +1451,7 @@ export const MomentumPage: React.FC = () => {
                   <Square size={14} fill={activeSession ? (isLight ? '#0F172A' : '#ffffff') : (isLight ? '#94A3B8' : '#64748b')} strokeWidth={0} />
                 </button>
                 <span style={{ fontSize: '11px', color: isLight ? '#64748B' : '#94a3b8', marginTop: '4px', fontWeight: 600 }}>
-                  End
+                  {_ts('end_87557f')}
                 </span>
               </div>
             </div>
@@ -1467,7 +1469,7 @@ export const MomentumPage: React.FC = () => {
           }}>
             <Info size={16} color={isLight ? '#2563EB' : '#60a5fa'} style={{ flexShrink: 0 }} />
             <span style={{ fontSize: '12px', color: isLight ? '#1E40AF' : '#93c5fd', fontWeight: 600 }}>
-              Your study time helps grow your learning momentum!
+              {_ts('your_study_time_helps_grow_your__a6aedb')}
             </span>
           </div>
         </div>

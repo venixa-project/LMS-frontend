@@ -1,0 +1,20 @@
+{
+  "title": "വിദ്യാർത്ഥി ഡാഷ്‌ബോർഡ്",
+  "enrolledCourses": "എന്റെ കോഴ്സുകൾ",
+  "courseCatalogue": "കോഴ്സ് കാറ്റലോഗ്",
+  "learningPaths": "ലേണിംഗ് പാത്തുകൾ",
+  "learningMomentum": "ലേണിംഗ് മൊമെന്റം",
+  "leaderboard": "ലീഡർബോർഡ്",
+  "myTimetable": "ടൈംടേബിൾ",
+  "liveSessions": "ലൈവ് സെഷനുകൾ",
+  "recordedClasses": "റെക്കോർഡ് ക്ലാസുകൾ",
+  "myAssignments": "അസൈൻമെന്റുകൾ",
+  "quizzesExams": "ക്വിസുകളും പരീക്ഷകളും",
+  "resultsGrades": "ഫലങ്ങളും ഗ്രേഡുകളും",
+  "proctoringReports": "പ്രോക്ടറിംഗ് റിപ്പോർട്ടുകൾ",
+  "myCertificates": "സർട്ടിഫിക്കറ്റുകൾ",
+  "askToJoin": "ചേരാൻ അഭ്യർത്ഥിക്കുക",
+  "submitAssignment": "സമർപ്പിക്കുക",
+  "watchReplay": "വീണ്ടും കാണുക",
+  "continueLearning": "പഠനം തുടരുക"
+}

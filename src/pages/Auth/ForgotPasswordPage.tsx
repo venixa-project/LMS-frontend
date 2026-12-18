@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { apiClient } from '../../lib/apiClient';
+import { useTranslation } from 'react-i18next';
 
 type ResetStep = 'email' | 'otp' | 'reset' | 'done';
 
 export const ForgotPasswordPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const [email, setEmail] = useState('');
   const [challengeId, setChallengeId] = useState('');
   const [otp, setOtp] = useState('');
@@ -136,7 +138,7 @@ export const ForgotPasswordPage: React.FC = () => {
             }}
           >
             <ArrowLeft size={16} />
-            Back to login
+            {_ts('back_to_login_463e58')}
           </Link>
 
           <div className="brand-logo-card" style={{ padding: '4px 10px' }}>
@@ -199,13 +201,13 @@ export const ForgotPasswordPage: React.FC = () => {
               <CheckCircle2 size={32} />
             </div>
 
-            <h2 style={{ fontSize: '1.3rem', marginBottom: '8px' }}>Password Updated!</h2>
+            <h2 style={{ fontSize: '1.3rem', marginBottom: '8px' }}>{_ts('password_updated_187511')}</h2>
             <p className="text-secondary text-sm" style={{ marginBottom: '24px', lineHeight: 1.5 }}>
-              Your password has been changed and your old password is no longer active. Sign in now with your new password.
+              {_ts('your_password_has_been_changed_a_d31d6d')}
             </p>
 
             <Link to="/login" className="btn btn-primary" style={{ width: '100%' }}>
-              Return to Login
+              {_ts('return_to_login_d28f8b')}
             </Link>
           </div>
         ) : (
@@ -251,14 +253,14 @@ export const ForgotPasswordPage: React.FC = () => {
                 <div className="form-group">
                   <label className="form-label" htmlFor="reset-email">
                     <Mail size={14} />
-                    Work Email Address
+                    {_ts('work_email_address_0c9e02')}
                   </label>
                   <input
                     id="reset-email"
                     type="email"
                     required
                     autoComplete="email"
-                    placeholder="name@organization.com"
+                    placeholder={_ts('name_organization_com_d5aaf3')}
                     className="form-input"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
@@ -271,7 +273,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   className="btn btn-primary"
                   style={{ width: '100%', padding: '12px', marginTop: '12px' }}
                 >
-                  {isLoading ? 'Generating Access Code...' : 'Generate Access Code'}
+                  {isLoading ? _ts('generating_access_code_1a1ded') : _ts('generate_access_code_019cb9')}
                 </button>
               </form>
             )}
@@ -289,7 +291,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     inputMode="numeric"
                     maxLength={6}
                     required
-                    placeholder="Enter 6-digit Access Code"
+                    placeholder={_ts('enter_6_digit_access_code_844f2d')}
                     className="form-input"
                     style={{ letterSpacing: '0.25em', fontWeight: 700 }}
                     value={otp}
@@ -303,15 +305,15 @@ export const ForgotPasswordPage: React.FC = () => {
                   className="btn btn-primary"
                   style={{ width: '100%', padding: '12px', marginTop: '12px' }}
                 >
-                  {isLoading ? 'Verifying Access Code...' : 'Verify Access Code'}
+                  {isLoading ? _ts('verifying_access_code_40ae3f') : _ts('verify_access_code_418c89')}
                 </button>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px' }}>
                   <button type="button" className="btn btn-link" onClick={returnToEmailStep}>
-                    Change email
+                    {_ts('change_email_c93ce0')}
                   </button>
                   <button type="button" className="btn btn-link" onClick={() => void handleRequestOtp()} disabled={isLoading}>
-                    Regenerate Access Code
+                    {_ts('regenerate_access_code_b3db31')}
                   </button>
                 </div>
               </form>
@@ -322,7 +324,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 <div className="form-group">
                   <label className="form-label" htmlFor="reset-new-pw">
                     <Lock size={14} />
-                    New Password
+                    {_ts('new_password_ae3bb2')}
                   </label>
                   <div style={{ position: 'relative' }}>
                     <input
@@ -330,7 +332,7 @@ export const ForgotPasswordPage: React.FC = () => {
                       type={showNewPw ? 'text' : 'password'}
                       required
                       minLength={8}
-                      placeholder="Min 8 chars with letter & number"
+                      placeholder={_ts('min_8_chars_with_letter_number_79f6ff')}
                       className="form-input"
                       style={{ paddingRight: '40px' }}
                       value={newPassword}
@@ -339,7 +341,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowNewPw((v) => !v)}
-                      aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                      aria-label={showNewPw ? _ts('hide_new_password_55b4b4') : _ts('show_new_password_5205b4')}
                       style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}
                     >
                       {showNewPw ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -350,7 +352,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 <div className="form-group">
                   <label className="form-label" htmlFor="reset-confirm-pw">
                     <Lock size={14} />
-                    Confirm New Password
+                    {_ts('confirm_new_password_294ec2')}
                   </label>
                   <div style={{ position: 'relative' }}>
                     <input
@@ -358,7 +360,7 @@ export const ForgotPasswordPage: React.FC = () => {
                       type={showConfirmPw ? 'text' : 'password'}
                       required
                       minLength={8}
-                      placeholder="Re-enter new password"
+                      placeholder={_ts('re_enter_new_password_4d618d')}
                       className="form-input"
                       style={{ paddingRight: '40px' }}
                       value={confirmPassword}
@@ -367,7 +369,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowConfirmPw((v) => !v)}
-                      aria-label={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                      aria-label={showConfirmPw ? _ts('hide_confirm_password_bf6a35') : _ts('show_confirm_password_6ff6b5')}
                       style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }}
                     >
                       {showConfirmPw ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -381,7 +383,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   className="btn btn-primary"
                   style={{ width: '100%', padding: '12px', marginTop: '12px' }}
                 >
-                  {isLoading ? 'Saving Password...' : 'Save New Password'}
+                  {isLoading ? _ts('saving_password_c5fcbb') : _ts('save_new_password_bbd188')}
                 </button>
               </form>
             )}

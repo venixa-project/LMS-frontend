@@ -4,6 +4,7 @@ import {
   AlertTriangle, AlertCircle, Info, ShieldAlert,
   X, ArrowRight, RefreshCw
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export interface AlertNotification {
   id: string;
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export const VeniGuardAlertToast: React.FC<Props> = ({ alert, onDismiss }) => {
+  const { t: _ts } = useTranslation('screens');
   if (!alert) return null;
 
   const getSeverityStyles = (sev: ProctoringSeverity) => {
@@ -32,7 +34,7 @@ export const VeniGuardAlertToast: React.FC<Props> = ({ alert, onDismiss }) => {
           border: '1px solid rgba(239, 68, 68, 0.6)',
           iconColor: 'var(--danger)',
           badgeColor: 'badge-failed',
-          badgeText: 'Critical Interruption',
+          badgeText: _ts('critical_interruption_f56007'),
         };
       case 'warning':
         return {
@@ -40,7 +42,7 @@ export const VeniGuardAlertToast: React.FC<Props> = ({ alert, onDismiss }) => {
           border: '1px solid rgba(245, 158, 11, 0.6)',
           iconColor: 'var(--warning)',
           badgeColor: 'badge-warning',
-          badgeText: 'Notice',
+          badgeText: _ts('notice_24efa7'),
         };
       case 'review_required':
         return {
@@ -48,7 +50,7 @@ export const VeniGuardAlertToast: React.FC<Props> = ({ alert, onDismiss }) => {
           border: '1px solid rgba(236, 72, 153, 0.6)',
           iconColor: '#EC4899',
           badgeColor: 'badge-primary',
-          badgeText: 'Logged for Review',
+          badgeText: _ts('logged_for_review_dcc4b6'),
         };
       case 'informational':
       default:
@@ -57,7 +59,7 @@ export const VeniGuardAlertToast: React.FC<Props> = ({ alert, onDismiss }) => {
           border: '1px solid rgba(59, 130, 246, 0.5)',
           iconColor: '#3B82F6',
           badgeColor: 'badge-secondary',
-          badgeText: 'Telemetry Info',
+          badgeText: _ts('telemetry_info_f45970'),
         };
     }
   };
@@ -106,7 +108,7 @@ export const VeniGuardAlertToast: React.FC<Props> = ({ alert, onDismiss }) => {
             cursor: 'pointer',
             padding: '2px',
           }}
-          aria-label="Dismiss alert"
+          aria-label={_ts('dismiss_alert_1909e5')}
         >
           <X size={16} />
         </button>
@@ -122,7 +124,7 @@ export const VeniGuardAlertToast: React.FC<Props> = ({ alert, onDismiss }) => {
             {style.badgeText}
           </span>
           {alert.recordedForReview !== false && (
-            <span>Event timestamped &bull; Human review eligible</span>
+            <span>{_ts('event_timestamped_bull_human_rev_4e5896')}</span>
           )}
         </div>
 

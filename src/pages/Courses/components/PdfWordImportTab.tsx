@@ -8,6 +8,7 @@ import { QuizQuestionItem, QuizOption } from '../../../types';
 import { extractDocumentContent } from '../../../lib/documentParser';
 import { generateAssessmentQuestionsViaGateway } from '../../../lib/aiAssessmentService';
 import { ConfirmationModal } from './ConfirmationModal';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   existingQuestions: QuizQuestionItem[];
@@ -24,6 +25,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
   moduleTitle,
   lessonTitle
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -199,16 +201,16 @@ export const PdfWordImportTab: React.FC<Props> = ({
           </div>
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-              Import Questions from Word / Text Document
+              {_ts('import_questions_from_word_text__c0d614')}
             </div>
             <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
-              Extract questions, answer choices, marks, and answer keys directly from exam papers and reading materials.
+              {_ts('extract_questions_answer_choices_5a0e92')}
             </p>
           </div>
         </div>
 
         <span className="badge badge-secondary" style={{ fontSize: '0.72rem' }}>
-          Supports .docx, .doc, .txt (Max 25MB)
+          {_ts('supports_docx_doc_txt_max_25mb_69f3fc')}
         </span>
       </div>
 
@@ -267,10 +269,10 @@ export const PdfWordImportTab: React.FC<Props> = ({
           </div>
 
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '4px' }}>
-            Click to upload or drag & drop a Word / Text question paper
+            {_ts('click_to_upload_or_drag_drop_a_w_04f39b')}
           </div>
           <p className="text-secondary text-xs" style={{ margin: 0 }}>
-            Ideal for existing question sheets, midterm test documents, and curriculum handouts
+            {_ts('ideal_for_existing_question_shee_767553')}
           </p>
 
           <div
@@ -288,7 +290,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
             }}
           >
             <Sparkles size={13} color="var(--accent-cyan, #06b6d4)" />
-            <span>Document-Grounded Question Extraction: Questions are parsed from document text into an editable preview before importing.</span>
+            <span>{_ts('document_grounded_question_extra_c87de9')}</span>
           </div>
         </div>
       )}
@@ -326,7 +328,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
         >
           <RefreshCw size={26} className="spin" style={{ margin: '0 auto 12px', color: 'var(--accent-cyan, #06b6d4)', animation: 'spin 1s linear infinite' }} />
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '6px' }}>
-            Processing "{file?.name}"
+            {_ts('processing_868540')}{file?.name}"
           </div>
           <p className="text-secondary text-xs" style={{ margin: '0 auto 16px', maxWidth: '420px' }}>
             {processingStatusText || processingStages[processingStage]}
@@ -370,14 +372,14 @@ export const PdfWordImportTab: React.FC<Props> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span className="text-sm font-semibold">{file.name}</span>
               <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
-                {extractedQuestions.length} Extracted
+                {extractedQuestions.length} {_ts('extracted_adc9d8')}
               </span>
               <span className="badge badge-success" style={{ fontSize: '0.75rem' }}>
-                {selectedCount} Selected for Import
+                {selectedCount} {_ts('selected_for_import_f8d7fa')}
               </span>
               {needsReviewCount > 0 && (
                 <span className="badge badge-warning" style={{ fontSize: '0.75rem' }}>
-                  <AlertTriangle size={11} style={{ marginRight: '3px' }} /> {needsReviewCount} Needs Review
+                  <AlertTriangle size={11} style={{ marginRight: '3px' }} /> {needsReviewCount} {_ts('needs_review_994f19')}
                 </span>
               )}
             </div>
@@ -399,7 +401,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
                   gap: '4px'
                 }}
               >
-                <Filter size={11} /> {filterNeedsReviewOnly ? 'Showing Needs Review' : 'Filter Needs Review'}
+                <Filter size={11} /> {filterNeedsReviewOnly ? _ts('showing_needs_review_3d6bca') : _ts('filter_needs_review_500d39')}
               </button>
 
               <button
@@ -408,7 +410,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
                 onClick={() => handleSelectAll(selectedCount !== extractedQuestions.length)}
                 style={{ fontSize: '0.75rem', padding: '4px 8px' }}
               >
-                {selectedCount === extractedQuestions.length ? 'Deselect All' : 'Select All'}
+                {selectedCount === extractedQuestions.length ? _ts('deselect_all_ddda55') : _ts('select_all_45e96c')}
               </button>
 
               <button
@@ -420,7 +422,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
                 }}
                 style={{ fontSize: '0.75rem', padding: '4px 8px' }}
               >
-                Upload Different File
+                {_ts('upload_different_file_3dbcd5')}
               </button>
             </div>
           </div>
@@ -441,7 +443,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
           >
             <Info size={14} color="var(--accent-cyan, #06b6d4)" style={{ flexShrink: 0 }} />
             <span>
-              <strong>Document Review Notice:</strong> Items badged with <strong>Needs Review</strong> had missing or ambiguous answer keys in the document. Verify or set correct answers before importing.
+              <strong>{_ts('document_review_notice_e61c8a')}</strong> {_ts('items_badged_with_ae7ff5')} <strong>{_ts('needs_review_994f19')}</strong> {_ts('had_missing_or_ambiguous_answer__17a568')}
             </span>
           </div>
 
@@ -476,7 +478,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
                         checked={q.selected}
                         onChange={() => handleToggleSelectQuestion(q.id)}
                         style={{ accentColor: 'var(--primary)', marginTop: '4px', cursor: 'pointer', flexShrink: 0 }}
-                        title="Include in import"
+                        title={_ts('include_in_import_e9bd67')}
                       />
 
                       <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
@@ -488,15 +490,15 @@ export const PdfWordImportTab: React.FC<Props> = ({
                             {q.difficulty}
                           </span>
                           <span className="badge badge-primary" style={{ fontSize: '0.68rem' }}>
-                            {q.points} Marks
+                            {q.points} {_ts('marks_b6e4b1')}
                           </span>
                           {q.needsReview && (
                             <span className="badge badge-warning" style={{ fontSize: '0.68rem' }}>
-                              <AlertTriangle size={10} style={{ marginRight: '3px' }} /> Needs Review
+                              <AlertTriangle size={10} style={{ marginRight: '3px' }} /> {_ts('needs_review_994f19')}
                             </span>
                           )}
                           {q.topic && (
-                            <span className="text-muted text-xs" style={{ wordBreak: 'break-word' }}>Topic: {q.topic}</span>
+                            <span className="text-muted text-xs" style={{ wordBreak: 'break-word' }}>{_ts('topic_bf4c5a')} {q.topic}</span>
                           )}
                         </div>
 
@@ -513,21 +515,21 @@ export const PdfWordImportTab: React.FC<Props> = ({
 
                             <div style={{ display: 'flex', gap: '10px' }}>
                               <div style={{ flex: 1 }}>
-                                <label className="text-muted text-xs">Difficulty</label>
+                                <label className="text-muted text-xs">{_ts('difficulty_7b29ca')}</label>
                                 <select
                                   value={q.difficulty}
                                   onChange={(e) => handleUpdateQuestion(q.id, { difficulty: e.target.value as any })}
                                   className="form-select"
                                   style={{ fontSize: '0.78rem' }}
                                 >
-                                  <option value="easy">Easy</option>
-                                  <option value="medium">Medium</option>
-                                  <option value="hard">Hard</option>
+                                  <option value="easy">{_ts('easy_7f9439')}</option>
+                                  <option value="medium">{_ts('medium_87f8a6')}</option>
+                                  <option value="hard">{_ts('hard_365618')}</option>
                                 </select>
                               </div>
 
                               <div style={{ width: '80px' }}>
-                                <label className="text-muted text-xs">Marks</label>
+                                <label className="text-muted text-xs">{_ts('marks_b6e4b1')}</label>
                                 <input
                                   type="number"
                                   min="1"
@@ -595,7 +597,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
 
                         {q.type === 'short_answer' && (
                           <div style={{ marginTop: '6px', fontSize: '0.78rem', background: 'var(--bg-input)', padding: '6px 10px', borderRadius: '4px' }}>
-                            <span className="text-muted">Expected Answer: </span>
+                            <span className="text-muted">{_ts('expected_answer_80fd2d')} </span>
                             {isEditing ? (
                               <input
                                 type="text"
@@ -612,7 +614,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
 
                         {q.explanation && (
                           <div className="text-muted text-xs" style={{ marginTop: '6px', wordBreak: 'break-word' }}>
-                            <em>Explanation: {q.explanation}</em>
+                            <em>{_ts('explanation_0bf1d6')} {q.explanation}</em>
                           </div>
                         )}
                       </div>
@@ -623,7 +625,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
                         type="button"
                         onClick={() => setEditingId(isEditing ? null : q.id)}
                         className="btn-icon"
-                        title={isEditing ? 'Done editing' : 'Edit question text & options'}
+                        title={isEditing ? _ts('done_editing_04e6de') : _ts('edit_question_text_options_108685')}
                         style={{ color: isEditing ? 'var(--primary)' : 'var(--text-secondary)' }}
                       >
                         <Edit2 size={13} />
@@ -647,11 +649,11 @@ export const PdfWordImportTab: React.FC<Props> = ({
                           transition: 'all 0.15s ease',
                           flexShrink: 0,
                         }}
-                        title="Delete Question"
-                        aria-label="Delete Question"
+                        title={_ts('delete_question_4c39be')}
+                        aria-label={_ts('delete_question_4c39be')}
                       >
                         <Trash2 size={13} style={{ strokeWidth: 2.2 }} />
-                        <span>Delete</span>
+                        <span>{_ts('delete_f2a6c4')}</span>
                       </button>
                     </div>
                   </div>
@@ -675,7 +677,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
             }}
           >
             <div className="text-xs text-secondary">
-              Selected questions will be converted and appended to the current assessment.
+              {_ts('selected_questions_will_be_conve_ec2963')}
             </div>
 
             <button
@@ -691,7 +693,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
               disabled={selectedCount === 0}
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}
             >
-              <CheckCircle2 size={15} /> Import {selectedCount} Selected Questions
+              <CheckCircle2 size={15} /> {_ts('import_72d6d7')} {selectedCount} {_ts('selected_questions_c32d35')}
             </button>
           </div>
         </div>
@@ -715,9 +717,9 @@ export const PdfWordImportTab: React.FC<Props> = ({
           }}
         >
           <div className="card" style={{ maxWidth: '440px', width: '100%', padding: '24px' }}>
-            <h4 style={{ margin: '0 0 10px', fontSize: '1.05rem', fontWeight: 700 }}>Confirm Document Import</h4>
+            <h4 style={{ margin: '0 0 10px', fontSize: '1.05rem', fontWeight: 700 }}>{_ts('confirm_document_import_d85245')}</h4>
             <p className="text-secondary text-sm" style={{ margin: '0 0 16px' }}>
-              Import <strong>{selectedCount} questions</strong> extracted from <strong>{file?.name}</strong> into this assessment?
+              {_ts('import_72d6d7')} <strong>{selectedCount} {_ts('questions_478669')}</strong> {_ts('extracted_from_c46198')} <strong>{file?.name}</strong> {_ts('into_this_assessment_105f30')}
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
@@ -725,14 +727,14 @@ export const PdfWordImportTab: React.FC<Props> = ({
                 className="btn btn-secondary"
                 onClick={() => setShowConfirmModal(false)}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={triggerImport}
               >
-                Confirm Import
+                {_ts('confirm_import_542ef0')}
               </button>
             </div>
           </div>
@@ -742,7 +744,7 @@ export const PdfWordImportTab: React.FC<Props> = ({
       {/* Question Delete Confirmation Dialog */}
       <ConfirmationModal
         isOpen={Boolean(questionToDelete)}
-        title="Delete Question"
+        title={_ts('delete_question_4c39be')}
         message={`Are you sure you want to delete this question? "${questionToDelete?.prompt?.slice(0, 90)}..." This action cannot be undone.`}
         confirmLabel="Delete Question"
         cancelLabel="Cancel"

@@ -20,6 +20,7 @@ import {
   AddQuestionsResult
 } from '../../../lib/questionBankStorage';
 import { apiClient } from '../../../lib/apiClient';
+import { useTranslation } from 'react-i18next';
 
 export interface BulkUploadModalProps {
   isOpen: boolean;
@@ -70,6 +71,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
   onImportComplete,
   existingQuestions
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Wizard state
@@ -832,10 +834,10 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
             </div>
             <div>
               <h2 style={{ fontSize: '1.2rem', margin: 0, fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.2px' }}>
-                Bulk Question Import
+                {_ts('bulk_question_import_01909c')}
               </h2>
               <p style={{ margin: '2px 0 0 0', fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.85)' }}>
-                Upload question pools from Excel, CSV, PDF, or TXT documents directly into Question Repositories
+                {_ts('upload_question_pools_from_excel_48f767')}
               </p>
             </div>
           </div>
@@ -855,7 +857,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
               cursor: 'pointer',
               transition: 'all 0.15s ease'
             }}
-            title="Close"
+            title={_ts('close_d3d2e6')}
           >
             <X size={18} />
           </button>
@@ -873,10 +875,10 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
           }}
         >
           {[
-            { step: 1, label: 'Upload File' },
-            { step: 2, label: 'Configure Import' },
-            { step: 3, label: 'Preview & Validate' },
-            { step: 4, label: 'Import Summary' }
+            { step: 1, label: _ts('upload_file_fbb7d7') },
+            { step: 2, label: _ts('configure_import_27778d') },
+            { step: 3, label: _ts('preview_validate_254dc7') },
+            { step: 4, label: _ts('import_summary_0b325e') }
           ].map((s) => {
             const isActive = currentStep === s.step;
             const isCompleted = currentStep > s.step;
@@ -962,10 +964,10 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                 </div>
 
                 <h3 style={{ fontSize: '1.1rem', marginBottom: '6px', fontWeight: 600 }}>
-                  {selectedFile ? selectedFile.name : 'Drag & drop question bank file, or browse'}
+                  {selectedFile ? selectedFile.name : _ts('drag_drop_question_bank_file_or__c09737')}
                 </h3>
                 <p className="text-muted text-xs" style={{ marginBottom: '16px' }}>
-                  Supported formats: <strong>Excel (.xlsx, .xls)</strong>, <strong>CSV (.csv)</strong>, <strong>PDF (.pdf)</strong>, <strong>Plain Text (.txt)</strong> &bull; Max size: 25 MB
+                  {_ts('supported_formats_b5c007')} <strong>{_ts('excel_xlsx_xls_4dbd6e')}</strong>, <strong>{_ts('csv_csv_f251a7')}</strong>, <strong>{_ts('pdf_pdf_333de0')}</strong>, <strong>{_ts('plain_text_txt_d27d49')}</strong> {_ts('bull_max_size_25_mb_cf89b8')}
                 </p>
 
                 <button
@@ -976,7 +978,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     fileInputRef.current?.click();
                   }}
                 >
-                  Browse Files
+                  {_ts('browse_files_6b19fc')}
                 </button>
               </div>
 
@@ -997,7 +999,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                       <div>
                         <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{selectedFile.name}</div>
                         <div className="text-muted text-xs">
-                          {(selectedFile.size / 1024).toFixed(1)} KB &bull; Type: {fileType ? fileType.toUpperCase() : 'Detecting...'}
+                          {(selectedFile.size / 1024).toFixed(1)} {_ts('kb_bull_type_7fa02c')} {fileType ? fileType.toUpperCase() : 'Detecting...'}
                         </div>
                       </div>
                     </div>
@@ -1011,7 +1013,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                         setIsScannedPdf(false);
                       }}
                     >
-                      Remove
+                      {_ts('remove_1063e3')}
                     </button>
                   </div>
 
@@ -1041,7 +1043,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
 
                   {uploadProgress === 100 && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--success)', fontSize: '0.8rem', fontWeight: 600 }}>
-                      <CheckCircle2 size={16} /> File validated and loaded successfully.
+                      <CheckCircle2 size={16} /> {_ts('file_validated_and_loaded_succes_7d72a7')}
                     </div>
                   )}
                 </div>
@@ -1064,7 +1066,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                 >
                   <AlertCircle size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
                   <div style={{ fontSize: '0.85rem' }}>
-                    <strong>{isScannedPdf ? 'OCR Limitation' : 'File Validation Error'}:</strong> {fileError}
+                    <strong>{isScannedPdf ? _ts('ocr_limitation_e97805') : _ts('file_validation_error_2e0a6b')}:</strong> {fileError}
                   </div>
                 </div>
               )}
@@ -1084,17 +1086,17 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                 }}
               >
                 <div>
-                  <h4 style={{ fontSize: '0.9rem', margin: '0 0 4px', fontWeight: 600 }}>Need a sample format?</h4>
+                  <h4 style={{ fontSize: '0.9rem', margin: '0 0 4px', fontWeight: 600 }}>{_ts('need_a_sample_format_578c39')}</h4>
                   <p className="text-muted text-xs" style={{ margin: 0 }}>
-                    Download our structured templates with pre-configured headers for multiple choice, True/False, and short response.
+                    {_ts('download_our_structured_template_0b75e4')}
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={downloadExcelTemplate}>
-                    <Download size={13} /> Excel (.xlsx)
+                    <Download size={13} /> {_ts('excel_xlsx_98bebb')}
                   </button>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={downloadCsvTemplate}>
-                    <Download size={13} /> CSV (.csv)
+                    <Download size={13} /> {_ts('csv_csv_f251a7')}
                   </button>
                 </div>
               </div>
@@ -1116,35 +1118,35 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                   <label className="form-label" style={{ margin: 0, fontWeight: 700 }}>
-                    Destination Question Repository <span className="required">*</span>
+                    {_ts('destination_question_repository_7018e2')} <span className="required">*</span>
                   </label>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
                     onClick={() => setIsCreatingBank(!isCreatingBank)}
                   >
-                    {isCreatingBank ? 'Select Existing Bank' : '+ Create New Repository'}
+                    {isCreatingBank ? _ts('select_existing_bank_8c6faa') : _ts('create_new_repository_43fec8')}
                   </button>
                 </div>
 
                 {isCreatingBank ? (
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label text-xs">Repository Name</label>
+                      <label className="form-label text-xs">{_ts('repository_name_f433dc')}</label>
                       <input
                         type="text"
                         className="form-input"
-                        placeholder="e.g. Advanced TypeScript Patterns"
+                        placeholder={_ts('e_g_advanced_typescript_patterns_08a54c')}
                         value={newBankName}
                         onChange={(e) => setNewBankName(e.target.value)}
                       />
                     </div>
                     <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label text-xs">Subject / Discipline</label>
+                      <label className="form-label text-xs">{_ts('subject_discipline_7e4dec')}</label>
                       <input
                         type="text"
                         className="form-input"
-                        placeholder="e.g. Software Engineering"
+                        placeholder={_ts('e_g_software_engineering_7c14ea')}
                         value={newBankSubject}
                         onChange={(e) => setNewBankSubject(e.target.value)}
                       />
@@ -1159,12 +1161,12 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     >
                       {banks.map((b) => (
                         <option key={b.id} value={b.id}>
-                          {b.name} ({b.subject}) &bull; {b.questionCount || 0} existing questions
+                          {b.name} ({b.subject}{_ts('bull_8b949a')} {b.questionCount || 0} {_ts('existing_questions_c2cd7a')}
                         </option>
                       ))}
                     </select>
                     <p className="text-muted text-xs" style={{ marginTop: '6px', marginBottom: 0 }}>
-                      Target: <strong>{selectedBankObj?.name}</strong> &bull; Subject: {selectedBankObj?.subject}
+                      {_ts('target_f1a035')} <strong>{selectedBankObj?.name}</strong> {_ts('bull_subject_844b7d')} {selectedBankObj?.subject}
                     </p>
                   </div>
                 )}
@@ -1175,9 +1177,9 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                     <div>
-                      <h3 style={{ fontSize: '1rem', margin: '0 0 2px', fontWeight: 600 }}>Spreadsheet Column Mapping</h3>
+                      <h3 style={{ fontSize: '1rem', margin: '0 0 2px', fontWeight: 600 }}>{_ts('spreadsheet_column_mapping_4933f8')}</h3>
                       <p className="text-muted text-xs" style={{ margin: 0 }}>
-                        Verify or map columns from <strong>{selectedFile?.name}</strong> to Question Bank fields.
+                        {_ts('verify_or_map_columns_from_444050')} <strong>{selectedFile?.name}</strong> {_ts('to_question_bank_fields_28412a')}
                       </p>
                     </div>
                     <button
@@ -1185,7 +1187,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                       className="btn btn-secondary btn-sm"
                       onClick={() => autoDetectColumnMapping(rawFileHeaders)}
                     >
-                      <RefreshCw size={13} /> Auto-Detect
+                      <RefreshCw size={13} /> {_ts('auto_detect_e67731')}
                     </button>
                   </div>
 
@@ -1199,24 +1201,24 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                       <thead>
                         <tr style={{ background: 'var(--bg-input)', borderBottom: '1px solid var(--border-subtle)', textAlign: 'left' }}>
-                          <th style={{ padding: '10px 14px' }}>Question Bank Field</th>
-                          <th style={{ padding: '10px 14px' }}>Mapped Column in File</th>
-                          <th style={{ padding: '10px 14px' }}>Sample Data (Row 1)</th>
+                          <th style={{ padding: '10px 14px' }}>{_ts('question_bank_field_eed86e')}</th>
+                          <th style={{ padding: '10px 14px' }}>{_ts('mapped_column_in_file_612c28')}</th>
+                          <th style={{ padding: '10px 14px' }}>{_ts('sample_data_row_1_2bd3f8')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {[
-                          { key: 'questionText' as const, label: 'Question Prompt', required: true },
-                          { key: 'questionType' as const, label: 'Question Type', required: false },
-                          { key: 'optionA' as const, label: 'Option A', required: false },
-                          { key: 'optionB' as const, label: 'Option B', required: false },
-                          { key: 'optionC' as const, label: 'Option C', required: false },
-                          { key: 'optionD' as const, label: 'Option D', required: false },
-                          { key: 'correctAnswer' as const, label: 'Correct Answer Key', required: true },
-                          { key: 'explanation' as const, label: 'Explanation / Rationale', required: false },
-                          { key: 'difficulty' as const, label: 'Difficulty (Easy/Medium/Hard)', required: false },
-                          { key: 'marks' as const, label: 'Marks / Points', required: false },
-                          { key: 'topic' as const, label: 'Topic / Tag', required: false }
+                          { key: 'questionText' as const, label: _ts('question_prompt_3b0128'), required: true },
+                          { key: 'questionType' as const, label: _ts('question_type_a7bf45'), required: false },
+                          { key: 'optionA' as const, label: _ts('option_a_97855d'), required: false },
+                          { key: 'optionB' as const, label: _ts('option_b_889075'), required: false },
+                          { key: 'optionC' as const, label: _ts('option_c_a3832c'), required: false },
+                          { key: 'optionD' as const, label: _ts('option_d_31b3ad'), required: false },
+                          { key: 'correctAnswer' as const, label: _ts('correct_answer_key_b892ff'), required: true },
+                          { key: 'explanation' as const, label: _ts('explanation_rationale_ee49b1'), required: false },
+                          { key: 'difficulty' as const, label: _ts('difficulty_easy_medium_hard_1811fb'), required: false },
+                          { key: 'marks' as const, label: _ts('marks_points_dce864'), required: false },
+                          { key: 'topic' as const, label: _ts('topic_tag_f43a7e'), required: false }
                         ].map((field, idx) => {
                           const mappedCol = columnMapping[field.key];
                           const sampleVal = mappedCol && rawFileRows[0] ? String(rawFileRows[0][mappedCol] || '') : '';
@@ -1239,7 +1241,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                                   value={mappedCol}
                                   onChange={(e) => setColumnMapping({ ...columnMapping, [field.key]: e.target.value })}
                                 >
-                                  <option value="">-- Not Mapped (Use Default) --</option>
+                                  <option value="">{_ts('not_mapped_use_default_add379')}</option>
                                   {rawFileHeaders.map((h) => (
                                     <option key={h} value={h}>
                                       {h}
@@ -1248,7 +1250,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                                 </select>
                               </td>
                               <td style={{ padding: '8px 14px', color: 'var(--text-muted)', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {sampleVal || <span style={{ fontStyle: 'italic', opacity: 0.6 }}>Empty</span>}
+                                {sampleVal || <span style={{ fontStyle: 'italic', opacity: 0.6 }}>{_ts('empty_ce2c8a')}</span>}
                               </td>
                             </tr>
                           );
@@ -1273,11 +1275,10 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                       <CheckCircle2 size={20} color="var(--success)" />
-                      <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600 }}>Document Parsing Summary</h4>
+                      <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600 }}>{_ts('document_parsing_summary_c94e28')}</h4>
                     </div>
                     <p style={{ fontSize: '0.85rem', margin: '0 0 10px', color: 'var(--text-secondary)' }}>
-                      VeniLearn successfully extracted text content from <strong>{selectedFile?.name}</strong>.
-                      The parser identified numbered questions, multiple choice options (A-D), and answer keys.
+                      {_ts('venilearn_successfully_extracted_88b6b9')} <strong>{selectedFile?.name}</strong>{_ts('the_parser_identified_numbered_q_1ee74f')}
                     </p>
                     <div
                       style={{
@@ -1313,19 +1314,19 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                 }}
               >
                 <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-muted text-xs">Total Detected</div>
+                  <div className="text-muted text-xs">{_ts('total_detected_b91209')}</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 700 }}>{totalCount}</div>
                 </div>
                 <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
-                  <div style={{ color: 'var(--success)', fontSize: '0.75rem', fontWeight: 600 }}>Valid (Ready to Import)</div>
+                  <div style={{ color: 'var(--success)', fontSize: '0.75rem', fontWeight: 600 }}>{_ts('valid_ready_to_import_bec11b')}</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--success)' }}>{validCount}</div>
                 </div>
                 <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                  <div style={{ color: '#d97706', fontSize: '0.75rem', fontWeight: 600 }}>Requires Attention</div>
+                  <div style={{ color: '#d97706', fontSize: '0.75rem', fontWeight: 600 }}>{_ts('requires_attention_ff811e')}</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 700, color: '#d97706' }}>{needsAttentionCount}</div>
                 </div>
                 <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
-                  <div style={{ color: '#ef4444', fontSize: '0.75rem', fontWeight: 600 }}>Duplicates Detected</div>
+                  <div style={{ color: '#ef4444', fontSize: '0.75rem', fontWeight: 600 }}>{_ts('duplicates_detected_deb7f5')}</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 700, color: '#ef4444' }}>{duplicateCount}</div>
                 </div>
               </div>
@@ -1347,14 +1348,14 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     className={`btn btn-sm ${filterTab === 'all' ? 'btn-primary' : 'btn-secondary'}`}
                     onClick={() => setFilterTab('all')}
                   >
-                    All ({totalCount})
+                    {_ts('all_c49d0d')}{totalCount})
                   </button>
                   <button
                     type="button"
                     className={`btn btn-sm ${filterTab === 'valid' ? 'btn-primary' : 'btn-secondary'}`}
                     onClick={() => setFilterTab('valid')}
                   >
-                    Valid Only ({validCount})
+                    {_ts('valid_only_68fb60')}{validCount})
                   </button>
                   {needsAttentionCount > 0 && (
                     <button
@@ -1363,7 +1364,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                       onClick={() => setFilterTab('attention')}
                       style={{ color: '#d97706' }}
                     >
-                      Needs Review ({needsAttentionCount})
+                      {_ts('needs_review_ff4f2e')}{needsAttentionCount})
                     </button>
                   )}
                   {duplicateCount > 0 && (
@@ -1373,7 +1374,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                       onClick={() => setFilterTab('duplicate')}
                       style={{ color: '#ef4444' }}
                     >
-                      Duplicates ({duplicateCount})
+                      {_ts('duplicates_33dd92')}{duplicateCount})
                     </button>
                   )}
                 </div>
@@ -1383,9 +1384,9 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     type="button"
                     className="btn btn-secondary btn-sm"
                     onClick={handleRemoveAllInvalid}
-                    title="Remove questions that have unresolved errors or duplicates"
+                    title={_ts('remove_questions_that_have_unres_993b82')}
                   >
-                    <Trash2 size={13} /> Remove All Invalid / Duplicates
+                    <Trash2 size={13} /> {_ts('remove_all_invalid_duplicates_dbf08e')}
                   </button>
                 )}
               </div>
@@ -1417,7 +1418,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--primary)' }}>
-                            Row #{item.rowNumber}
+                            {_ts('row_d02434')}{item.rowNumber}
                           </span>
                           <span className="badge badge-draft" style={{ textTransform: 'capitalize' }}>
                             {item.type.replace('_', ' ')}
@@ -1425,27 +1426,27 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                           <span className={`badge badge-${item.difficulty === 'hard' ? 'failed' : item.difficulty === 'medium' ? 'warning' : 'active'}`}>
                             {item.difficulty}
                           </span>
-                          <span className="text-muted text-xs font-semibold">{item.points} Points</span>
+                          <span className="text-muted text-xs font-semibold">{item.points} {_ts('points_75dd5f')}</span>
 
                           {/* Status Badge */}
                           {item.status === 'valid' && (
                             <span className="badge badge-published" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <Check size={11} /> Valid
+                              <Check size={11} /> {_ts('valid_3ac705')}
                             </span>
                           )}
                           {item.status === 'needs_review' && (
                             <span className="badge badge-warning" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <AlertTriangle size={11} /> Missing Answer
+                              <AlertTriangle size={11} /> {_ts('missing_answer_effd6f')}
                             </span>
                           )}
                           {item.status === 'duplicate' && (
                             <span className="badge badge-failed" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <AlertCircle size={11} /> Duplicate
+                              <AlertCircle size={11} /> {_ts('duplicate_ed7571')}
                             </span>
                           )}
                           {item.status === 'invalid' && (
                             <span className="badge badge-failed" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <AlertCircle size={11} /> Malformed
+                              <AlertCircle size={11} /> {_ts('malformed_0dc730')}
                             </span>
                           )}
                         </div>
@@ -1457,14 +1458,14 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                             onClick={() => setEditingItemId(isEditing ? null : item.id)}
                             style={{ padding: '4px 8px', fontSize: '0.75rem' }}
                           >
-                            {isEditing ? 'Collapse' : 'Edit Question'}
+                            {isEditing ? _ts('collapse_2b3163') : _ts('edit_question_17c75b')}
                           </button>
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"
                             onClick={() => handleRemoveItem(item.id)}
                             style={{ padding: '4px 8px', color: 'var(--danger)' }}
-                            title="Remove row"
+                            title={_ts('remove_row_f22cc1')}
                           >
                             <Trash2 size={13} />
                           </button>
@@ -1483,7 +1484,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                             marginBottom: '10px'
                           }}
                         >
-                          <strong>Correction needed:</strong> {item.issues.join(' &bull; ')}
+                          <strong>{_ts('correction_needed_ca07c8')}</strong> {item.issues.join(' &bull; ')}
                         </div>
                       )}
 
@@ -1491,7 +1492,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                       {isEditing ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' }}>
                           <div>
-                            <label className="form-label text-xs">Question Prompt</label>
+                            <label className="form-label text-xs">{_ts('question_prompt_3b0128')}</label>
                             <textarea
                               className="form-textarea"
                               rows={2}
@@ -1502,32 +1503,32 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
 
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                             <div>
-                              <label className="form-label text-xs">Type</label>
+                              <label className="form-label text-xs">{_ts('type_a1fa27')}</label>
                               <select
                                 className="form-select"
                                 value={item.type}
                                 onChange={(e) => handleItemFieldChange(item.id, 'type', e.target.value as any)}
                               >
-                                <option value="single_choice">Single Choice</option>
-                                <option value="multiple_choice">Multiple Select</option>
-                                <option value="true_false">True / False</option>
-                                <option value="short_answer">Short Answer</option>
+                                <option value="single_choice">{_ts('single_choice_cb13b7')}</option>
+                                <option value="multiple_choice">{_ts('multiple_select_dce99f')}</option>
+                                <option value="true_false">{_ts('true_false_4b0a1c')}</option>
+                                <option value="short_answer">{_ts('short_answer_15f539')}</option>
                               </select>
                             </div>
                             <div>
-                              <label className="form-label text-xs">Difficulty</label>
+                              <label className="form-label text-xs">{_ts('difficulty_7b29ca')}</label>
                               <select
                                 className="form-select"
                                 value={item.difficulty}
                                 onChange={(e) => handleItemFieldChange(item.id, 'difficulty', e.target.value as any)}
                               >
-                                <option value="easy">Easy</option>
-                                <option value="medium">Medium</option>
-                                <option value="hard">Hard</option>
+                                <option value="easy">{_ts('easy_7f9439')}</option>
+                                <option value="medium">{_ts('medium_87f8a6')}</option>
+                                <option value="hard">{_ts('hard_365618')}</option>
                               </select>
                             </div>
                             <div>
-                              <label className="form-label text-xs">Points</label>
+                              <label className="form-label text-xs">{_ts('points_75dd5f')}</label>
                               <input
                                 type="number"
                                 className="form-input"
@@ -1540,7 +1541,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                           {/* Options Inline Edit */}
                           {item.options.length > 0 && (
                             <div>
-                              <label className="form-label text-xs">Options & Correct Answer (Click radio/checkbox to set correct key)</label>
+                              <label className="form-label text-xs">{_ts('options_correct_answer_click_rad_3e3dd8')}</label>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 {item.options.map((opt, optIdx) => (
                                   <div key={opt.id || optIdx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1565,11 +1566,11 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                           )}
 
                           <div>
-                            <label className="form-label text-xs">Explanation</label>
+                            <label className="form-label text-xs">{_ts('explanation_b72ac1')}</label>
                             <input
                               type="text"
                               className="form-input"
-                              placeholder="Explanation shown after grading..."
+                              placeholder={_ts('explanation_shown_after_grading_3f978e')}
                               value={item.explanation}
                               onChange={(e) => handleItemFieldChange(item.id, 'explanation', e.target.value)}
                             />
@@ -1596,9 +1597,9 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                                     fontWeight: opt.isCorrect ? 600 : 400,
                                     cursor: 'pointer'
                                   }}
-                                  title="Click to toggle as correct answer"
+                                  title={_ts('click_to_toggle_as_correct_answe_54bace')}
                                 >
-                                  {opt.isCorrect && '✓ '}{opt.text || <span style={{ fontStyle: 'italic', opacity: 0.5 }}>Empty option</span>}
+                                  {opt.isCorrect && '✓ '}{opt.text || <span style={{ fontStyle: 'italic', opacity: 0.5 }}>{_ts('empty_option_e2c0cc')}</span>}
                                 </div>
                               ))}
                             </div>
@@ -1606,7 +1607,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
 
                           {item.explanation && (
                             <div className="text-muted text-xs" style={{ marginTop: '8px', fontStyle: 'italic' }}>
-                              Explanation: {item.explanation}
+                              {_ts('explanation_0bf1d6')} {item.explanation}
                             </div>
                           )}
                         </div>
@@ -1633,23 +1634,23 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     }}
                   >
                     <h3 style={{ fontSize: '1.1rem', margin: '0 0 12px', fontWeight: 700 }}>
-                      Ready to Import into {selectedBankObj?.name}
+                      {_ts('ready_to_import_into_737fd2')} {selectedBankObj?.name}
                     </h3>
                     <p className="text-muted text-xs" style={{ marginBottom: '16px' }}>
-                      Review the confirmation details below before committing validated questions to the selected repository.
+                      {_ts('review_the_confirmation_details__eda191')}
                     </p>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
                       <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-card)' }}>
-                        <div className="text-muted text-xs">Valid Questions</div>
+                        <div className="text-muted text-xs">{_ts('valid_questions_c0ba34')}</div>
                         <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--success)' }}>{validCount}</div>
                       </div>
                       <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-card)' }}>
-                        <div className="text-muted text-xs">Skipped / Invalid</div>
+                        <div className="text-muted text-xs">{_ts('skipped_invalid_63c5aa')}</div>
                         <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#d97706' }}>{needsAttentionCount}</div>
                       </div>
                       <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-card)' }}>
-                        <div className="text-muted text-xs">Duplicates</div>
+                        <div className="text-muted text-xs">{_ts('duplicates_763275')}</div>
                         <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#ef4444' }}>{duplicateCount}</div>
                       </div>
                     </div>
@@ -1661,7 +1662,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                         onChange={(e) => setSkipDuplicates(e.target.checked)}
                         style={{ accentColor: 'var(--primary)' }}
                       />
-                      <span>Prevent accidental duplicate imports (ignore questions already present in repository)</span>
+                      <span>{_ts('prevent_accidental_duplicate_imp_b8b2cf')}</span>
                     </label>
                   </div>
 
@@ -1676,7 +1677,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                         marginBottom: '16px'
                       }}
                     >
-                      No valid questions are available to import. Please go back to Step 3 and correct or specify answers for flagged questions.
+                      {_ts('no_valid_questions_are_available_3de765')}
                     </div>
                   )}
                 </div>
@@ -1700,10 +1701,10 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                   </div>
 
                   <h3 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '6px' }}>
-                    Bulk Import Completed Successfully!
+                    {_ts('bulk_import_completed_successful_c17a82')}
                   </h3>
                   <p className="text-muted text-sm" style={{ marginBottom: '24px' }}>
-                    Imported questions have been stored and added to <strong>{importSummary.updatedBank.name}</strong>.
+                    {_ts('imported_questions_have_been_sto_ed52e7')} <strong>{importSummary.updatedBank.name}</strong>.
                   </p>
 
                   <div
@@ -1716,25 +1717,25 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     }}
                   >
                     <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-input)' }}>
-                      <div className="text-muted text-xs">Imported</div>
+                      <div className="text-muted text-xs">{_ts('imported_858a2b')}</div>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--success)' }}>
                         {importSummary.importedCount}
                       </div>
                     </div>
                     <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-input)' }}>
-                      <div className="text-muted text-xs">Duplicates Skipped</div>
+                      <div className="text-muted text-xs">{_ts('duplicates_skipped_0c8dbc')}</div>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, color: '#ef4444' }}>
                         {importSummary.duplicateCount}
                       </div>
                     </div>
                     <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-input)' }}>
-                      <div className="text-muted text-xs">Invalid Skipped</div>
+                      <div className="text-muted text-xs">{_ts('invalid_skipped_10b9d0')}</div>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, color: '#d97706' }}>
                         {importSummary.skippedCount}
                       </div>
                     </div>
                     <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-input)' }}>
-                      <div className="text-muted text-xs">Total in Bank</div>
+                      <div className="text-muted text-xs">{_ts('total_in_bank_e7abdb')}</div>
                       <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--primary)' }}>
                         {importSummary.totalBankQuestions}
                       </div>
@@ -1754,7 +1755,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                       marginBottom: '24px'
                     }}
                   >
-                    <Layers size={16} /> These questions can now be selected during Assessment Creation.
+                    <Layers size={16} /> {_ts('these_questions_can_now_be_selec_93429c')}
                   </div>
                 </div>
               )}
@@ -1780,7 +1781,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                 className="btn btn-primary"
                 onClick={handleModalClose}
               >
-                Done & View in Repository
+                {_ts('done_view_in_repository_efcc2d')}
               </button>
             </div>
           ) : (
@@ -1792,14 +1793,14 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     className="btn btn-secondary"
                     onClick={() => setCurrentStep((prev) => (prev - 1) as UploadStep)}
                   >
-                    <ChevronLeft size={16} /> Back
+                    <ChevronLeft size={16} /> {_ts('back_0557fa')}
                   </button>
                 )}
               </div>
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="button" className="btn btn-secondary" onClick={handleModalClose}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
 
                 {currentStep === 1 && (
@@ -1809,7 +1810,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     disabled={!selectedFile || !!fileError || uploadProgress < 100}
                     onClick={() => setCurrentStep(2)}
                   >
-                    Proceed to Configuration <ChevronRight size={16} />
+                    {_ts('proceed_to_configuration_c50422')} <ChevronRight size={16} />
                   </button>
                 )}
 
@@ -1819,7 +1820,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     className="btn btn-primary"
                     onClick={handleProceedToPreview}
                   >
-                    Preview & Validate <ChevronRight size={16} />
+                    {_ts('preview_validate_254dc7')} <ChevronRight size={16} />
                   </button>
                 )}
 
@@ -1829,7 +1830,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     className="btn btn-primary"
                     onClick={() => setCurrentStep(4)}
                   >
-                    Proceed to Confirmation ({validCount} Valid) <ChevronRight size={16} />
+                    {_ts('proceed_to_confirmation_2c18ff')}{validCount} {_ts('valid_a3de87')} <ChevronRight size={16} />
                   </button>
                 )}
 
@@ -1840,7 +1841,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                     disabled={validCount === 0 || isImporting}
                     onClick={handleExecuteImport}
                   >
-                    {isImporting ? 'Importing Questions...' : `Confirm & Import ${validCount} Questions`}
+                    {isImporting ? _ts('importing_questions_84499c') : `Confirm & Import ${validCount} Questions`}
                   </button>
                 )}
               </div>

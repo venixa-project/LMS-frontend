@@ -6,6 +6,7 @@ import {
   Shield, Plus, Search, Edit2, Copy, AlertTriangle, Check,
   Eye, CheckCircle2, X, Lock, History, ShieldAlert, ArrowRight
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface RoleItem {
   id: string;
@@ -45,6 +46,7 @@ const modulesList: { resource: PermissionResource; label: string }[] = [
 ];
 
 export const RolesPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const [roles, setRoles] = useState<RoleItem[]>(initialRoles);
   const [selectedRole, setSelectedRole] = useState<RoleItem>(initialRoles[0]);
   const [activeTab, setActiveTab] = useState<'matrix' | 'simulator' | 'audit'>('matrix');
@@ -65,15 +67,15 @@ export const RolesPage: React.FC = () => {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>Dynamic Roles & RBAC Matrix</h1>
-          <p className="text-secondary text-sm">Fine-grained permission controls, scope boundaries, and role simulation</p>
+          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>{_ts('dynamic_roles_rbac_matrix_37c4a3')}</h1>
+          <p className="text-secondary text-sm">{_ts('fine_grained_permission_controls_6633b4')}</p>
         </div>
 
         <button
           className="btn btn-primary"
           onClick={() => alert("Custom Role Builder: Choose a template role to clone and customize its resource permissions.")}
         >
-          <Plus size={16} /> Create Custom Role
+          <Plus size={16} /> {_ts('create_custom_role_07a7fd')}
         </button>
       </div>
 
@@ -84,21 +86,21 @@ export const RolesPage: React.FC = () => {
           onClick={() => setActiveTab('matrix')}
         >
           <Shield size={16} />
-          Permission Matrix
+          {_ts('permission_matrix_80edd9')}
         </button>
         <button
           className={`tab-btn ${activeTab === 'simulator' ? 'active' : ''}`}
           onClick={() => setActiveTab('simulator')}
         >
           <Eye size={16} />
-          Role Simulator / Preview
+          {_ts('role_simulator_preview_8c8dba')}
         </button>
         <button
           className={`tab-btn ${activeTab === 'audit' ? 'active' : ''}`}
           onClick={() => setActiveTab('audit')}
         >
           <History size={16} />
-          Audit Trail
+          {_ts('audit_trail_02d82c')}
         </button>
       </div>
 
@@ -106,7 +108,7 @@ export const RolesPage: React.FC = () => {
         <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '24px' }}>
           {/* Roles Selector Sidebar */}
           <div className="card" style={{ padding: '16px' }}>
-            <h3 style={{ fontSize: '1rem', marginBottom: '12px' }}>Standard & Custom Roles</h3>
+            <h3 style={{ fontSize: '1rem', marginBottom: '12px' }}>{_ts('standard_custom_roles_c49a9d')}</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {roles.map((r) => {
                 const isSelected = selectedRole.id === r.id;
@@ -130,8 +132,8 @@ export const RolesPage: React.FC = () => {
                       <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>{r.scope}</span>
                     </div>
                     <div className="text-muted text-xs" style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>{r.memberCount} members</span>
-                      <span>{r.isTemplate ? 'Template' : 'Custom'}</span>
+                      <span>{r.memberCount} {_ts('members_d2e308')}</span>
+                      <span>{r.isTemplate ? _ts('template_278c49') : _ts('custom_90589c')}</span>
                     </div>
                   </div>
                 );
@@ -153,7 +155,7 @@ export const RolesPage: React.FC = () => {
               {selectedRole.role === 'platform_admin' && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--danger)', fontSize: '0.75rem', fontWeight: 600 }}>
                   <ShieldAlert size={16} />
-                  <span>Super Admin Privilege Notice</span>
+                  <span>{_ts('super_admin_privilege_notice_5247b6')}</span>
                 </div>
               )}
             </div>
@@ -162,10 +164,10 @@ export const RolesPage: React.FC = () => {
               <table className="table" style={{ fontSize: '0.825rem' }}>
                 <thead>
                   <tr>
-                    <th>Module / Resource</th>
-                    <th style={{ textAlign: 'center' }}>View</th>
-                    <th style={{ textAlign: 'center' }}>Create</th>
-                    <th style={{ textAlign: 'center' }}>Edit</th>
+                    <th>{_ts('module_resource_c60087')}</th>
+                    <th style={{ textAlign: 'center' }}>{_ts('view_4351cf')}</th>
+                    <th style={{ textAlign: 'center' }}>{_ts('create_686e69')}</th>
+                    <th style={{ textAlign: 'center' }}>{_ts('edit_7dce12')}</th>
                     <th style={{ textAlign: 'center' }}>Publish/Assign</th>
                     <th style={{ textAlign: 'center' }}>Configure/Admin</th>
                   </tr>
@@ -182,19 +184,19 @@ export const RolesPage: React.FC = () => {
                       <tr key={m.resource}>
                         <td style={{ fontWeight: 600 }}>{m.label}</td>
                         <td style={{ textAlign: 'center' }}>
-                          {canView ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">&ndash;</span>}
+                          {canView ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">{_ts('ndash_47a744')}</span>}
                         </td>
                         <td style={{ textAlign: 'center' }}>
-                          {canCreate ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">&ndash;</span>}
+                          {canCreate ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">{_ts('ndash_47a744')}</span>}
                         </td>
                         <td style={{ textAlign: 'center' }}>
-                          {canEdit ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">&ndash;</span>}
+                          {canEdit ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">{_ts('ndash_47a744')}</span>}
                         </td>
                         <td style={{ textAlign: 'center' }}>
-                          {canPublish ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">&ndash;</span>}
+                          {canPublish ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">{_ts('ndash_47a744')}</span>}
                         </td>
                         <td style={{ textAlign: 'center' }}>
-                          {canConfig ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">&ndash;</span>}
+                          {canConfig ? <Check size={16} color="var(--success)" style={{ margin: '0 auto' }} /> : <span className="text-muted">{_ts('ndash_47a744')}</span>}
                         </td>
                       </tr>
                     );
@@ -210,21 +212,21 @@ export const RolesPage: React.FC = () => {
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
             <div>
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Role Simulation Preview</h3>
-              <p className="text-secondary text-sm">Preview visible navigation items and operational guard boundaries for any role</p>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('role_simulation_preview_6162f7')}</h3>
+              <p className="text-secondary text-sm">{_ts('preview_visible_navigation_items_c083ff')}</p>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span className="text-sm font-semibold">Simulate Role:</span>
+              <span className="text-sm font-semibold">{_ts('simulate_role_3f0298')}</span>
               <select
                 className="form-select"
                 value={simRole}
                 onChange={(e) => setSimRole(e.target.value as RoleName)}
                 style={{ width: 'auto' }}
               >
-                <option value="platform_admin">Platform Admin</option>
-                <option value="trainer">Trainer / Faculty</option>
-                <option value="student">Student / Learner</option>
+                <option value="platform_admin">{_ts('platform_admin_151d97')}</option>
+                <option value="trainer">{_ts('trainer_faculty_1c36ee')}</option>
+                <option value="student">{_ts('student_learner_03cf01')}</option>
               </select>
             </div>
           </div>
@@ -237,7 +239,7 @@ export const RolesPage: React.FC = () => {
             marginBottom: '20px'
           }}>
             <h4 style={{ fontSize: '0.95rem', marginBottom: '12px' }}>
-              Accessible Navigation Menu ({simulatedNav.length} items visible)
+              {_ts('accessible_navigation_menu_aef87d')}{simulatedNav.length} {_ts('items_visible_82363d')}
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
               {simulatedNav.map((item) => (
@@ -256,7 +258,7 @@ export const RolesPage: React.FC = () => {
                   <CheckCircle2 size={16} color="var(--success)" />
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{item.label}</div>
-                    <div className="text-muted text-xs">{item.path} &bull; {item.group}</div>
+                    <div className="text-muted text-xs">{item.path} {_ts('bull_8d0ebc')} {item.group}</div>
                   </div>
                 </div>
               ))}
@@ -267,39 +269,39 @@ export const RolesPage: React.FC = () => {
 
       {activeTab === 'audit' && (
         <div className="card">
-          <h3 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>Role Policy & RBAC Change Audit Log</h3>
+          <h3 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>{_ts('role_policy_rbac_change_audit_lo_185a9d')}</h3>
           <div className="table-container">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Timestamp</th>
-                  <th>Actor</th>
-                  <th>Action</th>
-                  <th>Target Role</th>
-                  <th>Summary</th>
+                  <th>{_ts('timestamp_a3d5de')}</th>
+                  <th>{_ts('actor_1cc846')}</th>
+                  <th>{_ts('action_004bf6')}</th>
+                  <th>{_ts('target_role_564bb7')}</th>
+                  <th>{_ts('summary_290612')}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>2026-10-15 14:22:01</td>
-                  <td>Sarah Chen (admin@lms.demo)</td>
+                  <td>{_ts('sarah_chen_admin_lms_demo_1af13a')}</td>
                   <td><span className="badge badge-active">EDIT_POLICY</span></td>
-                  <td>Instructor</td>
-                  <td>Granted live_sessions:create with assigned cohort scope</td>
+                  <td>{_ts('instructor_07f8bc')}</td>
+                  <td>{_ts('granted_live_sessions_create_wit_6699c6')}</td>
                 </tr>
                 <tr>
                   <td>2026-10-12 09:15:30</td>
-                  <td>Marcus Johnson (orgadmin@lms.demo)</td>
+                  <td>{_ts('marcus_johnson_orgadmin_lms_demo_24b809')}</td>
                   <td><span className="badge badge-active">ASSIGN_ROLE</span></td>
-                  <td>Grader</td>
-                  <td>Assigned Robert Vance to grading moderation queue</td>
+                  <td>{_ts('grader_31ddad')}</td>
+                  <td>{_ts('assigned_robert_vance_to_grading_c1a6c3')}</td>
                 </tr>
                 <tr>
                   <td>2026-10-01 11:00:00</td>
-                  <td>System (Bootstrap)</td>
-                  <td><span className="badge badge-primary">INITIALIZE</span></td>
-                  <td>System Templates</td>
-                  <td>Initialized 7 core enterprise role templates</td>
+                  <td>{_ts('system_bootstrap_dd2488')}</td>
+                  <td><span className="badge badge-primary">{_ts('initialize_67d008')}</span></td>
+                  <td>{_ts('system_templates_f0ad89')}</td>
+                  <td>{_ts('initialized_7_core_enterprise_ro_fdd3c1')}</td>
                 </tr>
               </tbody>
             </table>

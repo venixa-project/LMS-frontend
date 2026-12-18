@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, apiClient } from '../../lib/apiClient';
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Circle, RefreshCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Lesson {
   id: string;
@@ -27,6 +28,7 @@ interface Enrollment {
 }
 
 export const StudentCoursePlayer: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { id } = useParams<{ id: string }>();
   const [course, setCourse] = useState<Course | null>(null);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
@@ -97,16 +99,16 @@ export const StudentCoursePlayer: React.FC = () => {
   };
 
   if (loading) {
-    return <div role="status" style={{ textAlign: 'center', padding: 48, color: 'var(--text-muted)' }}>Loading course...</div>;
+    return <div role="status" style={{ textAlign: 'center', padding: 48, color: 'var(--text-muted)' }}>{_ts('loading_course_2b9aa9')}</div>;
   }
 
   if (error && !course) {
     return (
       <div className="card" role="alert" style={{ maxWidth: 680, margin: '48px auto', textAlign: 'center' }}>
-        <h1>Course unavailable</h1>
+        <h1>{_ts('course_unavailable_6e330d')}</h1>
         <p className="text-secondary">{error}</p>
-        <button type="button" className="btn btn-primary" onClick={() => void loadCourse()}><RefreshCw size={15} /> Try again</button>
-        <Link to="/my-learning" className="btn btn-secondary">Back to My Learning</Link>
+        <button type="button" className="btn btn-primary" onClick={() => void loadCourse()}><RefreshCw size={15} /> {_ts('try_again_f915a9')}</button>
+        <Link to="/my-learning" className="btn btn-secondary">{_ts('back_to_my_learning_26b25f')}</Link>
       </div>
     );
   }
@@ -114,9 +116,9 @@ export const StudentCoursePlayer: React.FC = () => {
   if (!course || !enrollment) {
     return (
       <div className="card" role="alert" style={{ maxWidth: 680, margin: '48px auto', textAlign: 'center' }}>
-        <h1>Course access unavailable</h1>
+        <h1>{_ts('course_access_unavailable_d32a6b')}</h1>
         <p className="text-secondary">{error || 'Enrollment is required to access this course.'}</p>
-        <Link to="/courses" className="btn btn-primary">Browse courses</Link>
+        <Link to="/courses" className="btn btn-primary">{_ts('browse_courses_8aff4f')}</Link>
       </div>
     );
   }
@@ -127,9 +129,9 @@ export const StudentCoursePlayer: React.FC = () => {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(230px, 300px) minmax(0, 1fr)', gap: 20 }}>
       <aside className="card">
-        <Link to="/my-learning" className="text-primary text-sm"><ArrowLeft size={14} style={{ verticalAlign: 'middle' }} /> My Learning</Link>
+        <Link to="/my-learning" className="text-primary text-sm"><ArrowLeft size={14} style={{ verticalAlign: 'middle' }} /> {_ts('my_learning_30adb9')}</Link>
         <h1 style={{ fontSize: '1.2rem', margin: '14px 0 6px' }}>{course.title}</h1>
-        <p className="text-secondary text-xs">{completionPercentage}% complete</p>
+        <p className="text-secondary text-xs">{completionPercentage}{_ts('complete_6f316b')}</p>
         {course.modules.map((module) => (
           <section key={module.id} style={{ marginTop: 16 }}>
             <h2 className="text-sm">{module.title}</h2>
@@ -167,23 +169,23 @@ export const StudentCoursePlayer: React.FC = () => {
             <>
               {currentLesson.content && <div className="text-secondary" style={{ whiteSpace: 'pre-wrap' }}>{currentLesson.content}</div>}
               {currentLesson.contentUrl && (
-                <p><a href={currentLesson.contentUrl} target="_blank" rel="noreferrer">Open lesson material</a></p>
+                <p><a href={currentLesson.contentUrl} target="_blank" rel="noreferrer">{_ts('open_lesson_material_81d679')}</a></p>
               )}
-              {!currentLesson.content && !currentLesson.contentUrl && <p className="text-secondary">No lesson material has been published yet.</p>}
-              <p className="text-muted text-xs">Lesson duration: {currentLesson.durationMinutes || 20} minutes</p>
-              <button type="button" className={isComplete ? 'btn btn-secondary' : 'btn btn-primary'} disabled={saving || isComplete} onClick={() => void markCurrentLessonComplete()}>
-                {saving ? 'Saving progress...' : isComplete ? 'Lesson completed' : 'Mark lesson complete'}
+              {!currentLesson.content && !currentLesson.contentUrl && <p className="text-secondary">{_ts('no_lesson_material_has_been_publ_b174b1')}</p>}
+              <p className="text-muted text-xs">{_ts('lesson_duration_fefa37')} {currentLesson.durationMinutes || 20} {_ts('minutes_640fd0')}</p>
+              <button type="button" className={isComplete ? _ts('btn_btn_secondary_2d6dea') : _ts('btn_btn_primary_a5764c')} disabled={saving || isComplete} onClick={() => void markCurrentLessonComplete()}>
+                {saving ? _ts('saving_progress_6cdfa8') : isComplete ? 'Lesson completed' : 'Mark lesson complete'}
               </button>
             </>
-          ) : <p className="text-secondary">This course does not have any published lessons yet.</p>}
+          ) : <p className="text-secondary">{_ts('this_course_does_not_have_any_pu_38d87e')}</p>}
         </article>
-        <nav className="card" aria-label="Lesson navigation" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+        <nav className="card" aria-label={_ts('lesson_navigation_e4f2a6')} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
           <button type="button" className="btn btn-secondary" disabled={lessonIndex === 0} onClick={() => setLessonIndex((index) => Math.max(0, index - 1))}>
-            <ChevronLeft size={15} /> Previous
+            <ChevronLeft size={15} /> {_ts('previous_dd1f77')}
           </button>
-          <span className="text-muted text-xs" style={{ alignSelf: 'center' }}>{lessons.length ? `${lessonIndex + 1} of ${lessons.length}` : 'No lessons'}</span>
+          <span className="text-muted text-xs" style={{ alignSelf: 'center' }}>{lessons.length ? `${lessonIndex + 1} of ${lessons.length}` : _ts('no_lessons_ee579d')}</span>
           <button type="button" className="btn btn-primary" disabled={lessonIndex >= lessons.length - 1} onClick={() => setLessonIndex((index) => Math.min(lessons.length - 1, index + 1))}>
-            Next <ChevronRight size={15} />
+            {_ts('next_10ac3d')} <ChevronRight size={15} />
           </button>
         </nav>
       </main>

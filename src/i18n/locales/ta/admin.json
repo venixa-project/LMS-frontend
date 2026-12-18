@@ -1,0 +1,18 @@
+{
+  "title": "நிறுவன டாஷ்போர்டு",
+  "totalStudents": "மொத்த மாணவர்கள்",
+  "enrolledStudents": "சேர்ந்த மாணவர்கள்",
+  "totalFaculty": "மொத்த ஆசிரியர்கள்",
+  "activeCourses": "செயலில் உள்ள பாடநெறிகள்",
+  "learningVelocity": "கற்றல் வேகம்",
+  "retentionRate": "தக்கவைப்பு விகிதம்",
+  "peopleDirectory": "மக்கள் மற்றும் ஆசிரியர்கள்",
+  "onboardPerson": "நபரைச் சேர்",
+  "enrollStudent": "மாணவரைச் சேர்",
+  "createCourse": "புதிய பாடநெறி",
+  "createCohort": "குழு உருவாக்கு",
+  "scheduleLive": "நேரலை வகுப்பு திட்டமிடு",
+  "publishAnnouncement": "அறிவிப்பு வெளியிடு",
+  "reportsAnalytics": "நிறுவன அறிக்கைகள்",
+  "companyProfile": "நிறுவன விவரம்"
+}

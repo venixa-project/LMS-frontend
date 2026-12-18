@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Loader2, Link2, Unlink } from 'lucide-react'
 import { useLocation } from 'react-router-dom';
 import { apiClient } from '../../../lib/apiClient';
 import { GoogleMeetIcon } from '../../../components/GoogleMeet';
+import { useTranslation } from 'react-i18next';
 
 interface GoogleAccountStatus {
   configured: boolean;
@@ -11,6 +12,7 @@ interface GoogleAccountStatus {
 }
 
 export const GoogleMeetAccountControl: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const location = useLocation();
   const [status, setStatus] = useState<GoogleAccountStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -89,16 +91,16 @@ export const GoogleMeetAccountControl: React.FC = () => {
         <GoogleMeetIcon size={22} />
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontWeight: 800 }}>
-            <span>Google Meet hosting account</span>
+            <span>{_ts('google_meet_hosting_account_2d2452')}</span>
             {status?.connected && (
               <span className="badge badge-published" style={{ fontSize: '0.68rem', padding: '2px 8px' }}>
-                Connected
+                {_ts('connected_2ec0d1')}
               </span>
             )}
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
             {loading
-              ? 'Checking Google account connection...'
+              ? _ts('checking_google_account_connecti_953648')
               : status?.connected
               ? `${status.accountEmail || 'Google account'} will host each new session in its own room.`
               : 'Connect your Google account to create a unique, creator-hosted room for every new session.'}
@@ -119,7 +121,7 @@ export const GoogleMeetAccountControl: React.FC = () => {
         {!loading && status?.connected ? (
           <button type="button" className="btn btn-secondary btn-sm" onClick={disconnect} disabled={busy}>
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Unlink size={14} />}
-            Disconnect
+            {_ts('disconnect_42ae25')}
           </button>
         ) : (
           <button
@@ -127,16 +129,16 @@ export const GoogleMeetAccountControl: React.FC = () => {
             className="btn btn-primary btn-sm"
             onClick={connect}
             disabled={loading || busy || !status?.configured}
-            title={!status?.configured ? 'Google OAuth must be configured by the system administrator.' : undefined}
+            title={!status?.configured ? _ts('google_oauth_must_be_configured__d466e5') : undefined}
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
-            Connect Google
+            {_ts('connect_google_117aa4')}
           </button>
         )}
       </div>
       {!loading && status && !status.configured && (
         <div style={{ width: '100%', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-          Google OAuth is not configured on the server yet. Ask your system administrator to complete the setup.
+          {_ts('google_oauth_is_not_configured_o_4d9f66')}
         </div>
       )}
     </div>

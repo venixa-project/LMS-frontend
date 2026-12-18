@@ -31,8 +31,10 @@ import { getRankForPoints } from '../../lib/gamificationConfig';
 import { RankRoadmap } from '../../components/Gamification/RankRoadmap';
 import { RankBadge } from '../../components/Gamification/RankBadge';
 import { useThemeStore } from '../../lib/themeStore';
+import { useTranslation } from 'react-i18next';
 
 export const LeaderboardPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const { resolvedTheme } = useThemeStore();
@@ -317,17 +319,17 @@ export const LeaderboardPage: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge badge-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem' }}>
-              <Trophy size={12} /> Academics & Gamification
+              <Trophy size={12} /> {_ts('academics_gamification_d9610b')}
             </span>
             <span className="badge badge-active" style={{ fontSize: '0.7rem' }}>
-              Live Ranks Active
+              {_ts('live_ranks_active_91640c')}
             </span>
           </div>
           <h1 style={{ fontSize: '1.5rem', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)', fontWeight: 800 }}>
-            Academic Leaderboard & Top Achievers
+            {_ts('academic_leaderboard_top_achieve_c67b7a')}
           </h1>
           <p className="text-secondary text-sm" style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.825rem' }}>
-            Track academic rankings, syllabus velocity, and verified masteries.
+            {_ts('track_academic_rankings_syllabus_b342d8')}
           </p>
         </div>
 
@@ -344,17 +346,17 @@ export const LeaderboardPage: React.FC = () => {
           }}
         >
           <div style={{ textAlign: 'center' }}>
-            <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 600, fontSize: '0.68rem' }}>Active Learners</span>
+            <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 600, fontSize: '0.68rem' }}>{_ts('active_learners_940ea2')}</span>
             <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--primary)' }}>{stats?.activeLearnersCount ?? (leaderboard.length || 0)}</div>
           </div>
           <div style={{ width: '1px', background: 'var(--border-subtle)' }} />
           <div style={{ textAlign: 'center' }}>
-            <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 600, fontSize: '0.68rem' }}>Avg. Completion</span>
+            <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 600, fontSize: '0.68rem' }}>{_ts('avg_completion_8891d8')}</span>
             <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--success)' }}>{stats?.averageCompletionRate !== undefined ? `${stats.averageCompletionRate}%` : (leaderboard.length > 0 ? '45%' : '0%')}</div>
           </div>
           <div style={{ width: '1px', background: 'var(--border-subtle)' }} />
           <div style={{ textAlign: 'center' }}>
-            <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 600, fontSize: '0.68rem' }}>Diplomas Issued</span>
+            <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 600, fontSize: '0.68rem' }}>{_ts('diplomas_issued_07efcd')}</span>
             <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--accent-purple)' }}>{stats?.diplomasIssuedCount ?? 0}</div>
           </div>
         </div>
@@ -393,7 +395,7 @@ export const LeaderboardPage: React.FC = () => {
               }}
             >
               <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
-                FILTERS
+                {_ts('filters_050f73')}
               </span>
               <div
                 style={{
@@ -408,7 +410,7 @@ export const LeaderboardPage: React.FC = () => {
                 }}
               >
                 <Calendar size={14} color="#2563EB" />
-                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>From:</span>
+                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{_ts('from_1e6d57')}</span>
                 <input
                   type="date"
                   value={fromDate}
@@ -424,7 +426,7 @@ export const LeaderboardPage: React.FC = () => {
                     cursor: 'pointer',
                   }}
                 />
-                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>To:</span>
+                <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{_ts('to_33caa0')}</span>
                 <input
                   type="date"
                   value={toDate}
@@ -465,7 +467,7 @@ export const LeaderboardPage: React.FC = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  <X size={13} /> Clear
+                  <X size={13} /> {_ts('clear_dc30bc')}
                 </button>
               )}
             </div>
@@ -497,8 +499,8 @@ export const LeaderboardPage: React.FC = () => {
                 transition: 'all 0.2s ease',
               }}
             >
-              <Crown size={14} color={timeframe === 'all_time' ? (isLight ? '#D97706' : '#78350f') : 'currentColor'} />
-              <span>All-Time Champions</span>
+              <Crown size={14} color={timeframe === 'all_time' ? (isLight ? '#D97706' : '#78350f') : _ts('currentcolor_be92d0')} />
+              <span>{_ts('all_time_champions_99d157')}</span>
             </button>
           </div>
 
@@ -513,7 +515,7 @@ export const LeaderboardPage: React.FC = () => {
                 style={{ fontSize: '0.8rem', padding: '6px 10px', width: 'auto' }}
               >
                 <option value="all">
-                  {isTrainer ? `All Assigned Cohorts (${availableCohorts.length})` : 'All Cohorts & Batches'}
+                  {isTrainer ? `All Assigned Cohorts (${availableCohorts.length})` : _ts('all_cohorts_batches_659eb8')}
                 </option>
                 {availableCohorts.map((coh) => (
                   <option key={coh} value={coh}>
@@ -537,7 +539,7 @@ export const LeaderboardPage: React.FC = () => {
               <input
                 type="text"
                 className="form-input"
-                placeholder="Search scholar name..."
+                placeholder={_ts('search_scholar_name_75ba32')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{ paddingLeft: '32px', fontSize: '0.8rem', width: '180px' }}
@@ -599,20 +601,20 @@ export const LeaderboardPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <BarChart3 size={16} color="var(--primary)" />
                 <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 800 }}>
-                  Top Performers: Learning Volume Comparison
+                  {_ts('top_performers_learning_volume_c_43a0c1')}
                 </h3>
               </div>
               <p className="text-muted text-xs" style={{ margin: '4px 0 0' }}>
-                XP distribution and syllabus mastery velocity across top scholars
+                {_ts('xp_distribution_and_syllabus_mas_ea2d1f')}
               </p>
             </div>
-            <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>Top 6 Ranked</span>
+            <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>{_ts('top_6_ranked_21d034')}</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '10px' }}>
             {sortedMembers.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                Loading verified top performers from academy ledger...
+                {_ts('loading_verified_top_performers__be55ee')}
               </div>
             ) : (
               sortedMembers.slice(0, 6).map((m, idx) => {
@@ -651,12 +653,12 @@ export const LeaderboardPage: React.FC = () => {
                         <strong style={{ color: m.isCurrentUser ? 'var(--primary)' : 'var(--text-main)' }}>
                           {m.name.replace(' (You)', '')}
                         </strong>
-                        {m.isCurrentUser && <span className="badge badge-primary" style={{ fontSize: '0.62rem' }}>YOU</span>}
+                        {m.isCurrentUser && <span className="badge badge-primary" style={{ fontSize: '0.62rem' }}>{_ts('you_bba78e')}</span>}
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ fontWeight: 800, color: isLight ? '#B45309' : '#ffd700', fontSize: '0.825rem' }}>
-                          {m.points.toLocaleString()} XP
+                          {m.points.toLocaleString()} {_ts('xp_9b57db')}
                         </span>
                         <span className="text-muted text-xs">({m.overallCompletionRate}%)</span>
                       </div>
@@ -692,7 +694,7 @@ export const LeaderboardPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Award size={16} color="var(--accent-purple)" />
-              <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 800 }}>Achievement Badges</h3>
+              <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 800 }}>{_ts('achievement_badges_088f18')}</h3>
             </div>
             <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>5 Milestones</span>
           </div>
@@ -739,14 +741,14 @@ export const LeaderboardPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Users size={18} color="var(--primary)" />
               <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 800 }}>
-                Academy Leaderboard Roster &bull; {timeframeLabels[timeframe]}
+                {_ts('academy_leaderboard_roster_bull_9c592f')} {timeframeLabels[timeframe]}
               </h3>
               <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>
-                {sortedMembers.length} Scholars
+                {sortedMembers.length} {_ts('scholars_6aa1a0')}
               </span>
             </div>
             <p className="text-muted text-xs" style={{ margin: '4px 0 0' }}>
-              Live rankings including rank movements, syllabus progress, and verified credential milestones. Click any scholar's profile to inspect analytics.
+              {_ts('live_rankings_including_rank_mov_bd3f48')}
             </p>
           </div>
 
@@ -757,11 +759,11 @@ export const LeaderboardPage: React.FC = () => {
           >
             {showAllMembers ? (
               <>
-                <ChevronUp size={15} /> Show Less
+                <ChevronUp size={15} /> {_ts('show_less_131b81')}
               </>
             ) : (
               <>
-                <ChevronDown size={15} /> View Full Roster ({sortedMembers.length})
+                <ChevronDown size={15} /> {_ts('view_full_roster_879cb2')}{sortedMembers.length})
               </>
             )}
           </button>
@@ -794,15 +796,15 @@ export const LeaderboardPage: React.FC = () => {
             >
               <thead>
                 <tr>
-                  <th style={{ width: '55px', minWidth: '55px', textAlign: 'center' }}>Rank</th>
-                  <th style={{ width: '75px', minWidth: '75px', textAlign: 'center' }}>Movement</th>
-                  <th style={{ minWidth: '180px' }}>Scholar Name</th>
-                  <th style={{ width: '150px', minWidth: '130px' }}>Cohort</th>
-                  <th style={{ width: '85px', minWidth: '80px' }}>Badges</th>
-                  <th style={{ width: '85px', minWidth: '80px', textAlign: 'center' }}>Courses</th>
-                  <th style={{ minWidth: '120px', maxWidth: '160px' }}>Syllabus Mastery</th>
-                  <th style={{ width: '70px', minWidth: '65px', textAlign: 'center' }}>Streak</th>
-                  <th style={{ width: '90px', minWidth: '90px', textAlign: 'center', whiteSpace: 'nowrap' }}>Action</th>
+                  <th style={{ width: '55px', minWidth: '55px', textAlign: 'center' }}>{_ts('rank_021da1')}</th>
+                  <th style={{ width: '75px', minWidth: '75px', textAlign: 'center' }}>{_ts('movement_4642e7')}</th>
+                  <th style={{ minWidth: '180px' }}>{_ts('scholar_name_a7cd35')}</th>
+                  <th style={{ width: '150px', minWidth: '130px' }}>{_ts('cohort_d9f82a')}</th>
+                  <th style={{ width: '85px', minWidth: '80px' }}>{_ts('badges_ff5627')}</th>
+                  <th style={{ width: '85px', minWidth: '80px', textAlign: 'center' }}>{_ts('courses_389433')}</th>
+                  <th style={{ minWidth: '120px', maxWidth: '160px' }}>{_ts('syllabus_mastery_677906')}</th>
+                  <th style={{ width: '70px', minWidth: '65px', textAlign: 'center' }}>{_ts('streak_f4bb7b')}</th>
+                  <th style={{ width: '90px', minWidth: '90px', textAlign: 'center', whiteSpace: 'nowrap' }}>{_ts('action_004bf6')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -952,7 +954,7 @@ export const LeaderboardPage: React.FC = () => {
                                 {m.name.replace(' (You)', '')}
                               </strong>
                               {m.isCurrentUser && (
-                                <span className="badge badge-primary" style={{ fontSize: '0.6rem', padding: '1px 5px' }}>YOU</span>
+                                <span className="badge badge-primary" style={{ fontSize: '0.6rem', padding: '1px 5px' }}>{_ts('you_bba78e')}</span>
                               )}
                               <div style={{ display: 'inline-flex', alignItems: 'center' }}>
                                 <RankBadge tier={getRankForPoints(m.points)} size="xs" />
@@ -1006,7 +1008,7 @@ export const LeaderboardPage: React.FC = () => {
                       {/* Courses Completed */}
                       <td style={{ textAlign: 'center', width: '85px', minWidth: '80px' }}>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                          <GraduationCap size={14} color={rank === 1 ? (isLight ? '#D97706' : '#ffd700') : 'var(--primary)'} />
+                          <GraduationCap size={14} color={rank === 1 ? (isLight ? '#D97706' : '#ffd700') : _ts('var_primary_cb62ca')} />
                           <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>
                             {m.coursesCompleted} / {m.coursesEnrolled}
                           </span>
@@ -1017,7 +1019,7 @@ export const LeaderboardPage: React.FC = () => {
                       <td style={{ minWidth: '120px', maxWidth: '160px' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem' }}>
-                            <span className="text-muted">Mastery:</span>
+                            <span className="text-muted">{_ts('mastery_71eeb8')}</span>
                             <strong style={{ color: m.overallCompletionRate >= 80 ? 'var(--success)' : 'var(--text-main)' }}>
                               {m.overallCompletionRate}%
                             </strong>
@@ -1069,7 +1071,7 @@ export const LeaderboardPage: React.FC = () => {
                           }}
                         >
                           <Eye size={13} style={{ flexShrink: 0 }} />
-                          <span>View</span>
+                          <span>{_ts('view_4351cf')}</span>
                         </button>
                       </td>
                     </tr>
@@ -1163,12 +1165,12 @@ export const LeaderboardPage: React.FC = () => {
                         {selectedMember.name.replace(' (You)', '')}
                       </h3>
                       {selectedMember.isCurrentUser && (
-                        <span className="badge badge-primary" style={{ fontSize: '0.62rem' }}>YOU</span>
+                        <span className="badge badge-primary" style={{ fontSize: '0.62rem' }}>{_ts('you_bba78e')}</span>
                       )}
                       <RankBadge tier={memberTier} size="xs" showAura={true} />
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      Student ID: <strong style={{ color: 'var(--text-secondary)' }}>{selectedMember.rollNo}</strong>
+                      {_ts('student_id_4d8691')} <strong style={{ color: 'var(--text-secondary)' }}>{selectedMember.rollNo}</strong>
                     </div>
                   </div>
                 </div>
@@ -1177,7 +1179,7 @@ export const LeaderboardPage: React.FC = () => {
                   type="button"
                   onClick={handleCloseMemberModal}
                   className="btn btn-secondary btn-sm"
-                  aria-label="Close dialog"
+                  aria-label={_ts('close_dialog_3c62b9')}
                   style={{ width: '32px', height: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px' }}
                 >
                   <X size={16} />
@@ -1206,11 +1208,10 @@ export const LeaderboardPage: React.FC = () => {
                   >
                     <Shield size={36} color="#ef4444" style={{ margin: '0 auto 12px' }} />
                     <h4 style={{ margin: '0 0 6px', color: '#ef4444', fontWeight: 700 }}>
-                      Access Restricted
+                      {_ts('access_restricted_8c5c41')}
                     </h4>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                      You are only authorized to view academic profiles of students enrolled in your assigned cohorts.
-                      This student belongs to <strong>{selectedMember.cohort}</strong>.
+                      {_ts('you_are_only_authorized_to_view__c92144')} <strong>{selectedMember.cohort}</strong>.
                     </p>
                   </div>
                 ) : (
@@ -1238,7 +1239,7 @@ export const LeaderboardPage: React.FC = () => {
                         }}
                       >
                         <Users size={14} color="var(--primary)" />
-                        <span>Personal Details</span>
+                        <span>{_ts('personal_details_ee7dad')}</span>
                       </div>
 
                       <div
@@ -1250,7 +1251,7 @@ export const LeaderboardPage: React.FC = () => {
                       >
                         {/* Student Name */}
                         <div>
-                          <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Student Name</span>
+                          <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('student_name_1f517a')}</span>
                           <strong style={{ fontSize: '0.85rem', color: 'var(--text-main)' }}>
                             {selectedMember.name.replace(' (You)', '')}
                           </strong>
@@ -1258,14 +1259,14 @@ export const LeaderboardPage: React.FC = () => {
 
                         {/* Student ID */}
                         <div>
-                          <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Student ID</span>
+                          <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('student_id_d40041')}</span>
                           <strong style={{ fontSize: '0.85rem', color: 'var(--text-main)' }}>{selectedMember.rollNo}</strong>
                         </div>
 
                         {/* Email Address (Hide if missing) */}
                         {selectedMember.email && (
                           <div>
-                            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Email Address</span>
+                            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('email_address_643a86')}</span>
                             <a
                               href={`mailto:${selectedMember.email}`}
                               style={{
@@ -1286,7 +1287,7 @@ export const LeaderboardPage: React.FC = () => {
 
                         {/* Assigned Cohort / Batch */}
                         <div>
-                          <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Assigned Cohort / Batch</span>
+                          <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('assigned_cohort_batch_92e03b')}</span>
                           <span className="badge badge-secondary" style={{ fontSize: '0.72rem', marginTop: '2px' }}>
                             {selectedMember.cohort}
                           </span>
@@ -1295,7 +1296,7 @@ export const LeaderboardPage: React.FC = () => {
                         {/* Department (Hide if not available) */}
                         {department && (
                           <div>
-                            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Department</span>
+                            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('department_1d17cb')}</span>
                             <strong style={{ fontSize: '0.85rem', color: 'var(--text-main)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                               <Building2 size={12} color="var(--primary)" />
                               {department}
@@ -1320,68 +1321,68 @@ export const LeaderboardPage: React.FC = () => {
                         }}
                       >
                         <GraduationCap size={14} color="var(--primary)" />
-                        <span>Academic Details &amp; Performance</span>
+                        <span>{_ts('academic_details_amp_performance_a14600')}</span>
                       </div>
 
                       {/* 6-Card Metric Grid */}
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '8px' }}>
                         {/* Leaderboard Rank */}
                         <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>Leaderboard Rank</span>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('leaderboard_rank_7df3d4')}</span>
                           <div style={{ fontSize: '1.15rem', fontWeight: 800, color: memberRank <= 3 ? (isLight ? '#B45309' : '#ffd700') : 'var(--text-main)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <Trophy size={14} color={memberRank <= 3 ? (isLight ? '#B45309' : '#ffd700') : 'var(--text-muted)'} />
+                            <Trophy size={14} color={memberRank <= 3 ? (isLight ? '#B45309' : '#ffd700') : _ts('var_text_muted_6ad669')} />
                             #{memberRank}
                           </div>
-                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>of {sortedMembers.length} scholars</span>
+                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{_ts('of_8bf885')} {sortedMembers.length} {_ts('scholars_48e180')}</span>
                         </div>
 
                         {/* Courses Completed / Enrolled */}
                         <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>Courses Cleared</span>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('courses_cleared_866b00')}</span>
                           <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--primary)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <GraduationCap size={14} />
                             {selectedMember.coursesCompleted} / {selectedMember.coursesEnrolled}
                           </div>
-                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>enrolled courses</span>
+                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{_ts('enrolled_courses_e537e0')}</span>
                         </div>
 
                         {/* Course Completion Rate / Syllabus Mastery */}
                         <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>Syllabus Mastery</span>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('syllabus_mastery_677906')}</span>
                           <div style={{ fontSize: '1.15rem', fontWeight: 800, color: selectedMember.overallCompletionRate >= 80 ? 'var(--success)' : 'var(--text-main)', marginTop: '2px' }}>
                             {selectedMember.overallCompletionRate}%
                           </div>
-                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>curriculum coverage</span>
+                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{_ts('curriculum_coverage_18302e')}</span>
                         </div>
 
                         {/* Points / XP */}
                         <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>Total Learning XP</span>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('total_learning_xp_9c9d2a')}</span>
                           <div style={{ fontSize: '1.15rem', fontWeight: 800, color: isLight ? '#B45309' : '#f59e0b', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <Sparkles size={14} color={isLight ? '#B45309' : '#f59e0b'} />
                             {selectedMember.points.toLocaleString()}
                           </div>
-                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>gamification points</span>
+                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{_ts('gamification_points_c0eb28')}</span>
                         </div>
 
                         {/* Learning Streak */}
                         <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>Study Streak</span>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('study_streak_ecd015')}</span>
                           <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f97316', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <Flame size={14} color="#f97316" />
                             {selectedMember.streakDays}d
                           </div>
-                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>best: {memberBestStreak}d</span>
+                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{_ts('best_2b5744')} {memberBestStreak}d</span>
                         </div>
 
                         {/* Certificates Issued */}
                         <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>Certificates Issued</span>
+                          <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>{_ts('certificates_issued_2f090f')}</span>
                           <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--accent-purple, #c084fc)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <Award size={14} />
                             {selectedMember.certificates}
                           </div>
-                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>verified credentials</span>
+                          <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{_ts('verified_credentials_8e2342')}</span>
                         </div>
                       </div>
 
@@ -1389,7 +1390,7 @@ export const LeaderboardPage: React.FC = () => {
                       <div style={{ background: 'var(--bg-input)', padding: '14px 16px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                           <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                            Curriculum Completion Progress
+                            {_ts('curriculum_completion_progress_34d371')}
                           </span>
                           <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--primary)' }}>
                             {selectedMember.overallCompletionRate}%
@@ -1407,10 +1408,10 @@ export const LeaderboardPage: React.FC = () => {
                         {selectedMember.recentCourseFinished && (
                           <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontSize: '0.75rem' }}>
                             <span className="text-muted">
-                              Latest Completed Track: <strong style={{ color: 'var(--text-main)' }}>{selectedMember.recentCourseFinished}</strong>
+                              {_ts('latest_completed_track_4f2d4f')} <strong style={{ color: 'var(--text-main)' }}>{selectedMember.recentCourseFinished}</strong>
                             </span>
                             <span style={{ color: 'var(--success)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <CheckCircle2 size={13} /> Passed Assessment
+                              <CheckCircle2 size={13} /> {_ts('passed_assessment_79b67e')}
                             </span>
                           </div>
                         )}
@@ -1420,7 +1421,7 @@ export const LeaderboardPage: React.FC = () => {
                       {memberBadges.length > 0 && (
                         <div style={{ background: 'var(--bg-input)', padding: '14px 16px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
                           <div style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                            Awarded Achievement Badges ({memberBadges.length})
+                            {_ts('awarded_achievement_badges_2813b0')}{memberBadges.length})
                           </div>
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                             {memberBadges.map((b) => (
@@ -1473,7 +1474,7 @@ export const LeaderboardPage: React.FC = () => {
                   onClick={handleCloseMemberModal}
                   style={{ fontSize: '0.8rem', padding: '6px 16px' }}
                 >
-                  Close
+                  {_ts('close_d3d2e6')}
                 </button>
               </div>
             </div>

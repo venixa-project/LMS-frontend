@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const routeNames: Record<string, string> = {
   dashboard: 'Dashboard',
@@ -51,6 +52,7 @@ const routeNames: Record<string, string> = {
 };
 
 export const Breadcrumbs: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const location = useLocation();
   const pathnames = location.pathname.split('/').filter((x) => x);
 
@@ -74,7 +76,7 @@ export const Breadcrumbs: React.FC = () => {
     }}>
       <Link to="/dashboard" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
         <Home size={14} style={{ flexShrink: 0 }} />
-        <span>Home</span>
+        <span>{_ts('home_8cf04a')}</span>
       </Link>
 
       {pathnames.map((segment, index) => {

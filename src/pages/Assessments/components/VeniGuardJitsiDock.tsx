@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { JitsiProctoringEndpoints, launchJitsiConference, copyJitsiRoomLink } from '../../../lib/jitsiProctoring';
 import { GoogleMeetIcon } from '../../../components/GoogleMeet';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   endpoints: JitsiProctoringEndpoints;
@@ -23,6 +24,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
   isWebcamActive,
   isScreenSharing,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -82,7 +84,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontWeight: 800, fontSize: '0.88rem', color: '#FFFFFF', letterSpacing: '0.2px' }}>
-                Google Meet Live Proctoring
+                {_ts('google_meet_live_proctoring_c9001d')}
               </span>
               <span
                 style={{
@@ -107,11 +109,11 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
                     boxShadow: '0 0 8px #10B981',
                   }}
                 />
-                Live Connected
+                {_ts('live_connected_18c757')}
               </span>
             </div>
             <div style={{ fontSize: '0.74rem', color: '#818CF8', marginTop: '1px' }}>
-              Google Meet Link:{' '}
+              {_ts('google_meet_link_81ac9e')}{' '}
               <span style={{ fontFamily: 'monospace', color: '#34D399' }}>
                 {endpoints.webUrl}
               </span>
@@ -134,7 +136,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
               fontWeight: 600,
             }}
           >
-            <Camera size={12} /> Cam Feed {isWebcamActive ? 'Active' : 'Offline'}
+            <Camera size={12} /> {_ts('cam_feed_9a43b6')} {isWebcamActive ? _ts('active_4d3d76') : _ts('offline_8d9da4')}
           </span>
 
           <span
@@ -150,7 +152,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
               fontWeight: 600,
             }}
           >
-            <Mic size={12} /> Mic {isMicActive ? 'Transmitting' : 'Muted'}
+            <Mic size={12} /> {_ts('mic_bee637')} {isMicActive ? _ts('transmitting_b5e70f') : _ts('muted_70a51c')}
           </span>
 
           <span
@@ -166,7 +168,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
               fontWeight: 600,
             }}
           >
-            <Monitor size={12} /> Screen {isScreenSharing ? 'Shared' : 'Not Shared'}
+            <Monitor size={12} /> {_ts('screen_2fc335')} {isScreenSharing ? _ts('shared_a6156e') : _ts('not_shared_d9aa28')}
           </span>
         </div>
 
@@ -176,7 +178,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
             type="button"
             className="btn btn-primary btn-sm"
             onClick={handleOpenWindow}
-            title="Open Google Meet in a secure browser tab"
+            title={_ts('open_google_meet_in_a_secure_bro_0e1bb3')}
             style={{
               fontSize: '0.75rem',
               padding: '5px 12px',
@@ -188,14 +190,14 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
             }}
           >
             <ExternalLink size={13} />
-            <span>Open Google Meet</span>
+            <span>{_ts('open_google_meet_994d61')}</span>
           </button>
 
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={handleCopyLink}
-            title="Copy Meeting Link"
+            title={_ts('copy_meeting_link_cf8c55')}
             style={{
               fontSize: '0.75rem',
               padding: '5px 10px',
@@ -206,7 +208,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
             }}
           >
             {copied ? <Check size={13} color="#10B981" /> : <Copy size={13} />}
-            <span>{copied ? 'Copied' : 'Copy Link'}</span>
+            <span>{copied ? _ts('copied_a588b1') : _ts('copy_link_78fc13')}</span>
           </button>
 
           <button
@@ -222,7 +224,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
               gap: '4px',
             }}
           >
-            <span>{isExpanded ? 'Hide Info' : 'Session Info'}</span>
+            <span>{isExpanded ? _ts('hide_info_2dbc55') : _ts('session_info_22eda6')}</span>
             {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         </div>
@@ -250,11 +252,11 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Shield size={14} color="#10B981" />
               <span>
-                Google Meet Live Proctoring Bridge &bull; Transmitting live camera, audio and screen stream telemetry to institutional invigilators.
+                {_ts('google_meet_live_proctoring_brid_9c82ae')}
               </span>
             </div>
             <span style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 600 }}>
-              Candidate: {candidateName}
+              {_ts('candidate_b710fd')} {candidateName}
             </span>
           </div>
 
@@ -270,17 +272,17 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
             }}
           >
             <div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Assessment</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{_ts('assessment_29a992')}</div>
               <div style={{ fontWeight: 600, fontSize: '0.85rem', color: '#FFFFFF', marginTop: '2px' }}>{assessmentTitle}</div>
             </div>
             <div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Meeting Provider</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{_ts('meeting_provider_c94216')}</div>
               <div style={{ fontWeight: 600, fontSize: '0.85rem', color: '#10B981', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <GoogleMeetIcon size={14} /> Google Meet
+                <GoogleMeetIcon size={14} /> {_ts('google_meet_8ecf06')}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Configured Link</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{_ts('configured_link_45c9d3')}</div>
               <div style={{ fontWeight: 600, fontSize: '0.82rem', fontFamily: 'monospace', color: '#34D399', marginTop: '2px' }}>
                 {endpoints.webUrl}
               </div>
@@ -299,7 +301,7 @@ export const VeniGuardJitsiDock: React.FC<Props> = ({
                 }}
               >
                 <ExternalLink size={12} />
-                Open in Google Meet
+                {_ts('open_in_google_meet_165fab')}
               </button>
             </div>
           </div>

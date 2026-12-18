@@ -13,6 +13,7 @@ import { arcFaceRecognizer, ArcFaceVerificationResult } from '../../../lib/arcFa
 import { proctoringSuites, PROCTORING_MODEL_SUITES, ProctoringSuiteType } from '../../../lib/proctoringSuites';
 import { proctoringSocket, getShortNumericId } from '../../../lib/proctoringSocket';
 import { AudioVadEngine } from '../../../lib/audioVadEngine';
+import { useTranslation } from 'react-i18next';
 
 interface StudentProctorWidgetProps {
   assessmentId: string;
@@ -47,6 +48,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
   onForceSubmit,
   onStreamChange,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const isSupervisedProctoring = proctoringMode === 'manual' || proctoringMode === 'combined' || proctoringMode === 'automated_manual';
   const isManualProctoring = proctoringMode === 'manual';
   const isAutoProctored = proctoringMode === 'automated';
@@ -394,7 +396,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             .post(`/proctoring/sessions/${sessionId}/telemetry`, {
               category: 'face_uncertain',
               severity: 'informational',
-              title: 'Face Position Uncertain',
+              title: _ts('face_position_uncertain_83f6da'),
               description: event.message,
               clientTimestamp: event.detectionTimestamp,
             })
@@ -815,7 +817,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 studentId: currentLearnerId,
                 sessionId: ctrl.sessionId || sessionId,
                 eventType: 'MANUAL_WARNING',
-                title: 'Notice from Exam Proctor / Trainer',
+                title: _ts('notice_from_exam_proctor_trainer_b83bc9'),
                 message: latest.message,
                 reason: latest.message,
                 source: 'manual',
@@ -1096,7 +1098,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             assessmentTitle: 'Proctored Assessment',
             eventType: 'camera_interrupted',
             severity: 'high',
-            description: 'Camera video track ended or was disconnected by user device.',
+            description: _ts('camera_video_track_ended_or_was__a3f045'),
             timestamp: new Date().toISOString(),
             status: 'new',
           });
@@ -1843,7 +1845,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
           .post(`/proctoring/sessions/${sessionId}/telemetry`, {
             category: 'camera_monitoring',
             severity: 'info',
-            title: 'Live Camera Telemetry Feed',
+            title: _ts('live_camera_telemetry_feed_17adb5'),
             description: `Continuous webcam frame captured at ${new Date().toLocaleTimeString()}`,
             clientTimestamp: Date.now(),
             evidenceSnapshot: snapshotToSend,
@@ -1921,7 +1923,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
           <button
             type="button"
             onClick={() => setRecordingUploadError(null)}
-            aria-label="Dismiss recording upload warning"
+            aria-label={_ts('dismiss_recording_upload_warning_13f874')}
             style={{ border: 0, color: 'inherit', background: 'transparent', cursor: 'pointer', fontSize: '1.1rem' }}
           >
             x
@@ -1982,7 +1984,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               }}
             >
               <Camera size={20} />
-              <span>Camera Inactive</span>
+              <span>{_ts('camera_inactive_ee1548')}</span>
             </div>
           )}
 
@@ -2003,7 +2005,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             >
               <AlertTriangle size={18} color="#f59e0b" style={{ marginBottom: '2px' }} />
               <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#f59e0b', marginBottom: '2px' }}>
-                Camera Blocked / Dark
+                {_ts('camera_blocked_dark_470729')}
               </div>
               <div style={{ fontSize: '0.58rem', color: '#94a3b8', lineHeight: '1.2', marginBottom: '4px' }}>
                 1. Open laptop camera shutter/slider<br />
@@ -2023,7 +2025,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                Restart Camera
+                {_ts('restart_camera_048c67')}
               </button>
             </div>
           )}
@@ -2065,7 +2067,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             />
             <span>
               {!cameraActive
-                ? 'CAMERA OFF'
+                ? _ts('camera_off_81264e')
                 : faceStatus === 'camera_covered'
                 ? '⚠️ SHUTTER / DARK'
                 : faceStatus === 'multiple_faces'
@@ -2206,8 +2208,8 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               onClick={toggleSuite}
               title={
                 activeSuiteType === 'recommended'
-                  ? 'Primary AI Suite Active: Recommended (YuNet + AdaFace + ONNX Runtime). Alternative Suite is on standby.'
-                  : 'Failover Active: Alternative (SCRFD + ArcFace + OpenVINO) is engaged. Click to switch or restore primary.'
+                  ? _ts('primary_ai_suite_active_recommen_dc1508')
+                  : _ts('failover_active_alternative_scrf_865b0f')
               }
               style={{
                 background: activeSuiteType === 'recommended' ? 'rgba(30, 58, 138, 0.92)' : 'rgba(120, 53, 15, 0.95)',
@@ -2224,8 +2226,8 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 gap: '3px',
               }}
             >
-              <span>{activeSuiteType === 'recommended' ? 'PRIMARY (ONNX):' : 'STANDBY (OpenVINO):'}</span>
-              <span>{activeSuiteType === 'recommended' ? 'YuNet+Ada' : 'SCRFD+Arc'}</span>
+              <span>{activeSuiteType === 'recommended' ? _ts('primary_onnx_518b12') : _ts('standby_openvino_caefd5')}</span>
+              <span>{activeSuiteType === 'recommended' ? _ts('yunet_ada_75865f') : _ts('scrfd_arc_0495d6')}</span>
             </button>
 
             {/* Object Detection Pill */}
@@ -2244,7 +2246,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 fontFamily: 'monospace',
               }}
             >
-              <span>{activeSuiteType === 'recommended' ? 'YOLO:' : 'RT-DETR:'}</span>
+              <span>{activeSuiteType === 'recommended' ? _ts('yolo_36b818') : _ts('rt_detr_8d59a4')}</span>
               {(() => {
                 const confirmedTrack = trackedPhones.find((t) => t.state === 'confirmed' && (t.isTemporallyConfirmed || t.hits >= 8));
                 const tentativeTrack = trackedPhones.find((t) => t.state === 'tentative');
@@ -2258,11 +2260,11 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 if (tentativeTrack) {
                   return (
                     <span style={{ color: '#F59E0B' }}>
-                      Verifying ({tentativeTrack.hits}/8)
+                      {_ts('verifying_eac399')}{tentativeTrack.hits}/8)
                     </span>
                   );
                 }
-                return <span style={{ color: '#4ADE80' }}>Active</span>;
+                return <span style={{ color: '#4ADE80' }}>{_ts('active_4d3d76')}</span>;
               })()}
             </div>
           </div>
@@ -2293,43 +2295,43 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
         <div style={{ padding: '6px 8px', fontSize: '0.7rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           {faceStatus === 'model_unavailable' ? (
             <span style={{ color: '#f59e0b', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <AlertTriangle size={11} color="#f59e0b" /> Vision Models Unavailable
+              <AlertTriangle size={11} color="#f59e0b" /> {_ts('vision_models_unavailable_e873cc')}
             </span>
           ) : faceStatus === 'multiple_faces' ? (
             <span style={{ color: '#ef4444', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <AlertTriangle size={11} color="#ef4444" /> Multiple Persons Confirmed ({trackedFaces.length})
+              <AlertTriangle size={11} color="#ef4444" /> {_ts('multiple_persons_confirmed_d68998')}{trackedFaces.length})
             </span>
           ) : faceVerificationStatus === 'MISMATCH' ? (
             <span style={{ color: '#ef4444', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <AlertTriangle size={11} color="#ef4444" /> Identity Mismatch ({Math.round(similarityScore * 100)}%)
+              <AlertTriangle size={11} color="#ef4444" /> {_ts('identity_mismatch_208ae7')}{Math.round(similarityScore * 100)}%)
             </span>
           ) : (faceStatus === 'device_detected' || trackedPhones.length > 0) ? (
             <span style={{ color: '#ef4444', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <AlertTriangle size={11} color="#ef4444" /> Mobile Phone ({trackedPhones[0]?.trackingId || 'Detected'})
+              <AlertTriangle size={11} color="#ef4444" /> {_ts('mobile_phone_1ea2cd')}{trackedPhones[0]?.trackingId || 'Detected'})
             </span>
           ) : faceStatus === 'camera_covered' ? (
             <span style={{ color: '#f59e0b', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <AlertTriangle size={11} color="#f59e0b" /> Camera Covered / Low Light
+              <AlertTriangle size={11} color="#f59e0b" /> {_ts('camera_covered_low_light_7a87f6')}
             </span>
           ) : faceStatus === 'no_face' ? (
             <span style={{ color: '#f59e0b', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <AlertTriangle size={11} color="#f59e0b" /> Face Absent
+              <AlertTriangle size={11} color="#f59e0b" /> {_ts('face_absent_830696')}
             </span>
           ) : faceVerificationStatus === 'MATCH' ? (
             <span style={{ color: '#10b981', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <CheckCircle2 size={11} color="#10b981" /> Face Verified ({Math.round(similarityScore * 100)}%)
+              <CheckCircle2 size={11} color="#10b981" /> {_ts('face_verified_091562')}{Math.round(similarityScore * 100)}%)
             </span>
           ) : (faceVerificationStatus === 'UNCERTAIN' || faceVerificationStatus === 'INCONCLUSIVE') ? (
             <span style={{ color: '#f59e0b', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <AlertTriangle size={11} color="#f59e0b" /> Position Face ({Math.round(similarityScore * 100)}%)
+              <AlertTriangle size={11} color="#f59e0b" /> {_ts('position_face_865fa3')}{Math.round(similarityScore * 100)}%)
             </span>
           ) : (
             <span style={{ color: '#10b981', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
-              <CheckCircle2 size={11} color="#10b981" /> Integrity Active
+              <CheckCircle2 size={11} color="#10b981" /> {_ts('integrity_active_2bb8d1')}
             </span>
           )}
           <span style={{ color: tabFocused ? 'var(--success)' : 'var(--warning)', fontWeight: 600 }}>
-            {tabFocused ? 'Focused' : 'Unfocused'}
+            {tabFocused ? _ts('focused_a2e08e') : _ts('unfocused_27a009')}
           </span>
         </div>
 
@@ -2337,27 +2339,27 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
         <div style={{ padding: '3px 8px 6px', fontSize: '0.60rem', borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#94a3b8' }}>
           <span style={{ fontFamily: 'monospace' }}>
             {activeSuiteType === 'recommended'
-              ? 'YuNet • AdaFace • ByteTrack • YOLO (ONNX)'
-              : 'SCRFD • ArcFace • SORT • RT-DETR (OpenVINO)'}
+              ? _ts('yunet_adaface_bytetrack_yolo_onn_4d41cd')
+              : _ts('scrfd_arcface_sort_rt_detr_openv_ad1c60')}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ color: yoloStatus === 'ready' ? '#10b981' : '#f59e0b' }}>
-              Vision {yoloStatus}
+              {_ts('vision_99a062')} {yoloStatus}
             </span>
             <button
               type="button"
               onClick={handleResyncCamera}
-              title="Restart webcam pipeline or re-acquire hardware feed"
+              title={_ts('restart_webcam_pipeline_or_re_ac_6753fd')}
               style={{ background: 'none', border: 'none', color: '#10b981', cursor: 'pointer', fontSize: '0.60rem', padding: 0, textDecoration: 'underline' }}
             >
-              Re-sync Cam
+              {_ts('re_sync_cam_e05ca2')}
             </button>
             <button
               type="button"
               onClick={() => setShowSuiteModal(true)}
               style={{ background: 'none', border: 'none', color: '#38bdf8', cursor: 'pointer', fontSize: '0.60rem', padding: 0, textDecoration: 'underline' }}
             >
-              Config
+              {_ts('config_fa535f')}
             </button>
           </div>
         </div>
@@ -2390,7 +2392,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Shield size={18} color="#38bdf8" />
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>AI Proctoring Architecture Specifications</h3>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>{_ts('ai_proctoring_architecture_speci_8da005')}</h3>
               </div>
               <button
                 type="button"
@@ -2415,9 +2417,9 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               }}
             >
               <div style={{ fontWeight: 700, color: '#38bdf8', marginBottom: '3px' }}>
-                Operational Architecture: Primary Suite with Standby Failover
+                {_ts('operational_architecture_primary_c8b1f1')}
               </div>
-              The system prioritizes the <strong>Recommended Suite (YuNet + AdaFace + ByteTrack + YOLO + ONNX)</strong> as the primary engine. The <strong>Alternative Suite (SCRFD + ArcFace + SORT + RT-DETR + OpenVINO)</strong> is kept on standby and will automatically engage if the primary suite encounters performance degradation or network anomalies.
+              {_ts('the_system_prioritizes_the_871291')} <strong>{_ts('recommended_suite_yunet_adaface__6afdc2')}</strong> {_ts('as_the_primary_engine_the_309ed8')} <strong>{_ts('alternative_suite_scrfd_arcface__6c224f')}</strong> {_ts('is_kept_on_standby_and_will_auto_65cf4a')}
             </div>
 
             <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
@@ -2438,8 +2440,8 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                   textAlign: 'left',
                 }}
               >
-                <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#93c5fd' }}>Recommended Suite (Primary Active)</div>
-                <div style={{ fontSize: '0.70rem', color: '#cbd5e1' }}>YuNet + AdaFace + ByteTrack + ONNX</div>
+                <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#93c5fd' }}>{_ts('recommended_suite_primary_active_2e1aee')}</div>
+                <div style={{ fontSize: '0.70rem', color: '#cbd5e1' }}>{_ts('yunet_adaface_bytetrack_onnx_48eddc')}</div>
               </button>
               <button
                 type="button"
@@ -2458,8 +2460,8 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                   textAlign: 'left',
                 }}
               >
-                <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#d8b4fe' }}>Alternative Suite (Standby / Failover)</div>
-                <div style={{ fontSize: '0.70rem', color: '#cbd5e1' }}>SCRFD + ArcFace + SORT + OpenVINO</div>
+                <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#d8b4fe' }}>{_ts('alternative_suite_standby_failov_435cec')}</div>
+                <div style={{ fontSize: '0.70rem', color: '#cbd5e1' }}>{_ts('scrfd_arcface_sort_openvino_f7e593')}</div>
               </button>
             </div>
 
@@ -2468,51 +2470,51 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #334155', color: '#94a3b8' }}>
-                    <th style={{ textAlign: 'left', padding: '6px 8px' }}>Component</th>
-                    <th style={{ textAlign: 'left', padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#60a5fa' : '#94a3b8' }}>Recommended Model</th>
-                    <th style={{ textAlign: 'left', padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#c084fc' : '#94a3b8' }}>Alternative Model</th>
+                    <th style={{ textAlign: 'left', padding: '6px 8px' }}>{_ts('component_2cb05e')}</th>
+                    <th style={{ textAlign: 'left', padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#60a5fa' : '#94a3b8' }}>{_ts('recommended_model_60865b')}</th>
+                    <th style={{ textAlign: 'left', padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#c084fc' : '#94a3b8' }}>{_ts('alternative_model_b289d8')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr style={{ borderBottom: '1px solid #1e293b' }}>
-                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>Face detection</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>YuNet</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>SCRFD</td>
+                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>{_ts('face_detection_afb253')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>{_ts('yunet_f93e51')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>{_ts('scrfd_9941aa')}</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #1e293b' }}>
-                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>Face recognition</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>AdaFace</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>ArcFace</td>
+                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>{_ts('face_recognition_dcea11')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>{_ts('adaface_5474e2')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>{_ts('arcface_bb6ba8')}</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #1e293b' }}>
-                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>Face alignment</td>
+                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>{_ts('face_alignment_4a9773')}</td>
                     <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>5-point landmarks</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>RetinaFace landmarks</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>{_ts('retinaface_landmarks_6831bb')}</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #1e293b' }}>
-                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>Face tracking</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>ByteTrack</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>SORT</td>
+                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>{_ts('face_tracking_a6659a')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>{_ts('bytetrack_23cbd7')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>{_ts('sort_a7bdfb')}</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #1e293b' }}>
-                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>Face liveness</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>MiniFASNet</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>Fourier Texture PAD</td>
+                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>{_ts('face_liveness_e0e485')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>{_ts('minifasnet_6217e2')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>{_ts('fourier_texture_pad_a4bcb3')}</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #1e293b' }}>
-                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>Head pose</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>MediaPipe Landmarker</td>
+                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>{_ts('head_pose_d08ea1')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>{_ts('mediapipe_landmarker_834c9d')}</td>
                     <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>6DRepNet</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #1e293b' }}>
-                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>Object detection</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>YOLO</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>RT-DETR</td>
+                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>{_ts('object_detection_969ae4')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>{_ts('yolo_2d664f')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>{_ts('rt_detr_a0fc2a')}</td>
                   </tr>
                   <tr>
-                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>Inference engine</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>ONNX Runtime</td>
-                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>OpenVINO</td>
+                    <td style={{ padding: '6px 8px', fontWeight: 600 }}>{_ts('inference_engine_9a18f0')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'recommended' ? '#38bdf8' : '#e2e8f0' }}>{_ts('onnx_runtime_9c92fe')}</td>
+                    <td style={{ padding: '6px 8px', color: activeSuiteType === 'alternative' ? '#e879f9' : '#e2e8f0' }}>{_ts('openvino_7109a5')}</td>
                   </tr>
                 </tbody>
               </table>
@@ -2525,7 +2527,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 className="btn btn-primary"
                 style={{ padding: '6px 14px', fontSize: '0.8rem' }}
               >
-                Apply & Close
+                {_ts('apply_close_6e8053')}
               </button>
             </div>
           </div>
@@ -2571,11 +2573,11 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               </div>
 
               <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--text-main)' }}>
-                Official Invigilator Warning
+                {_ts('official_invigilator_warning_e92bb5')}
               </h3>
 
               <div className="badge badge-warning text-xs" style={{ marginBottom: '14px' }}>
-                Issued by {unacknowledgedWarning.sentBy}
+                {_ts('issued_by_bc0610')} {unacknowledgedWarning.sentBy}
               </div>
 
               <div
@@ -2592,17 +2594,17 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                   textAlign: 'left',
                 }}
               >
-                &ldquo;{unacknowledgedWarning.message}&rdquo;
+                {_ts('ldquo_c309d0')}{unacknowledgedWarning.message}{_ts('rdquo_4849a7')}
               </div>
 
               {unacknowledgedWarning.reason && (
                 <div className="text-muted text-xs" style={{ marginBottom: '18px' }}>
-                  Reason: <strong>{unacknowledgedWarning.reason}</strong>
+                  {_ts('reason_ccb168')} <strong>{unacknowledgedWarning.reason}</strong>
                 </div>
               )}
 
               <p className="text-secondary text-xs" style={{ marginBottom: '20px' }}>
-                Please adhere strictly to examination guidelines. Continued integrity signals may result in invigilator intervention or examination cancellation.
+                {_ts('please_adhere_strictly_to_examin_6fa89b')}
               </p>
 
               <button
@@ -2611,7 +2613,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 style={{ width: '100%', padding: '10px' }}
                 onClick={handleAcknowledge}
               >
-                I Acknowledge and Will Comply
+                {_ts('i_acknowledge_and_will_comply_a7d27a')}
               </button>
             </div>
           </div>
@@ -2661,7 +2663,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               </div>
 
               <h3 style={{ fontSize: '1.35rem', fontWeight: 800, margin: '0 0 8px 0', color: activeStrikeModal.strike >= (activeStrikeModal.totalAllowed || 3) ? 'var(--danger)' : '#F59E0B' }}>
-                Warning {activeStrikeModal.strike} of {activeStrikeModal.totalAllowed || 3}
+                {_ts('warning_0eaadb')} {activeStrikeModal.strike} {_ts('of_8bf885')} {activeStrikeModal.totalAllowed || 3}
               </h3>
 
               {/* Visual Warning Count, Timestamp & Source Badges */}
@@ -2676,7 +2678,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                     color: '#fff',
                   }}
                 >
-                  Strike {activeStrikeModal.strike} / {activeStrikeModal.totalAllowed || 3}
+                  {_ts('strike_861bb8')} {activeStrikeModal.strike} / {activeStrikeModal.totalAllowed || 3}
                 </span>
 
                 <span
@@ -2690,7 +2692,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                     border: '1px solid currentColor',
                   }}
                 >
-                  {activeStrikeModal.source === 'manual' ? 'Manual Proctor Observation' : 'Automated Violation Signal'}
+                  {activeStrikeModal.source === 'manual' ? _ts('manual_proctor_observation_8c3733') : _ts('automated_violation_signal_079716')}
                 </span>
 
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -2698,7 +2700,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 </span>
                 {activeStrikeModal.adminName && (
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                    by {activeStrikeModal.adminName}
+                    {_ts('by_df3f07')} {activeStrikeModal.adminName}
                   </span>
                 )}
               </div>
@@ -2719,7 +2721,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 }}
               >
                 <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                  Violation Reason:
+                  {_ts('violation_reason_8eb068')}
                 </div>
                 {activeStrikeModal.message}
               </div>
@@ -2740,11 +2742,11 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
               >
                 <div style={{ fontWeight: 700, color: activeStrikeModal.strike >= (activeStrikeModal.totalAllowed || 3) ? 'var(--danger)' : '#F59E0B', marginBottom: '2px' }}>
                   {activeStrikeModal.strike >= (activeStrikeModal.totalAllowed || 3)
-                    ? 'Final warning. Your examination will be automatically submitted according to the configured policy.'
+                    ? _ts('final_warning_your_examination_w_10d456')
                     : `${activeStrikeModal.remainingWarnings ?? Math.max(0, 3 - activeStrikeModal.strike)} warning(s) remaining before automatic exam submission.`}
                 </div>
                 <div>
-                  Academic Policy: Three confirmed proctoring strikes will automatically submit the examination with all completed answers preserved.
+                  {_ts('academic_policy_three_confirmed__d3ce30')}
                 </div>
               </div>
 
@@ -2764,9 +2766,9 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                     gap: '4px',
                   }}
                 >
-                  <span style={{ fontWeight: 800 }}>Final Warning (Strike 3 of 3) Reached</span>
+                  <span style={{ fontWeight: 800 }}>{_ts('final_warning_strike_3_of_3_reac_15f629')}</span>
                   <span style={{ fontSize: '0.8rem', fontWeight: 600, opacity: 0.9 }}>
-                    Submitting examination automatically now...
+                    {_ts('submitting_examination_automatic_907831')}
                   </span>
                 </div>
               ) : (
@@ -2785,7 +2787,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                   }}
                   style={{ width: '100%', fontWeight: 700, padding: '10px 0' }}
                 >
-                  I Acknowledge & Return to Exam
+                  {_ts('i_acknowledge_return_to_exam_e3db06')}
                 </button>
               )}
             </div>
@@ -2836,11 +2838,11 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
             </div>
 
             <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 8px 0', color: 'var(--danger)' }}>
-              Examination Concluded by Proctor
+              {_ts('examination_concluded_by_proctor_a506c4')}
             </h3>
 
             <p style={{ fontSize: '0.88rem', color: 'var(--text-main)', marginBottom: '16px' }}>
-              Your examination session was ended by invigilator <strong>{terminatedState.adminName}</strong>.
+              {_ts('your_examination_session_was_end_12423e')} <strong>{terminatedState.adminName}</strong>.
             </p>
 
             <div
@@ -2855,7 +2857,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 marginBottom: '18px',
               }}
             >
-              <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>Reason:</span>{' '}
+              <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('reason_ccb168')}</span>{' '}
               {terminatedState.reason}
             </div>
 
@@ -2870,7 +2872,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
                 fontWeight: 600,
               }}
             >
-              <CheckCircle2 size={16} /> All responses recorded up to this point have been safely preserved.
+              <CheckCircle2 size={16} /> {_ts('all_responses_recorded_up_to_thi_297eba')}
             </div>
           </div>
         </div>

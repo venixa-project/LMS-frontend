@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../lib/store';
 import { RoleName } from '../types';
 import { Shield, Check, X, User, GraduationCap, Building2, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -52,6 +53,7 @@ const rolesList: {
 ];
 
 export const RoleSwitcherModal: React.FC<Props> = ({ isOpen, onClose }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user, switchRole } = useAuthStore();
   const navigate = useNavigate();
 
@@ -155,7 +157,7 @@ export const RoleSwitcherModal: React.FC<Props> = ({ isOpen, onClose }) => {
                   letterSpacing: '-0.02em',
                 }}
               >
-                Switch Portal Role
+                {_ts('switch_portal_role_b25e29')}
               </h3>
               <p
                 style={{
@@ -164,14 +166,14 @@ export const RoleSwitcherModal: React.FC<Props> = ({ isOpen, onClose }) => {
                   color: 'var(--text-secondary)',
                 }}
               >
-                Select perspective to test access permissions
+                {_ts('select_perspective_to_test_acces_df0dd2')}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            title="Close"
+            title={_ts('close_d3d2e6')}
             style={{
               background: 'var(--bg-card-subtle)',
               border: '1px solid var(--border-subtle)',
@@ -326,7 +328,7 @@ export const RoleSwitcherModal: React.FC<Props> = ({ isOpen, onClose }) => {
                         boxShadow: '0 2px 6px rgba(37, 99, 235, 0.35)',
                       }}
                     >
-                      <Check size={12} strokeWidth={2.8} /> Active
+                      <Check size={12} strokeWidth={2.8} /> {_ts('active_4d3d76')}
                     </span>
                   ) : (
                     <span
@@ -342,7 +344,7 @@ export const RoleSwitcherModal: React.FC<Props> = ({ isOpen, onClose }) => {
                         transition: 'color 0.15s ease',
                       }}
                     >
-                      Switch <ChevronRight size={13} />
+                      {_ts('switch_bbc155')} <ChevronRight size={13} />
                     </span>
                   )}
                 </div>
@@ -362,7 +364,7 @@ export const RoleSwitcherModal: React.FC<Props> = ({ isOpen, onClose }) => {
             textAlign: 'center',
           }}
         >
-          Session perspective updates immediately across navigation, exams, and dashboards.
+          {_ts('session_perspective_updates_imme_694153')}
         </div>
       </div>
     </div>

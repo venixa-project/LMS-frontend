@@ -13,6 +13,7 @@ import { GoogleMeetIcon } from '../../../components/GoogleMeet';
 import { LiveProctoringWall } from './LiveProctoringWall';
 import { proctoringSocket } from '../../../lib/proctoringSocket';
 import { ExamLifecycleToast, ExamLifecycleToastData } from '../../../components/Proctoring/ExamLifecycleToast';
+import { useTranslation } from 'react-i18next';
 
 // Direct Native HTML5 Video Player for 30 FPS Smooth Real Video Feeds (Hardware-accelerated)
 const CandidateDirectVideoPlayer: React.FC<{
@@ -115,6 +116,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
   initialAssessmentId = 'asm-001',
   onClose,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { assessments } = useAssessmentStore();
   const {
@@ -295,7 +297,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
         }
       : {
           id: selectedAssessmentId,
-          title: 'Live Assessment Exam',
+          title: _ts('live_assessment_exam_c48a10'),
           jitsiRoomId: `vl-exam-${selectedAssessmentId}-live`,
         });
 
@@ -802,21 +804,21 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
-                Live Proctoring Room: {selectedAssessment.title}
+                {_ts('live_proctoring_room_956df1')} {selectedAssessment.title}
               </h2>
-              <span className="badge badge-success text-xs">Live Video & Telemetry</span>
+              <span className="badge badge-success text-xs">{_ts('live_video_telemetry_a08805')}</span>
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>Room: <code style={{ color: '#34d399', fontWeight: 700 }}>{activeMeetUrl.replace('https://meet.google.com/', '')}</code></span>
+              <span>{_ts('room_741695')} <code style={{ color: '#34d399', fontWeight: 700 }}>{activeMeetUrl.replace('https://meet.google.com/', '')}</code></span>
               <button
                 type="button"
                 onClick={handleCopyRoomId}
                 className="btn btn-secondary btn-xs"
                 style={{ padding: '2px 6px', fontSize: '0.7rem' }}
-                title="Copy Google Meet URL"
+                title={_ts('copy_google_meet_url_36096a')}
               >
                 {copyNotice ? <Check size={11} color="var(--success)" /> : <Copy size={11} />}
-                <span>{copyNotice ? 'Copied Meet Link' : 'Copy Meet'}</span>
+                <span>{copyNotice ? _ts('copied_meet_link_f1525e') : _ts('copy_meet_52de4c')}</span>
               </button>
             </div>
           </div>
@@ -838,7 +840,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
 
           {onClose && (
             <button className="btn btn-secondary btn-sm" onClick={onClose}>
-              <X size={16} /> Close Monitor
+              <X size={16} /> {_ts('close_monitor_58e818')}
             </button>
           )}
         </div>
@@ -872,40 +874,40 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
         }}
       >
         <div className="card" style={{ padding: '14px', margin: 0, borderLeft: '3px solid var(--primary)' }}>
-          <div className="text-muted text-xs font-semibold">Joined Candidates</div>
+          <div className="text-muted text-xs font-semibold">{_ts('joined_candidates_f78f3a')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '4px' }}>
             {candidatesWhoStartedExam.length}
           </div>
           <div className="text-muted text-xs">
-            {candidatesWhoStartedExam.length > 0 ? 'Writing examination live' : 'Awaiting candidate entry'}
+            {candidatesWhoStartedExam.length > 0 ? _ts('writing_examination_live_e71258') : _ts('awaiting_candidate_entry_7cd77c')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '14px', margin: 0, borderLeft: '3px solid var(--success)' }}>
-          <div className="text-muted text-xs font-semibold">Live Camera Feeds</div>
+          <div className="text-muted text-xs font-semibold">{_ts('live_camera_feeds_b3778d')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--success)', marginTop: '4px' }}>
             {candidatesWhoStartedExam.filter((p) => p.cameraActive).length}
           </div>
           <div className="text-muted text-xs">
-            {candidatesWhoStartedExam.filter((p) => p.cameraActive).length > 0 ? 'Video streaming verified' : '0 camera feeds active'}
+            {candidatesWhoStartedExam.filter((p) => p.cameraActive).length > 0 ? _ts('video_streaming_verified_ff4de9') : '0 camera feeds active'}
           </div>
         </div>
 
         <div className="card" style={{ padding: '14px', margin: 0, borderLeft: '3px solid var(--warning)' }}>
-          <div className="text-muted text-xs font-semibold">Flagged Focus / Noise Signals</div>
+          <div className="text-muted text-xs font-semibold">{_ts('flagged_focus_noise_signals_368f9a')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--warning)', marginTop: '4px' }}>
             {sessionIncidents.filter((i) => i.status !== 'cleared').length}
           </div>
-          <div className="text-muted text-xs">Telemetry review triggers</div>
+          <div className="text-muted text-xs">{_ts('telemetry_review_triggers_279523')}</div>
         </div>
 
         <div className="card" style={{ padding: '14px', margin: 0, borderLeft: '3px solid var(--danger)' }}>
-          <div className="text-muted text-xs font-semibold">Proctor Warnings Issued</div>
+          <div className="text-muted text-xs font-semibold">{_ts('proctor_warnings_issued_383e8d')}</div>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--danger)', marginTop: '4px' }}>
             {sessionWarnings.length}
           </div>
           <div className="text-muted text-xs">
-            {sessionWarnings.filter((w) => w.acknowledged).length} acknowledged by student
+            {sessionWarnings.filter((w) => w.acknowledged).length} {_ts('acknowledged_by_student_d7921c')}
           </div>
         </div>
       </div>
@@ -964,7 +966,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontWeight: 800, fontSize: '0.95rem', letterSpacing: '0.3px', color: 'var(--text-main)' }}>
-                  Live Conference Bridge & Invigilation Wall
+                  {_ts('live_conference_bridge_invigilat_927dea')}
                 </span>
                 <span
                   style={{
@@ -981,7 +983,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   }}
                 >
                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e' }} />
-                  LIVE ({candidatesWhoStartedExam.length} Joined)
+                  {_ts('live_49bef4')}{candidatesWhoStartedExam.length} {_ts('joined_7b3852')}
                 </span>
                 <span
                   style={{
@@ -997,11 +999,11 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     gap: '4px',
                   }}
                 >
-                  ● REC
+                  {_ts('rec_39e87c')}
                 </span>
               </div>
               <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '2px' }}>
-                Google Meet Room: <code style={{ color: '#34d399', fontFamily: 'monospace' }}>{activeMeetUrl}</code> &bull; All candidate camera feeds streaming in real-time
+                {_ts('google_meet_room_a84e2b')} <code style={{ color: '#34d399', fontFamily: 'monospace' }}>{activeMeetUrl}</code> {_ts('bull_all_candidate_camera_feeds__994fa9')}
               </div>
             </div>
           </div>
@@ -1026,9 +1028,9 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   alignItems: 'center',
                   gap: '5px',
                 }}
-                title="Live WebRTC Video Wall: Real-time 30 FPS candidate video feeds with automated and manual controls"
+                title={_ts('live_webrtc_video_wall_real_time_819292')}
               >
-                <Radio size={13} /> Live Video Wall (30 FPS)
+                <Radio size={13} /> {_ts('live_video_wall_30_fps_492735')}
               </button>
               <button
                 type="button"
@@ -1046,9 +1048,9 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   alignItems: 'center',
                   gap: '5px',
                 }}
-                title="Live Conference Bridge: Full Google Meet Multi-Student Video Wall"
+                title={_ts('live_conference_bridge_full_goog_48eed2')}
               >
-                <Video size={13} /> Live Conference Bridge
+                <Video size={13} /> {_ts('live_conference_bridge_63e048')}
               </button>
               <button
                 type="button"
@@ -1066,9 +1068,9 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   alignItems: 'center',
                   gap: '5px',
                 }}
-                title="Split Wall with Candidate Telemetry Inspector"
+                title={_ts('split_wall_with_candidate_teleme_1a8673')}
               >
-                <Layout size={13} /> Split Inspector
+                <Layout size={13} /> {_ts('split_inspector_15259c')}
               </button>
             </div>
 
@@ -1086,10 +1088,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                 alignItems: 'center',
                 gap: '5px',
               }}
-              title="Total students who joined this exam"
+              title={_ts('total_students_who_joined_this_e_e8a886')}
             >
               <UserCheck size={13} />
-              <span>Joined: {candidatesWhoStartedExam.length}</span>
+              <span>{_ts('joined_d2299c')} {candidatesWhoStartedExam.length}</span>
             </div>
 
             {/* Proctor Tools (Cam & Mic Preview) */}
@@ -1110,10 +1112,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   fontSize: '0.7rem',
                   fontWeight: 600,
                 }}
-                title="Toggle Proctor Camera Preview"
+                title={_ts('toggle_proctor_camera_preview_02b18c')}
               >
                 <Camera size={12} />
-                <span>{isProctorCamOn ? 'Cam Active' : 'Cam Off'}</span>
+                <span>{isProctorCamOn ? _ts('cam_active_4d0138') : _ts('cam_off_32eb83')}</span>
               </button>
               <button
                 type="button"
@@ -1131,10 +1133,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   fontSize: '0.7rem',
                   fontWeight: 600,
                 }}
-                title="Toggle Proctor Microphone Broadcast"
+                title={_ts('toggle_proctor_microphone_broadc_b001e0')}
               >
                 {isProctorMicOn ? <Mic size={12} /> : <MicOff size={12} />}
-                <span>{isProctorMicOn ? 'Mic Active' : 'Muted'}</span>
+                <span>{isProctorMicOn ? _ts('mic_active_ad4ab2') : _ts('muted_70a51c')}</span>
               </button>
             </div>
 
@@ -1155,10 +1157,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                 alignItems: 'center',
                 gap: '5px',
               }}
-              title={isDemoCohortSimulated ? 'Click to show only actual joined students (empty if none joined)' : 'Click to preview demo simulated cohort'}
+              title={isDemoCohortSimulated ? _ts('click_to_show_only_actual_joined_1bfa33') : _ts('click_to_preview_demo_simulated__ed98d0')}
             >
               <span>🧪</span>
-              <span>{isDemoCohortSimulated ? 'Exit Demo Simulation' : 'Demo Cohort'}</span>
+              <span>{isDemoCohortSimulated ? _ts('exit_demo_simulation_3800ee') : _ts('demo_cohort_efb981')}</span>
             </button>
 
             {/* Reset Feeds / Clear Stale State */}
@@ -1179,10 +1181,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                 alignItems: 'center',
                 gap: '5px',
               }}
-              title="Purge stale sessions and reset live monitor state"
+              title={_ts('purge_stale_sessions_and_reset_l_fa4249')}
             >
               <RefreshCw size={12} />
-              <span>Reset Feeds</span>
+              <span>{_ts('reset_feeds_5ad390')}</span>
             </button>
 
             {/* Fullscreen Video Wall Toggle */}
@@ -1200,10 +1202,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                 alignItems: 'center',
                 gap: '5px',
               }}
-              title={isFullscreenWall ? 'Exit Fullscreen Video Wall' : 'Expand to Fullscreen Video Wall'}
+              title={isFullscreenWall ? _ts('exit_fullscreen_video_wall_2a16af') : _ts('expand_to_fullscreen_video_wall_9b9c1f')}
             >
               {isFullscreenWall ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-              {isFullscreenWall ? 'Exit Fullscreen' : 'Fullscreen'}
+              {isFullscreenWall ? _ts('exit_fullscreen_53d67f') : _ts('fullscreen_0829ea')}
             </button>
 
             {/* External Google Meet Launch */}
@@ -1222,7 +1224,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
               }}
               title={`Launch standalone Google Meet: ${activeMeetUrl}`}
             >
-              <ExternalLink size={13} /> Open Meet Tab ↗
+              <ExternalLink size={13} /> {_ts('open_meet_tab_fd1fbd')}
             </a>
           </div>
         </div>
@@ -1283,10 +1285,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   <Users size={30} />
                 </div>
                 <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                  No Candidates Have Joined Exam Yet
+                  {_ts('no_candidates_have_joined_exam_y_1963ff')}
                 </h3>
                 <p style={{ maxWidth: '500px', fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '8px', lineHeight: '1.5' }}>
-                  The live invigilation room is active. As enrolled candidates start this assessment from their exam portals, their live camera and screen feeds will immediately appear here.
+                  {_ts('the_live_invigilation_room_is_ac_1597da')}
                 </p>
                 <div style={{ marginTop: '18px', display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
                   <span
@@ -1322,7 +1324,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                       gap: '6px',
                     }}
                   >
-                    <span>🧪</span> Simulate Demo Enrolled Candidates
+                    <span>🧪</span> {_ts('simulate_demo_enrolled_candidate_9969a3')}
                   </button>
                 </div>
               </div>
@@ -1475,7 +1477,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                                 fontWeight: 600,
                               }}
                             >
-                              Face: 99%
+                              {_ts('face_99_cef9db')}
                             </span>
                           </div>
                         </div>
@@ -1522,7 +1524,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                           }}
                         >
                           <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#fff' }} />
-                          LIVE WEBCAM
+                          {_ts('live_webcam_5c2d3e')}
                         </span>
                       ) : hasActiveExamSession ? (
                         <span
@@ -1538,7 +1540,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                             letterSpacing: '0.4px',
                           }}
                         >
-                          IN EXAM
+                          {_ts('in_exam_5a987f')}
                         </span>
                       ) : null}
                     </div>
@@ -1568,7 +1570,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                             : '#ef4444',
                           boxShadow: '0 0 6px rgba(0,0,0,0.8)',
                         }}
-                        title={p.cameraActive ? 'Camera Streaming' : 'Camera Disrupted'}
+                        title={p.cameraActive ? _ts('camera_streaming_e8332b') : _ts('camera_disrupted_175d30')}
                       />
                     </div>
 
@@ -1679,7 +1681,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div>
                       <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f8fafc', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                        Candidate Telemetry & Live Feeds
+                        {_ts('candidate_telemetry_live_feeds_af80d8')}
                       </span>
                       <div style={{ fontSize: '0.65rem', color: '#94a3b8' }}>
                         {selectedParticipant.name} ({selectedParticipant.rollNo})
@@ -1712,7 +1714,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      <Monitor size={12} /> Candidate Screen
+                      <Monitor size={12} /> {_ts('candidate_screen_ada933')}
                     </button>
                     <button
                       type="button"
@@ -1734,7 +1736,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      <Camera size={12} /> Webcam Feed
+                      <Camera size={12} /> {_ts('webcam_feed_d7b2db')}
                     </button>
                     <button
                       type="button"
@@ -1756,7 +1758,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      <Layout size={12} /> Dual Stream
+                      <Layout size={12} /> {_ts('dual_stream_e3c540')}
                     </button>
                   </div>
 
@@ -1766,9 +1768,9 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.68rem', color: '#94a3b8' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#22c55e', fontWeight: 700 }}>
                           <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e' }} />
-                          LIVE CANDIDATE SCREEN STREAM (1080p)
+                          {_ts('live_candidate_screen_stream_108_fa51ab')}
                         </span>
-                        <span>Primary Display</span>
+                        <span>{_ts('primary_display_fe68c4')}</span>
                       </div>
 
                       <div
@@ -1821,23 +1823,23 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e' }} />
                                 </div>
                                 <span style={{ fontWeight: 600, color: '#f8fafc', fontSize: '0.62rem' }}>
-                                  VeniGuard Exam Browser - {selectedAssessment.title}
+                                  {_ts('veniguard_exam_browser_5b81cc')} {selectedAssessment.title}
                                 </span>
                               </div>
                               <span style={{ background: '#0284c7', color: '#fff', padding: '1px 5px', borderRadius: '3px', fontSize: '0.55rem', fontWeight: 700 }}>
-                                🔒 LOCKED
+                                {_ts('locked_f3c430')}
                               </span>
                             </div>
 
                             {/* Exam Content Preview */}
                             <div style={{ padding: '8px', flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #1e293b', paddingBottom: '4px' }}>
-                                <span style={{ fontWeight: 700, color: '#38bdf8' }}>Question 4 of 25</span>
-                                <span style={{ color: '#22c55e', fontWeight: 600 }}>Time Left: 38:45</span>
+                                <span style={{ fontWeight: 700, color: '#38bdf8' }}>{_ts('question_4_of_25_c7229c')}</span>
+                                <span style={{ color: '#22c55e', fontWeight: 600 }}>{_ts('time_left_38_45_3105ce')}</span>
                               </div>
 
                               <div style={{ color: '#f1f5f9', fontWeight: 600, fontSize: '0.68rem', lineHeight: '1.2' }}>
-                                In neural network optimization, which algorithm dynamically scales learning rates using exponentially decaying squared gradient moving averages?
+                                {_ts('in_neural_network_optimization_w_1b980e')}
                               </div>
 
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '2px' }}>
@@ -1858,7 +1860,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                                   >
                                     <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: i === 1 ? '#22c55e' : '#475569' }} />
                                     <span>{opt}</span>
-                                    {i === 1 && <span style={{ marginLeft: 'auto', fontSize: '0.52rem', color: '#4ade80' }}>Selected</span>}
+                                    {i === 1 && <span style={{ marginLeft: 'auto', fontSize: '0.52rem', color: '#4ade80' }}>{_ts('selected_91b442')}</span>}
                                   </div>
                                 ))}
                               </div>
@@ -1876,8 +1878,8 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                                 borderTop: '1px solid #1e293b',
                               }}
                             >
-                              <span>Cand: {selectedParticipant.name} ({selectedParticipant.rollNo})</span>
-                              <span style={{ color: '#22c55e' }}>Focus: 100% Locked &bull; Latency: 22ms</span>
+                              <span>{_ts('cand_5d4b38')} {selectedParticipant.name} ({selectedParticipant.rollNo})</span>
+                              <span style={{ color: '#22c55e' }}>{_ts('focus_100_locked_bull_latency_22_b230ff')}</span>
                             </div>
                           </div>
                         )}
@@ -1890,9 +1892,9 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.68rem', color: '#94a3b8' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#38bdf8', fontWeight: 700 }}>
-                          <Camera size={11} /> CANDIDATE WEBCAM FEED
+                          <Camera size={11} /> {_ts('candidate_webcam_feed_99a0b9')}
                         </span>
-                        <span style={{ color: '#22c55e' }}>Face Detected (99%)</span>
+                        <span style={{ color: '#22c55e' }}>{_ts('face_detected_99_356aeb')}</span>
                       </div>
 
                       <div style={{ aspectRatio: '16/9', background: '#0e0f12', borderRadius: '8px', overflow: 'hidden', position: 'relative', border: '1px solid #2d2d38' }}>
@@ -1905,7 +1907,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                             <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#3b82f6', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1.1rem' }}>
                               {getInitials(selectedParticipant.name)}
                             </div>
-                            <span style={{ fontSize: '0.68rem', color: '#22c55e', fontWeight: 600 }}>Live Camera Stream Active (720p 30fps)</span>
+                            <span style={{ fontSize: '0.68rem', color: '#22c55e', fontWeight: 600 }}>{_ts('live_camera_stream_active_720p_3_94a9c4')}</span>
                           </div>
                         )}
                         <div style={{ position: 'absolute', bottom: '6px', left: '6px', background: 'rgba(0,0,0,0.7)', padding: '2px 6px', borderRadius: '4px', fontSize: '0.62rem' }}>
@@ -1918,27 +1920,27 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   {/* Hardware Signals & Telemetry Grid */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.75rem' }}>
                     <div style={{ background: '#25262c', padding: '8px', borderRadius: '6px', border: '1px solid #32333d' }}>
-                      <div style={{ color: '#94a3b8', fontSize: '0.68rem' }}>Webcam Stream</div>
+                      <div style={{ color: '#94a3b8', fontSize: '0.68rem' }}>{_ts('webcam_stream_dfeeaa')}</div>
                       <strong style={{ color: selectedParticipant.cameraActive ? '#22c55e' : '#ef4444' }}>
-                        {selectedParticipant.cameraActive ? 'Streaming (720p)' : 'Inactive'}
+                        {selectedParticipant.cameraActive ? _ts('streaming_720p_be40eb') : _ts('inactive_3cab03')}
                       </strong>
                     </div>
                     <div style={{ background: '#25262c', padding: '8px', borderRadius: '6px', border: '1px solid #32333d' }}>
-                      <div style={{ color: '#94a3b8', fontSize: '0.68rem' }}>Focus Window</div>
+                      <div style={{ color: '#94a3b8', fontSize: '0.68rem' }}>{_ts('focus_window_e1cee4')}</div>
                       <strong style={{ color: selectedParticipant.tabFocused ? '#22c55e' : '#f59e0b' }}>
-                        {selectedParticipant.tabFocused ? 'Focused (100%)' : 'Background'}
+                        {selectedParticipant.tabFocused ? _ts('focused_100_fe132e') : _ts('background_a9ded1')}
                       </strong>
                     </div>
                     <div style={{ background: '#25262c', padding: '8px', borderRadius: '6px', border: '1px solid #32333d' }}>
-                      <div style={{ color: '#94a3b8', fontSize: '0.68rem' }}>Microphone & Voice VAD</div>
+                      <div style={{ color: '#94a3b8', fontSize: '0.68rem' }}>{_ts('microphone_voice_vad_243db0')}</div>
                       <strong style={{ color: (selectedParticipant.audioLevel || 0) > 0.4 ? '#ef4444' : '#22c55e' }}>
-                        {Math.round((selectedParticipant.audioLevel || 0.15) * 100)}% RMS {(selectedParticipant.audioLevel || 0) > 0.4 ? '(Voice Active)' : '(Quiet/Ambient)'}
+                        {Math.round((selectedParticipant.audioLevel || 0.15) * 100)}{_ts('rms_5e70a5')} {(selectedParticipant.audioLevel || 0) > 0.4 ? _ts('voice_active_ce5148') : _ts('quiet_ambient_00c215')}
                       </strong>
                     </div>
                     <div style={{ background: '#25262c', padding: '8px', borderRadius: '6px', border: '1px solid #32333d' }}>
-                      <div style={{ color: '#94a3b8', fontSize: '0.68rem' }}>Screen Share</div>
+                      <div style={{ color: '#94a3b8', fontSize: '0.68rem' }}>{_ts('screen_share_f02049')}</div>
                       <strong style={{ color: '#22c55e' }}>
-                        Active (1080p)
+                        {_ts('active_1080p_906de9')}
                       </strong>
                     </div>
                   </div>
@@ -1947,7 +1949,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   {sessionIncidents.filter((i) => (i.learnerId === selectedParticipant.id || i.learnerName === selectedParticipant.name) && (i.eventType?.includes('audio') || i.eventType?.includes('speech'))).length > 0 && (
                     <div style={{ background: '#1c1c22', border: '1px solid #3a3b47', borderRadius: '8px', padding: '10px' }}>
                       <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f59e0b', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                        <Volume2 size={13} /> Audio & Speech Telemetry ({sessionIncidents.filter((i) => (i.learnerId === selectedParticipant.id || i.learnerName === selectedParticipant.name) && (i.eventType?.includes('audio') || i.eventType?.includes('speech'))).length})
+                        <Volume2 size={13} /> {_ts('audio_speech_telemetry_42514b')}{sessionIncidents.filter((i) => (i.learnerId === selectedParticipant.id || i.learnerName === selectedParticipant.name) && (i.eventType?.includes('audio') || i.eventType?.includes('speech'))).length})
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '120px', overflowY: 'auto' }}>
                         {sessionIncidents
@@ -1967,14 +1969,14 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                       <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '5px' }}>
                         <AlertTriangle size={13} color="#f59e0b" />
-                        <span>Warning Strikes & 10s Video Proof</span>
+                        <span>{_ts('warning_strikes_10s_video_proof_7219f5')}</span>
                       </div>
                       <span style={{ fontSize: '0.62rem', background: '#25262c', color: '#cbd5e1', padding: '1px 6px', borderRadius: '9999px', fontWeight: 600 }}>
-                        {candidateWarningStrikes.filter((s) => s.event || s.videoUrl).length} / 3 Strikes
+                        {candidateWarningStrikes.filter((s) => s.event || s.videoUrl).length} {_ts('3_strikes_6a9ea7')}
                       </span>
                     </div>
                     <div style={{ fontSize: '0.62rem', color: '#94a3b8', marginBottom: '8px', lineHeight: 1.3 }}>
-                      Max 3 warnings allowed per candidate. Each strike captures a 10s rolling video clip showing candidate activity before violation.
+                      {_ts('max_3_warnings_allowed_per_candi_3f486d')}
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -2006,7 +2008,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                                 ) : (
                                   <CheckCircle2 size={11} color="#22c55e" />
                                 )}
-                                Warning {strike.strikeNum} of 3
+                                {_ts('warning_0eaadb')} {strike.strikeNum} {_ts('of_3_3f11f2')}
                               </span>
                               <span
                                 style={{
@@ -2018,7 +2020,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                                   fontWeight: 600,
                                 }}
                               >
-                                {isTriggered ? (strike.strikeNum === 3 ? 'Auto-Submitted' : 'Strike Issued') : 'Clean'}
+                                {isTriggered ? (strike.strikeNum === 3 ? 'Auto-Submitted' : 'Strike Issued') : _ts('clean_37d12e')}
                               </span>
                             </div>
 
@@ -2052,13 +2054,13 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                                   </div>
                                 ) : (
                                   <div style={{ marginTop: '3px', fontSize: '0.58rem', color: '#94a3b8', fontStyle: 'italic' }}>
-                                    Incident logged in real-time telemetry.
+                                    {_ts('incident_logged_in_real_time_tel_ae694d')}
                                   </div>
                                 )}
                               </div>
                             ) : (
                               <div style={{ fontSize: '0.58rem', color: '#64748b', marginTop: '2px' }}>
-                                No violation strike recorded for slot {strike.strikeNum}.
+                                {_ts('no_violation_strike_recorded_for_365d1e')} {strike.strikeNum}.
                               </div>
                             )}
                           </div>
@@ -2071,16 +2073,16 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', background: '#202127', padding: '10px', borderRadius: '8px', border: '1px solid #353642' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <label style={{ fontSize: '0.72rem', color: '#f8fafc', fontWeight: 700 }}>
-                        Dispatch Warning to Candidate
+                        {_ts('dispatch_warning_to_candidate_e3ff94')}
                       </label>
                       <span style={{ fontSize: '0.62rem', color: '#94a3b8' }}>
-                        Instant on-screen banner
+                        {_ts('instant_on_screen_banner_678057')}
                       </span>
                     </div>
 
                     <input
                       type="text"
-                      placeholder="e.g. Please return focus to examination window..."
+                      placeholder={_ts('e_g_please_return_focus_to_exami_4c2fa0')}
                       value={warningMessage}
                       onChange={(e) => setWarningMessage(e.target.value)}
                       onKeyDown={(e) => {
@@ -2099,10 +2101,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     {/* Quick Warning Preset Pills */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '2px' }}>
                       {[
-                        { label: 'Focus exam', text: 'Please return and maintain full focus on the examination window.' },
-                        { label: 'Webcam issue', text: 'Please ensure your webcam is directly facing you with good lighting.' },
-                        { label: 'Ambient noise', text: 'Excessive ambient noise detected. Please take exam in a quiet space.' },
-                        { label: 'Secondary screen', text: 'Secondary display or tab switch detected. Return to primary exam screen.' },
+                        { label: _ts('focus_exam_4ee238'), text: 'Please return and maintain full focus on the examination window.' },
+                        { label: _ts('webcam_issue_77d523'), text: 'Please ensure your webcam is directly facing you with good lighting.' },
+                        { label: _ts('ambient_noise_05eeb7'), text: 'Excessive ambient noise detected. Please take exam in a quiet space.' },
+                        { label: _ts('secondary_screen_4592b4'), text: 'Secondary display or tab switch detected. Return to primary exam screen.' },
                       ].map((preset) => (
                         <button
                           key={preset.label}
@@ -2146,7 +2148,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                         transition: 'transform 0.1s ease',
                       }}
                     >
-                      <Send size={15} /> Send Warning to Candidate
+                      <Send size={15} /> {_ts('send_warning_to_candidate_6ab9a4')}
                     </button>
 
                     {isWarningSentNotice && (
@@ -2187,7 +2189,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                         boxShadow: '0 2px 8px rgba(16, 185, 129, 0.25)',
                       }}
                     >
-                      <CheckCircle2 size={13} /> {isReleasingResults ? 'Publishing Results...' : 'Release Results to Candidate'}
+                      <CheckCircle2 size={13} /> {isReleasingResults ? _ts('publishing_results_bbb21f') : _ts('release_results_to_candidate_f64c1c')}
                     </button>
 
                     {releaseResultsNotice && (
@@ -2212,13 +2214,13 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                       className="btn btn-danger btn-sm"
                       style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                     >
-                      <UserX size={13} /> Force-Submit Exam
+                      <UserX size={13} /> {_ts('force_submit_exam_196a8b')}
                     </button>
                   </div>
                 </>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94a3b8' }}>
-                  Select a candidate tile to inspect signals
+                  {_ts('select_a_candidate_tile_to_inspe_c2b7b5')}
                 </div>
               )}
             </div>
@@ -2242,15 +2244,15 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <span>Showing <strong>{candidatesWhoStartedExam.length}</strong> joined examination candidate{candidatesWhoStartedExam.length === 1 ? '' : 's'}</span>
-            <span>&bull;</span>
+            <span>{_ts('showing_b4e610')} <strong>{candidatesWhoStartedExam.length}</strong> {_ts('joined_examination_candidate_f0eeab')}{candidatesWhoStartedExam.length === 1 ? '' : 's'}</span>
+            <span>{_ts('bull_8d0ebc')}</span>
             <span style={{ color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-              <Radio size={12} /> Ambient Audio Monitoring Active
+              <Radio size={12} /> {_ts('ambient_audio_monitoring_active_2b93d8')}
             </span>
           </div>
 
           <div>
-            Click any candidate tile to view individual telemetry, send warnings, or force submit.
+            {_ts('click_any_candidate_tile_to_view_734c0e')}
           </div>
         </div>
       </div>
@@ -2300,7 +2302,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h4 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                  Live Candidates Joining Feed & Attendance
+                  {_ts('live_candidates_joining_feed_att_1fa838')}
                 </h4>
                 <span
                   style={{
@@ -2317,11 +2319,11 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                   }}
                 >
                   <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#10B981' }} />
-                  {candidatesWhoStartedExam.length} JOINED CANDIDATES
+                  {candidatesWhoStartedExam.length} {_ts('joined_candidates_751158')}
                 </span>
               </div>
               <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                Real-time telemetry log of students joining the session, hardware permissions, and continuous focus status.
+                {_ts('real_time_telemetry_log_of_stude_818a95')}
               </p>
             </div>
           </div>
@@ -2359,7 +2361,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
               <Search size={13} style={{ position: 'absolute', left: '9px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
               <input
                 type="text"
-                placeholder="Search candidates..."
+                placeholder={_ts('search_candidates_ff0147')}
                 value={rosterSearch}
                 onChange={(e) => setRosterSearch(e.target.value)}
                 style={{
@@ -2381,14 +2383,14 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.74rem' }}>
             <thead>
               <tr style={{ background: '#16171b', borderBottom: '1px solid #2d2d38', color: '#94a3b8', fontSize: '0.68rem', textTransform: 'uppercase' }}>
-                <th style={{ padding: '10px 16px', fontWeight: 700 }}>Candidate</th>
-                <th style={{ padding: '10px 16px', fontWeight: 700 }}>Joined Time</th>
-                <th style={{ padding: '10px 16px', fontWeight: 700 }}>Session Status</th>
-                <th style={{ padding: '10px 16px', fontWeight: 700 }}>Camera Stream</th>
-                <th style={{ padding: '10px 16px', fontWeight: 700 }}>Microphone RMS</th>
-                <th style={{ padding: '10px 16px', fontWeight: 700 }}>Screen Share</th>
-                <th style={{ padding: '10px 16px', fontWeight: 700 }}>Fullscreen Lock</th>
-                <th style={{ padding: '10px 16px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
+                <th style={{ padding: '10px 16px', fontWeight: 700 }}>{_ts('candidate_25befe')}</th>
+                <th style={{ padding: '10px 16px', fontWeight: 700 }}>{_ts('joined_time_6d09aa')}</th>
+                <th style={{ padding: '10px 16px', fontWeight: 700 }}>{_ts('session_status_bc38cd')}</th>
+                <th style={{ padding: '10px 16px', fontWeight: 700 }}>{_ts('camera_stream_415da6')}</th>
+                <th style={{ padding: '10px 16px', fontWeight: 700 }}>{_ts('microphone_rms_0dcd6e')}</th>
+                <th style={{ padding: '10px 16px', fontWeight: 700 }}>{_ts('screen_share_f02049')}</th>
+                <th style={{ padding: '10px 16px', fontWeight: 700 }}>{_ts('fullscreen_lock_737531')}</th>
+                <th style={{ padding: '10px 16px', fontWeight: 700, textAlign: 'right' }}>{_ts('actions_06df33')}</th>
               </tr>
             </thead>
             <tbody>
@@ -2398,10 +2400,10 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                       <Users size={28} style={{ opacity: 0.4 }} />
                       <div style={{ fontWeight: 600, fontSize: '0.85rem', color: '#cbd5e1' }}>
-                        No candidates have joined the exam yet
+                        {_ts('no_candidates_have_joined_the_ex_d53bd1')}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                        When students start this assessment, their live telemetry and attendance records will appear here.
+                        {_ts('when_students_start_this_assessm_09d8b0')}
                       </div>
                     </div>
                   </td>
@@ -2480,7 +2482,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                           textTransform: 'uppercase',
                         }}
                       >
-                        {isJoined ? 'In Exam' : 'Awaiting Entry'}
+                        {isJoined ? _ts('in_exam_641240') : _ts('awaiting_entry_a700c7')}
                       </span>
                     </td>
 
@@ -2488,7 +2490,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     <td style={{ padding: '10px 16px' }}>
                       <span style={{ color: isJoined && p.cameraActive ? '#22c55e' : '#64748b', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                         <Camera size={12} />
-                        {isJoined && p.cameraActive ? (isStreaming ? 'Live Snapshot' : '720p HD') : 'Offline'}
+                        {isJoined && p.cameraActive ? (isStreaming ? 'Live Snapshot' : '720p HD') : _ts('offline_8d9da4')}
                       </span>
                     </td>
 
@@ -2496,7 +2498,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     <td style={{ padding: '10px 16px' }}>
                       <span style={{ color: isJoined && p.micActive ? '#22c55e' : '#64748b', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                         <Mic size={12} />
-                        {isJoined && p.micActive ? `${Math.round((p.audioLevel || 0.12) * 100)}%` : 'Offline'}
+                        {isJoined && p.micActive ? `${Math.round((p.audioLevel || 0.12) * 100)}%` : _ts('offline_8d9da4')}
                       </span>
                     </td>
 
@@ -2504,7 +2506,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     <td style={{ padding: '10px 16px' }}>
                       <span style={{ color: isJoined ? '#22c55e' : '#64748b', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                         <Monitor size={12} />
-                        {isJoined ? 'Active (1080p)' : 'Offline'}
+                        {isJoined ? _ts('active_1080p_906de9') : _ts('offline_8d9da4')}
                       </span>
                     </td>
 
@@ -2512,7 +2514,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                     <td style={{ padding: '10px 16px' }}>
                       <span style={{ color: isJoined && p.tabFocused ? '#22c55e' : '#64748b', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                         <Lock size={12} />
-                        {isJoined ? (p.tabFocused ? 'Locked 100%' : 'Blur Alert') : 'Pending'}
+                        {isJoined ? (p.tabFocused ? 'Locked 100%' : 'Blur Alert') : _ts('pending_2d13df')}
                       </span>
                     </td>
 
@@ -2539,9 +2541,9 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                               border: '1px solid #3a3b47',
                               color: '#38bdf8',
                             }}
-                            title="Inspect Candidate Screen & Telemetry"
+                            title={_ts('inspect_candidate_screen_telemet_90f5e1')}
                           >
-                            <Monitor size={11} /> Screen
+                            <Monitor size={11} /> {_ts('screen_2fc335')}
                           </button>
                           <button
                             type="button"
@@ -2563,14 +2565,14 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                               fontWeight: 700,
                               border: 'none',
                             }}
-                            title="Send Direct Warning"
+                            title={_ts('send_direct_warning_af5f3b')}
                           >
-                            <Send size={11} /> Warn
+                            <Send size={11} /> {_ts('warn_56525a')}
                           </button>
                         </div>
                       ) : (
                         <span style={{ fontSize: '0.66rem', color: '#64748b', fontStyle: 'italic' }}>
-                          Awaiting Join
+                          {_ts('awaiting_join_196c08')}
                         </span>
                       )}
                     </td>
@@ -2612,17 +2614,16 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--danger)' }}>
               <ShieldAlert size={24} />
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>Confirm Forced Submission</h3>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>{_ts('confirm_forced_submission_d81988')}</h3>
             </div>
 
             <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Are you sure you want to forcibly submit the assessment for{' '}
-              <strong>{forceSubmitModalParticipant.name}</strong> ({forceSubmitModalParticipant.rollNo})?
-              The candidate will be immediately locked out of questions.
+              {_ts('are_you_sure_you_want_to_forcibl_ccadda')}{' '}
+              <strong>{forceSubmitModalParticipant.name}</strong> ({forceSubmitModalParticipant.rollNo}{_ts('the_candidate_will_be_immediatel_b530ad')}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>Reason for Forced Termination</label>
+              <label style={{ fontSize: '0.75rem', fontWeight: 600 }}>{_ts('reason_for_forced_termination_7fc43c')}</label>
               <textarea
                 className="input-field"
                 rows={3}
@@ -2638,14 +2639,14 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                 className="btn btn-secondary btn-sm"
                 onClick={() => setForceSubmitModalParticipant(null)}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
                 className="btn btn-danger btn-sm"
                 onClick={handleConfirmForceSubmit}
               >
-                Confirm Forced Submission
+                {_ts('confirm_forced_submission_d81988')}
               </button>
             </div>
           </div>

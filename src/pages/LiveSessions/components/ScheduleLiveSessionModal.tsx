@@ -15,6 +15,7 @@ import {
 
 import { GoogleMeetIcon } from '../../../components/GoogleMeet';
 import { getLocalTodayStr, isDateInPast, isDateTimeInPast } from '../../../lib/validation';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -79,6 +80,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
   sessionToEdit,
   onSuccess,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { sessions, addSession, updateSession } = useLiveSessionStore();
   const { cohorts, fetchCohorts } = useCohortStore();
@@ -861,11 +863,11 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   <Video size={16} />
                 </span>
                 <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
-                  {sessionToEdit ? 'Edit Live Session' : 'Schedule Live Session'}
+                  {sessionToEdit ? _ts('edit_live_session_0ba641') : _ts('schedule_live_session_c8f70f')}
                 </h2>
               </div>
               <p style={{ margin: '3px 0 0 36px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                Configure academic parameters, lead host, timetable slot, and participant audience.
+                {_ts('configure_academic_parameters_le_3636b9')}
               </p>
             </div>
 
@@ -874,7 +876,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
               onClick={handleAttemptClose}
               className="btn btn-secondary btn-sm"
               style={{ padding: '6px', borderRadius: '8px', color: 'var(--text-muted)' }}
-              title="Close Dialog"
+              title={_ts('close_dialog_47175f')}
             >
               <X size={18} />
             </button>
@@ -884,9 +886,9 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
           {!isSuccessState && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
               {[
-                { number: 1, title: 'Session Details', caption: 'Academic & Batches' },
-                { number: 2, title: 'Host & Schedule', caption: 'Host, Timing & Platform' },
-                { number: 3, title: 'Review & Schedule', caption: 'Summary & Confirmation' },
+                { number: 1, title: _ts('session_details_400f6c'), caption: 'Academic & Batches' },
+                { number: 2, title: _ts('host_schedule_0a5fd7'), caption: 'Host, Timing & Platform' },
+                { number: 3, title: _ts('review_schedule_95f01b'), caption: 'Summary & Confirmation' },
               ].map((s, idx) => {
                 const isActive = currentStep === s.number;
                 const isCompleted = currentStep > s.number;
@@ -1005,10 +1007,10 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
 
               <div>
                 <h3 style={{ margin: '0 0 6px 0', fontSize: '1.4rem', fontWeight: 800 }}>
-                  Live Session Scheduled Successfully!
+                  {_ts('live_session_scheduled_successfu_2a440c')}
                 </h3>
                 <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', maxWidth: '520px' }}>
-                  The session is now published on the cohort academic schedule. Automated notifications and calendar invitations have been queued for all invited scholars and faculty.
+                  {_ts('the_session_is_now_published_on__4de90e')}
                 </p>
               </div>
 
@@ -1036,16 +1038,16 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       {createdSessionData.title}
                     </h4>
                   </div>
-                  <span className="badge badge-active">Scheduled</span>
+                  <span className="badge badge-active">{_ts('scheduled_2b7dab')}</span>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  <div><strong>Date:</strong> {createdSessionData.date}</div>
-                  <div><strong>Time:</strong> {createdSessionData.startTime} – {createdSessionData.endTime}</div>
-                  <div><strong>Host:</strong> {createdSessionData.instructorName}</div>
-                  <div><strong>Provider:</strong> {createdSessionData.provider}</div>
-                  <div><strong>Participants:</strong> {createdSessionData.enrolledCount} invited</div>
-                  <div><strong>Audience:</strong> {createdSessionData.audienceScope === 'both' ? 'Students & Faculty' : createdSessionData.audienceScope === 'faculty' ? 'Faculty/Staff Only' : 'Students Only'}</div>
+                  <div><strong>{_ts('date_0d8d58')}</strong> {createdSessionData.date}</div>
+                  <div><strong>{_ts('time_421b12')}</strong> {createdSessionData.startTime} – {createdSessionData.endTime}</div>
+                  <div><strong>{_ts('host_877bf8')}</strong> {createdSessionData.instructorName}</div>
+                  <div><strong>{_ts('provider_6105eb')}</strong> {createdSessionData.provider}</div>
+                  <div><strong>{_ts('participants_6d5f18')}</strong> {createdSessionData.enrolledCount} {_ts('invited_0f9642')}</div>
+                  <div><strong>{_ts('audience_a1990e')}</strong> {createdSessionData.audienceScope === 'both' ? _ts('students_faculty_3cea9f') : createdSessionData.audienceScope === 'faculty' ? 'Faculty/Staff Only' : 'Students Only'}</div>
                 </div>
 
                 {/* Meeting Link Box */}
@@ -1073,7 +1075,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       style={{ gap: '4px', fontSize: '0.72rem', flexShrink: 0 }}
                     >
                       {isCopied ? <CheckCheck size={12} color="var(--success)" /> : <Copy size={12} />}
-                      {isCopied ? 'Copied' : 'Copy'}
+                      {isCopied ? _ts('copied_a588b1') : _ts('copy_5fb635')}
                     </button>
                   </div>
                 )}
@@ -1085,7 +1087,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                 onClick={onClose}
                 style={{ padding: '10px 28px', fontWeight: 700, borderRadius: '8px', marginTop: '8px' }}
               >
-                Done & Return to Live Sessions
+                {_ts('done_return_to_live_sessions_6a364a')}
               </button>
             </div>
           ) : (
@@ -1098,12 +1100,12 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   {/* Session Title */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                      Session Title <span style={{ color: 'var(--danger)' }}>*</span>
+                      {_ts('session_title_b918d6')} <span style={{ color: 'var(--danger)' }}>*</span>
                     </label>
                     <input
                       type="text"
                       className="input"
-                      placeholder="e.g. Advanced Architecture & Implementation Workshop"
+                      placeholder={_ts('e_g_advanced_architecture_implem_a72c75')}
                       value={title}
                       onChange={(e) => {
                         setIsDirty(true);
@@ -1122,7 +1124,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   {/* Academic Department (Directly filters Batches) */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                      Academic Department <span style={{ color: 'var(--danger)' }}>*</span>
+                      {_ts('academic_department_e14218')} <span style={{ color: 'var(--danger)' }}>*</span>
                     </label>
                     <select
                       className="input"
@@ -1130,7 +1132,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       onChange={(e) => handleDepartmentChange(e.target.value)}
                       style={{ height: '40px', fontSize: '0.85rem' }}
                     >
-                      <option value="all">All Academic Departments (Entire Institution)</option>
+                      <option value="all">{_ts('all_academic_departments_entire__17e973')}</option>
                       {departments.map((d) => (
                         <option key={d.id} value={d.id}>
                           {d.name} ({d.code})
@@ -1138,7 +1140,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       ))}
                     </select>
                     <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      Filters the available batches and scholar cohorts below
+                      {_ts('filters_the_available_batches_an_adadaf')}
                     </span>
                   </div>
 
@@ -1159,10 +1161,10 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         <Layers size={18} color="var(--primary)" />
                         <div>
                           <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                            Target Cohort(s) / Batch(es) <span style={{ color: 'var(--danger)' }}>*</span>
+                            {_ts('target_cohort_s_batch_es_d0380e')} <span style={{ color: 'var(--danger)' }}>*</span>
                           </label>
                           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                            Multi-select one, multiple, or all batches for this live classroom session
+                            {_ts('multi_select_one_multiple_or_all_daa90c')}
                           </span>
                         </div>
                       </div>
@@ -1174,13 +1176,13 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                           onClick={handleSelectAllCohorts}
                           style={{ fontSize: '0.72rem', height: '28px', padding: '0 10px' }}
                         >
-                          {selectedCohortIds.length === eligibleCohorts.length ? 'Deselect All' : 'Select All Batches'}
+                          {selectedCohortIds.length === eligibleCohorts.length ? _ts('deselect_all_ddda55') : _ts('select_all_batches_5792b5')}
                         </button>
                         <span
                           className="badge badge-primary font-mono"
                           style={{ fontSize: '0.72rem', padding: '3px 8px' }}
                         >
-                          {selectedCohortIds.length} of {eligibleCohorts.length} Batches Selected
+                          {selectedCohortIds.length} {_ts('of_8bf885')} {eligibleCohorts.length} {_ts('batches_selected_664188')}
                         </span>
                       </div>
                     </div>
@@ -1204,7 +1206,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                     >
                       {eligibleCohorts.length === 0 ? (
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', padding: '12px', textAlign: 'center', gridColumn: '1 / -1' }}>
-                          No cohorts or batches found in this department.
+                          {_ts('no_cohorts_or_batches_found_in_t_424768')}
                         </div>
                       ) : (
                         eligibleCohorts.map((coh) => {
@@ -1245,9 +1247,9 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                   )}
                                 </div>
                                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span>👥 {studentCount} Scholars</span>
+                                  <span>👥 {studentCount} {_ts('scholars_6aa1a0')}</span>
                                   {dept && departmentId === 'all' && (
-                                    <span>&bull; {dept.code || dept.name}</span>
+                                    <span>{_ts('bull_8d0ebc')} {dept.code || dept.name}</span>
                                   )}
                                 </div>
                               </div>
@@ -1275,10 +1277,10 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         <GraduationCap size={18} color="var(--primary)" />
                         <div>
                           <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                            Student Audience Selection <span style={{ color: 'var(--danger)' }}>*</span>
+                            {_ts('student_audience_selection_ab3baf')} <span style={{ color: 'var(--danger)' }}>*</span>
                           </label>
                           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                            Invite all scholars in the selected batches or cherry-pick specific students
+                            {_ts('invite_all_scholars_in_the_selec_c7e1b3')}
                           </span>
                         </div>
                       </div>
@@ -1307,7 +1309,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                           }}
                           style={{ accentColor: 'var(--primary)' }}
                         />
-                        <span>All scholars in selected batch(es) ({cohortStudents.length})</span>
+                        <span>{_ts('all_scholars_in_selected_batch_e_a862ab')}{cohortStudents.length})</span>
                       </label>
 
                       <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.825rem', cursor: 'pointer', fontWeight: studentAudienceType === 'selected' ? 700 : 500 }}>
@@ -1321,7 +1323,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                           }}
                           style={{ accentColor: 'var(--primary)' }}
                         />
-                        <span>Select specific students</span>
+                        <span>{_ts('select_specific_students_352311')}</span>
                       </label>
                     </div>
 
@@ -1340,7 +1342,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                             <input
                               type="text"
                               className="input"
-                              placeholder="Search by student name, roll no, or email..."
+                              placeholder={_ts('search_by_student_name_roll_no_o_1d1b33')}
                               value={studentSearch}
                               onChange={(e) => setStudentSearch(e.target.value)}
                               style={{ paddingLeft: '32px', height: '34px', fontSize: '0.8rem' }}
@@ -1354,10 +1356,10 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                               onClick={handleSelectAllStudents}
                               style={{ fontSize: '0.72rem', height: '32px', padding: '0 10px' }}
                             >
-                              {selectedStudentIds.length === cohortStudents.length ? 'Deselect All' : 'Select All'}
+                              {selectedStudentIds.length === cohortStudents.length ? _ts('deselect_all_ddda55') : _ts('select_all_45e96c')}
                             </button>
                             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                              {selectedStudentIds.length} of {cohortStudents.length} selected
+                              {selectedStudentIds.length} {_ts('of_8bf885')} {cohortStudents.length} {_ts('selected_ef7de3')}
                             </span>
                           </div>
                         </div>
@@ -1378,7 +1380,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         >
                           {filteredStudents.length === 0 ? (
                             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '12px', textAlign: 'center' }}>
-                              No students found matching your criteria.
+                              {_ts('no_students_found_matching_your__b4b8af')}
                             </div>
                           ) : (
                             filteredStudents.map((s) => {
@@ -1447,12 +1449,12 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   {/* Session Description (Optional) */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                      Session Description <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>(Optional)</span>
+                      {_ts('session_description_5b7302')} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>{_ts('optional_d9e6f3')}</span>
                     </label>
                     <textarea
                       className="input"
                       rows={2}
-                      placeholder="Brief overview of lecture objectives, prerequisites, and learning outcomes..."
+                      placeholder={_ts('brief_overview_of_lecture_object_a86e46')}
                       value={description}
                       onChange={(e) => {
                         setIsDirty(true);
@@ -1465,7 +1467,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   {/* Session Agenda (Optional) */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                      Session Agenda <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>(Optional)</span>
+                      {_ts('session_agenda_b7cff7')} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>{_ts('optional_d9e6f3')}</span>
                     </label>
                     <textarea
                       className="input"
@@ -1502,7 +1504,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Calendar size={18} color="var(--primary)" />
-                        <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>Host & Timetable Schedule</h3>
+                        <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>{_ts('host_timetable_schedule_b2f162')}</h3>
                       </div>
                       <button
                         type="button"
@@ -1517,16 +1519,16 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                           setIsDirty(true);
                         }}
                         style={{ fontSize: '0.74rem', padding: '3px 10px', height: '28px', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.35)', gap: '4px' }}
-                        title="Set to today's date and current time to start immediately"
+                        title={_ts('set_to_today_s_date_and_current__f7c261')}
                       >
-                        ⚡ Set to Current Time (Live Now)
+                        {_ts('set_to_current_time_live_now_3a0bb0')}
                       </button>
                     </div>
 
                     {/* Lead Host */}
                     <div>
                       <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                        Session Host / Lead Trainer <span style={{ color: 'var(--danger)' }}>*</span>
+                        {_ts('session_host_lead_trainer_36aaca')} <span style={{ color: 'var(--danger)' }}>*</span>
                       </label>
                       <select
                         className="input"
@@ -1538,11 +1540,11 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         style={{ height: '40px', fontSize: '0.85rem' }}
                       >
                         {allTrainers.length === 0 && (
-                          <option value="">No trainers available</option>
+                          <option value="">{_ts('no_trainers_available_77d4c7')}</option>
                         )}
                         {allTrainers.map((t) => (
                           <option key={t.id} value={t.id}>
-                            {t.displayName} ({t.rollNo || (t.activeRole === 'org_admin' ? 'Institution Admin' : 'Lead Faculty')}) &bull; {t.specialization || t.activeRole?.toUpperCase()}
+                            {t.displayName} ({t.rollNo || (t.activeRole === 'org_admin' ? 'Institution Admin' : 'Lead Faculty')}{_ts('bull_8b949a')} {t.specialization || t.activeRole?.toUpperCase()}
                           </option>
                         ))}
                       </select>
@@ -1552,7 +1554,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px' }}>
                       <div>
                         <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                          Session Date <span style={{ color: 'var(--danger)' }}>*</span>
+                          {_ts('session_date_161a2e')} <span style={{ color: 'var(--danger)' }}>*</span>
                         </label>
                         <input
                           type="date"
@@ -1573,7 +1575,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
 
                       <div>
                         <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                          Timetable Weekday <span style={{ color: 'var(--primary)' }}>*</span>
+                          {_ts('timetable_weekday_658767')} <span style={{ color: 'var(--primary)' }}>*</span>
                         </label>
                         <select
                           className="input"
@@ -1584,19 +1586,19 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                           }}
                           style={{ height: '40px', fontSize: '0.85rem' }}
                         >
-                          <option value="Monday">Monday</option>
-                          <option value="Tuesday">Tuesday</option>
-                          <option value="Wednesday">Wednesday</option>
-                          <option value="Thursday">Thursday</option>
-                          <option value="Friday">Friday</option>
-                          <option value="Saturday">Saturday</option>
-                          <option value="Sunday">Sunday</option>
+                          <option value="Monday">{_ts('monday_6f8522')}</option>
+                          <option value="Tuesday">{_ts('tuesday_579231')}</option>
+                          <option value="Wednesday">{_ts('wednesday_796c16')}</option>
+                          <option value="Thursday">{_ts('thursday_78ae6f')}</option>
+                          <option value="Friday">{_ts('friday_c33b13')}</option>
+                          <option value="Saturday">{_ts('saturday_8b7051')}</option>
+                          <option value="Sunday">{_ts('sunday_9d1a09')}</option>
                         </select>
                       </div>
 
                       <div>
                         <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                          Start Time <span style={{ color: 'var(--danger)' }}>*</span>
+                          {_ts('start_time_2bbc84')} <span style={{ color: 'var(--danger)' }}>*</span>
                         </label>
                         <input
                           type="time"
@@ -1612,7 +1614,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
 
                       <div>
                         <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                          End Time <span style={{ color: 'var(--danger)' }}>*</span>
+                          {_ts('end_time_c91a57')} <span style={{ color: 'var(--danger)' }}>*</span>
                         </label>
                         <input
                           type="time"
@@ -1628,12 +1630,12 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
 
                       <div>
                         <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                          Campus Room / Location
+                          {_ts('campus_room_location_6802c4')}
                         </label>
                         <input
                           type="text"
                           className="input"
-                          placeholder="e.g. Hall 101, Lab B, Virtual Room A"
+                          placeholder={_ts('e_g_hall_101_lab_b_virtual_room__f606af')}
                           value={room}
                           onChange={(e) => {
                             setIsDirty(true);
@@ -1647,13 +1649,13 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                     {/* Calculated Duration & Conflict Notification */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', fontSize: '0.8rem' }}>
                       <span style={{ color: durationInfo.isInvalid ? 'var(--danger)' : 'var(--text-secondary)' }}>
-                        <strong>Duration:</strong> {durationInfo.text} &bull; Scheduled in institution local time
+                        <strong>{_ts('duration_683115')}</strong> {durationInfo.text} {_ts('bull_scheduled_in_institution_lo_12407f')}
                       </span>
 
                       {trainerConflict && (
                         <span style={{ color: 'var(--warning)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', fontWeight: 600 }}>
                           <AlertTriangle size={13} />
-                          Host already has a lecture on {date} at {trainerConflict.startTime}
+                          {_ts('host_already_has_a_lecture_on_cc8008')} {date} {_ts('at_7d0db3')} {trainerConflict.startTime}
                         </span>
                       )}
                     </div>
@@ -1698,25 +1700,25 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         {provider === 'Google Meet' ? (
                           <>
                             <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)' }}>
-                              New session-specific Google Meet room
+                              {_ts('new_session_specific_google_meet_584f2e')}
                             </div>
                             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                              A unique room is created under the connected creator's Google account when you schedule. Selected students are invited automatically.
+                              {_ts('a_unique_room_is_created_under_t_c245f9')}
                               {sessionToEdit?.meetingUrl && (
-                                <span> Existing room: <a href={sessionToEdit.meetingUrl} target="_blank" rel="noreferrer">{sessionToEdit.meetingUrl}</a></span>
+                                <span> {_ts('existing_room_8f5368')} <a href={sessionToEdit.meetingUrl} target="_blank" rel="noreferrer">{sessionToEdit.meetingUrl}</a></span>
                               )}
                             </div>
                           </>
                         ) : (
                           <>
                             <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)' }}>
-                              {provider} room link
+                              {provider} {_ts('room_link_f3ec43')}
                             </div>
                             <div style={{ display: 'flex', gap: '8px', marginTop: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                               <input
                                 type="text"
                                 className="form-input"
-                                placeholder="Enter the meeting URL"
+                                placeholder={_ts('enter_the_meeting_url_cc5943')}
                                 value={googleMeetUrl}
                                 onChange={(e) => {
                                   setGoogleMeetUrl(e.target.value);
@@ -1747,9 +1749,9 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Users size={18} color="var(--primary)" />
                         <div>
-                          <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>Participant Scope & Access Rights</h3>
+                          <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>{_ts('participant_scope_access_rights_9cbcd3')}</h3>
                           <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                            Target either or both audiences: Students and Faculty/Staff
+                            {_ts('target_either_or_both_audiences__25011f')}
                           </span>
                         </div>
                       </div>
@@ -1758,7 +1760,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         className="badge badge-primary font-mono"
                         style={{ fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px' }}
                       >
-                        Total Selected: {totalCalculatedParticipants}
+                        {_ts('total_selected_885fb2')} {totalCalculatedParticipants}
                       </span>
                     </div>
 
@@ -1805,11 +1807,11 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                             style={{ width: '16px', height: '16px', accentColor: 'var(--primary)' }}
                           />
                           <GraduationCap size={18} color="var(--primary)" />
-                          <span>1. Students ({cohortStudents.length} eligible across {selectedCohortIds.length} batch{selectedCohortIds.length === 1 ? '' : 'es'})</span>
+                          <span>1. Students ({cohortStudents.length} {_ts('eligible_across_20f793')} {selectedCohortIds.length} {_ts('batch_d265ae')}{selectedCohortIds.length === 1 ? '' : 'es'})</span>
                         </label>
 
                         <span style={{ fontSize: '0.75rem', color: includeStudents ? 'var(--primary)' : 'var(--text-muted)', fontWeight: 600 }}>
-                          {includeStudents ? (studentAudienceType === 'all_cohort' ? `All ${cohortStudents.length} Students` : `${selectedStudentIds.length} Selected`) : 'Disabled'}
+                          {includeStudents ? (studentAudienceType === 'all_cohort' ? `All ${cohortStudents.length} Students` : `${selectedStudentIds.length} Selected`) : _ts('disabled_b9f5c7')}
                         </span>
                       </div>
 
@@ -1828,7 +1830,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                 }}
                                 style={{ accentColor: 'var(--primary)' }}
                               />
-                              <span>All eligible students in selected batch(es) ({cohortStudents.length})</span>
+                              <span>{_ts('all_eligible_students_in_selecte_2fccac')}{cohortStudents.length})</span>
                             </label>
 
                             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.825rem', cursor: 'pointer' }}>
@@ -1842,7 +1844,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                 }}
                                 style={{ accentColor: 'var(--primary)' }}
                               />
-                              <span>Select specific students</span>
+                              <span>{_ts('select_specific_students_352311')}</span>
                             </label>
                           </div>
 
@@ -1861,7 +1863,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                   <input
                                     type="text"
                                     className="input"
-                                    placeholder="Search by student name, roll no, or email..."
+                                    placeholder={_ts('search_by_student_name_roll_no_o_1d1b33')}
                                     value={studentSearch}
                                     onChange={(e) => setStudentSearch(e.target.value)}
                                     style={{ paddingLeft: '32px', height: '34px', fontSize: '0.8rem' }}
@@ -1875,10 +1877,10 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                     onClick={handleSelectAllStudents}
                                     style={{ fontSize: '0.72rem', height: '32px' }}
                                   >
-                                    {selectedStudentIds.length === cohortStudents.length ? 'Deselect All' : 'Select All'}
+                                    {selectedStudentIds.length === cohortStudents.length ? _ts('deselect_all_ddda55') : _ts('select_all_45e96c')}
                                   </button>
                                   <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                                    {selectedStudentIds.length} of {cohortStudents.length} selected
+                                    {selectedStudentIds.length} {_ts('of_8bf885')} {cohortStudents.length} {_ts('selected_ef7de3')}
                                   </span>
                                 </div>
                               </div>
@@ -1926,7 +1928,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                           {s.rollNo || s.email}
                                         </div>
                                       </div>
-                                      <span className="badge badge-secondary" style={{ fontSize: '0.65rem' }}>Student</span>
+                                      <span className="badge badge-secondary" style={{ fontSize: '0.65rem' }}>{_ts('student_f5c0a1')}</span>
                                     </div>
                                   );
                                 })}
@@ -1974,11 +1976,11 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                             style={{ width: '16px', height: '16px', accentColor: 'var(--primary)' }}
                           />
                           <Briefcase size={18} color="var(--primary)" />
-                          <span>2. Faculty & Staff ({eligibleFacultyStaff.length} institutional members)</span>
+                          <span>2. Faculty & Staff ({eligibleFacultyStaff.length} {_ts('institutional_members_21649d')}</span>
                         </label>
 
                         <span style={{ fontSize: '0.75rem', color: includeFaculty ? 'var(--primary)' : 'var(--text-muted)', fontWeight: 600 }}>
-                          {includeFaculty ? (facultyAudienceType === 'all_faculty' ? `All ${eligibleFacultyStaff.length} Members` : `${selectedStaffIds.length} Selected`) : 'Disabled'}
+                          {includeFaculty ? (facultyAudienceType === 'all_faculty' ? `All ${eligibleFacultyStaff.length} Members` : `${selectedStaffIds.length} Selected`) : _ts('disabled_b9f5c7')}
                         </span>
                       </div>
 
@@ -1997,7 +1999,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                 }}
                                 style={{ accentColor: 'var(--primary)' }}
                               />
-                              <span>All eligible faculty & staff ({eligibleFacultyStaff.length})</span>
+                              <span>{_ts('all_eligible_faculty_staff_39a374')}{eligibleFacultyStaff.length})</span>
                             </label>
 
                             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.825rem', cursor: 'pointer' }}>
@@ -2011,7 +2013,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                 }}
                                 style={{ accentColor: 'var(--primary)' }}
                               />
-                              <span>Select specific faculty/staff</span>
+                              <span>{_ts('select_specific_faculty_staff_56c88e')}</span>
                             </label>
                           </div>
 
@@ -2030,7 +2032,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                   <input
                                     type="text"
                                     className="input"
-                                    placeholder="Search faculty name, role..."
+                                    placeholder={_ts('search_faculty_name_role_3ddb5b')}
                                     value={facultySearch}
                                     onChange={(e) => setFacultySearch(e.target.value)}
                                     style={{ paddingLeft: '32px', height: '34px', fontSize: '0.8rem' }}
@@ -2043,7 +2045,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                   onChange={(e) => setFacultyDeptFilter(e.target.value)}
                                   style={{ height: '34px', fontSize: '0.78rem', width: 'auto' }}
                                 >
-                                  <option value="all">All Departments</option>
+                                  <option value="all">{_ts('all_departments_148940')}</option>
                                   {useDepartmentStore.getState().departments.map((d) => (
                                     <option key={d.id} value={d.id}>{d.name}</option>
                                   ))}
@@ -2056,10 +2058,10 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                     onClick={handleSelectAllStaff}
                                     style={{ fontSize: '0.72rem', height: '32px' }}
                                   >
-                                    {selectedStaffIds.length === eligibleFacultyStaff.length ? 'Deselect All' : 'Select All'}
+                                    {selectedStaffIds.length === eligibleFacultyStaff.length ? _ts('deselect_all_ddda55') : _ts('select_all_45e96c')}
                                   </button>
                                   <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                                    {selectedStaffIds.length} of {eligibleFacultyStaff.length} selected
+                                    {selectedStaffIds.length} {_ts('of_8bf885')} {eligibleFacultyStaff.length} {_ts('selected_ef7de3')}
                                   </span>
                                 </div>
                               </div>
@@ -2105,11 +2107,11 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                                       <div style={{ flex: 1, minWidth: 0 }}>
                                         <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{f.displayName}</div>
                                         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                                          {f.specialization || f.activeRole} &bull; {dept?.name || 'Academic Faculty'}
+                                          {f.specialization || f.activeRole} {_ts('bull_8d0ebc')} {dept?.name || 'Academic Faculty'}
                                         </div>
                                       </div>
                                       <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>
-                                        {f.activeRole === 'platform_admin' || f.activeRole === 'org_admin' ? 'Admin Staff' : 'Faculty'}
+                                        {f.activeRole === 'platform_admin' || f.activeRole === 'org_admin' ? _ts('admin_staff_99e48e') : _ts('faculty_837b36')}
                                       </span>
                                     </div>
                                   );
@@ -2131,7 +2133,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Sparkles size={18} color="var(--primary)" />
-                    <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>Review Session Specifications</h3>
+                    <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>{_ts('review_session_specifications_6b8806')}</h3>
                   </div>
 
                   {/* Summary Grid Card */}
@@ -2148,7 +2150,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   >
                     <div>
                       <span className="badge badge-primary font-mono" style={{ fontSize: '0.7rem', marginBottom: '4px' }}>
-                        Live Class Header
+                        {_ts('live_class_header_e4d41e')}
                       </span>
                       <h4 style={{ margin: '4px 0 0 0', fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>
                         {title}
@@ -2157,42 +2159,42 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', fontSize: '0.85rem' }}>
                       <div style={{ padding: '10px 12px', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>ACADEMIC UNIT</span>
+                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{_ts('academic_unit_267d54')}</span>
                         <strong>{selectedDeptObj?.name || 'All Academic Departments'}</strong>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{selectedCohortIds.length} Batches Included</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{selectedCohortIds.length} {_ts('batches_included_87911c')}</div>
                       </div>
 
                       <div style={{ padding: '10px 12px', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>COHORT BATCH(ES)</span>
+                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{_ts('cohort_batch_es_83518f')}</span>
                         <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {selectedCohortsList.length === 0 ? 'All Batches' : selectedCohortsList.map((c) => c.name).join(', ')}
+                          {selectedCohortsList.length === 0 ? _ts('all_batches_60c48b') : selectedCohortsList.map((c) => c.name).join(', ')}
                         </strong>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                          {selectedCohortIds.length} Batch{selectedCohortIds.length === 1 ? '' : 'es'} &bull; {cohortStudents.length} Scholars
+                          {selectedCohortIds.length} {_ts('batch_51ffe9')}{selectedCohortIds.length === 1 ? '' : 'es'} {_ts('bull_8d0ebc')} {cohortStudents.length} {_ts('scholars_6aa1a0')}
                         </div>
                       </div>
 
                       <div style={{ padding: '10px 12px', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>LEAD TRAINER / HOST</span>
+                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{_ts('lead_trainer_host_f0b9f9')}</span>
                         <strong>{selectedHostObj?.displayName || 'Lead Trainer'}</strong>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{selectedHostObj?.email}</div>
                       </div>
 
                       <div style={{ padding: '10px 12px', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>DATE & TIMETABLE</span>
+                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{_ts('date_timetable_f6bc61')}</span>
                         <strong>{date} ({dayOfWeek})</strong>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{startTime} – {endTime} ({durationInfo.minutes} mins) &bull; Room: {room || 'Hall 101'}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{startTime} – {endTime} ({durationInfo.minutes} {_ts('mins_bull_room_ab180d')} {room || 'Hall 101'}</div>
                       </div>
 
                       <div style={{ padding: '10px 12px', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>MEETING PROVIDER</span>
+                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{_ts('meeting_provider_23ad09')}</span>
                         <strong>{provider}</strong>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Secure WebRTC / Integrated URL provisioned</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{_ts('secure_webrtc_integrated_url_pro_fc4b8d')}</div>
                       </div>
 
                       <div style={{ padding: '10px 12px', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>PARTICIPANT ROSTER</span>
-                        <strong>{totalCalculatedParticipants} Total Attendees</strong>
+                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>{_ts('participant_roster_5fbad1')}</span>
+                        <strong>{totalCalculatedParticipants} {_ts('total_attendees_cbdc60')}</strong>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                           {includeStudents ? `${studentAudienceType === 'all_cohort' ? cohortStudents.length : selectedStudentIds.length} Students` : '0 Students'}
                           {' + '}
@@ -2206,12 +2208,12 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '10px', fontSize: '0.8rem' }}>
                         {description && (
                           <div>
-                            <strong>Description:</strong> <span style={{ color: 'var(--text-secondary)' }}>{description}</span>
+                            <strong>{_ts('description_d0042a')}</strong> <span style={{ color: 'var(--text-secondary)' }}>{description}</span>
                           </div>
                         )}
                         {agenda && (
                           <div>
-                            <strong>Agenda:</strong> <pre style={{ margin: '4px 0 0 0', fontFamily: 'inherit', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>{agenda}</pre>
+                            <strong>{_ts('agenda_7fd033')}</strong> <pre style={{ margin: '4px 0 0 0', fontFamily: 'inherit', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>{agenda}</pre>
                           </div>
                         )}
                       </div>
@@ -2237,7 +2239,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         onChange={(e) => setNotifyParticipants(e.target.checked)}
                         style={{ accentColor: 'var(--primary)' }}
                       />
-                      <span>Dispatch automated in-app notifications and calendar invitations to all {totalCalculatedParticipants} selected participants</span>
+                      <span>{_ts('dispatch_automated_in_app_notifi_6892a2')} {totalCalculatedParticipants} {_ts('selected_participants_00bcf0')}</span>
                     </label>
 
                     <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', margin: 0, fontSize: '0.825rem' }}>
@@ -2247,13 +2249,13 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         onChange={(e) => setRecordingEnabled(e.target.checked)}
                         style={{ accentColor: 'var(--primary)' }}
                       />
-                      <span>Enable automated cloud recording with post-session video archive replay</span>
+                      <span>{_ts('enable_automated_cloud_recording_e37749')}</span>
                     </label>
 
                     {recordingEnabled && (
                       <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-subtle)' }}>
                         <label style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
-                          Optional Pre-attached Recording Stream URL (YouTube, Drive, or S3):
+                          {_ts('optional_pre_attached_recording__575bc8')}
                         </label>
                         <input
                           type="text"
@@ -2325,7 +2327,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   onClick={handlePrevStep}
                   style={{ gap: '6px', fontSize: '0.85rem' }}
                 >
-                  <ArrowLeft size={16} /> Back
+                  <ArrowLeft size={16} /> {_ts('back_0557fa')}
                 </button>
               ) : (
                 <button
@@ -2334,7 +2336,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   onClick={handleAttemptClose}
                   style={{ fontSize: '0.85rem' }}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
               )}
             </div>
@@ -2348,7 +2350,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   onClick={handleNextStep}
                   style={{ gap: '6px', fontSize: '0.85rem', padding: '9px 20px', fontWeight: 700 }}
                 >
-                  Next: {currentStep === 1 ? 'Host & Participants' : 'Review & Schedule'} <ArrowRight size={16} />
+                  {_ts('next_db5ca4')} {currentStep === 1 ? _ts('host_participants_26e9a8') : _ts('review_schedule_95f01b')} <ArrowRight size={16} />
                 </button>
               ) : (
                 <>
@@ -2358,7 +2360,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                     onClick={() => handleFinalSubmit(true)}
                     style={{ fontSize: '0.85rem' }}
                   >
-                    Save as Draft
+                    {_ts('save_as_draft_ca87ba')}
                   </button>
                   <button
                     type="button"
@@ -2375,7 +2377,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
                     }}
                   >
-                    <CheckCircle2 size={17} /> Schedule Live Session
+                    <CheckCircle2 size={17} /> {_ts('schedule_live_session_c8f70f')}
                   </button>
                 </>
               )}
@@ -2438,14 +2440,14 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                 </div>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
-                    Discard Unsaved Changes?
+                    {_ts('discard_unsaved_changes_e294b6')}
                   </h3>
-                  <span className="text-secondary text-xs">You have unsubmitted live session parameters</span>
+                  <span className="text-secondary text-xs">{_ts('you_have_unsubmitted_live_sessio_3f0c8a')}</span>
                 </div>
               </div>
 
               <p className="text-secondary text-xs" style={{ margin: 0, lineHeight: 1.5 }}>
-                Closing this dialog will discard any progress made across the scheduling steps. Are you sure you want to exit?
+                {_ts('closing_this_dialog_will_discard_3403cb')}
               </p>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
@@ -2454,7 +2456,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   className="btn btn-secondary"
                   onClick={() => setShowDiscardConfirm(false)}
                 >
-                  Keep Editing
+                  {_ts('keep_editing_219947')}
                 </button>
                 <button
                   type="button"
@@ -2464,7 +2466,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                     onClose();
                   }}
                 >
-                  Discard & Exit
+                  {_ts('discard_exit_74cbd5')}
                 </button>
               </div>
             </div>

@@ -2,12 +2,14 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Building2, Network, UsersRound } from 'lucide-react';
 import { useAuthStore } from '../lib/store';
+import { useTranslation } from 'react-i18next';
 
 interface StructureTenantsNavProps {
   className?: string;
 }
 
 export const StructureTenantsNav: React.FC<StructureTenantsNavProps> = ({ className = '' }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const isPlatformAdmin = user?.activeRole === 'platform_admin';
 
@@ -15,18 +17,18 @@ export const StructureTenantsNav: React.FC<StructureTenantsNavProps> = ({ classN
   // Regular Admin / Institution Admin only manages institution-level Departments and Cohorts.
   const navTabs = isPlatformAdmin
     ? [
-        { label: 'Organizations & Tenants', path: '/organizations', icon: Building2 },
-        { label: 'Departments & Organization Hierarchy', path: '/departments', icon: Network },
-        { label: 'Cohorts & Batches', path: '/cohorts', icon: UsersRound },
+        { label: _ts('organizations_tenants_020f18'), path: '/organizations', icon: Building2 },
+        { label: _ts('departments_organization_hierarc_abfa15'), path: '/departments', icon: Network },
+        { label: _ts('cohorts_batches_58bc2e'), path: '/cohorts', icon: UsersRound },
       ]
     : [
-        { label: 'Departments & Organization Hierarchy', path: '/departments', icon: Network },
-        { label: 'Cohorts & Batches', path: '/cohorts', icon: UsersRound },
+        { label: _ts('departments_organization_hierarc_abfa15'), path: '/departments', icon: Network },
+        { label: _ts('cohorts_batches_58bc2e'), path: '/cohorts', icon: UsersRound },
       ];
 
   return (
     <nav
-      aria-label="Structure & Tenants Navigation"
+      aria-label={_ts('structure_tenants_navigation_f2f3f8')}
       className={`structure-tenants-nav ${className}`}
       style={{
         display: 'flex',

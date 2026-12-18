@@ -10,6 +10,7 @@ import {
   Info, ArrowLeft, Send, FileText, Monitor, Check, ExternalLink,
   MessageSquare, User, Eye, Sparkles, Video
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const resolveVideoProofUrl = (rawUrl?: string | null): string => {
   if (!rawUrl) return '';
@@ -26,6 +27,7 @@ const resolveVideoProofUrl = (rawUrl?: string | null): string => {
 };
 
 export const MyProctoringReportPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { sessionId } = useParams<{ sessionId: string }>();
   const {
@@ -93,37 +95,37 @@ export const MyProctoringReportPage: React.FC = () => {
     if (session.status === 'reviewed' && session.reviewDecision) {
       const outcome = session.reviewDecision.outcome;
       if (outcome === 'no_violation' || outcome === 'technical_incident_accepted') {
-        return <span className="badge badge-active">Review Completed &bull; Cleared</span>;
+        return <span className="badge badge-active">{_ts('review_completed_bull_cleared_38ae93')}</span>;
       }
       if (outcome === 'warning_issued') {
-        return <span className="badge badge-warning">Review Completed &bull; Advisory Issued</span>;
+        return <span className="badge badge-warning">{_ts('review_completed_bull_advisory_i_dde8db')}</span>;
       }
-      return <span className="badge badge-failed">Policy Review Completed</span>;
+      return <span className="badge badge-failed">{_ts('policy_review_completed_4ee68c')}</span>;
     }
 
     if (session.studentAppeal && session.studentAppeal.status === 'pending') {
-      return <span className="badge badge-primary">Explanation Submitted &bull; Awaiting Instructor</span>;
+      return <span className="badge badge-primary">{_ts('explanation_submitted_bull_await_5f5bee')}</span>;
     }
 
     const nonTimingEvents = session.events.filter((e) => e.category !== 'timing_event');
     if (nonTimingEvents.length === 0) {
-      return <span className="badge badge-active">No Anomalies Recorded &bull; Clean</span>;
+      return <span className="badge badge-active">{_ts('no_anomalies_recorded_bull_clean_17961c')}</span>;
     }
 
-    return <span className="badge badge-warning">Events Logged &bull; Awaiting Review</span>;
+    return <span className="badge badge-warning">{_ts('events_logged_bull_awaiting_revi_486629')}</span>;
   };
 
   const getSeverityBadge = (severity: ProctoringSeverity) => {
     switch (severity) {
       case 'critical':
-        return <span className="badge badge-failed">Critical Interruption</span>;
+        return <span className="badge badge-failed">{_ts('critical_interruption_f56007')}</span>;
       case 'warning':
-        return <span className="badge badge-warning">Advisory Notice</span>;
+        return <span className="badge badge-warning">{_ts('advisory_notice_13ad16')}</span>;
       case 'review_required':
-        return <span className="badge badge-primary">Requires Review</span>;
+        return <span className="badge badge-primary">{_ts('requires_review_fc685e')}</span>;
       case 'informational':
       default:
-        return <span className="badge badge-secondary">Telemetry Info</span>;
+        return <span className="badge badge-secondary">{_ts('telemetry_info_f45970')}</span>;
     }
   };
 
@@ -146,11 +148,9 @@ export const MyProctoringReportPage: React.FC = () => {
           >
             <Shield size={36} color="#3B82F6" />
           </div>
-          <h2 style={{ fontSize: '1.5rem', marginBottom: '8px', fontWeight: 800 }}>No Proctoring Reports Found</h2>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '8px', fontWeight: 800 }}>{_ts('no_proctoring_reports_found_efe0dd')}</h2>
           <p className="text-secondary text-sm" style={{ maxWidth: '520px', margin: '0 auto 24px', lineHeight: 1.6 }}>
-            You haven't completed any proctored assessments yet. VeniGuard AI proctoring logs (webcam telemetry, audio
-            verification, and tab-switch records) are automatically generated and preserved here once you take a proctored
-            exam.
+            {_ts('you_haven_t_completed_any_procto_96a11c')}
           </p>
 
           {upcomingAssessment ? (
@@ -174,22 +174,22 @@ export const MyProctoringReportPage: React.FC = () => {
                   className="badge badge-primary"
                   style={{ fontSize: '0.65rem', marginBottom: '4px', textTransform: 'uppercase' }}
                 >
-                  Available Assessment
+                  {_ts('available_assessment_c79744')}
                 </span>
                 <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-main)' }}>
                   {upcomingAssessment.title}
                 </div>
                 <div className="text-muted text-xs">
-                  Duration: {upcomingAssessment.durationMinutes} mins &bull; Total Marks: {upcomingAssessment.totalMarks}
+                  {_ts('duration_683115')} {upcomingAssessment.durationMinutes} {_ts('mins_bull_total_marks_875563')} {upcomingAssessment.totalMarks}
                 </div>
               </div>
               <Link to={`/exam/${upcomingAssessment.id}`} className="btn btn-primary" style={{ gap: '8px' }}>
-                <Shield size={16} /> Start Proctored Exam
+                <Shield size={16} /> {_ts('start_proctored_exam_69c41c')}
               </Link>
             </div>
           ) : (
             <Link to="/my-assessments" className="btn btn-primary" style={{ gap: '8px' }}>
-              Browse Assessments
+              {_ts('browse_assessments_bc2916')}
             </Link>
           )}
         </div>
@@ -209,20 +209,20 @@ export const MyProctoringReportPage: React.FC = () => {
             <Link to="/assessments" className="btn btn-ghost btn-sm" style={{ padding: '4px 8px' }}>
               <ArrowLeft size={16} />
             </Link>
-            <h1 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 800 }}>My Proctoring Report</h1>
+            <h1 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 800 }}>{_ts('my_proctoring_report_202f41')}</h1>
             <span className="badge badge-primary" style={{ textTransform: 'uppercase', fontSize: '0.7rem' }}>
-              VeniGuard
+              {_ts('veniguard_3287ef')}
             </span>
           </div>
           <p className="text-secondary text-sm">
-            Explainable telemetry timeline, recording logs, and fair review appeal portal
+            {_ts('explainable_telemetry_timeline_r_4227e0')}
           </p>
         </div>
 
         {/* Attempt Switcher if multiple */}
         {studentSessions.length > 1 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span className="text-muted text-xs font-semibold">Select Session:</span>
+            <span className="text-muted text-xs font-semibold">{_ts('select_session_bc17cd')}</span>
             <select
               value={displaySession.id}
               onChange={(e) => {
@@ -263,10 +263,10 @@ export const MyProctoringReportPage: React.FC = () => {
         <Shield size={24} color="#3B82F6" style={{ marginTop: '2px', flexShrink: 0 }} />
         <div>
           <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)', marginBottom: '4px' }}>
-            Explainable Proctoring & Fair Review Guarantee
+            {_ts('explainable_proctoring_fair_revi_8e31a4')}
           </div>
           <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            VeniGuard never labels a student as having cheated solely because a browser event occurred. Signal events (such as OS notifications, network drops, or window focus changes) are logged transparently so you can submit your explanation for an instructor's human evaluation.
+            {_ts('veniguard_never_labels_a_student_75bd9d')}
           </p>
         </div>
       </div>
@@ -301,14 +301,14 @@ export const MyProctoringReportPage: React.FC = () => {
               {getOverallStatusBadge(displaySession)}
             </div>
             <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-              Session ID: <code style={{ color: '#818CF8' }}>{displaySession.id}</code> &bull; Policy: {displaySession.policy.name} ({displaySession.policy.level})
+              {_ts('session_id_080021')} <code style={{ color: '#818CF8' }}>{displaySession.id}</code> {_ts('bull_policy_a8fd42')} {displaySession.policy.name} ({displaySession.policy.level})
             </div>
           </div>
 
           <div style={{ textAlign: 'right' }}>
-            <div className="text-muted text-xs">Date of Assessment</div>
+            <div className="text-muted text-xs">{_ts('date_of_assessment_4ce4d7')}</div>
             <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-              {new Date(displaySession.startedAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at{' '}
+              {new Date(displaySession.startedAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} {_ts('at_7d0db3')}{' '}
               {new Date(displaySession.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </div>
           </div>
@@ -327,21 +327,21 @@ export const MyProctoringReportPage: React.FC = () => {
           }}
         >
           <div>
-            <div className="text-muted text-xs font-semibold">Active Monitoring</div>
+            <div className="text-muted text-xs font-semibold">{_ts('active_monitoring_03930b')}</div>
             <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#3B82F6', marginTop: '4px' }}>
-              {displaySession.policy.requireScreenShare ? 'Screen Stream Active' : 'Basic Timer'}
+              {displaySession.policy.requireScreenShare ? _ts('screen_stream_active_745101') : _ts('basic_timer_7040f6')}
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">Duration Logged</div>
+            <div className="text-muted text-xs font-semibold">{_ts('duration_logged_388cbf')}</div>
             <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: '4px' }}>
               {displaySession.totalDurationSeconds
                 ? `${Math.round(displaySession.totalDurationSeconds / 60)} Mins`
-                : 'Completed'}
+                : _ts('completed_07ca50')}
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">Telemetry Anomalies</div>
+            <div className="text-muted text-xs font-semibold">{_ts('telemetry_anomalies_bda1a2')}</div>
             <div
               style={{
                 fontWeight: 700,
@@ -354,15 +354,15 @@ export const MyProctoringReportPage: React.FC = () => {
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">Data Retention</div>
+            <div className="text-muted text-xs font-semibold">{_ts('data_retention_fd8da5')}</div>
             <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: '4px' }}>
-              Purges in {displaySession.policy.retentionDays} Days
+              {_ts('purges_in_79e7a2')} {displaySession.policy.retentionDays} {_ts('days_e807d3')}
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">Video Conference</div>
+            <div className="text-muted text-xs font-semibold">{_ts('video_conference_669d00')}</div>
             <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#10B981', marginTop: '4px' }}>
-              {displaySession.jitsiRoomName ? 'Google Meet Connected' : 'Google Meet Bridge'}
+              {displaySession.jitsiRoomName ? _ts('google_meet_connected_d8321d') : _ts('google_meet_bridge_49f434')}
             </div>
           </div>
         </div>
@@ -381,7 +381,7 @@ export const MyProctoringReportPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
             <CheckCircle2 size={20} color="var(--success)" />
             <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>
-              Official Instructor Review Outcome
+              {_ts('official_instructor_review_outco_3a2d1f')}
             </h3>
             <span className="badge badge-active" style={{ textTransform: 'capitalize' }}>
               {displaySession.reviewDecision.outcome.replace(/_/g, ' ')}
@@ -393,7 +393,7 @@ export const MyProctoringReportPage: React.FC = () => {
           </p>
 
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Reviewed by <strong>{displaySession.reviewDecision.reviewerName}</strong> on{' '}
+            {_ts('reviewed_by_99b400')} <strong>{displaySession.reviewDecision.reviewerName}</strong> {_ts('on_ed2b5c')}{' '}
             {new Date(displaySession.reviewDecision.timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
           </div>
         </div>
@@ -438,7 +438,7 @@ export const MyProctoringReportPage: React.FC = () => {
             strikeNum,
             title: `Strike ${strikeNum} of 3`,
             reason: 'No Violation Recorded',
-            description: 'Candidate remained in full compliance during this strike slot.',
+            description: _ts('candidate_remained_in_full_compl_96ec73'),
             timestamp: null,
             videoUrl: null,
             occurred: false,
@@ -454,14 +454,14 @@ export const MyProctoringReportPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Video size={20} color="#F59E0B" /> Proctoring Warning Strikes & 10-Second Incident Video Proof
+                  <Video size={20} color="#F59E0B" /> {_ts('proctoring_warning_strikes_10_se_598b5c')}
                 </h3>
                 <p className="text-secondary text-xs" style={{ margin: '4px 0 0 0' }}>
-                  Every student is allowed up to 3 warnings. When a warning strike occurs, a 10-second rolling video clip captured right before and during the violation is recorded with the exact reason.
+                  {_ts('every_student_is_allowed_up_to_3_4e8f89')}
                 </p>
               </div>
               <span className="badge badge-secondary" style={{ fontWeight: 700 }}>
-                Strict 3-Warning Rule
+                {_ts('strict_3_warning_rule_45fd86')}
               </span>
             </div>
 
@@ -526,7 +526,7 @@ export const MyProctoringReportPage: React.FC = () => {
                             fontSize: '0.78rem',
                           }}
                         >
-                          Incident video clip unavailable or not recorded for this warning.
+                          {_ts('incident_video_clip_unavailable__0c48f2')}
                         </div>
                       ) : (
                         <video
@@ -548,7 +548,7 @@ export const MyProctoringReportPage: React.FC = () => {
                             }))
                           }
                         >
-                          Your browser does not support HTML5 video streaming.
+                          {_ts('your_browser_does_not_support_ht_ae2820')}
                         </video>
                       )}
                     </div>
@@ -571,7 +571,7 @@ export const MyProctoringReportPage: React.FC = () => {
                       }}
                     >
                       <CheckCircle2 size={24} />
-                      No Violation Recorded
+                      {_ts('no_violation_recorded_bbaeb0')}
                     </div>
                   )}
                 </div>
@@ -584,12 +584,12 @@ export const MyProctoringReportPage: React.FC = () => {
       {/* Event Timeline */}
       <div className="card" style={{ padding: '24px' }}>
         <h3 style={{ fontSize: '1.15rem', marginBottom: '16px', fontWeight: 700 }}>
-          Detailed Telemetry & Event Timeline
+          {_ts('detailed_telemetry_event_timelin_5d85de')}
         </h3>
 
         {eventsList.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
-            No recorded telemetry events for this session.
+            {_ts('no_recorded_telemetry_events_for_6cdee8')}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -639,7 +639,7 @@ export const MyProctoringReportPage: React.FC = () => {
                         fontFamily: 'monospace',
                       }}
                     >
-                      Metadata: {JSON.stringify(evt.technicalMetadata)}
+                      {_ts('metadata_98852c')} {JSON.stringify(evt.technicalMetadata)}
                     </div>
                   )}
 
@@ -647,7 +647,7 @@ export const MyProctoringReportPage: React.FC = () => {
                   {evt.evidenceSnapshot && (
                     <div style={{ marginTop: '8px' }}>
                       <div className="text-muted text-xs" style={{ marginBottom: '4px', fontWeight: 600 }}>
-                        {evt.evidenceSnapshot.includes('.webm') || evt.evidenceSnapshot.includes('.mp4') ? '10-Second Recorded Video Evidence:' : 'Recorded Media Evidence:'}
+                        {evt.evidenceSnapshot.includes('.webm') || evt.evidenceSnapshot.includes('.mp4') ? '10-Second Recorded Video Evidence:' : _ts('recorded_media_evidence_6d925f')}
                       </div>
                       {evt.evidenceSnapshot.includes('.webm') || evt.evidenceSnapshot.includes('.mp4') ? (
                         <video
@@ -685,10 +685,10 @@ export const MyProctoringReportPage: React.FC = () => {
                         fontSize: '0.8rem',
                       }}
                     >
-                      <strong style={{ color: '#818CF8' }}>Your Context Note: </strong>
+                      <strong style={{ color: '#818CF8' }}>{_ts('your_context_note_fcac81')} </strong>
                       <span style={{ color: 'var(--text-main)' }}>{evt.studentExplanation}</span>
                       <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                        Submitted {new Date(evt.studentExplanationSubmittedAt || evt.timestamp).toLocaleString()}
+                        {_ts('submitted_5c835c')} {new Date(evt.studentExplanationSubmittedAt || evt.timestamp).toLocaleString()}
                       </div>
                     </div>
                   )}
@@ -705,17 +705,17 @@ export const MyProctoringReportPage: React.FC = () => {
                           }}
                           style={{ fontSize: '0.75rem', gap: '6px' }}
                         >
-                          <MessageSquare size={13} /> Add Explanation for Instructor
+                          <MessageSquare size={13} /> {_ts('add_explanation_for_instructor_9a43fe')}
                         </button>
                       ) : (
                         <form onSubmit={handleExplanationSubmit} style={{ marginTop: '8px' }}>
                           <div style={{ fontSize: '0.78rem', fontWeight: 600, marginBottom: '6px', color: 'var(--text-main)' }}>
-                            Explain what happened during this event:
+                            {_ts('explain_what_happened_during_thi_8b123d')}
                           </div>
                           <textarea
                             value={explanationText}
                             onChange={(e) => setExplanationText(e.target.value)}
-                            placeholder="e.g., Windows Update notification popped up, accidental shortcut, anti-virus alert..."
+                            placeholder={_ts('e_g_windows_update_notification__a8c994')}
                             rows={3}
                             style={{
                               width: '100%',
@@ -731,14 +731,14 @@ export const MyProctoringReportPage: React.FC = () => {
                           />
                           <div style={{ display: 'flex', gap: '8px' }}>
                             <button type="submit" className="btn btn-primary btn-sm" style={{ gap: '6px' }}>
-                              <Send size={12} /> Submit Explanation
+                              <Send size={12} /> {_ts('submit_explanation_c38f20')}
                             </button>
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
                               onClick={() => setSelectedEventId(null)}
                             >
-                              Cancel
+                              {_ts('cancel_ea4788')}
                             </button>
                           </div>
                         </form>
@@ -755,10 +755,10 @@ export const MyProctoringReportPage: React.FC = () => {
       {/* General Student Appeal / Review Request Form */}
       <div className="card" style={{ padding: '24px' }}>
         <h3 style={{ fontSize: '1.15rem', marginBottom: '8px', fontWeight: 700 }}>
-          Overall Session Explanation & Appeal
+          {_ts('overall_session_explanation_appe_021a60')}
         </h3>
         <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-          If you experienced hardware disruptions, power cuts, or unusual operating system anomalies during this examination, submit an overall appeal for your instructor.
+          {_ts('if_you_experienced_hardware_disr_cc8e64')}
         </p>
 
         {displaySession.studentAppeal ? (
@@ -771,16 +771,16 @@ export const MyProctoringReportPage: React.FC = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-              <strong style={{ color: '#818CF8', fontSize: '0.85rem' }}>Your Registered Appeal:</strong>
+              <strong style={{ color: '#818CF8', fontSize: '0.85rem' }}>{_ts('your_registered_appeal_928786')}</strong>
               <span className={`badge ${displaySession.studentAppeal.status === 'reviewed' ? 'badge-active' : 'badge-warning'}`}>
-                {displaySession.studentAppeal.status === 'reviewed' ? 'Reviewed by Faculty' : 'Under Review'}
+                {displaySession.studentAppeal.status === 'reviewed' ? _ts('reviewed_by_faculty_c24037') : _ts('under_review_e1521f')}
               </span>
             </div>
             <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-main)', lineHeight: 1.5 }}>
               "{displaySession.studentAppeal.explanation}"
             </p>
             <div className="text-muted text-xs" style={{ marginTop: '6px' }}>
-              Submitted on {new Date(displaySession.studentAppeal.submittedAt).toLocaleString()}
+              {_ts('submitted_on_08347d')} {new Date(displaySession.studentAppeal.submittedAt).toLocaleString()}
             </div>
           </div>
         ) : (
@@ -788,7 +788,7 @@ export const MyProctoringReportPage: React.FC = () => {
             <textarea
               value={appealText}
               onChange={(e) => setAppealText(e.target.value)}
-              placeholder="Describe any technical, hardware, or external environment challenges you faced during this assessment..."
+              placeholder={_ts('describe_any_technical_hardware__72e233')}
               rows={4}
               style={{
                 width: '100%',
@@ -803,7 +803,7 @@ export const MyProctoringReportPage: React.FC = () => {
               required
             />
             <button type="submit" className="btn btn-primary" style={{ gap: '8px', fontWeight: 700 }}>
-              <Send size={15} /> Submit Formal Explanation to Faculty
+              <Send size={15} /> {_ts('submit_formal_explanation_to_fac_70da1c')}
             </button>
           </form>
         )}

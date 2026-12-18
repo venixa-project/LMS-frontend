@@ -31,6 +31,7 @@ import {
 import { arcFaceRecognizer } from '../../../lib/arcFaceRecognizer';
 import { yoloMobileDetector } from '../../../lib/yoloDetector';
 import { apiClient } from '../../../lib/apiClient';
+import { useTranslation } from 'react-i18next';
 
 export type PhotoVerificationStatus =
   | 'idle'
@@ -74,6 +75,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
   onReadyToStart,
   onCancel,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   // Capability detection
   const [capabilities, setCapabilities] = useState<BrowserCapabilityReport | null>(null);
   const [securityReport, setSecurityReport] = useState<SecurityContextReport>(() => getSecurityContextReport());
@@ -161,7 +163,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
     }
     setPhotoFeedback({
       type: 'warning',
-      message: 'Candidate Reference Photo verification has been paused for testing. You may proceed to start the assessment.',
+      message: _ts('candidate_reference_photo_verifi_f35d9a'),
     });
   };
 
@@ -660,7 +662,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
       setPhotoStatus('capture_failed');
       setPhotoFeedback({
         type: 'error',
-        message: 'Camera video stream is inactive or not ready. Please verify webcam permissions.',
+        message: _ts('camera_video_stream_is_inactive__7152c2'),
       });
       return { success: false };
     }
@@ -691,7 +693,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
         setPhotoStatus('capture_failed');
         setPhotoFeedback({
           type: 'error',
-          message: 'No candidate face detected. Please face the camera directly in a well-lit area and click Retry.',
+          message: _ts('no_candidate_face_detected_pleas_9d379b'),
         });
         return { success: false };
       }
@@ -755,7 +757,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
         setPhotoStatus('upload_failed');
         setPhotoFeedback({
           type: 'error',
-          message: 'Reference Photo Upload Failed: Storage server did not confirm persistence. Please click Retry.',
+          message: _ts('reference_photo_upload_failed_st_103d49'),
         });
         return { success: false };
       }
@@ -923,7 +925,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
       if (webcamStatus !== 'connected') {
         setPhotoFeedback({
           type: 'error',
-          message: 'Please enable and verify camera access before starting.',
+          message: _ts('please_enable_and_verify_camera__fe0377'),
         });
         return;
       }
@@ -994,19 +996,19 @@ export const VeniGuardSetup: React.FC<Props> = ({
       case 'connected':
         return (
           <span className="badge badge-active" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <CheckCircle2 size={12} /> Verified
+            <CheckCircle2 size={12} /> {_ts('verified_3f68e6')}
           </span>
         );
       case 'not_required':
         return (
           <span className="badge badge-secondary" style={{ display: 'flex', alignItems: 'center', gap: '4px', opacity: 0.85 }}>
-            <Check size={12} /> Not Required
+            <Check size={12} /> {_ts('not_required_9efb21')}
           </span>
         );
       case 'permission_required':
         return (
           <span className="badge badge-warning" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <AlertCircle size={12} /> Required
+            <AlertCircle size={12} /> {_ts('required_b651ef')}
           </span>
         );
       case 'awaiting_user_action':
@@ -1018,17 +1020,17 @@ export const VeniGuardSetup: React.FC<Props> = ({
       case 'permission_denied':
         return (
           <span className="badge badge-failed" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <AlertTriangle size={12} /> Action Needed
+            <AlertTriangle size={12} /> {_ts('action_needed_5945f0')}
           </span>
         );
       case 'interrupted':
         return (
           <span className="badge badge-failed" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <AlertTriangle size={12} /> Interrupted
+            <AlertTriangle size={12} /> {_ts('interrupted_12c37c')}
           </span>
         );
       default:
-        return <span className="badge badge-secondary">Pending</span>;
+        return <span className="badge badge-secondary">{_ts('pending_2d13df')}</span>;
     }
   };
 
@@ -1056,7 +1058,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ fontSize: '1.45rem', margin: 0, fontWeight: 800 }}>VeniGuard — Secure Assessment Setup</h1>
+                <h1 style={{ fontSize: '1.45rem', margin: 0, fontWeight: 800 }}>{_ts('veniguard_secure_assessment_setu_9397a2')}</h1>
                 <span
                   className="badge badge-primary"
                   style={{
@@ -1069,11 +1071,11 @@ export const VeniGuardSetup: React.FC<Props> = ({
                     fontWeight: 700,
                   }}
                 >
-                  Secure Assessment Active
+                  {_ts('secure_assessment_active_8f91af')}
                 </span>
               </div>
               <p className="text-secondary text-xs" style={{ marginTop: '3px' }}>
-                Please complete the environment verification below to begin your examination.
+                {_ts('please_complete_the_environment__79d3c2')}
               </p>
             </div>
           </div>
@@ -1083,7 +1085,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
             className="btn btn-secondary btn-sm"
             style={{ fontSize: '0.75rem', gap: '6px' }}
           >
-            <HelpCircle size={14} /> Accommodations & Support
+            <HelpCircle size={14} /> {_ts('accommodations_support_d5df9b')}
           </button>
         </div>
 
@@ -1101,27 +1103,27 @@ export const VeniGuardSetup: React.FC<Props> = ({
           }}
         >
           <div>
-            <div className="text-muted text-xs font-semibold">Assessment</div>
+            <div className="text-muted text-xs font-semibold">{_ts('assessment_29a992')}</div>
             <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)', marginTop: '2px' }}>
               {assessment.title}
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">Allocated Time</div>
+            <div className="text-muted text-xs font-semibold">{_ts('allocated_time_573b28')}</div>
             <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#3B82F6', marginTop: '2px' }}>
-              {assessment.durationMinutes || assessment.duration || 45} Mins
+              {assessment.durationMinutes || assessment.duration || 45} {_ts('mins_64ec49')}
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">Pass Threshold</div>
+            <div className="text-muted text-xs font-semibold">{_ts('pass_threshold_f0c7ff')}</div>
             <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--success)', marginTop: '2px' }}>
               {passPercent}%
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">Session Security</div>
+            <div className="text-muted text-xs font-semibold">{_ts('session_security_81b721')}</div>
             <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#F472B6', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Eye size={12} /> Online Verified Session
+              <Eye size={12} /> {_ts('online_verified_session_0146cf')}
             </div>
           </div>
         </div>
@@ -1129,10 +1131,10 @@ export const VeniGuardSetup: React.FC<Props> = ({
         {/* Section B: Permission & Readiness Checklist */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
           <h2 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>
-            Permission & Readiness Checklist
+            {_ts('permission_readiness_checklist_8bfc40')}
           </h2>
           <span style={{ fontSize: '0.75rem', color: '#F472B6', fontWeight: 700 }}>
-            All {totalRequiredChecks} Checks Required
+            {_ts('all_b1c94c')} {totalRequiredChecks} {_ts('checks_required_e00bd1')}
           </span>
         </div>
 
@@ -1172,11 +1174,11 @@ export const VeniGuardSetup: React.FC<Props> = ({
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    Microphone Ambient Monitor
-                    <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>*Required</span>
+                    {_ts('microphone_ambient_monitor_be7902')}
+                    <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>{_ts('required_9ab378')}</span>
                   </div>
                   <div className="text-muted text-xs">
-                    Monitors ambient audio signal levels to log unusual noise events.
+                    {_ts('monitors_ambient_audio_signal_le_a2159d')}
                   </div>
                 </div>
               </div>
@@ -1196,7 +1198,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                       </>
                     ) : micStatus === 'permission_denied' || micStatus === 'interrupted' ? (
                       <>
-                        <RefreshCw size={13} /> Retry Microphone &rarr;
+                        <RefreshCw size={13} /> {_ts('retry_microphone_rarr_a828d6')}
                       </>
                     ) : (
                       'Enable Microphone →'
@@ -1219,10 +1221,10 @@ export const VeniGuardSetup: React.FC<Props> = ({
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                   <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <CheckCircle2 size={13} /> Live System Microphone Connected: {audioDeviceLabel || 'Active Audio Input'}
+                    <CheckCircle2 size={13} /> {_ts('live_system_microphone_connected_b33996')} {audioDeviceLabel || 'Active Audio Input'}
                   </span>
                   <span ref={audioMeterTextRef} style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                    Live Input: {audioLevel}%
+                    {_ts('live_input_6d7adb')} {audioLevel}%
                   </span>
                 </div>
                 {/* Audio Level Bar */}
@@ -1244,17 +1246,16 @@ export const VeniGuardSetup: React.FC<Props> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     {audioCalibrationStatus === 'calibrating' ? (
                       <span style={{ color: '#F59E0B', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                        <RefreshCw size={12} className="spin-slow" /> Calibrating Room Acoustics (3s)... Please remain quiet.
+                        <RefreshCw size={12} className="spin-slow" /> {_ts('calibrating_room_acoustics_3s_pl_782b69')}
                       </span>
                     ) : (
                       <span style={{ color: ambientNoiseBaseline > 40 ? '#F59E0B' : 'var(--success)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                        <CheckCircle2 size={12} /> Room Ambient Baseline: {ambientNoiseBaseline}% RMS
-                        ({ambientNoiseBaseline < 25 ? 'Optimal Quiet Room' : ambientNoiseBaseline <= 40 ? 'Moderate Filtered' : 'High Background Noise'})
+                        <CheckCircle2 size={12} /> {_ts('room_ambient_baseline_d08d78')} {ambientNoiseBaseline}{_ts('rms_aec783')}{ambientNoiseBaseline < 25 ? _ts('optimal_quiet_room_860805') : ambientNoiseBaseline <= 40 ? 'Moderate Filtered' : 'High Background Noise'})
                       </span>
                     )}
                   </div>
                   <span style={{ color: 'var(--text-muted)' }}>
-                    DSP Noise Suppression + Vocal Activity Filter Active
+                    {_ts('dsp_noise_suppression_vocal_acti_7ddf33')}
                   </span>
                 </div>
               </div>
@@ -1289,9 +1290,9 @@ export const VeniGuardSetup: React.FC<Props> = ({
                         className="btn btn-primary btn-sm"
                         onClick={() => { window.location.href = securityReport.collegeLanHttpsUrl!; }}
                         style={{ fontSize: '0.74rem', padding: '4px 10px', fontWeight: 700 }}
-                        title="Access through trusted College LAN HTTPS domain"
+                        title={_ts('access_through_trusted_college_l_a414f9')}
                       >
-                        Switch to College HTTPS &rarr;
+                        {_ts('switch_to_college_https_rarr_20a763')}
                       </button>
                     )}
                     {securityReport.publicHttpsUrl && (
@@ -1301,7 +1302,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                         onClick={() => { window.location.href = securityReport.publicHttpsUrl!; }}
                         style={{ fontSize: '0.74rem', padding: '4px 10px' }}
                       >
-                        Switch to Public HTTPS &rarr;
+                        {_ts('switch_to_public_https_rarr_dc6a14')}
                       </button>
                     )}
                     <button
@@ -1314,7 +1315,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                       }}
                       style={{ fontSize: '0.74rem', padding: '4px 10px' }}
                     >
-                      Switch to localhost:5173 &rarr;
+                      {_ts('switch_to_localhost_5173_rarr_2ae684')}
                     </button>
                   </div>
                 )}
@@ -1357,11 +1358,11 @@ export const VeniGuardSetup: React.FC<Props> = ({
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    Webcam Video Feed
-                    <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>*Required</span>
+                    {_ts('webcam_video_feed_9b1b09')}
+                    <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>{_ts('required_9ab378')}</span>
                   </div>
                   <div className="text-muted text-xs">
-                    Verifies candidate identity and presence throughout the assessment.
+                    {_ts('verifies_candidate_identity_and__d16144')}
                   </div>
                 </div>
               </div>
@@ -1381,7 +1382,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                       </>
                     ) : webcamStatus === 'permission_denied' || webcamStatus === 'interrupted' ? (
                       <>
-                        <RefreshCw size={13} /> Retry Camera &rarr;
+                        <RefreshCw size={13} /> {_ts('retry_camera_rarr_45614a')}
                       </>
                     ) : (
                       'Enable Webcam →'
@@ -1428,12 +1429,12 @@ export const VeniGuardSetup: React.FC<Props> = ({
                 />
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                   <div style={{ fontWeight: 700, color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
-                    <CheckCircle2 size={14} /> Live System Camera Feed Verified
+                    <CheckCircle2 size={14} /> {_ts('live_system_camera_feed_verified_d0b6be')}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '3px' }}>
-                    Active Device: {videoDeviceLabel || 'Integrated Camera'}
+                    {_ts('active_device_2bcd26')} {videoDeviceLabel || 'Integrated Camera'}
                   </div>
-                  <div>Center your face within frame and verify that lighting is adequate.</div>
+                  <div>{_ts('center_your_face_within_frame_an_38a8a3')}</div>
                 </div>
               </div>
             )}
@@ -1467,9 +1468,9 @@ export const VeniGuardSetup: React.FC<Props> = ({
                         className="btn btn-primary btn-sm"
                         onClick={() => { window.location.href = securityReport.collegeLanHttpsUrl!; }}
                         style={{ fontSize: '0.74rem', padding: '4px 10px', fontWeight: 700 }}
-                        title="Access through trusted College LAN HTTPS domain"
+                        title={_ts('access_through_trusted_college_l_a414f9')}
                       >
-                        Switch to College HTTPS &rarr;
+                        {_ts('switch_to_college_https_rarr_20a763')}
                       </button>
                     )}
                     {securityReport.publicHttpsUrl && (
@@ -1479,7 +1480,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                         onClick={() => { window.location.href = securityReport.publicHttpsUrl!; }}
                         style={{ fontSize: '0.74rem', padding: '4px 10px' }}
                       >
-                        Switch to Public HTTPS &rarr;
+                        {_ts('switch_to_public_https_rarr_dc6a14')}
                       </button>
                     )}
                     <button
@@ -1492,7 +1493,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                       }}
                       style={{ fontSize: '0.74rem', padding: '4px 10px' }}
                     >
-                      Switch to localhost:5173 &rarr;
+                      {_ts('switch_to_localhost_5173_rarr_2ae684')}
                     </button>
                   </div>
                 )}
@@ -1536,11 +1537,11 @@ export const VeniGuardSetup: React.FC<Props> = ({
                   </div>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      Screen Sharing Stream
-                      <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>*Required</span>
+                      {_ts('screen_sharing_stream_63fc9e')}
+                      <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>{_ts('required_9ab378')}</span>
                     </div>
                     <div className="text-muted text-xs">
-                      Captures your assessment window to verify test environment.
+                      {_ts('captures_your_assessment_window__4a12ab')}
                     </div>
                   </div>
                 </div>
@@ -1560,7 +1561,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                         </>
                       ) : screenStatus === 'permission_denied' || screenStatus === 'interrupted' ? (
                         <>
-                          <RefreshCw size={13} /> Retry Screen Share &rarr;
+                          <RefreshCw size={13} /> {_ts('retry_screen_share_rarr_0d0519')}
                         </>
                       ) : (
                         'Select Screen to Share →'
@@ -1572,7 +1573,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
 
               {screenStatus === 'connected' && (
                 <div style={{ marginTop: '4px', fontSize: '0.8rem', color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <CheckCircle2 size={13} /> Active Display: {screenDeviceLabel || 'Assessment Screen Window'}
+                  <CheckCircle2 size={13} /> {_ts('active_display_e6523e')} {screenDeviceLabel || 'Assessment Screen Window'}
                 </div>
               )}
 
@@ -1613,12 +1614,12 @@ export const VeniGuardSetup: React.FC<Props> = ({
                   <Monitor size={17} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>Screen Sharing Stream</div>
-                  <div className="text-muted text-xs">Not required for this assessment.</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{_ts('screen_sharing_stream_63fc9e')}</div>
+                  <div className="text-muted text-xs">{_ts('not_required_for_this_assessment_8d99eb')}</div>
                 </div>
               </div>
               <span className="badge badge-secondary" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Check size={12} /> Not Required
+                <Check size={12} /> {_ts('not_required_9efb21')}
               </span>
             </div>
           )}
@@ -1657,11 +1658,11 @@ export const VeniGuardSetup: React.FC<Props> = ({
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  Full-Screen Exam Lock
-                  <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>*Required</span>
+                  {_ts('full_screen_exam_lock_3015d0')}
+                  <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>{_ts('required_9ab378')}</span>
                 </div>
                 <div className="text-muted text-xs">
-                  Maximizes the assessment window to avoid accidental OS notification disruptions.
+                  {_ts('maximizes_the_assessment_window__f30b20')}
                 </div>
               </div>
             </div>
@@ -1674,7 +1675,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                   onClick={handleEnterFullscreen}
                   style={{ fontWeight: 700 }}
                 >
-                  Enter Full-Screen &rarr;
+                  {_ts('enter_full_screen_rarr_1b519d')}
                 </button>
               )}
             </div>
@@ -1714,11 +1715,11 @@ export const VeniGuardSetup: React.FC<Props> = ({
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  Internet Connectivity & Telemetry Sync
-                  <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>*Required</span>
+                  {_ts('internet_connectivity_telemetry__67554c')}
+                  <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>{_ts('required_9ab378')}</span>
                 </div>
                 <div className="text-muted text-xs">
-                  Real-time autosaving active.
+                  {_ts('real_time_autosaving_active_acf97f')}
                   {netLatency !== null && ` Current Latency: ${netLatency}ms`}
                 </div>
               </div>
@@ -1727,7 +1728,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               {getStatusBadge(netStatus)}
               <button className="btn btn-secondary btn-sm" onClick={handleRefreshNetwork}>
-                <RefreshCw size={13} /> Test Ping
+                <RefreshCw size={13} /> {_ts('test_ping_21fff2')}
               </button>
             </div>
           </div>
@@ -1766,14 +1767,14 @@ export const VeniGuardSetup: React.FC<Props> = ({
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  Browser Compatibility & Environment
-                  <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>*Required</span>
+                  {_ts('browser_compatibility_environmen_dbda4d')}
+                  <span style={{ color: '#F472B6', fontSize: '0.75rem', fontWeight: 700 }}>{_ts('required_9ab378')}</span>
                 </div>
                 <div className="text-muted text-xs">
-                  {capabilities ? `${capabilities.browserName} on ${capabilities.osName}` : 'Evaluating environment...'}
+                  {capabilities ? `${capabilities.browserName} on ${capabilities.osName}` : _ts('evaluating_environment_6ff39a')}
                   {' • '}
                   <span style={{ color: securityReport.isSecureContext ? '#10B981' : '#F59E0B', fontWeight: 600 }}>
-                    {securityReport.isSecureContext ? 'Secure Context (HTTPS)' : 'Insecure Origin (HTTPS Required for Devices)'}
+                    {securityReport.isSecureContext ? _ts('secure_context_https_b5fd10') : _ts('insecure_origin_https_required_f_76d829')}
                   </span>
                 </div>
               </div>
@@ -1819,11 +1820,11 @@ export const VeniGuardSetup: React.FC<Props> = ({
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    Live Invigilation & Proctoring Wall
-                    <span style={{ color: '#10B981', fontSize: '0.75rem', fontWeight: 700 }}>• Active & Connected</span>
+                    {_ts('live_invigilation_proctoring_wal_83d1da')}
+                    <span style={{ color: '#10B981', fontSize: '0.75rem', fontWeight: 700 }}>{_ts('active_connected_7523fd')}</span>
                   </div>
                   <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                    Your video and telemetry feed will stream smoothly directly to the trainer/invigilator live wall during this examination.
+                    {_ts('your_video_and_telemetry_feed_wi_b5038a')}
                   </div>
                 </div>
               </div>
@@ -1854,32 +1855,32 @@ export const VeniGuardSetup: React.FC<Props> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Shield size={22} color="var(--primary)" />
                 <span style={{ fontWeight: 800, fontSize: '0.98rem', color: 'var(--text-main)' }}>
-                  Automated Examination Integrity Rules & Candidate Instructions
+                  {_ts('automated_examination_integrity__6b9657')}
                 </span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px', fontSize: '0.82rem' }}>
                 <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                   <strong style={{ color: '#38bdf8' }}>1. Single Candidate Only</strong>
                   <p style={{ margin: '4px 0 0 0', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                    Only you must be present in the camera frame. If more than 1 face is detected, a critical violation is logged.
+                    {_ts('only_you_must_be_present_in_the__1eedbd')}
                   </p>
                 </div>
                 <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                   <strong style={{ color: '#f59e0b' }}>2. Strict 3-Warning Rule</strong>
                   <p style={{ margin: '4px 0 0 0', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                    You receive a maximum of 3 warnings. On the 3rd strike, your examination is immediately terminated and auto-submitted!
+                    {_ts('you_receive_a_maximum_of_3_warni_7bcac3')}
                   </p>
                 </div>
                 <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                   <strong style={{ color: '#ef4444' }}>3. No Tab or Window Switching</strong>
                   <p style={{ margin: '4px 0 0 0', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                    Navigating away, clicking other windows, or exiting full-screen mode counts directly towards your 3 warnings.
+                    {_ts('navigating_away_clicking_other_w_94bf9c')}
                   </p>
                 </div>
                 <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                   <strong style={{ color: '#10b981' }}>4. 7-Day Proof & Withheld Results</strong>
                   <p style={{ margin: '4px 0 0 0', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                    Results are withheld upon completion. Your trainer/admin will review the 7-day proof video and release your grades.
+                    {_ts('results_are_withheld_upon_comple_cd95bf')}
                   </p>
                 </div>
               </div>
@@ -1924,7 +1925,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                             }}
                           />
                           <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#6366f1', marginTop: '2px' }}>
-                            Admin Record
+                            {_ts('admin_record_657d3f')}
                           </div>
                         </div>
 
@@ -1941,7 +1942,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                                 whiteSpace: 'nowrap',
                               }}
                             >
-                              {Math.round(adminMatchSimilarity * 100)}% Match
+                              {Math.round(adminMatchSimilarity * 100)}{_ts('match_da3e24')}
                             </span>
                           ) : (
                             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>➔</span>
@@ -1984,7 +1985,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                             </div>
                           )}
                           <div style={{ fontSize: '0.65rem', fontWeight: 800, color: photoStatus === 'verified' ? '#10b981' : 'var(--text-muted)', marginTop: '2px' }}>
-                            Live Capture
+                            {_ts('live_capture_3e0a16')}
                           </div>
                         </div>
                       </div>
@@ -2024,45 +2025,45 @@ export const VeniGuardSetup: React.FC<Props> = ({
                     )}
                     <div>
                       <div style={{ fontWeight: 800, fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        Candidate Reference Photo Verification
+                        {_ts('candidate_reference_photo_verifi_4cae6f')}
                         {isPhotoPausedForTesting && (
                           <span style={{ color: '#F59E0B', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(245, 158, 11, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>
-                            <PauseCircle size={13} /> Paused for Testing
+                            <PauseCircle size={13} /> {_ts('paused_for_testing_a817cd')}
                           </span>
                         )}
                         {!isPhotoPausedForTesting && photoStatus === 'verified' && (
                           <span style={{ color: '#10b981', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(16, 185, 129, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>
-                            <CheckCircle2 size={13} /> Reference Photo Verified
+                            <CheckCircle2 size={13} /> {_ts('reference_photo_verified_8e0b0b')}
                           </span>
                         )}
                         {photoStatus === 'capturing' && (
                           <span style={{ color: '#3B82F6', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(59, 130, 246, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>
-                            <RefreshCw size={13} className="animate-spin" /> Capturing Reference Photo
+                            <RefreshCw size={13} className="animate-spin" /> {_ts('capturing_reference_photo_31e22f')}
                           </span>
                         )}
                         {photoStatus === 'uploading' && (
                           <span style={{ color: '#8B5CF6', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(139, 92, 246, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>
-                            <RefreshCw size={13} className="animate-spin" /> Uploading Reference Photo
+                            <RefreshCw size={13} className="animate-spin" /> {_ts('uploading_reference_photo_d9db19')}
                           </span>
                         )}
                         {photoStatus === 'camera_connected' && (
                           <span style={{ color: '#F59E0B', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(245, 158, 11, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>
-                            <Camera size={13} /> Camera Connected
+                            <Camera size={13} /> {_ts('camera_connected_a58e2c')}
                           </span>
                         )}
                         {photoStatus === 'capture_failed' && (
                           <span style={{ color: '#EF4444', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(239, 68, 68, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>
-                            <AlertCircle size={13} /> Reference Photo Capture Failed
+                            <AlertCircle size={13} /> {_ts('reference_photo_capture_failed_c4ea63')}
                           </span>
                         )}
                         {photoStatus === 'upload_failed' && (
                           <span style={{ color: '#EF4444', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(239, 68, 68, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>
-                            <AlertCircle size={13} /> Reference Photo Upload Failed
+                            <AlertCircle size={13} /> {_ts('reference_photo_upload_failed_6bef78')}
                           </span>
                         )}
                         {photoStatus === 'idle' && (
                           <span style={{ color: '#9CA3AF', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(156, 163, 175, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>
-                            *Camera Required First
+                            {_ts('camera_required_first_c31fe1')}
                           </span>
                         )}
                       </div>
@@ -2087,7 +2088,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <button
                       type="button"
-                      className={photoStatus === 'verified' && !isPhotoPausedForTesting ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm'}
+                      className={photoStatus === 'verified' && !isPhotoPausedForTesting ? _ts('btn_btn_secondary_btn_sm_57ea8b') : _ts('btn_btn_primary_btn_sm_c87e88')}
                       onClick={handleCaptureAndUploadReferencePhoto}
                       disabled={webcamStatus !== 'connected' || photoStatus === 'capturing' || photoStatus === 'uploading'}
                       style={{
@@ -2104,19 +2105,19 @@ export const VeniGuardSetup: React.FC<Props> = ({
                         </>
                       ) : photoStatus === 'uploading' ? (
                         <>
-                          <RefreshCw size={15} className="animate-spin" /> Uploading to S3...
+                          <RefreshCw size={15} className="animate-spin" /> {_ts('uploading_to_s3_327f9b')}
                         </>
                       ) : photoStatus === 'capture_failed' || photoStatus === 'upload_failed' ? (
                         <>
-                          <RefreshCw size={15} /> Retry Photo Verification
+                          <RefreshCw size={15} /> {_ts('retry_photo_verification_1b9d91')}
                         </>
                       ) : photoStatus === 'verified' && !isPhotoPausedForTesting ? (
                         <>
-                          <Camera size={15} /> Retake & Update
+                          <Camera size={15} /> {_ts('retake_update_70ccb3')}
                         </>
                       ) : (
                         <>
-                          <Camera size={15} /> Capture Reference Photo
+                          <Camera size={15} /> {_ts('capture_reference_photo_bad8c9')}
                         </>
                       )}
                     </button>
@@ -2135,10 +2136,10 @@ export const VeniGuardSetup: React.FC<Props> = ({
                         color: isPhotoPausedForTesting ? '#b45309' : '#374151',
                         border: isPhotoPausedForTesting ? '1px solid #f59e0b' : '1px solid #d1d5db',
                       }}
-                      title="Pause / Skip Reference Photo verification for testing"
+                      title={_ts('pause_skip_reference_photo_verif_6906ed')}
                     >
                       <PauseCircle size={15} />
-                      {isPhotoPausedForTesting ? 'Photo Paused for Testing' : 'Pause for Testing'}
+                      {isPhotoPausedForTesting ? _ts('photo_paused_for_testing_c77412') : _ts('pause_for_testing_77bda1')}
                     </button>
                   </div>
                 </div>
@@ -2203,12 +2204,12 @@ export const VeniGuardSetup: React.FC<Props> = ({
         >
           <Info size={20} color="#3B82F6" style={{ marginTop: '2px', flexShrink: 0 }} />
           <div style={{ fontSize: '0.84rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
-            <strong style={{ color: 'var(--text-main)' }}>Policy: Examination Integrity Guidelines. </strong>
-            To protect academic standards and ensure fair testing, this assessment requires verified{' '}
-            {needsScreen && <span><strong>Screen Sharing</strong>, </span>}
-            {needsMic && <span><strong>Microphone Monitoring</strong>, </span>}
-            {needsWebcam && <span><strong>Webcam Feed</strong>, </span>}
-            <strong>Full-Screen Lock</strong>, and <strong>Continuous Network Sync</strong>.
+            <strong style={{ color: 'var(--text-main)' }}>{_ts('policy_examination_integrity_gui_bee4de')} </strong>
+            {_ts('to_protect_academic_standards_an_579985')}{' '}
+            {needsScreen && <span><strong>{_ts('screen_sharing_2a6ca9')}</strong>, </span>}
+            {needsMic && <span><strong>{_ts('microphone_monitoring_6ae34b')}</strong>, </span>}
+            {needsWebcam && <span><strong>{_ts('webcam_feed_d7b2db')}</strong>, </span>}
+            <strong>{_ts('full_screen_lock_25503d')}</strong>{_ts('and_8a0e2b')} <strong>{_ts('continuous_network_sync_e5686f')}</strong>.
           </div>
         </div>
 
@@ -2224,13 +2225,13 @@ export const VeniGuardSetup: React.FC<Props> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <Lock size={16} color="#818CF8" />
-            <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>Data Minimization & Fair Review Principles</span>
+            <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>{_ts('data_minimization_fair_review_pr_53d5ff')}</span>
           </div>
           <ul style={{ margin: '0 0 12px 18px', padding: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            <li><strong>Data Collected:</strong> Only signals declared by the assessment policy ({needsScreen ? 'screen sharing, ' : ''}focus timestamps{needsMic ? ', mic levels' : ''}{needsWebcam ? ', and webcam presence' : ''}).</li>
-            <li><strong>Access Control:</strong> Review is restricted exclusively to your assigned course instructor and academic review board.</li>
-            <li><strong>Retention Schedule:</strong> Encrypted telemetry data is automatically purged after {policy.retentionDays} days.</li>
-            <li><strong>Fair Review Principle:</strong> Browser events are recorded as review indicators. They are never treated as autonomous cheating verdicts.</li>
+            <li><strong>{_ts('data_collected_3b2eaa')}</strong> {_ts('only_signals_declared_by_the_ass_a41a0f')}{needsScreen ? _ts('screen_sharing_ed67ff') : ''}{_ts('focus_timestamps_1217f7')}{needsMic ? _ts('mic_levels_f859be') : ''}{needsWebcam ? _ts('and_webcam_presence_5538f2') : ''}).</li>
+            <li><strong>{_ts('access_control_e65bb2')}</strong> {_ts('review_is_restricted_exclusively_dde84d')}</li>
+            <li><strong>{_ts('retention_schedule_fa9d01')}</strong> {_ts('encrypted_telemetry_data_is_auto_604027')} {policy.retentionDays} days.</li>
+            <li><strong>{_ts('fair_review_principle_775838')}</strong> {_ts('browser_events_are_recorded_as_r_7ee811')}</li>
           </ul>
 
           <label
@@ -2251,7 +2252,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
               style={{ accentColor: '#2563EB', marginTop: '3px', width: '16px', height: '16px' }}
             />
             <span>
-              I have reviewed the assessment environment guidelines. I agree to maintain active focus in full-screen mode and comply with institutional academic integrity policies throughout this examination.
+              {_ts('i_have_reviewed_the_assessment_e_808499')}
             </span>
           </label>
         </div>
@@ -2274,7 +2275,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
           >
             <AlertCircle size={18} style={{ flexShrink: 0 }} />
             <span>
-              To start your examination, please complete all required checks:
+              {_ts('to_start_your_examination_please_0bee4e')}
               {needsScreen && !isScreenSatisfied && ' [Screen Sharing Stream]'}
               {needsMic && !isMicSatisfied && ' [Live Microphone]'}
               {needsWebcam && !isWebcamSatisfied && ' [Live Camera Feed]'}
@@ -2300,7 +2301,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
         {/* Bottom Navigation / Start Button */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <button onClick={handleCancelSetup} className="btn btn-secondary">
-            Cancel & Return to Courses
+            {_ts('cancel_return_to_courses_274745')}
           </button>
 
           <button
@@ -2320,7 +2321,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
           >
             <span>
               {photoStatus === 'capturing'
-                ? 'Capturing Reference Photo...'
+                ? _ts('capturing_reference_photo_0a2570')
                 : photoStatus === 'uploading'
                 ? 'Uploading Reference Photo...'
                 : 'Start Assessment'}
@@ -2337,38 +2338,38 @@ export const VeniGuardSetup: React.FC<Props> = ({
             <div className="modal-header">
               <h3 style={{ fontSize: '1.15rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#FFFFFF' }}>
                 <Shield size={20} color="#FFFFFF" />
-                Accommodations & Technical Assistance
+                {_ts('accommodations_technical_assista_063f44')}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAccommodationModal(false)}
-                title="Close"
+                title={_ts('close_d3d2e6')}
               >
                 <X size={18} />
               </button>
             </div>
             <div className="modal-body" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               <p>
-                VeniLearn is committed to equitable, accessible assessment for every learner.
+                {_ts('venilearn_is_committed_to_equita_8fffe7')}
               </p>
               <div style={{ background: 'var(--bg-input)', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '14px' }}>
                 <strong style={{ color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>
-                  Alternative Examination Accommodations:
+                  {_ts('alternative_examination_accommod_2861ca')}
                 </strong>
-                If your physical device or accessibility software (e.g. screen readers, assistive switches) prevents automated browser verification, you may request:
+                {_ts('if_your_physical_device_or_acces_7d468b')}
                 <ul style={{ margin: '6px 0 0 16px', padding: 0 }}>
-                  <li>Invigilated In-Person Assessment Session</li>
-                  <li>Live One-on-One Faculty Oral Examination</li>
-                  <li>Extended Time Accommodations (50% or 100% time bonus)</li>
+                  <li>{_ts('invigilated_in_person_assessment_d6f6c2')}</li>
+                  <li>{_ts('live_one_on_one_faculty_oral_exa_c41237')}</li>
+                  <li>{_ts('extended_time_accommodations_50__4064d4')}</li>
                 </ul>
               </div>
               <p>
-                To schedule an approved alternative route, contact your course instructor or email <strong>support@venilearn.org</strong> before the assessment deadline.
+                {_ts('to_schedule_an_approved_alternat_79c3f9')} <strong>{_ts('support_venilearn_org_c81852')}</strong> {_ts('before_the_assessment_deadline_cf01ad')}
               </p>
             </div>
             <div className="modal-footer">
               <button className="btn btn-primary" onClick={() => setShowAccommodationModal(false)}>
-                Understood, Return to Setup
+                {_ts('understood_return_to_setup_86b343')}
               </button>
             </div>
           </div>

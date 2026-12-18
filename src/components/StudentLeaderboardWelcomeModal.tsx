@@ -16,6 +16,7 @@ import { useGamificationStore } from '../lib/gamificationStore';
 import { useCourseStore } from '../lib/courseStore';
 import { LeaderboardMember } from '../pages/Academics/leaderboardData';
 import { AnimatedAvatar } from './AnimatedAvatar';
+import { useTranslation } from 'react-i18next';
 
 export interface StudentLeaderboardWelcomeModalProps {
   isOpen: boolean;
@@ -38,6 +39,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
   isOpen,
   onClose,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -395,7 +397,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
             e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
             e.currentTarget.style.color = '#94a3b8';
           }}
-          aria-label="Close Leaderboard Modal"
+          aria-label={_ts('close_leaderboard_modal_6b0582')}
         >
           <X size={18} />
         </button>
@@ -422,7 +424,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
               }}
             >
               <Trophy size={14} color="#ffd700" />
-              <span>Academy Leaderboard Standing</span>
+              <span>{_ts('academy_leaderboard_standing_39a8c5')}</span>
             </div>
 
             <h2
@@ -436,10 +438,10 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
                 WebkitTextFillColor: 'transparent',
               }}
             >
-              Welcome back, {firstName}! 🚀
+              {_ts('welcome_back_a6b205')} {firstName}! 🚀
             </h2>
             <p style={{ margin: 0, fontSize: '0.85rem', color: '#94a3b8', lineHeight: 1.4 }}>
-              Here is your latest academic standing, study velocity, and ranking update today.
+              {_ts('here_is_your_latest_academic_sta_e86b70')}
             </p>
           </div>
 
@@ -472,7 +474,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
                     {studentMember.cohort}
                   </div>
                   <div style={{ fontSize: '0.72rem', color: '#cbd5e1', marginTop: '3px' }}>
-                    Roll No: <strong>{studentMember.rollNo}</strong>
+                    {_ts('roll_no_8fe899')} <strong>{studentMember.rollNo}</strong>
                   </div>
                 </div>
               </div>
@@ -480,7 +482,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
               {/* Rank Position Pill */}
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>
-                  Current Rank
+                  {_ts('current_rank_fee750')}
                 </div>
                 <div
                   style={{
@@ -515,7 +517,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
                     }}
                   >
                     <TrendingUp size={11} />
-                    <span>↑ {rankDelta} Ranks Climbed!</span>
+                    <span>↑ {rankDelta} {_ts('ranks_climbed_4d167c')}</span>
                   </div>
                 ) : rankDelta === 0 ? (
                   <div
@@ -532,7 +534,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
                       marginTop: '4px',
                     }}
                   >
-                    <span>↔ Maintaining Position</span>
+                    <span>{_ts('maintaining_position_7f3190')}</span>
                   </div>
                 ) : (
                   <div
@@ -549,7 +551,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
                       marginTop: '4px',
                     }}
                   >
-                    <span>↓ {Math.abs(rankDelta)} Ranks</span>
+                    <span>↓ {Math.abs(rankDelta)} {_ts('ranks_cd9b90')}</span>
                   </div>
                 )}
               </div>
@@ -568,7 +570,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
             >
               <div style={{ textAlign: 'center', padding: '6px', background: 'rgba(255,255,255,0.03)', borderRadius: '10px' }}>
                 <div style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                  <Zap size={11} color="#ffd700" /> Total XP
+                  <Zap size={11} color="#ffd700" /> {_ts('total_xp_a43252')}
                 </div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#ffd700', marginTop: '2px' }}>
                   {studentMember.points.toLocaleString()}
@@ -577,28 +579,28 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
 
               <div style={{ textAlign: 'center', padding: '6px', background: 'rgba(255,255,255,0.03)', borderRadius: '10px' }}>
                 <div style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                  <Flame size={11} color="#f97316" /> Streak
+                  <Flame size={11} color="#f97316" /> {_ts('streak_f4bb7b')}
                 </div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#f97316', marginTop: '2px' }}>
-                  {studentMember.streakDays} {studentMember.streakDays === 1 ? 'Day' : 'Days'}
+                  {studentMember.streakDays} {studentMember.streakDays === 1 ? _ts('day_03727a') : _ts('days_e807d3')}
                 </div>
               </div>
 
               <div style={{ textAlign: 'center', padding: '6px', background: 'rgba(255,255,255,0.03)', borderRadius: '10px' }}>
                 <div style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                  <BookOpen size={11} color="#38bdf8" /> Courses
+                  <BookOpen size={11} color="#38bdf8" /> {_ts('courses_389433')}
                 </div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#38bdf8', marginTop: '2px' }}>
-                  {studentMember.coursesCompleted} of {studentMember.coursesEnrolled}
+                  {studentMember.coursesCompleted} {_ts('of_8bf885')} {studentMember.coursesEnrolled}
                 </div>
               </div>
 
               <div style={{ textAlign: 'center', padding: '6px', background: 'rgba(255,255,255,0.03)', borderRadius: '10px' }}>
                 <div style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                  <Clock size={11} color="#a855f7" /> Study Time
+                  <Clock size={11} color="#a855f7" /> {_ts('study_time_830caa')}
                 </div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#a855f7', marginTop: '2px' }}>
-                  {studentMember.weeklyStudyHours}h / wk
+                  {studentMember.weeklyStudyHours}{_ts('h_wk_b45336')}
                 </div>
               </div>
             </div>
@@ -618,10 +620,10 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', fontWeight: 700, color: '#818cf8' }}>
                   <Target size={14} color="#818cf8" />
-                  <span>Next Rank Milestone: #{currentRank - 1} {nextRankMember.name}</span>
+                  <span>{_ts('next_rank_milestone_03a6f9')}{currentRank - 1} {nextRankMember.name}</span>
                 </div>
                 <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#ffd700' }}>
-                  {pointsToNext} XP needed
+                  {pointsToNext} {_ts('xp_needed_4795d0')}
                 </span>
               </div>
 
@@ -647,8 +649,8 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5px', fontSize: '0.68rem', color: '#94a3b8' }}>
-                <span>You: {studentMember.points} XP</span>
-                <span>Target: {nextRankMember.points} XP</span>
+                <span>{_ts('you_cf4355')} {studentMember.points} {_ts('xp_9b57db')}</span>
+                <span>{_ts('target_f1a035')} {nextRankMember.points} {_ts('xp_9b57db')}</span>
               </div>
             </div>
           )}
@@ -656,7 +658,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
           {/* Top 3 Champions Mini-Podium */}
           <div style={{ marginBottom: '20px' }}>
             <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-              Current Academy Leaders
+              {_ts('current_academy_leaders_889956')}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
               {topThree.map((leader, idx) => {
@@ -695,10 +697,10 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
                         textOverflow: 'ellipsis',
                       }}
                     >
-                      {leader.name} {isSelf && <span style={{ fontSize: '0.7rem' }}>(You)</span>}
+                      {leader.name} {isSelf && <span style={{ fontSize: '0.7rem' }}>{_ts('you_2cffff')}</span>}
                     </div>
                     <div style={{ fontSize: '0.68rem', fontWeight: 700, color: medalColor, marginTop: '2px' }}>
-                      {leader.points.toLocaleString()} XP
+                      {leader.points.toLocaleString()} {_ts('xp_9b57db')}
                     </div>
                   </div>
                 );
@@ -733,7 +735,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
               onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
             >
               <Trophy size={16} />
-              <span>View Full Leaderboard</span>
+              <span>{_ts('view_full_leaderboard_0e0b18')}</span>
             </button>
 
             <button
@@ -759,7 +761,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
               onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)')}
               onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)')}
             >
-              <span>Continue Learning</span>
+              <span>{_ts('continue_learning_23a4f1')}</span>
               <ArrowRight size={15} />
             </button>
           </div>
@@ -773,7 +775,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
                 onChange={(e) => setDontShowToday(e.target.checked)}
                 style={{ accentColor: '#f59e0b', cursor: 'pointer' }}
               />
-              <span>Don't show this pop-up again today</span>
+              <span>{_ts('don_t_show_this_pop_up_again_tod_58b78f')}</span>
             </label>
 
             <button
@@ -791,7 +793,7 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
               onMouseEnter={(e) => (e.currentTarget.style.color = '#94a3b8')}
               onMouseLeave={(e) => (e.currentTarget.style.color = '#64748b')}
             >
-              Dismiss
+              {_ts('dismiss_c8a59e')}
             </button>
           </div>
         </div>

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { GoogleMeetIcon, GoogleMeetJoinButton } from '../GoogleMeet';
 import { ConfirmationModal } from '../ConfirmationModal';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   event: AcademicEvent | null;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEvent }) => {
+  const { t: _ts } = useTranslation('screens');
   const [copiedLink, setCopiedLink] = useState(false);
   const [joinedNotice, setJoinedNotice] = useState<string | null>(null);
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
@@ -83,7 +85,7 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
             </h2>
           </div>
 
-          <button className="cal-nav-btn" onClick={onClose} aria-label="Close modal">
+          <button className="cal-nav-btn" onClick={onClose} aria-label={_ts('close_modal_a20715')}>
             <X size={18} />
           </button>
         </div>
@@ -119,7 +121,7 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-secondary)', fontSize: '0.825rem' }}>
               <Clock size={16} color="var(--primary)" />
               <span>
-                {formatTimeRange(event.startTime, event.endTime)} ({event.durationMinutes} minutes)
+                {formatTimeRange(event.startTime, event.endTime)} ({event.durationMinutes} {_ts('minutes_c8f6d3')}
               </span>
             </div>
 
@@ -132,7 +134,7 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
           {/* Course Details */}
           <div>
             <div className="text-muted text-xs font-semibold" style={{ marginBottom: '4px', textTransform: 'uppercase' }}>
-              Associated Course
+              {_ts('associated_course_98c291')}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)', fontSize: '0.9rem', fontWeight: 600 }}>
               <BookOpen size={16} color="var(--primary)" />
@@ -143,7 +145,7 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
           {/* Instructor Profile */}
           <div>
             <div className="text-muted text-xs font-semibold" style={{ marginBottom: '6px', textTransform: 'uppercase' }}>
-              Session Faculty / Host
+              {_ts('session_faculty_host_bcf825')}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div
@@ -177,7 +179,7 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
           {event.description && (
             <div>
               <div className="text-muted text-xs font-semibold" style={{ marginBottom: '4px', textTransform: 'uppercase' }}>
-                Lecture Agenda & Objectives
+                {_ts('lecture_agenda_objectives_260d6d')}
               </div>
               <p style={{ margin: 0, fontSize: '0.825rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                 {event.description}
@@ -189,7 +191,7 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
           {event.materials && event.materials.length > 0 && (
             <div>
               <div className="text-muted text-xs font-semibold" style={{ marginBottom: '6px', textTransform: 'uppercase' }}>
-                Session Materials & Handouts
+                {_ts('session_materials_handouts_79119c')}
               </div>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {event.materials.map((mat, i) => (
@@ -222,25 +224,25 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
               className="btn btn-secondary btn-sm"
               style={{ color: 'var(--danger)', marginRight: 'auto' }}
               onClick={() => setIsConfirmDeleteOpen(true)}
-              title="Remove from schedule"
+              title={_ts('remove_from_schedule_3f692c')}
             >
-              <Trash2 size={14} /> Remove
+              <Trash2 size={14} /> {_ts('remove_1063e3')}
             </button>
           )}
 
           <button
             className="btn btn-secondary btn-sm"
             onClick={() => downloadIcsFile(event)}
-            title="Download .ics calendar file"
+            title={_ts('download_ics_calendar_file_2b7d64')}
           >
-            <Download size={14} /> Export .ics
+            <Download size={14} /> {_ts('export_ics_04d5d8')}
           </button>
 
           {event.isVirtual ? (
             <GoogleMeetJoinButton
               sessionId={event.id}
               meetingUrl={event.meetingUrl}
-              label="Join with Google Meet"
+              label={_ts('join_with_google_meet_53151d')}
               size="sm"
             />
           ) : (
@@ -249,7 +251,7 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
               onClick={handleJoinClass}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <MapPin size={14} /> Check In (Hall)
+              <MapPin size={14} /> {_ts('check_in_hall_c48985')}
             </button>
           )}
         </div>
@@ -257,7 +259,7 @@ export const EventDetailsModal: React.FC<Props> = ({ event, onClose, onDeleteEve
 
       <ConfirmationModal
         isOpen={isConfirmDeleteOpen}
-        title="Remove Event from Schedule"
+        title={_ts('remove_event_from_schedule_cfaae5')}
         message={`Are you sure you want to remove "${event.title}" from your schedule?`}
         confirmLabel="Remove"
         cancelLabel="Cancel"

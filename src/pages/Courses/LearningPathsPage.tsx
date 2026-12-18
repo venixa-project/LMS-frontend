@@ -58,6 +58,7 @@ import {
   FileCheck,
   Info,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 // Helper to detect institution type from organization name, slug, or profile
 export const detectOrganizationType = (orgNameOrSlug?: string): LearningPathInstitutionType => {
@@ -71,6 +72,7 @@ export const detectOrganizationType = (orgNameOrSlug?: string): LearningPathInst
 };
 
 export const LearningPathsPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { courses } = useCourseStore();
   const { cohorts } = useCohortStore();
@@ -320,31 +322,31 @@ export const LearningPathsPage: React.FC = () => {
       case 'school':
         return (
           <span className="badge" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', border: '1px solid rgba(59, 130, 246, 0.3)', gap: '4px' }}>
-            <School size={12} /> School (K-12)
+            <School size={12} /> {_ts('school_k_12_30f647')}
           </span>
         );
       case 'higher_ed':
         return (
           <span className="badge" style={{ background: 'rgba(139, 92, 246, 0.15)', color: '#c084fc', border: '1px solid rgba(139, 92, 246, 0.3)', gap: '4px' }}>
-            <GraduationCap size={12} /> University & College
+            <GraduationCap size={12} /> {_ts('university_college_4a136a')}
           </span>
         );
       case 'corporate':
         return (
           <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.3)', gap: '4px' }}>
-            <Building2 size={12} /> Corporate Company
+            <Building2 size={12} /> {_ts('corporate_company_38d267')}
           </span>
         );
       case 'training_institute':
         return (
           <span className="badge" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.3)', gap: '4px' }}>
-            <Award size={12} /> Training Institute
+            <Award size={12} /> {_ts('training_institute_690119')}
           </span>
         );
       default:
         return (
           <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#a5b4fc', border: '1px solid rgba(99, 102, 241, 0.3)', gap: '4px' }}>
-            <Route size={12} /> General Track
+            <Route size={12} /> {_ts('general_track_f4a18e')}
           </span>
         );
     }
@@ -354,11 +356,11 @@ export const LearningPathsPage: React.FC = () => {
   const renderStatusBadge = (status: EntityStatus) => {
     switch (status) {
       case 'published':
-        return <span className="badge badge-success">Published</span>;
+        return <span className="badge badge-success">{_ts('published_9b9d8a')}</span>;
       case 'draft':
-        return <span className="badge badge-draft">Draft</span>;
+        return <span className="badge badge-draft">{_ts('draft_f03ab1')}</span>;
       case 'archived':
-        return <span className="badge badge-error">Archived</span>;
+        return <span className="badge badge-error">{_ts('archived_7d69b3')}</span>;
       default:
         return <span className="badge badge-secondary">{status}</span>;
     }
@@ -796,10 +798,10 @@ export const LearningPathsPage: React.FC = () => {
       >
         <div>
           <h1 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>
-            Learning Paths
+            {_ts('learning_paths_a4d4d7')}
           </h1>
           <p className="text-secondary text-sm" style={{ marginTop: '4px', marginBottom: 0 }}>
-            Organize courses into structured learning journeys.
+            {_ts('organize_courses_into_structured_10e311')}
           </p>
         </div>
 
@@ -811,11 +813,11 @@ export const LearningPathsPage: React.FC = () => {
               onClick={handleOpenCreateBuilder}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 18px' }}
             >
-              <Plus size={16} /> Create Learning Path
+              <Plus size={16} /> {_ts('create_learning_path_22dadf')}
             </button>
           ) : (
             <Link to="/my-learning" className="btn btn-primary" style={{ gap: '6px' }}>
-              <BookOpen size={16} /> View Enrolled Courses
+              <BookOpen size={16} /> {_ts('view_enrolled_courses_9f9c8a')}
             </Link>
           )}
         </div>
@@ -850,7 +852,7 @@ export const LearningPathsPage: React.FC = () => {
               {filteredPaths.length}
             </div>
             <div className="text-muted text-xs font-semibold" style={{ marginTop: '2px' }}>
-              Total Learning Paths
+              {_ts('total_learning_paths_15c1bc')}
             </div>
           </div>
         </div>
@@ -875,7 +877,7 @@ export const LearningPathsPage: React.FC = () => {
               {filteredPaths.filter((p) => p.status === 'published').length}
             </div>
             <div className="text-muted text-xs font-semibold" style={{ marginTop: '2px' }}>
-              Active Published Journeys
+              {_ts('active_published_journeys_8a3a5b')}
             </div>
           </div>
         </div>
@@ -900,7 +902,7 @@ export const LearningPathsPage: React.FC = () => {
               {courses.length}
             </div>
             <div className="text-muted text-xs font-semibold" style={{ marginTop: '2px' }}>
-              Catalog Courses Available
+              {_ts('catalog_courses_available_5b90ef')}
             </div>
           </div>
         </div>
@@ -925,7 +927,7 @@ export const LearningPathsPage: React.FC = () => {
               {filteredPaths.reduce((acc, p) => acc + (p.learnerCount || 0), 0)}
             </div>
             <div className="text-muted text-xs font-semibold" style={{ marginTop: '2px' }}>
-              Active Enrolled Learners
+              {_ts('active_enrolled_learners_5234e2')}
             </div>
           </div>
         </div>
@@ -952,7 +954,7 @@ export const LearningPathsPage: React.FC = () => {
             <input
               type="text"
               className="form-input"
-              placeholder="Search by title, description, category, or creator..."
+              placeholder={_ts('search_by_title_description_cate_582c33')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{ paddingLeft: '36px', height: '38px', fontSize: '0.875rem' }}
@@ -985,13 +987,13 @@ export const LearningPathsPage: React.FC = () => {
               value={institutionFilter}
               onChange={(e) => setInstitutionFilter(e.target.value)}
               style={{ width: 'auto', minWidth: '160px', height: '38px', fontSize: '0.85rem' }}
-              aria-label="Filter by Institution Purpose"
+              aria-label={_ts('filter_by_institution_purpose_d28fc1')}
             >
-              <option value="all">All Institutions</option>
-              <option value="corporate">Corporate Companies</option>
-              <option value="higher_ed">Colleges & Universities</option>
-              <option value="school">Schools (K-12)</option>
-              <option value="training_institute">Training Institutes</option>
+              <option value="all">{_ts('all_institutions_29cce3')}</option>
+              <option value="corporate">{_ts('corporate_companies_8504d4')}</option>
+              <option value="higher_ed">{_ts('colleges_universities_62ad1a')}</option>
+              <option value="school">{_ts('schools_k_12_afa4f9')}</option>
+              <option value="training_institute">{_ts('training_institutes_ea39c7')}</option>
             </select>
 
             {/* Status Filter */}
@@ -1000,12 +1002,12 @@ export const LearningPathsPage: React.FC = () => {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
               style={{ width: 'auto', minWidth: '130px', height: '38px', fontSize: '0.85rem' }}
-              aria-label="Filter by Status"
+              aria-label={_ts('filter_by_status_039c2e')}
             >
-              <option value="all">All Statuses</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
+              <option value="all">{_ts('all_statuses_a775fc')}</option>
+              <option value="published">{_ts('published_9b9d8a')}</option>
+              <option value="draft">{_ts('draft_f03ab1')}</option>
+              <option value="archived">{_ts('archived_7d69b3')}</option>
             </select>
 
             {/* Category Filter */}
@@ -1015,9 +1017,9 @@ export const LearningPathsPage: React.FC = () => {
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 style={{ width: 'auto', minWidth: '140px', height: '38px', fontSize: '0.85rem' }}
-                aria-label="Filter by Category"
+                aria-label={_ts('filter_by_category_29a40f')}
               >
-                <option value="all">All Categories</option>
+                <option value="all">{_ts('all_categories_a6a2a5')}</option>
                 {uniqueCategories.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
@@ -1033,12 +1035,12 @@ export const LearningPathsPage: React.FC = () => {
                 value={creatorFilter}
                 onChange={(e) => setCreatorFilter(e.target.value)}
                 style={{ width: 'auto', minWidth: '140px', height: '38px', fontSize: '0.85rem' }}
-                aria-label="Filter by Creator"
+                aria-label={_ts('filter_by_creator_7477e1')}
               >
-                <option value="all">All Creators</option>
-                <option value="me">Created by Me</option>
-                <option value="faculty">Faculty / Trainers</option>
-                <option value="admin">Institution Admins</option>
+                <option value="all">{_ts('all_creators_d1373d')}</option>
+                <option value="me">{_ts('created_by_me_196465')}</option>
+                <option value="faculty">{_ts('faculty_trainers_903673')}</option>
+                <option value="admin">{_ts('institution_admins_4f92dc')}</option>
               </select>
             )}
 
@@ -1057,18 +1059,18 @@ export const LearningPathsPage: React.FC = () => {
                 className={`btn btn-xs ${viewMode === 'grid' ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setViewMode('grid')}
                 style={{ padding: '6px 10px' }}
-                title="Grid Card View"
+                title={_ts('grid_card_view_6766a6')}
               >
-                Grid
+                {_ts('grid_5174d1')}
               </button>
               <button
                 type="button"
                 className={`btn btn-xs ${viewMode === 'list' ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setViewMode('list')}
                 style={{ padding: '6px 10px' }}
-                title="Compact List View"
+                title={_ts('compact_list_view_2988b2')}
               >
-                List
+                {_ts('list_4ee29c')}
               </button>
             </div>
           </div>
@@ -1077,12 +1079,12 @@ export const LearningPathsPage: React.FC = () => {
         {/* Active Filters Summary if filtered */}
         {(statusFilter !== 'all' || institutionFilter !== 'all' || categoryFilter !== 'all' || creatorFilter !== 'all' || searchQuery) && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-            <span>Active filters:</span>
-            {searchQuery && <span className="badge badge-secondary">Search: "{searchQuery}"</span>}
-            {institutionFilter !== 'all' && <span className="badge badge-primary">Type: {institutionFilter}</span>}
-            {statusFilter !== 'all' && <span className="badge badge-secondary">Status: {statusFilter}</span>}
-            {categoryFilter !== 'all' && <span className="badge badge-secondary">Category: {categoryFilter}</span>}
-            {creatorFilter !== 'all' && <span className="badge badge-secondary">Creator: {creatorFilter}</span>}
+            <span>{_ts('active_filters_4dec4e')}</span>
+            {searchQuery && <span className="badge badge-secondary">{_ts('search_268ed2')}{searchQuery}"</span>}
+            {institutionFilter !== 'all' && <span className="badge badge-primary">{_ts('type_e659b5')} {institutionFilter}</span>}
+            {statusFilter !== 'all' && <span className="badge badge-secondary">{_ts('status_24a23d')} {statusFilter}</span>}
+            {categoryFilter !== 'all' && <span className="badge badge-secondary">{_ts('category_56a8a9')} {categoryFilter}</span>}
+            {creatorFilter !== 'all' && <span className="badge badge-secondary">{_ts('creator_889b00')} {creatorFilter}</span>}
             <button
               type="button"
               className="btn btn-ghost btn-xs"
@@ -1095,7 +1097,7 @@ export const LearningPathsPage: React.FC = () => {
               }}
               style={{ color: 'var(--primary)', cursor: 'pointer', padding: '2px 6px' }}
             >
-              Reset Filters
+              {_ts('reset_filters_937d34')}
             </button>
           </div>
         )}
@@ -1116,13 +1118,13 @@ export const LearningPathsPage: React.FC = () => {
               }}
             >
               <Route size={48} color="var(--text-muted)" style={{ marginBottom: '16px', opacity: 0.6 }} />
-              <h3 style={{ fontSize: '1.15rem', marginBottom: '8px' }}>No Learning Paths Found</h3>
+              <h3 style={{ fontSize: '1.15rem', marginBottom: '8px' }}>{_ts('no_learning_paths_found_e42756')}</h3>
               <p className="text-muted text-sm" style={{ maxWidth: '420px', marginBottom: '20px' }}>
-                No learning paths match the selected criteria. Try adjusting your search term, clearing status filters, or create a new learning journey.
+                {_ts('no_learning_paths_match_the_sele_cfc20e')}
               </p>
               {canCreatePath && (
                 <button className="btn btn-primary" onClick={handleOpenCreateBuilder}>
-                  <Plus size={16} /> Create Learning Path
+                  <Plus size={16} /> {_ts('create_learning_path_22dadf')}
                 </button>
               )}
             </div>
@@ -1212,7 +1214,7 @@ export const LearningPathsPage: React.FC = () => {
                             {p.courses.length}
                           </div>
                           <div className="text-muted text-xs" style={{ fontSize: '0.7rem' }}>
-                            Courses
+                            {_ts('courses_389433')}
                           </div>
                         </div>
                         <div>
@@ -1220,7 +1222,7 @@ export const LearningPathsPage: React.FC = () => {
                             {totalHrs && totalHrs > 0 ? `${totalHrs} hrs` : 'Self-paced'}
                           </div>
                           <div className="text-muted text-xs" style={{ fontSize: '0.7rem' }}>
-                            Duration
+                            {_ts('duration_e02d2a')}
                           </div>
                         </div>
                         <div>
@@ -1228,7 +1230,7 @@ export const LearningPathsPage: React.FC = () => {
                             {p.difficulty || 'All Levels'}
                           </div>
                           <div className="text-muted text-xs" style={{ fontSize: '0.7rem' }}>
-                            Level
+                            {_ts('level_a0db49')}
                           </div>
                         </div>
                       </div>
@@ -1248,7 +1250,7 @@ export const LearningPathsPage: React.FC = () => {
                         }}
                       >
                         <div>
-                          <span>By </span>
+                          <span>{_ts('by_53e5aa')} </span>
                           <strong style={{ color: 'var(--text-secondary)' }}>{p.creatorName || 'Faculty Lead'}</strong>
                           {p.creatorRole && (
                             <span style={{ display: 'block', fontSize: '0.7rem', opacity: 0.8 }}>
@@ -1260,10 +1262,10 @@ export const LearningPathsPage: React.FC = () => {
                         {p.learnerCount !== undefined && p.learnerCount > 0 ? (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-main)' }}>
                             <Users size={12} color="var(--primary)" />
-                            <span>{p.learnerCount} learners</span>
+                            <span>{p.learnerCount} {_ts('learners_3ae41b')}</span>
                           </div>
                         ) : (
-                          <span className="text-muted" style={{ fontSize: '0.7rem' }}>Open Enrollment</span>
+                          <span className="text-muted" style={{ fontSize: '0.7rem' }}>{_ts('open_enrollment_6c0b6d')}</span>
                         )}
                       </div>
 
@@ -1279,7 +1281,7 @@ export const LearningPathsPage: React.FC = () => {
                           }}
                           style={{ gap: '4px' }}
                         >
-                          <Eye size={12} /> Inspect
+                          <Eye size={12} /> {_ts('inspect_35a9db')}
                         </button>
 
                         {canManage && (
@@ -1292,9 +1294,9 @@ export const LearningPathsPage: React.FC = () => {
                                 handleOpenEditBuilder(p);
                               }}
                               style={{ color: 'var(--primary)', gap: '4px' }}
-                              title="Edit Learning Path"
+                              title={_ts('edit_learning_path_04864d')}
                             >
-                              <Edit3 size={12} /> Edit
+                              <Edit3 size={12} /> {_ts('edit_7dce12')}
                             </button>
 
                             {p.status === 'published' ? (
@@ -1306,9 +1308,9 @@ export const LearningPathsPage: React.FC = () => {
                                   unpublishPath(p.id);
                                 }}
                                 style={{ color: 'var(--warning)', gap: '4px' }}
-                                title="Unpublish / Move to Draft"
+                                title={_ts('unpublish_move_to_draft_0ad2da')}
                               >
-                                Draft
+                                {_ts('draft_f03ab1')}
                               </button>
                             ) : p.status === 'draft' ? (
                               <button
@@ -1319,9 +1321,9 @@ export const LearningPathsPage: React.FC = () => {
                                   publishPath(p.id);
                                 }}
                                 style={{ color: 'var(--success)', gap: '4px' }}
-                                title="Publish Path"
+                                title={_ts('publish_path_49dd6e')}
                               >
-                                Publish
+                                {_ts('publish_110a4b')}
                               </button>
                             ) : null}
 
@@ -1335,7 +1337,7 @@ export const LearningPathsPage: React.FC = () => {
                                   setIsArchiveConfirmOpen(true);
                                 }}
                                 style={{ color: 'var(--text-muted)' }}
-                                title="Archive Path"
+                                title={_ts('archive_path_ce19e6')}
                               >
                                 <Archive size={12} />
                               </button>
@@ -1350,7 +1352,7 @@ export const LearningPathsPage: React.FC = () => {
                                 setIsDeleteConfirmOpen(true);
                               }}
                               style={{ color: 'var(--danger)' }}
-                              title="Delete Path"
+                              title={_ts('delete_path_0bf51a')}
                             >
                               <Trash2 size={12} />
                             </button>
@@ -1369,13 +1371,13 @@ export const LearningPathsPage: React.FC = () => {
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-input)', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
-                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Learning Path</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Purpose & Category</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Courses</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Creator</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Learners</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>Status</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>{_ts('learning_path_ef114b')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>{_ts('purpose_category_d932d7')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>{_ts('courses_389433')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>{_ts('creator_ef1d00')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>{_ts('learners_88823f')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600 }}>{_ts('status_ec53a8')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 600, textAlign: 'right' }}>{_ts('actions_06df33')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1404,7 +1406,7 @@ export const LearningPathsPage: React.FC = () => {
                             </div>
                             <div className="text-muted text-xs" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                               <span>{p.difficulty || 'All Levels'}</span>
-                              {totalHrs && totalHrs > 0 ? <span>&bull; {totalHrs} hrs</span> : null}
+                              {totalHrs && totalHrs > 0 ? <span>{_ts('bull_8d0ebc')} {totalHrs} {_ts('hrs_c76023')}</span> : null}
                             </div>
                           </td>
                           <td style={{ padding: '14px 16px' }}>
@@ -1415,7 +1417,7 @@ export const LearningPathsPage: React.FC = () => {
                           </td>
                           <td style={{ padding: '14px 16px' }}>
                             <span style={{ fontWeight: 700 }}>{p.courses.length}</span>
-                            <span className="text-muted text-xs"> sequenced</span>
+                            <span className="text-muted text-xs"> {_ts('sequenced_caa5dc')}</span>
                           </td>
                           <td style={{ padding: '14px 16px' }}>
                             <div style={{ color: 'var(--text-main)', fontWeight: 600 }}>{p.creatorName || 'Faculty Member'}</div>
@@ -1440,7 +1442,7 @@ export const LearningPathsPage: React.FC = () => {
                                   setIsDetailDrawerOpen(true);
                                 }}
                               >
-                                View
+                                {_ts('view_4351cf')}
                               </button>
                               {canManage && (
                                 <button
@@ -1452,7 +1454,7 @@ export const LearningPathsPage: React.FC = () => {
                                   }}
                                   style={{ color: 'var(--primary)' }}
                                 >
-                                  Edit
+                                  {_ts('edit_7dce12')}
                                 </button>
                               )}
                             </div>
@@ -1535,8 +1537,8 @@ export const LearningPathsPage: React.FC = () => {
                   padding: '6px',
                   borderRadius: 'var(--radius-md)',
                 }}
-                title="Close Inspector"
-                aria-label="Close Inspector"
+                title={_ts('close_inspector_cf943f')}
+                aria-label={_ts('close_inspector_cf943f')}
               >
                 <X size={20} />
               </button>
@@ -1572,35 +1574,35 @@ export const LearningPathsPage: React.FC = () => {
                 }}
               >
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>Target Audience</span>
+                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>{_ts('target_audience_3190a8')}</span>
                   <strong style={{ color: 'var(--text-main)' }}>{selectedPath.targetGroup || selectedPath.audience || 'All Eligible'}</strong>
                 </div>
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>Difficulty Level</span>
+                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>{_ts('difficulty_level_24fd70')}</span>
                   <strong style={{ color: 'var(--text-main)' }}>{selectedPath.difficulty || 'All Levels'}</strong>
                 </div>
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>Course Sequence</span>
+                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>{_ts('course_sequence_4e0225')}</span>
                   <strong style={{ color: 'var(--text-main)' }}>
-                    {selectedPath.enforceSequence !== false ? 'Strict Sequence' : 'Flexible Order'}
+                    {selectedPath.enforceSequence !== false ? _ts('strict_sequence_af1da5') : _ts('flexible_order_3dc932')}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>Passing Requirement</span>
+                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>{_ts('passing_requirement_14d776')}</span>
                   <strong style={{ color: 'var(--text-main)' }}>
-                    {selectedPath.completionThreshold || 80}% Completion
+                    {selectedPath.completionThreshold || 80}{_ts('completion_8c1d11')}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>Creator / Author</span>
+                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>{_ts('creator_author_82cc03')}</span>
                   <strong style={{ color: 'var(--text-main)' }}>{selectedPath.creatorName || 'Faculty Lead'}</strong>
                 </div>
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>Assigned Learners</span>
+                  <span className="text-muted" style={{ fontSize: '0.7rem', display: 'block' }}>{_ts('assigned_learners_6f7df8')}</span>
                   <strong style={{ color: 'var(--text-main)' }}>
                     {selectedPath.learnerCount !== undefined && selectedPath.learnerCount > 0
                       ? `${selectedPath.learnerCount} Learners`
-                      : 'Open / Unassigned'}
+                      : _ts('open_unassigned_fbe14d')}
                   </strong>
                 </div>
               </div>
@@ -1610,12 +1612,12 @@ export const LearningPathsPage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                   <h4 style={{ fontSize: '0.9rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Layers size={14} color="var(--primary)" />
-                    Ordered Curriculum Sequence ({selectedPath.courses.length})
+                    {_ts('ordered_curriculum_sequence_0fdbff')}{selectedPath.courses.length})
                   </h4>
                   {selectedPath.enforceSequence !== false ? (
-                    <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>Sequential</span>
+                    <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>{_ts('sequential_a7e82d')}</span>
                   ) : (
-                    <span className="badge badge-secondary" style={{ fontSize: '0.65rem' }}>Flexible</span>
+                    <span className="badge badge-secondary" style={{ fontSize: '0.65rem' }}>{_ts('flexible_13b303')}</span>
                   )}
                 </div>
 
@@ -1685,7 +1687,7 @@ export const LearningPathsPage: React.FC = () => {
                             </span>
                             {hrs && (
                               <span className="text-muted text-xs" style={{ fontSize: '0.7rem', flexShrink: 0 }}>
-                                {hrs} hrs
+                                {hrs} {_ts('hrs_c76023')}
                               </span>
                             )}
                           </div>
@@ -1694,7 +1696,7 @@ export const LearningPathsPage: React.FC = () => {
                             <span>{category}</span>
                             {ci.prerequisiteCourseIds && ci.prerequisiteCourseIds.length > 0 && (
                               <span style={{ color: 'var(--accent-purple)' }}>
-                                &bull; Prerequisite: Step {idx}
+                                {_ts('bull_prerequisite_step_0c06c1')} {idx}
                               </span>
                             )}
                           </div>
@@ -1702,12 +1704,12 @@ export const LearningPathsPage: React.FC = () => {
                           {/* Warnings if course is unavailable */}
                           {isDraft && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--warning)', fontSize: '0.7rem', marginTop: '4px' }}>
-                              <AlertTriangle size={11} /> Course is in Draft (unpublished)
+                              <AlertTriangle size={11} /> {_ts('course_is_in_draft_unpublished_8bc5f9')}
                             </div>
                           )}
                           {isArchived && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--danger)', fontSize: '0.7rem', marginTop: '4px' }}>
-                              <AlertTriangle size={11} /> Course is Archived
+                              <AlertTriangle size={11} /> {_ts('course_is_archived_4b94de')}
                             </div>
                           )}
 
@@ -1716,7 +1718,7 @@ export const LearningPathsPage: React.FC = () => {
                             <div style={{ marginTop: '6px' }}>
                               {isStudentCompleted ? (
                                 <span className="badge badge-success" style={{ fontSize: '0.7rem', gap: '4px' }}>
-                                  <CheckCircle size={10} /> Completed
+                                  <CheckCircle size={10} /> {_ts('completed_07ca50')}
                                 </span>
                               ) : isStudentInProgress ? (
                                 <Link
@@ -1724,11 +1726,11 @@ export const LearningPathsPage: React.FC = () => {
                                   className="btn btn-primary btn-xs"
                                   style={{ gap: '4px', fontSize: '0.7rem' }}
                                 >
-                                  <Play size={10} /> Continue Learning (65%)
+                                  <Play size={10} /> {_ts('continue_learning_65_ae2e34')}
                                 </Link>
                               ) : (
                                 <span className="badge badge-draft" style={{ fontSize: '0.7rem', gap: '4px' }}>
-                                  <Lock size={10} /> Complete Previous Step to Unlock
+                                  <Lock size={10} /> {_ts('complete_previous_step_to_unlock_716c78')}
                                 </span>
                               )}
                             </div>
@@ -1756,7 +1758,7 @@ export const LearningPathsPage: React.FC = () => {
                   <Award size={20} color="var(--success)" style={{ flexShrink: 0 }} />
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--success)' }}>
-                      Verifiable Milestone Credential
+                      {_ts('verifiable_milestone_credential_83a1e8')}
                     </div>
                     <div className="text-muted text-xs" style={{ fontSize: '0.7rem' }}>
                       {selectedPath.certificateTitle || 'Certificate awarded automatically upon successful path completion.'}
@@ -1788,7 +1790,7 @@ export const LearningPathsPage: React.FC = () => {
                   }}
                   style={{ gap: '6px', flex: 1 }}
                 >
-                  <Edit3 size={14} /> Edit Path
+                  <Edit3 size={14} /> {_ts('edit_path_2b7e91')}
                 </button>
 
                 {selectedPath.status === 'published' ? (
@@ -1797,7 +1799,7 @@ export const LearningPathsPage: React.FC = () => {
                     className="btn btn-secondary btn-sm"
                     onClick={() => unpublishPath(selectedPath.id)}
                   >
-                    Unpublish
+                    {_ts('unpublish_181e9a')}
                   </button>
                 ) : (
                   <button
@@ -1805,7 +1807,7 @@ export const LearningPathsPage: React.FC = () => {
                     className="btn btn-secondary btn-sm"
                     onClick={() => publishPath(selectedPath.id)}
                   >
-                    Publish
+                    {_ts('publish_110a4b')}
                   </button>
                 )}
 
@@ -1816,7 +1818,7 @@ export const LearningPathsPage: React.FC = () => {
                     setPathToAction(selectedPath);
                     setIsArchiveConfirmOpen(true);
                   }}
-                  title="Archive Path"
+                  title={_ts('archive_path_ce19e6')}
                 >
                   <Archive size={14} />
                 </button>
@@ -1861,10 +1863,10 @@ export const LearningPathsPage: React.FC = () => {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
                   <span className="badge badge-primary" style={{ fontSize: '0.725rem', padding: '2px 8px', fontWeight: 700 }}>
-                    {editingPathId ? 'Edit Learning Path' : 'Create Learning Path'}
+                    {editingPathId ? _ts('edit_learning_path_04864d') : _ts('create_learning_path_22dadf')}
                   </span>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Step {builderStep} of 3
+                    {_ts('step_48c7c4')} {builderStep} {_ts('of_3_3f11f2')}
                   </span>
                 </div>
                 <h3
@@ -1882,7 +1884,7 @@ export const LearningPathsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsBuilderOpen(false)}
-                aria-label="Close modal"
+                aria-label={_ts('close_modal_a20715')}
                 style={{
                   background: 'none',
                   border: 'none',
@@ -1902,7 +1904,7 @@ export const LearningPathsPage: React.FC = () => {
             {/* Stepper Tabs Bar - 3 Steps Horizontal Stepper */}
             <div
               role="tablist"
-              aria-label="Learning Path Steps"
+              aria-label={_ts('learning_path_steps_b24a38')}
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
@@ -2011,7 +2013,7 @@ export const LearningPathsPage: React.FC = () => {
                           lineHeight: 1.1,
                         }}
                       >
-                        {isActive ? 'In Progress' : isStepFinished ? 'Completed' : 'Upcoming'}
+                        {isActive ? _ts('in_progress_c9413d') : isStepFinished ? 'Completed' : 'Upcoming'}
                       </div>
                     </div>
                   </button>
@@ -2064,14 +2066,14 @@ export const LearningPathsPage: React.FC = () => {
                           gap: '4px',
                         }}
                       >
-                        Learning Path Name <span style={{ color: 'var(--danger)', fontWeight: 800 }}>*</span>
+                        {_ts('learning_path_name_f2b7ad')} <span style={{ color: 'var(--danger)', fontWeight: 800 }}>*</span>
                       </label>
                       <input
                         type="text"
                         required
                         autoFocus
                         className="form-input"
-                        placeholder="e.g., Full Stack Java Developer Track"
+                        placeholder={_ts('e_g_full_stack_java_developer_tr_227157')}
                         value={formTitle}
                         onChange={(e) => {
                           setFormTitle(e.target.value);
@@ -2085,28 +2087,28 @@ export const LearningPathsPage: React.FC = () => {
                       />
                       {isDuplicateTitle ? (
                         <div style={{ color: 'var(--danger)', fontSize: '0.825rem', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <AlertTriangle size={14} /> A learning path named "{formTitle.trim()}" already exists. Please choose a different name.
+                          <AlertTriangle size={14} /> {_ts('a_learning_path_named_1da516')}{formTitle.trim()}{_ts('already_exists_please_choose_a_d_369351')}
                         </div>
                       ) : !formTitle.trim() ? (
                         <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px', display: 'block' }}>
-                          Give this learning path a clear title visible to students and trainers.
+                          {_ts('give_this_learning_path_a_clear__90ef0c')}
                         </span>
                       ) : null}
                       {!formTitle.trim() && builderErrors.length > 0 && (
                         <div style={{ color: 'var(--danger)', fontSize: '0.825rem', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <AlertTriangle size={14} /> Learning Path Name is required to proceed.
+                          <AlertTriangle size={14} /> {_ts('learning_path_name_is_required_t_810f17')}
                         </div>
                       )}
                     </div>
 
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontSize: '0.92rem', fontWeight: 700, marginBottom: '6px' }}>
-                        Description / Objective (Optional)
+                        {_ts('description_objective_optional_e3b25c')}
                       </label>
                       <textarea
                         rows={3}
                         className="form-textarea"
-                        placeholder="Describe the target skills, prerequisites, and learning goals for this path..."
+                        placeholder={_ts('describe_the_target_skills_prere_d67e2a')}
                         value={formDescription}
                         onChange={(e) => setFormDescription(e.target.value)}
                         style={{ fontSize: '0.9rem', padding: '10px 14px', lineHeight: 1.5 }}
@@ -2115,7 +2117,7 @@ export const LearningPathsPage: React.FC = () => {
 
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontSize: '0.92rem', fontWeight: 700, marginBottom: '6px' }}>
-                        Category / Domain
+                        {_ts('category_domain_fcf39b')}
                       </label>
                       <select
                         className="form-select"
@@ -2142,10 +2144,10 @@ export const LearningPathsPage: React.FC = () => {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                         <label className="form-label" style={{ fontSize: '1rem', fontWeight: 700, margin: 0 }}>
-                          Select from Course Catalog
+                          {_ts('select_from_course_catalog_d28c7d')}
                         </label>
                         <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                          {availableCourses.length} courses available
+                          {availableCourses.length} {_ts('courses_available_032efe')}
                         </span>
                       </div>
 
@@ -2153,7 +2155,7 @@ export const LearningPathsPage: React.FC = () => {
                       <input
                         type="text"
                         className="form-input"
-                        placeholder="Search courses by name or category..."
+                        placeholder={_ts('search_courses_by_name_or_catego_9057ec')}
                         value={courseSearchInput}
                         onChange={(e) => setCourseSearchInput(e.target.value)}
                         style={{ marginBottom: '12px', height: '40px', fontSize: '0.9rem' }}
@@ -2204,9 +2206,9 @@ export const LearningPathsPage: React.FC = () => {
                                   </div>
                                   <div style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
                                     <span>{c.category}</span>
-                                    {hrs && <span>&bull; {hrs} hrs</span>}
-                                    {isDraft && <span className="badge badge-draft" style={{ fontSize: '0.725rem' }}>Draft</span>}
-                                    {isArchived && <span className="badge badge-error" style={{ fontSize: '0.725rem' }}>Archived</span>}
+                                    {hrs && <span>{_ts('bull_8d0ebc')} {hrs} {_ts('hrs_c76023')}</span>}
+                                    {isDraft && <span className="badge badge-draft" style={{ fontSize: '0.725rem' }}>{_ts('draft_f03ab1')}</span>}
+                                    {isArchived && <span className="badge badge-error" style={{ fontSize: '0.725rem' }}>{_ts('archived_7d69b3')}</span>}
                                   </div>
                                 </div>
 
@@ -2217,7 +2219,7 @@ export const LearningPathsPage: React.FC = () => {
                                   className={`btn btn-xs ${isAdded ? 'btn-ghost' : 'btn-primary'}`}
                                   style={{ flexShrink: 0, padding: '6px 14px', fontSize: '0.85rem', fontWeight: 600 }}
                                 >
-                                  {isAdded ? <Check size={14} /> : <Plus size={14} />} {isAdded ? 'Added' : 'Add'}
+                                  {isAdded ? <Check size={14} /> : <Plus size={14} />} {isAdded ? _ts('added_f29ddb') : _ts('add_ec211f')}
                                 </button>
                               </div>
                             );
@@ -2229,9 +2231,9 @@ export const LearningPathsPage: React.FC = () => {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                         <label className="form-label" style={{ fontSize: '1rem', fontWeight: 700, margin: 0 }}>
-                          Sequenced Courses in Path ({formCourses.length})
+                          {_ts('sequenced_courses_in_path_24d48b')}{formCourses.length})
                         </label>
-                        <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Reorder with controls</span>
+                        <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{_ts('reorder_with_controls_ee7992')}</span>
                       </div>
 
                       {formCourses.length === 0 ? (
@@ -2246,9 +2248,9 @@ export const LearningPathsPage: React.FC = () => {
                             lineHeight: 1.5,
                           }}
                         >
-                          No courses in sequence yet. Select courses from the catalog on the left to build your path.
+                          {_ts('no_courses_in_sequence_yet_selec_719801')}
                           <div style={{ color: 'var(--warning)', fontSize: '0.85rem', marginTop: '8px', fontWeight: 600 }}>
-                            * At least 1 course is required to proceed past this step.
+                            {_ts('at_least_1_course_is_required_to_46e501')}
                           </div>
                         </div>
                       ) : (
@@ -2302,8 +2304,8 @@ export const LearningPathsPage: React.FC = () => {
                                         {title}
                                       </div>
                                       <div style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', display: 'flex', gap: '8px', marginTop: '3px' }}>
-                                        {hrs && <span>{hrs} hrs</span>}
-                                        {isDraft && <span style={{ color: 'var(--warning)', fontWeight: 600 }}>&bull; Warning: Draft Course</span>}
+                                        {hrs && <span>{hrs} {_ts('hrs_c76023')}</span>}
+                                        {isDraft && <span style={{ color: 'var(--warning)', fontWeight: 600 }}>{_ts('bull_warning_draft_course_060329')}</span>}
                                       </div>
                                     </div>
                                   </div>
@@ -2315,7 +2317,7 @@ export const LearningPathsPage: React.FC = () => {
                                       onClick={() => handleMoveCourseUp(idx)}
                                       className="btn btn-ghost btn-xs"
                                       style={{ padding: '6px' }}
-                                      title="Move Up"
+                                      title={_ts('move_up_3717ca')}
                                     >
                                       <ArrowUp size={14} />
                                     </button>
@@ -2325,7 +2327,7 @@ export const LearningPathsPage: React.FC = () => {
                                       onClick={() => handleMoveCourseDown(idx)}
                                       className="btn btn-ghost btn-xs"
                                       style={{ padding: '6px' }}
-                                      title="Move Down"
+                                      title={_ts('move_down_aa8ea8')}
                                     >
                                       <ArrowDown size={14} />
                                     </button>
@@ -2334,7 +2336,7 @@ export const LearningPathsPage: React.FC = () => {
                                       onClick={() => handleRemoveCourseFromForm(ci.courseId)}
                                       className="btn btn-ghost btn-xs"
                                       style={{ color: 'var(--danger)', padding: '6px' }}
-                                      title="Remove from Sequence"
+                                      title={_ts('remove_from_sequence_cde4da')}
                                     >
                                       <Trash2 size={14} />
                                     </button>
@@ -2345,7 +2347,7 @@ export const LearningPathsPage: React.FC = () => {
                                 {idx > 0 && (
                                   <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--border-subtle)', fontSize: '0.825rem' }}>
                                     <span style={{ color: 'var(--text-secondary)', marginRight: '8px', fontWeight: 600 }}>
-                                      Prerequisites:
+                                      {_ts('prerequisites_d9a414')}
                                     </span>
                                     <div style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
                                       {earlierCourses.map((ec, ecIdx) => {
@@ -2368,7 +2370,7 @@ export const LearningPathsPage: React.FC = () => {
                                               cursor: 'pointer',
                                             }}
                                           >
-                                            Step {ecIdx + 1}: {ecCrs?.title || ec.courseId}
+                                            {_ts('step_48c7c4')} {ecIdx + 1}: {ecCrs?.title || ec.courseId}
                                           </button>
                                         );
                                       })}
@@ -2399,7 +2401,7 @@ export const LearningPathsPage: React.FC = () => {
                     }}
                   >
                     <CheckCircle2 size={18} color="var(--success)" style={{ flexShrink: 0 }} />
-                    <span>Prerequisites validator verified: Sequential course path contains no circular dependency loops.</span>
+                    <span>{_ts('prerequisites_validator_verified_7bec4c')}</span>
                   </div>
                 </div>
               )}
@@ -2440,25 +2442,25 @@ export const LearningPathsPage: React.FC = () => {
                     {/* Compact Metrics Row */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', textAlign: 'center', marginBottom: '18px' }}>
                       <div style={{ padding: '8px 10px', background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '2px' }}>Total Courses</div>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '2px' }}>{_ts('total_courses_8caaae')}</div>
                         <div style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--text-main)' }}>{formCourses.length}</div>
                       </div>
                       <div style={{ padding: '8px 10px', background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '2px' }}>Total Duration</div>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '2px' }}>{_ts('total_duration_fd747c')}</div>
                         <div style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--text-main)' }}>
-                          {calculateTotalDuration(formCourses) || 0} hrs
+                          {calculateTotalDuration(formCourses) || 0} {_ts('hrs_c76023')}
                         </div>
                       </div>
                       <div style={{ padding: '8px 10px', background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '2px' }}>Completion Req.</div>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '2px' }}>{_ts('completion_req_de0023')}</div>
                         <div style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--primary)' }}>
                           {formCompletionThreshold}%
                         </div>
                       </div>
                       <div style={{ padding: '8px 10px', background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '2px' }}>Certificate</div>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '2px' }}>{_ts('certificate_eb0f48')}</div>
                         <div style={{ fontWeight: 800, fontSize: '1.1rem', color: formCertificateEligible ? 'var(--success)' : 'var(--text-muted)' }}>
-                          {formCertificateEligible ? 'Enabled' : 'Disabled'}
+                          {formCertificateEligible ? _ts('enabled_00d23a') : _ts('disabled_b9f5c7')}
                         </div>
                       </div>
                     </div>
@@ -2469,17 +2471,17 @@ export const LearningPathsPage: React.FC = () => {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <Route size={16} color="var(--primary)" />
                           <span style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                            Curriculum Flowchart ({formCourses.length} Stages)
+                            {_ts('curriculum_flowchart_f976c8')}{formCourses.length} {_ts('stages_54f298')}
                           </span>
                         </div>
                         <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                          Step-by-step visual learning path
+                          {_ts('step_by_step_visual_learning_pat_3c8934')}
                         </span>
                       </div>
 
                       {formCourses.length === 0 ? (
                         <div style={{ padding: '24px', textAlign: 'center', border: '1px dashed var(--border-subtle)', borderRadius: 'var(--radius-md)', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                          No courses added yet. Go back to Step 2 to add courses to this learning journey.
+                          {_ts('no_courses_added_yet_go_back_to__4adfa4')}
                         </div>
                       ) : (
                         <div
@@ -2514,8 +2516,8 @@ export const LearningPathsPage: React.FC = () => {
                             <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: 'var(--primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px' }}>
                               <Play size={12} fill="#fff" />
                             </div>
-                            <span style={{ fontWeight: 800, fontSize: '0.78rem', color: 'var(--primary)' }}>START</span>
-                            <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>Enrollment</span>
+                            <span style={{ fontWeight: 800, fontSize: '0.78rem', color: 'var(--primary)' }}>{_ts('start_b078ff')}</span>
+                            <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>{_ts('enrollment_ac0fb2')}</span>
                           </div>
 
                           {/* Sequenced Course Nodes with Arrows */}
@@ -2560,7 +2562,7 @@ export const LearningPathsPage: React.FC = () => {
                                         color: '#fff',
                                       }}
                                     >
-                                      Stage {idx + 1}
+                                      {_ts('stage_64c6da')} {idx + 1}
                                     </span>
                                     {hrs ? (
                                       <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '3px' }}>
@@ -2634,8 +2636,8 @@ export const LearningPathsPage: React.FC = () => {
                             <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: 'var(--success)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px' }}>
                               <Award size={14} />
                             </div>
-                            <span style={{ fontWeight: 800, fontSize: '0.78rem', color: 'var(--success)' }}>COMPLETE</span>
-                            <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>Certificate Earned</span>
+                            <span style={{ fontWeight: 800, fontSize: '0.78rem', color: 'var(--success)' }}>{_ts('complete_3de442')}</span>
+                            <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>{_ts('certificate_earned_b2c0e1')}</span>
                           </div>
                         </div>
                       )}
@@ -2658,7 +2660,7 @@ export const LearningPathsPage: React.FC = () => {
                             fontWeight: 600,
                           }}
                         >
-                          <CheckCircle2 size={16} /> All requirements met. Ready to publish or save as draft.
+                          <CheckCircle2 size={16} /> {_ts('all_requirements_met_ready_to_pu_6d7b5c')}
                         </div>
                       ) : (
                         <div
@@ -2676,9 +2678,9 @@ export const LearningPathsPage: React.FC = () => {
                         >
                           <AlertTriangle size={16} />
                           <div>
-                            Please complete required items:
-                            {!isStep1Valid && <div>&bull; Learning Path Name is required in Step 1.</div>}
-                            {formCourses.length === 0 && <div>&bull; At least 1 course must be added in Step 2.</div>}
+                            {_ts('please_complete_required_items_ab78b9')}
+                            {!isStep1Valid && <div>{_ts('bull_learning_path_name_is_requi_44184f')}</div>}
+                            {formCourses.length === 0 && <div>{_ts('bull_at_least_1_course_must_be_a_70b917')}</div>}
                           </div>
                         </div>
                       )}
@@ -2697,10 +2699,10 @@ export const LearningPathsPage: React.FC = () => {
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
                       <div>
                         <h4 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
-                          Assign Target Audience (Optional)
+                          {_ts('assign_target_audience_optional_73271d')}
                         </h4>
                         <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '2px 0 0 0' }}>
-                          Assign cohort batches, departments, or individual learners now, or publish immediately and assign later.
+                          {_ts('assign_cohort_batches_department_bb8b2f')}
                         </p>
                       </div>
 
@@ -2715,7 +2717,7 @@ export const LearningPathsPage: React.FC = () => {
                           color: 'var(--primary)',
                         }}
                       >
-                        {formCohortIds.length} cohorts, {formDepartmentIds.length} depts, {formUserIds.length} learners
+                        {formCohortIds.length} {_ts('cohorts_cf83ea')} {formDepartmentIds.length} {_ts('depts_6c40ed')} {formUserIds.length} {_ts('learners_3ae41b')}
                       </span>
                     </div>
 
@@ -2724,7 +2726,7 @@ export const LearningPathsPage: React.FC = () => {
                       <input
                         type="text"
                         className="form-input"
-                        placeholder="Filter cohorts, departments, or learners..."
+                        placeholder={_ts('filter_cohorts_departments_or_le_af761d')}
                         value={assignLearnerSearch}
                         onChange={(e) => setAssignLearnerSearch(e.target.value)}
                         style={{ height: '34px', fontSize: '0.85rem' }}
@@ -2735,7 +2737,7 @@ export const LearningPathsPage: React.FC = () => {
                       {/* Cohort Batches */}
                       <div>
                         <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px' }}>
-                          Cohort Batches ({cohorts.length})
+                          {_ts('cohort_batches_b893da')}{cohorts.length})
                         </label>
                         <div
                           style={{
@@ -2790,7 +2792,7 @@ export const LearningPathsPage: React.FC = () => {
                                       {coh.name}
                                     </div>
                                     <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                                      {coh.code} &bull; {coh.learnerCount || 0} students
+                                      {coh.code} {_ts('bull_8d0ebc')} {coh.learnerCount || 0} {_ts('students_75d37c')}
                                     </div>
                                   </div>
                                 </label>
@@ -2802,7 +2804,7 @@ export const LearningPathsPage: React.FC = () => {
                       {/* Departments */}
                       <div>
                         <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px' }}>
-                          Departments ({useDepartmentStore.getState().departments.length})
+                          {_ts('departments_3e8475')}{useDepartmentStore.getState().departments.length})
                         </label>
                         <div
                           style={{
@@ -2863,7 +2865,7 @@ export const LearningPathsPage: React.FC = () => {
                       {/* Individual Learners */}
                       <div>
                         <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px' }}>
-                          Individual Learners
+                          {_ts('individual_learners_a4fadc')}
                         </label>
                         <div
                           style={{
@@ -2962,7 +2964,7 @@ export const LearningPathsPage: React.FC = () => {
                     onClick={() => handleStepNavigation((builderStep - 1) as any)}
                     style={{ fontSize: '0.875rem', fontWeight: 600, padding: '7px 14px', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
-                    <ChevronLeft size={16} /> Back
+                    <ChevronLeft size={16} /> {_ts('back_0557fa')}
                   </button>
                 )}
 
@@ -2979,7 +2981,7 @@ export const LearningPathsPage: React.FC = () => {
                     color: 'var(--text-main)',
                   }}
                 >
-                  Step {builderStep} of 3
+                  {_ts('step_48c7c4')} {builderStep} {_ts('of_3_3f11f2')}
                 </div>
 
                 {/* Inline Validation Alert if Next is Blocked */}
@@ -3008,7 +3010,7 @@ export const LearningPathsPage: React.FC = () => {
                   onClick={() => setIsBuilderOpen(false)}
                   style={{ fontSize: '0.875rem', padding: '7px 14px' }}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
 
                 <button
@@ -3017,7 +3019,7 @@ export const LearningPathsPage: React.FC = () => {
                   onClick={() => handleSavePath('draft')}
                   style={{ fontSize: '0.875rem', fontWeight: 600, padding: '7px 14px' }}
                 >
-                  Save as Draft
+                  {_ts('save_as_draft_ca87ba')}
                 </button>
 
                 {builderStep < 3 ? (
@@ -3038,7 +3040,7 @@ export const LearningPathsPage: React.FC = () => {
                       cursor: !isCurrentStepValid(builderStep) ? 'not-allowed' : 'pointer',
                     }}
                   >
-                    Next Step <ChevronRight size={16} />
+                    {_ts('next_step_2bb4cb')} <ChevronRight size={16} />
                   </button>
                 ) : (
                   <button
@@ -3046,7 +3048,7 @@ export const LearningPathsPage: React.FC = () => {
                     className="btn btn-primary btn-sm"
                     disabled={!isAllRequiredValid}
                     onClick={() => handleSavePath('published')}
-                    title={!isAllRequiredValid ? 'Please resolve missing requirements before publishing' : 'Publish Learning Path'}
+                    title={!isAllRequiredValid ? _ts('please_resolve_missing_requireme_887d10') : _ts('publish_learning_path_3f56fd')}
                     style={{
                       fontSize: '0.875rem',
                       fontWeight: 700,
@@ -3060,7 +3062,7 @@ export const LearningPathsPage: React.FC = () => {
                       opacity: !isAllRequiredValid ? 0.6 : 1,
                     }}
                   >
-                    <CheckCircle2 size={16} /> Publish Learning Path
+                    <CheckCircle2 size={16} /> {_ts('publish_learning_path_3f56fd')}
                   </button>
                 )}
               </div>
@@ -3096,17 +3098,17 @@ export const LearningPathsPage: React.FC = () => {
             >
               <div>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                  All Recommended Learning Path Templates
+                  {_ts('all_recommended_learning_path_te_c4c475')}
                 </h3>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                  Select any curriculum template to pre-populate courses and completion criteria.
+                  {_ts('select_any_curriculum_template_t_7a5235')}
                 </div>
               </div>
               <button
                 type="button"
                 className="btn-icon"
                 onClick={() => setShowAllTemplatesModal(false)}
-                aria-label="Close templates modal"
+                aria-label={_ts('close_templates_modal_9c9257')}
               >
                 <X size={20} />
               </button>
@@ -3124,10 +3126,10 @@ export const LearningPathsPage: React.FC = () => {
               }}
             >
               {[
-                { type: 'corporate' as const, label: 'Company / Corporate' },
-                { type: 'higher_ed' as const, label: 'College / University' },
-                { type: 'school' as const, label: 'School (K-12)' },
-                { type: 'training_institute' as const, label: 'Training Institute' },
+                { type: 'corporate' as const, label: _ts('company_corporate_22d67b') },
+                { type: 'higher_ed' as const, label: _ts('college_university_65b1b6') },
+                { type: 'school' as const, label: _ts('school_k_12_30f647') },
+                { type: 'training_institute' as const, label: _ts('training_institute_690119') },
               ].map((cat) => (
                 <button
                   key={cat.type}
@@ -3181,7 +3183,7 @@ export const LearningPathsPage: React.FC = () => {
                         {tpl.name}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-                        {tpl.category} &bull; {tpl.difficulty}
+                        {tpl.category} {_ts('bull_8d0ebc')} {tpl.difficulty}
                       </div>
                       <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>
                         {tpl.description}
@@ -3197,7 +3199,7 @@ export const LearningPathsPage: React.FC = () => {
                       }}
                       style={{ width: '100%', fontWeight: 700 }}
                     >
-                      {isSelected ? 'Currently Applied' : 'Use This Template'}
+                      {isSelected ? _ts('currently_applied_a36c05') : _ts('use_this_template_ac771d')}
                     </button>
                   </div>
                 );
@@ -3217,10 +3219,10 @@ export const LearningPathsPage: React.FC = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px', color: 'var(--warning)' }}>
               <Archive size={28} />
-              <h3 style={{ margin: 0, fontSize: '1.2rem' }}>Archive Learning Path?</h3>
+              <h3 style={{ margin: 0, fontSize: '1.2rem' }}>{_ts('archive_learning_path_2694da')}</h3>
             </div>
             <p className="text-secondary text-sm" style={{ marginBottom: '20px' }}>
-              Are you sure you want to archive <strong>"{pathToAction.title}"</strong>? Archived paths are hidden from learner catalogs but can be restored later.
+              {_ts('are_you_sure_you_want_to_archive_17a717')} <strong>"{pathToAction.title}"</strong>{_ts('archived_paths_are_hidden_from_l_f5479a')}
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
@@ -3228,7 +3230,7 @@ export const LearningPathsPage: React.FC = () => {
                 className="btn btn-secondary"
                 onClick={() => setIsArchiveConfirmOpen(false)}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -3236,7 +3238,7 @@ export const LearningPathsPage: React.FC = () => {
                 onClick={handleArchiveConfirm}
                 style={{ background: 'var(--warning)', borderColor: 'var(--warning)' }}
               >
-                Archive Path
+                {_ts('archive_path_ce19e6')}
               </button>
             </div>
           </div>
@@ -3253,10 +3255,10 @@ export const LearningPathsPage: React.FC = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px', color: 'var(--danger)' }}>
               <Trash2 size={28} />
-              <h3 style={{ margin: 0, fontSize: '1.2rem' }}>Delete Learning Path?</h3>
+              <h3 style={{ margin: 0, fontSize: '1.2rem' }}>{_ts('delete_learning_path_3ed50d')}</h3>
             </div>
             <p className="text-secondary text-sm" style={{ marginBottom: '20px' }}>
-              Are you sure you want to permanently delete <strong>"{pathToAction.title}"</strong>? This will remove the sequence from your institution. Course catalog records will not be deleted.
+              {_ts('are_you_sure_you_want_to_permane_d93765')} <strong>"{pathToAction.title}"</strong>{_ts('this_will_remove_the_sequence_fr_f63b07')}
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
@@ -3264,14 +3266,14 @@ export const LearningPathsPage: React.FC = () => {
                 className="btn btn-secondary"
                 onClick={() => setIsDeleteConfirmOpen(false)}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
                 className="btn btn-danger"
                 onClick={handleDeleteConfirm}
               >
-                Delete Path
+                {_ts('delete_path_0bf51a')}
               </button>
             </div>
           </div>

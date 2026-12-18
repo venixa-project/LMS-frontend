@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ShareCourseModal } from '../../components/ShareCourseModal';
 import { ConfirmationModal } from './components/ConfirmationModal';
+import { useTranslation } from 'react-i18next';
 
 export interface RosterMember {
   id: string;
@@ -30,6 +31,7 @@ export interface RosterMember {
 }
 
 const CoursesManagementPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { departments, fetchDepartments } = useDepartmentStore();
 
   useEffect(() => {
@@ -506,30 +508,30 @@ const CoursesManagementPage: React.FC = () => {
     switch (currentStatus) {
       case 'draft':
         return [
-          { status: 'in_review', label: 'In Review', desc: 'Submit curriculum for administrative review' },
-          { status: 'published', label: 'Published', desc: 'Publish immediately to active student catalog' },
-          { status: 'archived', label: 'Archived', desc: 'Archive this draft course' },
+          { status: 'in_review', label: _ts('in_review_516d27'), desc: 'Submit curriculum for administrative review' },
+          { status: 'published', label: _ts('published_9b9d8a'), desc: 'Publish immediately to active student catalog' },
+          { status: 'archived', label: _ts('archived_7d69b3'), desc: 'Archive this draft course' },
         ];
       case 'in_review':
         return [
-          { status: 'published', label: 'Published', desc: 'Approve and publish course to active catalog' },
-          { status: 'draft', label: 'Draft', desc: 'Return curriculum to draft for author revisions' },
-          { status: 'archived', label: 'Archived', desc: 'Archive without publishing' },
+          { status: 'published', label: _ts('published_9b9d8a'), desc: 'Approve and publish course to active catalog' },
+          { status: 'draft', label: _ts('draft_f03ab1'), desc: 'Return curriculum to draft for author revisions' },
+          { status: 'archived', label: _ts('archived_7d69b3'), desc: 'Archive without publishing' },
         ];
       case 'published':
         return [
-          { status: 'draft', label: 'Draft', desc: 'Unpublish course and return to draft for maintenance' },
-          { status: 'archived', label: 'Archived', desc: 'Archive course and hide from future student enrollments' },
+          { status: 'draft', label: _ts('draft_f03ab1'), desc: 'Unpublish course and return to draft for maintenance' },
+          { status: 'archived', label: _ts('archived_7d69b3'), desc: 'Archive course and hide from future student enrollments' },
         ];
       case 'archived':
         return [
-          { status: 'draft', label: 'Draft', desc: 'Restore archived course as an editable draft' },
-          { status: 'published', label: 'Published', desc: 'Republish course back to active student catalog' },
+          { status: 'draft', label: _ts('draft_f03ab1'), desc: 'Restore archived course as an editable draft' },
+          { status: 'published', label: _ts('published_9b9d8a'), desc: 'Republish course back to active student catalog' },
         ];
       default:
         return [
-          { status: 'draft', label: 'Draft', desc: 'Move to draft' },
-          { status: 'published', label: 'Published', desc: 'Move to published' },
+          { status: 'draft', label: _ts('draft_f03ab1'), desc: 'Move to draft' },
+          { status: 'published', label: _ts('published_9b9d8a'), desc: 'Move to published' },
         ];
     }
   };
@@ -661,7 +663,7 @@ const CoursesManagementPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge badge-primary">
               {isCatalog
-                ? 'Curriculum Catalog'
+                ? _ts('curriculum_catalog_90b195')
                 : isLearner
                   ? (isMyLearning ? 'My Enrolled Courses' : 'Course Catalog')
                   : isFaculty
@@ -675,7 +677,7 @@ const CoursesManagementPage: React.FC = () => {
           </div>
           <h1 style={{ fontSize: '1.75rem', margin: 0 }}>
             {isCatalog
-              ? 'Course Catalog & Discovery'
+              ? _ts('course_catalog_discovery_5cad70')
               : isLearner
                 ? (isMyLearning ? 'My Enrolled Courses & Learning History' : 'Course Catalog & Academic Programs')
                 : isFaculty
@@ -684,7 +686,7 @@ const CoursesManagementPage: React.FC = () => {
           </h1>
           <p className="text-secondary text-sm" style={{ margin: '4px 0 0 0' }}>
             {isCatalog
-              ? 'Explore open curriculum courses, preview syllabi, and enroll directly in academic programs.'
+              ? _ts('explore_open_curriculum_courses__df2f3b')
               : isLearner
                 ? (isMyLearning ? 'Access your enrolled curriculum, track lesson completion, and resume learning.' : 'Explore available courses, search disciplines, preview syllabi, and enroll in new programs.')
                 : isFaculty
@@ -696,19 +698,19 @@ const CoursesManagementPage: React.FC = () => {
         {isCatalog || isMyLearning ? (
           <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
             <Link to="/join-course" className="btn btn-primary">
-              <Link2 size={16} /> Join with Link
+              <Link2 size={16} /> {_ts('join_with_link_77a079')}
             </Link>
           </div>
         ) : !isLearner ? (
           <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
             <Link to="/course-builder" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
-              <Plus size={16} /> Add New Course
+              <Plus size={16} /> {_ts('add_new_course_a5a0f5')}
             </Link>
           </div>
         ) : (
           <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
             <Link to="/join-course" className="btn btn-primary">
-              <Link2 size={16} /> Join with Link
+              <Link2 size={16} /> {_ts('join_with_link_77a079')}
             </Link>
           </div>
         )}
@@ -740,19 +742,19 @@ const CoursesManagementPage: React.FC = () => {
               className={`tab-btn ${learnerTab === 'all' ? 'active' : ''}`}
               onClick={() => setLearnerTab('all')}
             >
-              <BookOpen size={14} /> All Enrolled Courses ({enrolledCourses.length})
+              <BookOpen size={14} /> {_ts('all_enrolled_courses_97b1f0')}{enrolledCourses.length})
             </button>
             <button
               className={`tab-btn ${learnerTab === 'in_progress' ? 'active' : ''}`}
               onClick={() => setLearnerTab('in_progress')}
             >
-              <Play size={14} /> In Progress ({inProgressCourses.length})
+              <Play size={14} /> {_ts('in_progress_1fa5dc')}{inProgressCourses.length})
             </button>
             <button
               className={`tab-btn ${learnerTab === 'completed' ? 'active' : ''}`}
               onClick={() => setLearnerTab('completed')}
             >
-              <Award size={14} /> Completed ({completedCourses.length})
+              <Award size={14} /> {_ts('completed_3f9f89')}{completedCourses.length})
             </button>
           </div>
         </div>
@@ -766,7 +768,7 @@ const CoursesManagementPage: React.FC = () => {
               <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 type="text"
-                placeholder={isLearner ? "Search enrolled courses or subjects..." : "Search courses by title or topic keywords..."}
+                placeholder={isLearner ? _ts('search_enrolled_courses_or_subje_fd7bd8') : _ts('search_courses_by_title_or_topic_238788')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="form-input"
@@ -801,7 +803,7 @@ const CoursesManagementPage: React.FC = () => {
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <BookOpen size={14} />
-                  My Courses
+                  {_ts('my_courses_c645c5')}
                 </button>
               )}
               {!isLearner && (
@@ -811,11 +813,11 @@ const CoursesManagementPage: React.FC = () => {
                   onChange={(e) => setStatusFilter(e.target.value)}
                   style={{ width: 'auto', minWidth: '130px' }}
                 >
-                  <option value="all">All Statuses</option>
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
-                  <option value="in_review">In Review</option>
-                  {isAdmin && <option value="archived">Archived</option>}
+                  <option value="all">{_ts('all_statuses_a775fc')}</option>
+                  <option value="published">{_ts('published_9b9d8a')}</option>
+                  <option value="draft">{_ts('draft_f03ab1')}</option>
+                  <option value="in_review">{_ts('in_review_516d27')}</option>
+                  {isAdmin && <option value="archived">{_ts('archived_7d69b3')}</option>}
                 </select>
               )}
 
@@ -825,7 +827,7 @@ const CoursesManagementPage: React.FC = () => {
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 style={{ width: 'auto', minWidth: '150px' }}
               >
-                <option value="all">All Disciplines</option>
+                <option value="all">{_ts('all_disciplines_3e2e34')}</option>
                 {availableCategories.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
@@ -843,9 +845,9 @@ const CoursesManagementPage: React.FC = () => {
                     setCategoryFilter('all');
                   }}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '0.78rem' }}
-                  title="Reset all active search and filter criteria"
+                  title={_ts('reset_all_active_search_and_filt_025814')}
                 >
-                  <RotateCcw size={13} /> Reset Filters
+                  <RotateCcw size={13} /> {_ts('reset_filters_937d34')}
                 </button>
               )}
             </div>
@@ -861,7 +863,7 @@ const CoursesManagementPage: React.FC = () => {
                 border: '1px solid var(--border-subtle)'
               }}
             >
-              {filteredCourses.length} of {orgScopedCourses.length} Courses
+              {filteredCourses.length} {_ts('of_8bf885')} {orgScopedCourses.length} {_ts('courses_389433')}
             </span>
           </div>
         </div>
@@ -872,7 +874,7 @@ const CoursesManagementPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '40vh' }}>
           <div style={{ textAlign: 'center' }}>
             <div className="pulse-indicator" style={{ width: '16px', height: '16px', margin: '0 auto 12px' }} />
-            <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Loading course catalogue...</div>
+            <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{_ts('loading_course_catalogue_637926')}</div>
           </div>
         </div>
       ) : filteredCourses.length === 0 ? (
@@ -893,19 +895,19 @@ const CoursesManagementPage: React.FC = () => {
           </div>
           <h3 style={{ fontSize: '1.2rem', fontWeight: 700, margin: '0 0 8px 0', color: 'var(--text-main)' }}>
             {isLearner && isMyLearning && enrolledCourses.length === 0
-              ? 'No enrolled courses found'
-              : 'No courses match your search or filters'}
+              ? _ts('no_enrolled_courses_found_3deb8c')
+              : _ts('no_courses_match_your_search_or__fd6db7')}
           </h3>
           <p className="text-secondary text-sm" style={{ maxWidth: '440px', margin: '0 auto 20px', lineHeight: 1.5 }}>
             {isLearner && isMyLearning && enrolledCourses.length === 0
-              ? 'You have not enrolled in any academic courses yet. Browse the curriculum catalog to discover and join courses.'
+              ? _ts('you_have_not_enrolled_in_any_aca_681a91')
               : search
                 ? `No curriculum offerings matched the search "${search}".`
                 : 'No courses found matching the selected status or discipline filters. Try adjusting your keywords or clearing all filters.'}
           </p>
           {isLearner && isMyLearning && enrolledCourses.length === 0 ? (
             <Link to="/courses" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <Compass size={14} /> Browse Course Catalog &rarr;
+              <Compass size={14} /> {_ts('browse_course_catalog_rarr_d01882')}
             </Link>
           ) : (
             <button
@@ -918,7 +920,7 @@ const CoursesManagementPage: React.FC = () => {
                 setCategoryFilter('all');
               }}
             >
-              <RotateCcw size={14} /> Reset Filters
+              <RotateCcw size={14} /> {_ts('reset_filters_937d34')}
             </button>
           )}
         </div>
@@ -1041,7 +1043,7 @@ const CoursesManagementPage: React.FC = () => {
                         color: '#e2e8f0'
                       }}
                     >
-                      v{c.version} &bull; {c.level || 'Intermediate'}
+                      v{c.version} {_ts('bull_8d0ebc')} {c.level || 'Intermediate'}
                     </div>
                   </div>
 
@@ -1051,7 +1053,7 @@ const CoursesManagementPage: React.FC = () => {
                       <Building size={12} /> {courseDeptName}
                     </span>
                     <span className="text-muted text-xs font-medium" style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <Clock size={12} /> {c.durationHours || 40} hrs curriculum
+                      <Clock size={12} /> {c.durationHours || 40} {_ts('hrs_curriculum_d76b43')}
                     </span>
                   </div>
 
@@ -1103,13 +1105,13 @@ const CoursesManagementPage: React.FC = () => {
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                       <Clock size={12} color="var(--primary)" /> {c.durationHours || 40}h
                     </span>
-                    <span style={{ color: 'var(--border-subtle)' }}>&bull;</span>
+                    <span style={{ color: 'var(--border-subtle)' }}>{_ts('bull_8d0ebc')}</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <Layers size={12} color="var(--primary)" /> {c.modules.length} Modules
+                      <Layers size={12} color="var(--primary)" /> {c.modules.length} {_ts('modules_bf17ac')}
                     </span>
-                    <span style={{ color: 'var(--border-subtle)' }}>&bull;</span>
+                    <span style={{ color: 'var(--border-subtle)' }}>{_ts('bull_8d0ebc')}</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <BookOpen size={12} color="var(--primary)" /> {totalLessons} Lessons
+                      <BookOpen size={12} color="var(--primary)" /> {totalLessons} {_ts('lessons_454723')}
                     </span>
                   </div>
 
@@ -1156,10 +1158,10 @@ const CoursesManagementPage: React.FC = () => {
                             textOverflow: 'ellipsis'
                           }}
                         >
-                          Lead: {leadFacultyInfo.name}
+                          {_ts('lead_105e52')} {leadFacultyInfo.name}
                         </div>
                         <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-                          {leadFacultyInfo.facultyId} &bull; {leadFacultyInfo.department}
+                          {leadFacultyInfo.facultyId} {_ts('bull_8d0ebc')} {leadFacultyInfo.department}
                         </div>
                       </div>
                     </div>
@@ -1172,9 +1174,9 @@ const CoursesManagementPage: React.FC = () => {
                           e.stopPropagation();
                           openFacultyModal(c);
                         }}
-                        title="Change appointed Lead Faculty"
+                        title={_ts('change_appointed_lead_faculty_ea206a')}
                       >
-                        Change
+                        {_ts('change_f4ec5f')}
                       </button>
                     )}
                   </div>
@@ -1185,9 +1187,9 @@ const CoursesManagementPage: React.FC = () => {
                     return (
                       <div style={{ marginBottom: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '4px' }}>
-                          <span className="text-muted">Curriculum Progress:</span>
+                          <span className="text-muted">{_ts('curriculum_progress_438232')}</span>
                           <strong style={{ color: prog.status === 'completed' ? 'var(--success)' : 'var(--primary)' }}>
-                            {prog.progress}% ({prog.completedLessons}/{prog.totalLessons} Lessons)
+                            {prog.progress}% ({prog.completedLessons}/{prog.totalLessons} {_ts('lessons_68debb')}
                           </strong>
                         </div>
                         <div className="progress-bar-bg" style={{ height: '6px' }}>
@@ -1198,8 +1200,8 @@ const CoursesManagementPage: React.FC = () => {
                   })()}
                   {isLearner && !effectiveEnrolledIds.has(c.id) && (
                     <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', padding: '6px 10px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)' }}>
-                      <span className="text-muted">Enrollment Status:</span>
-                      <span className="badge badge-draft" style={{ fontSize: '0.7rem' }}>Open for Enrollment</span>
+                      <span className="text-muted">{_ts('enrollment_status_5ddafc')}</span>
+                      <span className="badge badge-draft" style={{ fontSize: '0.7rem' }}>{_ts('open_for_enrollment_88b1d7')}</span>
                     </div>
                   )}
                 </div>
@@ -1230,21 +1232,21 @@ const CoursesManagementPage: React.FC = () => {
                           fontSize: '0.8rem',
                           textDecoration: 'none'
                         }}
-                        title="View Student Enrollments for this course"
+                        title={_ts('view_student_enrollments_for_thi_3637e9')}
                       >
                         <Users size={14} />
-                        <span>{c.enrolledLearners || c.learnerCount || 28} Enrolled Students</span>
+                        <span>{c.enrolledLearners || c.learnerCount || 28} {_ts('enrolled_students_18607c')}</span>
                         <ArrowRight size={12} />
                       </Link>
                     ) : (
                       <span className="text-muted text-xs">
-                        Enrollment: <strong style={{ color: !effectiveEnrolledIds.has(c.id) ? 'var(--text-muted)' : getCourseProgress(c).status === 'completed' ? 'var(--success)' : 'var(--accent-cyan)' }}>
-                          {!effectiveEnrolledIds.has(c.id) ? 'Not Enrolled' : getCourseProgress(c).status === 'completed' ? 'Completed' : 'Active Student'}
+                        {_ts('enrollment_805c23')} <strong style={{ color: !effectiveEnrolledIds.has(c.id) ? 'var(--text-muted)' : getCourseProgress(c).status === 'completed' ? 'var(--success)' : 'var(--accent-cyan)' }}>
+                          {!effectiveEnrolledIds.has(c.id) ? _ts('not_enrolled_6c2887') : getCourseProgress(c).status === 'completed' ? 'Completed' : 'Active Student'}
                         </strong>
                       </span>
                     )}
                     <span className="text-muted text-xs">
-                      {c.completionRate ? `${c.completionRate}% completion` : 'Standard Track'}
+                      {c.completionRate ? `${c.completionRate}% completion` : _ts('standard_track_e59516')}
                     </span>
                   </div>
 
@@ -1261,15 +1263,15 @@ const CoursesManagementPage: React.FC = () => {
                             className="btn btn-primary btn-sm"
                             style={{ flex: 1.2, justifyContent: 'center', gap: '6px', fontWeight: 600 }}
                           >
-                            <Plus size={13} /> Enroll in Course
+                            <Plus size={13} /> {_ts('enroll_in_course_3a08ee')}
                           </button>
                           <Link
                             to={`/course/${c.id}`}
                             className="btn btn-secondary btn-sm"
                             style={{ flex: 0.8, justifyContent: 'center', gap: '5px' }}
-                            title="View Course Syllabus & Details"
+                            title={_ts('view_course_syllabus_details_626fd3')}
                           >
-                            <Eye size={13} /> Syllabus
+                            <Eye size={13} /> {_ts('syllabus_2edb33')}
                           </Link>
                         </div>
                       ) : getCourseProgress(c).status === 'completed' ? (
@@ -1279,14 +1281,14 @@ const CoursesManagementPage: React.FC = () => {
                             className="btn btn-secondary btn-sm"
                             style={{ flex: 1, justifyContent: 'center', gap: '5px' }}
                           >
-                            <Play size={13} /> Review Lessons
+                            <Play size={13} /> {_ts('review_lessons_533387')}
                           </Link>
                           <Link
                             to="/my-certificates"
                             className="btn btn-primary btn-sm"
                             style={{ flex: 1, justifyContent: 'center', gap: '5px', fontWeight: 600 }}
                           >
-                            <Award size={13} /> View Certificate
+                            <Award size={13} /> {_ts('view_certificate_673ad3')}
                           </Link>
                         </div>
                       ) : (
@@ -1296,15 +1298,15 @@ const CoursesManagementPage: React.FC = () => {
                             className="btn btn-primary btn-sm"
                             style={{ flex: 1.2, justifyContent: 'center', gap: '6px', fontWeight: 600 }}
                           >
-                            <Play size={13} /> Continue Learning &rarr;
+                            <Play size={13} /> {_ts('continue_learning_rarr_5b094f')}
                           </Link>
                           <Link
                             to={`/course/${c.id}`}
                             className="btn btn-secondary btn-sm"
                             style={{ flex: 0.8, justifyContent: 'center', gap: '5px' }}
-                            title="View Course Syllabus & Details"
+                            title={_ts('view_course_syllabus_details_626fd3')}
                           >
-                            <Eye size={13} /> Details
+                            <Eye size={13} /> {_ts('details_3ec365')}
                           </Link>
                         </div>
                       )
@@ -1315,18 +1317,18 @@ const CoursesManagementPage: React.FC = () => {
                           to={`/course/${c.id}`}
                           className="btn btn-secondary btn-sm"
                           style={{ flex: 1, justifyContent: 'center', gap: '5px', fontSize: '0.8rem', padding: '6px 10px', fontWeight: 600, whiteSpace: 'nowrap' }}
-                          title="View course information and full curriculum syllabus"
+                          title={_ts('view_course_information_and_full_bf6067')}
                         >
-                          <Eye size={13} /> View Details
+                          <Eye size={13} /> {_ts('view_details_5d5cd2')}
                         </Link>
 
                         <Link
                           to={`/course-builder?id=${c.id}`}
                           className="btn btn-secondary btn-sm"
                           style={{ flex: 0.9, justifyContent: 'center', gap: '5px', fontSize: '0.8rem', padding: '6px 10px', fontWeight: 600, whiteSpace: 'nowrap' }}
-                          title="Edit course configuration and syllabus in Course Builder"
+                          title={_ts('edit_course_configuration_and_sy_fea98b')}
                         >
-                          <Edit2 size={13} /> Edit
+                          <Edit2 size={13} /> {_ts('edit_7dce12')}
                         </Link>
 
                         <div className="course-manage-menu-container" style={{ position: 'relative' }}>
@@ -1347,10 +1349,10 @@ const CoursesManagementPage: React.FC = () => {
                               whiteSpace: 'nowrap',
                               background: isManageMenuOpen ? 'var(--primary-dark, #4338ca)' : undefined
                             }}
-                            title="Administrative course management actions"
+                            title={_ts('administrative_course_management_292c65')}
                             aria-expanded={isManageMenuOpen}
                           >
-                            <span>Manage</span>
+                            <span>{_ts('manage_34e34c')}</span>
                             <ChevronDown
                               size={13}
                               style={{
@@ -1386,14 +1388,14 @@ const CoursesManagementPage: React.FC = () => {
                                 to={`/courses/${c.id}/assign-students`}
                                 onClick={() => setActiveManageMenuCourseId(null)}
                               >
-                                <UserPlus size={14} color="var(--primary)" /> Assign Students
+                                <UserPlus size={14} color="var(--primary)" /> {_ts('assign_students_28f35e')}
                               </Link>
 
                               <Link
                                 to={`/enrollments?courseId=${c.id}`}
                                 onClick={() => setActiveManageMenuCourseId(null)}
                               >
-                                <Users size={14} color="var(--primary)" /> View Enrollments
+                                <Users size={14} color="var(--primary)" /> {_ts('view_enrollments_f7cbb6')}
                               </Link>
 
                               <button
@@ -1403,14 +1405,14 @@ const CoursesManagementPage: React.FC = () => {
                                   setShareModalCourse(c);
                                 }}
                               >
-                                <Share2 size={14} color="var(--primary)" /> Share Course
+                                <Share2 size={14} color="var(--primary)" /> {_ts('share_course_95f7db')}
                               </button>
 
                               <Link
                                 to={`/course-player/${c.id}`}
                                 onClick={() => setActiveManageMenuCourseId(null)}
                               >
-                                <Play size={14} color="var(--primary)" /> Preview as Student
+                                <Play size={14} color="var(--primary)" /> {_ts('preview_as_student_3d9177')}
                               </Link>
 
                               <div style={{ height: '1px', background: 'var(--border-subtle)', margin: '4px 0' }} />
@@ -1422,7 +1424,7 @@ const CoursesManagementPage: React.FC = () => {
                                   openFacultyModal(c);
                                 }}
                               >
-                                <GraduationCap size={14} color="var(--primary)" /> Change Lead Faculty
+                                <GraduationCap size={14} color="var(--primary)" /> {_ts('change_lead_faculty_11cd6d')}
                               </button>
 
                               <button
@@ -1432,7 +1434,7 @@ const CoursesManagementPage: React.FC = () => {
                                   openStatusModal(c);
                                 }}
                               >
-                                <CheckCircle2 size={14} color="var(--primary)" /> Change Course Status
+                                <CheckCircle2 size={14} color="var(--primary)" /> {_ts('change_course_status_c01954')}
                               </button>
 
                               <div style={{ height: '1px', background: 'var(--border-subtle)', margin: '4px 0' }} />
@@ -1446,7 +1448,7 @@ const CoursesManagementPage: React.FC = () => {
                                   openDeleteModal(c);
                                 }}
                               >
-                                <Trash2 size={14} color="var(--danger)" /> Delete Course
+                                <Trash2 size={14} color="var(--danger)" /> {_ts('delete_course_c8ca6c')}
                               </button>
                             </div>
                           )}
@@ -1459,9 +1461,9 @@ const CoursesManagementPage: React.FC = () => {
                           to={`/course/${c.id}`}
                           className="btn btn-secondary btn-sm"
                           style={{ flex: 1, justifyContent: 'center', gap: '5px', fontSize: '0.8rem', padding: '6px 10px', fontWeight: 600, whiteSpace: 'nowrap' }}
-                          title="View course details and syllabus"
+                          title={_ts('view_course_details_and_syllabus_85f843')}
                         >
-                          <Eye size={13} /> View Course
+                          <Eye size={13} /> {_ts('view_course_7c7e82')}
                         </Link>
 
                         {coursePerms.canEdit ? (
@@ -1469,18 +1471,18 @@ const CoursesManagementPage: React.FC = () => {
                             to={`/course-builder?id=${c.id}`}
                             className="btn btn-secondary btn-sm"
                             style={{ flex: 1, justifyContent: 'center', gap: '5px', fontSize: '0.8rem', padding: '6px 10px', fontWeight: 600, whiteSpace: 'nowrap' }}
-                            title="Edit course lessons and author content"
+                            title={_ts('edit_course_lessons_and_author_c_b3b0d0')}
                           >
-                            <Edit2 size={13} /> Edit Course
+                            <Edit2 size={13} /> {_ts('edit_course_83846c')}
                           </Link>
                         ) : (
                           <Link
                             to={`/course-player/${c.id}`}
                             className="btn btn-secondary btn-sm"
                             style={{ flex: 1, justifyContent: 'center', gap: '5px', fontSize: '0.8rem', padding: '6px 10px', fontWeight: 600, whiteSpace: 'nowrap' }}
-                            title="Preview course from a student's perspective"
+                            title={_ts('preview_course_from_a_student_s__6fbb70')}
                           >
-                            <Play size={13} /> Preview as Student
+                            <Play size={13} /> {_ts('preview_as_student_3d9177')}
                           </Link>
                         )}
 
@@ -1503,10 +1505,10 @@ const CoursesManagementPage: React.FC = () => {
                                 whiteSpace: 'nowrap',
                                 background: isManageMenuOpen ? 'var(--primary-dark, #4338ca)' : undefined
                               }}
-                              title="Trainer management options"
+                              title={_ts('trainer_management_options_923040')}
                               aria-expanded={isManageMenuOpen}
                             >
-                              <span>Manage</span>
+                              <span>{_ts('manage_34e34c')}</span>
                               <ChevronDown
                                 size={13}
                                 style={{
@@ -1543,7 +1545,7 @@ const CoursesManagementPage: React.FC = () => {
                                     to={`/courses/${c.id}/assign-students`}
                                     onClick={() => setActiveManageMenuCourseId(null)}
                                   >
-                                    <UserPlus size={14} color="var(--primary)" /> Assign Students
+                                    <UserPlus size={14} color="var(--primary)" /> {_ts('assign_students_28f35e')}
                                   </Link>
                                 )}
 
@@ -1552,7 +1554,7 @@ const CoursesManagementPage: React.FC = () => {
                                     to={`/course-builder?id=${c.id}&step=modules`}
                                     onClick={() => setActiveManageMenuCourseId(null)}
                                   >
-                                    <Layers size={14} color="var(--primary)" /> Manage Lessons / Content
+                                    <Layers size={14} color="var(--primary)" /> {_ts('manage_lessons_content_30fd7c')}
                                   </Link>
                                 )}
 
@@ -1561,7 +1563,7 @@ const CoursesManagementPage: React.FC = () => {
                                     to={`/enrollments?courseId=${c.id}`}
                                     onClick={() => setActiveManageMenuCourseId(null)}
                                   >
-                                    <Users size={14} color="var(--primary)" /> View Enrollments
+                                    <Users size={14} color="var(--primary)" /> {_ts('view_enrollments_f7cbb6')}
                                   </Link>
                                 )}
 
@@ -1573,7 +1575,7 @@ const CoursesManagementPage: React.FC = () => {
                                       setShareModalCourse(c);
                                     }}
                                   >
-                                    <Share2 size={14} color="var(--primary)" /> Share Course
+                                    <Share2 size={14} color="var(--primary)" /> {_ts('share_course_95f7db')}
                                   </button>
                                 )}
 
@@ -1581,7 +1583,7 @@ const CoursesManagementPage: React.FC = () => {
                                   to={`/course-player/${c.id}`}
                                   onClick={() => setActiveManageMenuCourseId(null)}
                                 >
-                                  <Play size={14} color="var(--primary)" /> Preview as Student
+                                  <Play size={14} color="var(--primary)" /> {_ts('preview_as_student_3d9177')}
                                 </Link>
 
                                 {coursePerms.canDelete && (
@@ -1596,7 +1598,7 @@ const CoursesManagementPage: React.FC = () => {
                                         openDeleteModal(c);
                                       }}
                                     >
-                                      <Trash2 size={14} color="var(--danger)" /> Delete Course
+                                      <Trash2 size={14} color="var(--danger)" /> {_ts('delete_course_c8ca6c')}
                                     </button>
                                   </>
                                 )}
@@ -1647,10 +1649,10 @@ const CoursesManagementPage: React.FC = () => {
                   </div>
                   <div>
                     <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-                      Assign Lead Faculty
+                      {_ts('assign_lead_faculty_87d90f')}
                     </h3>
                     <p className="text-muted text-xs" style={{ margin: '0.15rem 0 0 0' }}>
-                      {assignFacultyCourse.title} &bull; {assignFacultyCourse.category}
+                      {assignFacultyCourse.title} {_ts('bull_8d0ebc')} {assignFacultyCourse.category}
                     </p>
                   </div>
                 </div>
@@ -1698,7 +1700,7 @@ const CoursesManagementPage: React.FC = () => {
                       </div>
                       <div>
                         <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
-                          CURRENT APPOINTED FACULTY
+                          {_ts('current_appointed_faculty_4f8464')}
                         </div>
                         <div style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
                           {currentLead.name}{' '}
@@ -1707,7 +1709,7 @@ const CoursesManagementPage: React.FC = () => {
                           </span>
                         </div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                          {currentLead.email} &bull; {currentLead.department}
+                          {currentLead.email} {_ts('bull_8d0ebc')} {currentLead.department}
                         </div>
                       </div>
                     </div>
@@ -1722,7 +1724,7 @@ const CoursesManagementPage: React.FC = () => {
                         border: '1px solid #a7f3d0',
                       }}
                     >
-                      Currently Active
+                      {_ts('currently_active_8ca0e8')}
                     </span>
                   </div>
 
@@ -1741,7 +1743,7 @@ const CoursesManagementPage: React.FC = () => {
                       />
                       <input
                         type="text"
-                        placeholder="Search by faculty name, ID (e.g. FAC-2026-004), or email..."
+                        placeholder={_ts('search_by_faculty_name_id_e_g_fa_4d810a')}
                         value={facultySearchTerm}
                         onChange={(e) => setFacultySearchTerm(e.target.value)}
                         className="form-input"
@@ -1773,7 +1775,7 @@ const CoursesManagementPage: React.FC = () => {
                       onChange={(e) => setFacultyDeptFilter(e.target.value)}
                       style={{ fontSize: '0.8rem' }}
                     >
-                      <option value="all">All Departments ({allFaculty.length} Faculty)</option>
+                      <option value="all">{_ts('all_departments_5d1f7c')}{allFaculty.length} {_ts('faculty_e596a1')}</option>
                       {departments.map((d) => (
                         <option key={d.id} value={d.id}>
                           {d.name}
@@ -1799,7 +1801,7 @@ const CoursesManagementPage: React.FC = () => {
                     >
                       <Building size={13} />
                       <span>
-                        Course Discipline: <strong>{courseDept.name}</strong> &bull; Eligible faculty from this department are prioritized.
+                        {_ts('course_discipline_32144b')} <strong>{courseDept.name}</strong> {_ts('bull_eligible_faculty_from_this__f12599')}
                       </span>
                     </div>
                   )}
@@ -1807,7 +1809,7 @@ const CoursesManagementPage: React.FC = () => {
                   {/* Searchable Faculty List */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                      Select Faculty Member ({filteredFacultyForAssignment.length} Available):
+                      {_ts('select_faculty_member_b42231')}{filteredFacultyForAssignment.length} {_ts('available_eb2422')}
                     </label>
 
                     <div
@@ -1827,10 +1829,10 @@ const CoursesManagementPage: React.FC = () => {
                         <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
                           <Users size={28} color="var(--border-color)" style={{ marginBottom: '0.4rem' }} />
                           <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                            No faculty members found matching "{facultySearchTerm}"
+                            {_ts('no_faculty_members_found_matchin_23fd7a')}{facultySearchTerm}"
                           </div>
                           <p style={{ fontSize: '0.75rem', margin: '0.2rem 0 0 0' }}>
-                            Try adjusting your search keywords or switching to "All Departments".
+                            {_ts('try_adjusting_your_search_keywor_97197c')}
                           </p>
                         </div>
                       ) : (
@@ -1918,7 +1920,7 @@ const CoursesManagementPage: React.FC = () => {
 
                                   <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '0.1rem' }}>
                                     <span>{fac.email}</span>
-                                    <span style={{ margin: '0 0.3rem', color: 'var(--text-muted)' }}>&bull;</span>
+                                    <span style={{ margin: '0 0.3rem', color: 'var(--text-muted)' }}>{_ts('bull_8d0ebc')}</span>
                                     <strong>{deptName}</strong>
                                   </div>
 
@@ -1942,7 +1944,7 @@ const CoursesManagementPage: React.FC = () => {
                                       color: '#1d4ed8',
                                     }}
                                   >
-                                    Appointed
+                                    {_ts('appointed_10607b')}
                                   </span>
                                 )}
 
@@ -1957,7 +1959,7 @@ const CoursesManagementPage: React.FC = () => {
                                       color: '#059669',
                                     }}
                                   >
-                                    Dept Match
+                                    {_ts('dept_match_cfbb39')}
                                   </span>
                                 )}
 
@@ -1972,7 +1974,7 @@ const CoursesManagementPage: React.FC = () => {
                                       color: '#dc2626',
                                     }}
                                   >
-                                    Suspended
+                                    {_ts('suspended_8bf906')}
                                   </span>
                                 )}
                               </div>
@@ -1998,7 +2000,7 @@ const CoursesManagementPage: React.FC = () => {
                   >
                     <ShieldCheck size={16} color="var(--primary)" />
                     <span>
-                      <strong>Governance Policy:</strong> Appointed Lead Faculty hold primary academic responsibility for course syllabus authoring, live lectures, student assessment, and final grading.
+                      <strong>{_ts('governance_policy_d1bfac')}</strong> {_ts('appointed_lead_faculty_hold_prim_e194a8')}
                     </span>
                   </div>
                 </div>
@@ -2009,14 +2011,14 @@ const CoursesManagementPage: React.FC = () => {
                     className="btn btn-secondary"
                     onClick={() => setAssignFacultyCourse(null)}
                   >
-                    Cancel
+                    {_ts('cancel_ea4788')}
                   </button>
                   <button
                     type="submit"
                     className="btn btn-primary"
                     disabled={isSelectedSameAsCurrent || isSelectedInactive || !selectedFacultyId}
                   >
-                    Confirm Lead Faculty Assignment
+                    {_ts('confirm_lead_faculty_assignment_8a1081')}
                   </button>
                 </div>
               </form>
@@ -2031,8 +2033,8 @@ const CoursesManagementPage: React.FC = () => {
           <div className="modal-card" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div>
-                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>Enrolled Students &bull; {rosterCourse.title}</h3>
-                <p className="text-muted text-xs">{dynamicRoster.length} Total Enrolled Learners &bull; Authorized Class Roster</p>
+                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('enrolled_students_bull_970793')} {rosterCourse.title}</h3>
+                <p className="text-muted text-xs">{dynamicRoster.length} {_ts('total_enrolled_learners_bull_aut_0cb161')}</p>
               </div>
               <button onClick={() => setRosterCourse(null)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -2045,7 +2047,7 @@ const CoursesManagementPage: React.FC = () => {
                   <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                   <input
                     type="text"
-                    placeholder="Search enrolled students by name, email, or cohort..."
+                    placeholder={_ts('search_enrolled_students_by_name_68c52c')}
                     value={rosterSearchTerm}
                     onChange={(e) => setRosterSearchTerm(e.target.value)}
                     className="form-input"
@@ -2075,9 +2077,9 @@ const CoursesManagementPage: React.FC = () => {
               {dynamicRoster.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '28px 16px' }}>
                   <Users size={36} style={{ color: 'var(--text-muted)', margin: '0 auto 10px', opacity: 0.7 }} />
-                  <h4 style={{ fontSize: '1rem', margin: '0 0 6px', fontWeight: 700 }}>No Enrolled Students Yet</h4>
+                  <h4 style={{ fontSize: '1rem', margin: '0 0 6px', fontWeight: 700 }}>{_ts('no_enrolled_students_yet_4d8189')}</h4>
                   <p className="text-secondary text-xs" style={{ maxWidth: '380px', margin: '0 auto 16px', lineHeight: 1.5 }}>
-                    This course currently has no active student enrollments. Use the student assignment tool to assign learners from your authorized cohorts.
+                    {_ts('this_course_currently_has_no_act_733b14')}
                   </p>
                   <Link
                     to={`/courses/${rosterCourse.id}/assign-students`}
@@ -2085,13 +2087,13 @@ const CoursesManagementPage: React.FC = () => {
                     onClick={() => setRosterCourse(null)}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    <UserPlus size={14} /> Assign Students to Course
+                    <UserPlus size={14} /> {_ts('assign_students_to_course_5a0e86')}
                   </Link>
                 </div>
               ) : filteredCourseRoster.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '24px 16px' }}>
                   <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                    No enrolled students matched "{rosterSearchTerm}".
+                    {_ts('no_enrolled_students_matched_0ea81a')}{rosterSearchTerm}".
                   </p>
                 </div>
               ) : (
@@ -2099,10 +2101,10 @@ const CoursesManagementPage: React.FC = () => {
                   <table className="table">
                     <thead>
                       <tr>
-                        <th>Student</th>
-                        <th>Class / Cohort</th>
-                        <th>Progress</th>
-                        <th>Attendance</th>
+                        <th>{_ts('student_f5c0a1')}</th>
+                        <th>{_ts('class_cohort_cb0a83')}</th>
+                        <th>{_ts('progress_46b5f8')}</th>
+                        <th>{_ts('attendance_6d1460')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2135,7 +2137,7 @@ const CoursesManagementPage: React.FC = () => {
             </div>
 
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => setRosterCourse(null)}>Close</button>
+              <button className="btn btn-secondary" onClick={() => setRosterCourse(null)}>{_ts('close_d3d2e6')}</button>
             </div>
           </div>
         </div>
@@ -2164,10 +2166,10 @@ const CoursesManagementPage: React.FC = () => {
               <div className="modal-header">
                 <div>
                   <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                    Change Course Status
+                    {_ts('change_course_status_c01954')}
                   </h3>
                   <p className="text-muted text-xs" style={{ margin: '4px 0 0 0' }}>
-                    {statusModalCourse.title} &bull; {statusModalCourse.category}
+                    {statusModalCourse.title} {_ts('bull_8d0ebc')} {statusModalCourse.category}
                   </p>
                 </div>
                 <button
@@ -2193,7 +2195,7 @@ const CoursesManagementPage: React.FC = () => {
                   }}
                 >
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Current Lifecycle State:
+                    {_ts('current_lifecycle_state_6a17da')}
                   </div>
                   <span
                     className={`badge badge-${statusModalCourse.status === 'published'
@@ -2213,7 +2215,7 @@ const CoursesManagementPage: React.FC = () => {
                 {/* Available Transitions */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '8px' }}>
-                    Select Target Status:
+                    {_ts('select_target_status_3f1a42')}
                   </label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {validTransitions.map((item) => {
@@ -2283,7 +2285,7 @@ const CoursesManagementPage: React.FC = () => {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, marginBottom: '6px' }}>
-                      <AlertCircle size={16} /> Cannot publish course yet:
+                      <AlertCircle size={16} /> {_ts('cannot_publish_course_yet_1461a4')}
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                       {publishingErrors.map((err, i) => (
@@ -2309,7 +2311,7 @@ const CoursesManagementPage: React.FC = () => {
                     }}
                   >
                     <CheckCircle2 size={16} />
-                    <span>Course curriculum meets all requirements for publication in the student catalog.</span>
+                    <span>{_ts('course_curriculum_meets_all_requ_d6e1e1')}</span>
                   </div>
                 )}
 
@@ -2329,7 +2331,7 @@ const CoursesManagementPage: React.FC = () => {
                     }}
                   >
                     <AlertTriangle size={16} />
-                    <span>Archiving will hide this course from new enrollments. Existing enrolled learners will retain access to historical materials.</span>
+                    <span>{_ts('archiving_will_hide_this_course__d1ad0d')}</span>
                   </div>
                 )}
               </div>
@@ -2340,7 +2342,7 @@ const CoursesManagementPage: React.FC = () => {
                   className="btn btn-secondary"
                   onClick={() => setStatusModalCourse(null)}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button
                   type="button"
@@ -2348,7 +2350,7 @@ const CoursesManagementPage: React.FC = () => {
                   disabled={isPublishBlocked || targetStatus === statusModalCourse.status}
                   onClick={handleConfirmStatusChange}
                 >
-                  Update Status
+                  {_ts('update_status_a90e34')}
                 </button>
               </div>
             </div>
@@ -2382,10 +2384,10 @@ const CoursesManagementPage: React.FC = () => {
                 </div>
                 <div>
                   <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#FFFFFF' }}>
-                    Delete Course
+                    {_ts('delete_course_c8ca6c')}
                   </h3>
                   <p style={{ margin: '2px 0 0 0', color: 'rgba(255, 255, 255, 0.85)', fontSize: '0.8rem' }}>
-                    Permanent Curriculum Removal
+                    {_ts('permanent_curriculum_removal_80ad6f')}
                   </p>
                 </div>
               </div>
@@ -2393,7 +2395,7 @@ const CoursesManagementPage: React.FC = () => {
                 type="button"
                 onClick={() => setDeleteModalCourse(null)}
                 style={{ background: 'none', border: 'none', color: 'rgba(255, 255, 255, 0.85)', cursor: 'pointer', padding: '4px' }}
-                title="Close"
+                title={_ts('close_d3d2e6')}
               >
                 <X size={20} />
               </button>
@@ -2401,7 +2403,7 @@ const CoursesManagementPage: React.FC = () => {
 
             <div className="modal-body" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '16px', background: 'var(--bg-card)', color: 'var(--text-main)' }}>
               <p style={{ margin: 0, fontSize: '0.94rem', lineHeight: 1.6, color: 'var(--text-main)' }}>
-                Are you sure you want to permanently delete <strong style={{ color: 'var(--text-main)', fontWeight: 700 }}>"{deleteModalCourse.title}"</strong>?
+                {_ts('are_you_sure_you_want_to_permane_d93765')} <strong style={{ color: 'var(--text-main)', fontWeight: 700 }}>"{deleteModalCourse.title}"</strong>?
               </p>
 
               {(deleteModalCourse.enrolledLearners || 0) > 0 ? (
@@ -2421,16 +2423,16 @@ const CoursesManagementPage: React.FC = () => {
                   <AlertCircle size={20} style={{ flexShrink: 0, marginTop: '2px', color: 'var(--danger, #E11D48)' }} />
                   <div>
                     <div style={{ fontWeight: 700, marginBottom: '6px', color: 'var(--danger, #9F1239)', fontSize: '0.92rem' }}>
-                      Active Enrolled Learners Impact ({deleteModalCourse.enrolledLearners} Students)
+                      {_ts('active_enrolled_learners_impact_1c31cb')}{deleteModalCourse.enrolledLearners} {_ts('students_ba4567')}
                     </div>
                     <div style={{ lineHeight: 1.55, color: 'var(--text-main)' }}>
                       {isFaculty ? (
                         <>
-                          <strong>Deletion Blocked by Enrollment Rules:</strong> This course has active enrolled learners. Deletion is restricted to prevent silent destruction of learner progress, assessment attempts, and certificates. Please <strong>Archive</strong> this course instead to safeguard student records while retiring new enrollments.
+                          <strong>{_ts('deletion_blocked_by_enrollment_r_d5173c')}</strong> {_ts('this_course_has_active_enrolled__aa5c35')} <strong>{_ts('archive_e727b0')}</strong> {_ts('this_course_instead_to_safeguard_f6b224')}
                         </>
                       ) : (
                         <>
-                          This course has <strong>{deleteModalCourse.enrolledLearners} active enrolled students</strong>. Deleting will permanently remove syllabus modules, lesson content, and submitted assessments. To preserve learner records while retiring the course from new enrollments, choose <strong>Archive Instead</strong>.
+                          {_ts('this_course_has_768e81')} <strong>{deleteModalCourse.enrolledLearners} {_ts('active_enrolled_students_7ec7e0')}</strong>{_ts('deleting_will_permanently_remove_176844')} <strong>{_ts('archive_instead_1f387b')}</strong>.
                         </>
                       )}
                     </div>
@@ -2451,12 +2453,12 @@ const CoursesManagementPage: React.FC = () => {
                   }}
                 >
                   <CheckCircle2 size={18} style={{ color: 'var(--success, #10B981)', flexShrink: 0 }} />
-                  <span style={{ color: 'var(--text-main)' }}>This course has 0 enrolled learners. Deletion is safe and will not impact student records.</span>
+                  <span style={{ color: 'var(--text-main)' }}>{_ts('this_course_has_0_enrolled_learn_e21b11')}</span>
                 </div>
               )}
 
               <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                This action will permanently delete all curriculum modules, lessons, and configuration. This cannot be undone.
+                {_ts('this_action_will_permanently_del_acb1d8')}
               </p>
             </div>
 
@@ -2475,7 +2477,7 @@ const CoursesManagementPage: React.FC = () => {
                   fontSize: '0.88rem'
                 }}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               {deleteModalCourse.status !== 'archived' && (
                 <button
@@ -2496,7 +2498,7 @@ const CoursesManagementPage: React.FC = () => {
                     fontSize: '0.88rem'
                   }}
                 >
-                  Archive Instead
+                  {_ts('archive_instead_1f387b')}
                 </button>
               )}
               <button
@@ -2515,9 +2517,9 @@ const CoursesManagementPage: React.FC = () => {
                   boxShadow: '0 4px 14px rgba(225, 29, 72, 0.35)'
                 }}
                 onClick={handleConfirmDelete}
-                title={isFaculty && (deleteModalCourse.enrolledLearners || 0) > 0 ? 'Deletion blocked: Course has active enrolled learners. Please archive instead.' : undefined}
+                title={isFaculty && (deleteModalCourse.enrolledLearners || 0) > 0 ? _ts('deletion_blocked_course_has_acti_64649d') : undefined}
               >
-                Delete Course
+                {_ts('delete_course_c8ca6c')}
               </button>
             </div>
           </div>
@@ -2527,7 +2529,7 @@ const CoursesManagementPage: React.FC = () => {
       {/* Archive Course Confirmation Modal */}
       <ConfirmationModal
         isOpen={Boolean(archiveModalCourse)}
-        title="Archive Course"
+        title={_ts('archive_course_32c4e4')}
         message={`Are you sure you want to archive "${archiveModalCourse?.title}"? It will be hidden from new student enrollments.`}
         confirmLabel="Archive Course"
         cancelLabel="Cancel"
@@ -2579,10 +2581,10 @@ const CoursesManagementPage: React.FC = () => {
                 </div>
                 <div>
                   <h3 style={{ fontSize: '1.18rem', fontWeight: 800, margin: 0, color: '#0F172A' }}>
-                    Course Enrollment Confirmation
+                    {_ts('course_enrollment_confirmation_84cb63')}
                   </h3>
                   <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                    Confirm your registration to unlock curriculum, lessons, and live sessions
+                    {_ts('confirm_your_registration_to_unl_51d1b1')}
                   </p>
                 </div>
               </div>
@@ -2633,7 +2635,7 @@ const CoursesManagementPage: React.FC = () => {
                       color: '#34d399'
                     }}
                   >
-                    Open For Enrollment
+                    {_ts('open_for_enrollment_179d70')}
                   </span>
                 </div>
 
@@ -2649,13 +2651,13 @@ const CoursesManagementPage: React.FC = () => {
 
                 <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', paddingTop: '8px', borderTop: '1px solid var(--border-subtle)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <Clock size={14} color="var(--primary)" /> {enrollingCourse.durationHours || 40} hrs curriculum
+                    <Clock size={14} color="var(--primary)" /> {enrollingCourse.durationHours || 40} {_ts('hrs_curriculum_d76b43')}
                   </span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <Layers size={14} color="var(--primary)" /> {enrollingCourse.modules?.length || 2} Modules
+                    <Layers size={14} color="var(--primary)" /> {enrollingCourse.modules?.length || 2} {_ts('modules_bf17ac')}
                   </span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <BookOpen size={14} color="var(--primary)" /> {(enrollingCourse.modules?.reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || 3)} Lessons
+                    <BookOpen size={14} color="var(--primary)" /> {(enrollingCourse.modules?.reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || 3)} {_ts('lessons_454723')}
                   </span>
                 </div>
               </div>
@@ -2664,15 +2666,15 @@ const CoursesManagementPage: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.82rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-secondary)' }}>
                   <CheckCircle2 size={16} color="#10B981" style={{ flexShrink: 0 }} />
-                  <span><strong>Instant Full Access:</strong> Unrestricted access to all syllabus lessons, code repositories, and recorded media.</span>
+                  <span><strong>{_ts('instant_full_access_6fe1b5')}</strong> {_ts('unrestricted_access_to_all_sylla_c0d36d')}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-secondary)' }}>
                   <CheckCircle2 size={16} color="#10B981" style={{ flexShrink: 0 }} />
-                  <span><strong>Real-Time Schedule Sync:</strong> Classes and assessments will immediately reflect in your Personal Timetable.</span>
+                  <span><strong>{_ts('real_time_schedule_sync_a3155f')}</strong> {_ts('classes_and_assessments_will_imm_012b0f')}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-secondary)' }}>
                   <CheckCircle2 size={16} color="#10B981" style={{ flexShrink: 0 }} />
-                  <span><strong>Verifiable Certificate:</strong> Complete 100% of lessons to receive an authenticated digital credential.</span>
+                  <span><strong>{_ts('verifiable_certificate_5a18f8')}</strong> {_ts('complete_100_of_lessons_to_recei_7399c8')}</span>
                 </div>
               </div>
 
@@ -2691,7 +2693,7 @@ const CoursesManagementPage: React.FC = () => {
                 }}
               >
                 <Info size={16} style={{ flexShrink: 0 }} />
-                <span>Enrolling will write your permanent academic record to the PostgreSQL database for <strong>{user?.displayName || 'Alex Thompson'}</strong> ({user?.email || 'student@lms.demo'}).</span>
+                <span>{_ts('enrolling_will_write_your_perman_2f1bae')} <strong>{user?.displayName || 'Alex Thompson'}</strong> ({user?.email || 'student@lms.demo'}).</span>
               </div>
 
               {enrollmentError && (
@@ -2722,7 +2724,7 @@ const CoursesManagementPage: React.FC = () => {
                 onClick={() => setEnrollingCourse(null)}
                 style={{ padding: '9px 18px' }}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -2742,11 +2744,11 @@ const CoursesManagementPage: React.FC = () => {
               >
                 {isSubmittingEnrollment ? (
                   <>
-                    <Loader2 size={16} className="animate-spin" /> Enrolling into Database...
+                    <Loader2 size={16} className="animate-spin" /> {_ts('enrolling_into_database_e8eeda')}
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 size={16} /> Confirm & Enroll Now
+                    <CheckCircle2 size={16} /> {_ts('confirm_enroll_now_522e18')}
                   </>
                 )}
               </button>
@@ -2784,10 +2786,10 @@ const CoursesManagementPage: React.FC = () => {
               </div>
 
               <h3 style={{ fontSize: '1.35rem', fontWeight: 800, margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
-                🎉 Enrollment Confirmed!
+                {_ts('enrollment_confirmed_950798')}
               </h3>
               <p style={{ margin: '0 0 18px 0', color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.5 }}>
-                You have successfully enrolled in <strong style={{ color: 'var(--text-primary)' }}>"{enrolledSuccessCourse.title}"</strong>.
+                {_ts('you_have_successfully_enrolled_i_b5fdd0')} <strong style={{ color: 'var(--text-primary)' }}>"{enrolledSuccessCourse.title}"</strong>.
               </p>
 
               {/* Database Sync Status Box */}
@@ -2804,10 +2806,10 @@ const CoursesManagementPage: React.FC = () => {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10B981', fontWeight: 700, marginBottom: '6px' }}>
-                  <CheckCircle2 size={16} /> Saved to Database & Synchronized
+                  <CheckCircle2 size={16} /> {_ts('saved_to_database_synchronized_8321b8')}
                 </div>
                 <div style={{ color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                  Your enrollment is recorded in PostgreSQL. The course is now active on your <strong>Student Dashboard</strong>, your <strong>My Learning</strong> catalog, and the <strong>Faculty Class Roster</strong>.
+                  {_ts('your_enrollment_is_recorded_in_p_2259f9')} <strong>{_ts('student_dashboard_c6cb71')}</strong>{_ts('your_dd516f')} <strong>{_ts('my_learning_30adb9')}</strong> {_ts('catalog_and_the_c7f6ed')} <strong>{_ts('faculty_class_roster_61150e')}</strong>.
                 </div>
               </div>
 
@@ -2826,7 +2828,7 @@ const CoursesManagementPage: React.FC = () => {
                     boxShadow: '0 4px 16px rgba(99, 102, 241, 0.35)'
                   }}
                 >
-                  <Play size={16} /> Start Course Now &rarr;
+                  <Play size={16} /> {_ts('start_course_now_rarr_d6b653')}
                 </Link>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -2835,7 +2837,7 @@ const CoursesManagementPage: React.FC = () => {
                     className="btn btn-secondary"
                     style={{ justifyContent: 'center', padding: '10px', fontSize: '0.86rem', gap: '6px' }}
                   >
-                    <BookOpen size={15} /> My Learning
+                    <BookOpen size={15} /> {_ts('my_learning_30adb9')}
                   </Link>
 
                   <button
@@ -2844,7 +2846,7 @@ const CoursesManagementPage: React.FC = () => {
                     onClick={() => setEnrolledSuccessCourse(null)}
                     style={{ justifyContent: 'center', padding: '10px', fontSize: '0.86rem' }}
                   >
-                    Browse More
+                    {_ts('browse_more_3086c3')}
                   </button>
                 </div>
               </div>

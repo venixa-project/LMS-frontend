@@ -5,6 +5,7 @@
 import { AUTH_SESSION_EXPIRED_EVENT, AUTH_SESSION_KEY, LOGGED_OUT_KEY } from './authConstants.ts';
 import { readStoredAuthSession } from './authSession.ts';
 import { extractFileMetaFromFormData, useUploadSyncStore } from './uploadSyncStore.ts';
+import { getStoredWebLanguage } from '../i18n/config.ts';
 
 export function getApiBaseUrl(): string {
   const env = (import.meta as any)?.env;
@@ -276,6 +277,7 @@ async function request<T = any>(
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'Accept-Language': getStoredWebLanguage(),
     ...(options.headers as Record<string, string>),
   };
 

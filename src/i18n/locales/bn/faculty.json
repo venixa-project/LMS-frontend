@@ -1,0 +1,17 @@
+{
+  "title": "ট্রেইনার ড্যাশবোর্ড",
+  "assignedCourses": "নির্ধারিত কোর্স",
+  "assignedClasses": "ক্লাস",
+  "assignedStudents": "শিক্ষার্থী",
+  "pendingEvaluations": "বাকি মূল্যায়ন",
+  "upcomingLive": "আসন্ন লাইভ",
+  "myCourses": "আমার কোর্স",
+  "allCourses": "সব কোর্স",
+  "addNewCourse": "নতুন কোর্স যোগ করুন",
+  "createAssignment": "অ্যাসাইনমেন্ট তৈরি করুন",
+  "createAssessment": "পরীক্ষা তৈরি করুন",
+  "gradingQueue": "গ্রেডিং সারি",
+  "markAttendance": "উপস্থিতি দিন",
+  "studentProgress": "শিক্ষার্থীর অগ্রগতি",
+  "courseAnnouncements": "কোর্স ঘোষণা"
+}

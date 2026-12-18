@@ -3,6 +3,7 @@ import { FileText, Upload, CheckCircle2, AlertCircle, X, Download, RefreshCw } f
 import { UploadedDocumentInfo } from '../../../types';
 import { registerDocumentFile } from '../../../lib/videoService';
 import { apiClient } from '../../../lib/apiClient';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   document?: UploadedDocumentInfo;
@@ -18,6 +19,7 @@ export const DocumentUploadCard: React.FC<Props> = ({
   onUpload,
   onRemove,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -201,9 +203,9 @@ export const DocumentUploadCard: React.FC<Props> = ({
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
                 <span>{formatFileSize(document.size)}</span>
-                <span>&bull;</span>
+                <span>{_ts('bull_8d0ebc')}</span>
                 <span style={{ color: 'var(--success)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                  <CheckCircle2 size={11} /> Ready as AI Source
+                  <CheckCircle2 size={11} /> {_ts('ready_as_ai_source_70042b')}
                 </span>
               </div>
             </div>
@@ -214,16 +216,16 @@ export const DocumentUploadCard: React.FC<Props> = ({
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => fileInputRef.current?.click()}
-              title="Replace Document"
+              title={_ts('replace_document_968069')}
               style={{ padding: '3px 8px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
             >
-              <RefreshCw size={12} /> Replace
+              <RefreshCw size={12} /> {_ts('replace_0ebe6d')}
             </button>
             <button
               type="button"
               className="btn-icon"
               onClick={onRemove}
-              title="Remove Document"
+              title={_ts('remove_document_d5b9d5')}
               style={{ color: 'var(--text-muted)', padding: '4px' }}
             >
               <X size={14} />
@@ -253,14 +255,14 @@ export const DocumentUploadCard: React.FC<Props> = ({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
             <Upload size={16} color="var(--primary)" />
             <span style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-primary)' }}>
-              {isUploading ? 'Processing Document...' : 'Attach Learning Document / PDF'}
+              {isUploading ? _ts('processing_document_e71282') : _ts('attach_learning_document_pdf_424420')}
             </span>
             <span className="text-muted text-xs">
-              (PDF, DOCX, TXT up to 25MB)
+              {_ts('pdf_docx_txt_up_to_25mb_35941b')}
             </span>
           </div>
           <p className="text-muted text-xs" style={{ margin: '3px 0 0', fontSize: '0.72rem' }}>
-            Attached documents are parsed and selectable as context for AI Quiz & Assessment generation.
+            {_ts('attached_documents_are_parsed_an_1d8c02')}
           </p>
         </div>
       )}

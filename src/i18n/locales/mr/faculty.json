@@ -1,0 +1,17 @@
+{
+  "title": "ट्रेनर डॅशबोर्ड",
+  "assignedCourses": "नेमलेले कोर्स",
+  "assignedClasses": "वर्ग",
+  "assignedStudents": "विद्यार्थी",
+  "pendingEvaluations": "प्रलंबित मूल्यमापन",
+  "upcomingLive": "आगामी लाईव्ह",
+  "myCourses": "माझे कोर्स",
+  "allCourses": "सर्व कोर्स",
+  "addNewCourse": "नवीन कोर्स जोडा",
+  "createAssignment": "असाइनमेंट तयार करा",
+  "createAssessment": "परीक्षा तयार करा",
+  "gradingQueue": "ग्रेडिंग रांग",
+  "markAttendance": "हजेरी नोंदवा",
+  "studentProgress": "विद्यार्थी प्रगती",
+  "courseAnnouncements": "कोर्स घोषणा"
+}

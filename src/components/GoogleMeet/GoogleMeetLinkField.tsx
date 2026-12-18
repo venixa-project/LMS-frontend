@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ExternalLink, Copy, Check, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { GoogleMeetIcon } from './GoogleMeetIcon';
 import { validateGoogleMeetUrl, openGoogleMeetSession, copyGoogleMeetLink } from '../../lib/googleMeet';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   value: string;
@@ -24,6 +25,7 @@ export const GoogleMeetLinkField: React.FC<Props> = ({
   allowQuickTest = true,
   error: externalError,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [internalError, setInternalError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -76,11 +78,11 @@ export const GoogleMeetLinkField: React.FC<Props> = ({
             type="button"
             onClick={() => window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer')}
             className="btn btn-ghost btn-sm"
-            title="Create an authentic instant meeting on Google Meet"
+            title={_ts('create_an_authentic_instant_meet_79f1f9')}
             style={{ fontSize: '0.72rem', padding: '2px 8px', gap: '4px', height: '26px', color: '#00ac47' }}
           >
             <ExternalLink size={12} />
-            <span>Generate Room</span>
+            <span>{_ts('generate_room_b371bd')}</span>
           </button>
 
           {isInputValid && allowQuickTest && (
@@ -89,22 +91,22 @@ export const GoogleMeetLinkField: React.FC<Props> = ({
                 type="button"
                 onClick={handleCopy}
                 className="btn btn-ghost btn-sm"
-                title="Copy Meeting Link"
+                title={_ts('copy_meeting_link_cf8c55')}
                 style={{ fontSize: '0.72rem', padding: '2px 8px', gap: '4px', height: '26px' }}
               >
                 {copied ? <Check size={12} color="var(--success)" /> : <Copy size={12} />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
+                <span>{copied ? _ts('copied_a588b1') : _ts('copy_5fb635')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleTestLink}
                 className="btn btn-ghost btn-sm"
-                title="Test Open in New Tab"
+                title={_ts('test_open_in_new_tab_ab03fb')}
                 style={{ fontSize: '0.72rem', padding: '2px 8px', gap: '4px', height: '26px', color: '#38bdf8' }}
               >
                 <ExternalLink size={12} />
-                <span>Test Link</span>
+                <span>{_ts('test_link_3a1f09')}</span>
               </button>
             </>
           )}

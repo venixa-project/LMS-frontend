@@ -1,0 +1,18 @@
+{
+  "title": "संस्था डॅशबोर्ड",
+  "totalStudents": "एकूण विद्यार्थी",
+  "enrolledStudents": "नोंदणीकृत विद्यार्थी",
+  "totalFaculty": "एकूण प्राध्यापक",
+  "activeCourses": "सक्रिय कोर्स",
+  "learningVelocity": "शिकण्याचा वेग",
+  "retentionRate": "टिकवण दर",
+  "peopleDirectory": "लोक व प्राध्यापक",
+  "onboardPerson": "व्यक्ती जोडा",
+  "enrollStudent": "विद्यार्थी नोंदवा",
+  "createCourse": "नवीन कोर्स जोडा",
+  "createCohort": "बॅच तयार करा",
+  "scheduleLive": "लाईव्ह सेशन ठरवा",
+  "publishAnnouncement": "घोषणा प्रकाशित करा",
+  "reportsAnalytics": "अहवाल व विश्लेषण",
+  "companyProfile": "कंपनी प्रोफाइल"
+}

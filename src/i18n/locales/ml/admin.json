@@ -1,0 +1,18 @@
+{
+  "title": "സ്ഥാപന ഡാഷ്‌ബോർഡ്",
+  "totalStudents": "ആകെ വിദ്യാർത്ഥികൾ",
+  "enrolledStudents": "ചേർന്ന വിദ്യാർത്ഥികൾ",
+  "totalFaculty": "ആകെ അധ്യാപകർ",
+  "activeCourses": "സജീവ കോഴ്സുകൾ",
+  "learningVelocity": "പഠന വേഗത",
+  "retentionRate": "നിലനിർത്തൽ നിരക്ക്",
+  "peopleDirectory": "അധ്യാപകരും വിദ്യാർത്ഥികളും",
+  "onboardPerson": "വ്യക്തിയെ ചേർക്കുക",
+  "enrollStudent": "വിദ്യാർത്ഥിയെ ചേർക്കുക",
+  "createCourse": "പുതിയ കോഴ്സ്",
+  "createCohort": "ബാച്ച് നിർമ്മിക്കുക",
+  "scheduleLive": "ലൈവ് സെഷൻ ക്രമീകരിക്കുക",
+  "publishAnnouncement": "പ്രഖ്യാപനം പ്രസിദ്ധീകരിക്കുക",
+  "reportsAnalytics": "റിപ്പോർട്ടുകൾ",
+  "companyProfile": "കമ്പനി പ്രൊഫൈൽ"
+}

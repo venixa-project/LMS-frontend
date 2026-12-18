@@ -19,8 +19,10 @@ import {
   saveNotificationPreferences,
   playNotificationSound,
 } from '../../lib/notificationPrefs';
+import { useTranslation } from 'react-i18next';
 
 export const ProfilePage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user, updateUserProfile } = useAuthStore();
   const { preference, resolvedTheme, setTheme } = useThemeStore();
   const { avatarId, setAvatar, avatarMeta, allArchetypes } = useUserAvatar();
@@ -449,8 +451,8 @@ export const ProfilePage: React.FC = () => {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>Profile & Account Settings</h1>
-          <p className="text-secondary text-sm">Manage your personal credentials, security keys, authorized digital signature, and accessibility preferences</p>
+          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>{_ts('profile_account_settings_08f524')}</h1>
+          <p className="text-secondary text-sm">{_ts('manage_your_personal_credentials_8e0c95')}</p>
         </div>
 
         {(savedSuccess || sigSavedSuccess) && (
@@ -466,7 +468,7 @@ export const ProfilePage: React.FC = () => {
             gap: '8px'
           }}>
             <CheckCircle2 size={16} />
-            <span>{sigSavedSuccess ? 'Authorized digital signature configured successfully!' : 'Profile settings updated successfully!'}</span>
+            <span>{sigSavedSuccess ? _ts('authorized_digital_signature_con_4c309e') : _ts('profile_settings_updated_success_771503')}</span>
           </div>
         )}
       </div>
@@ -478,28 +480,28 @@ export const ProfilePage: React.FC = () => {
           onClick={() => setActiveTab('general')}
         >
           <User size={16} />
-          General Profile
+          {_ts('general_profile_fa3ff6')}
         </button>
         <button
           className={`tab-btn ${activeTab === 'security' ? 'active' : ''}`}
           onClick={() => setActiveTab('security')}
         >
           <Shield size={16} />
-          Password & Security
+          {_ts('password_security_1dfbba')}
         </button>
         <button
           className={`tab-btn ${activeTab === 'preferences' ? 'active' : ''}`}
           onClick={() => setActiveTab('preferences')}
         >
           <Sliders size={16} />
-          Theme & Notifications
+          {_ts('theme_notifications_e33f1f')}
         </button>
         <button
           className={`tab-btn ${activeTab === 'signature' ? 'active' : ''}`}
           onClick={() => setActiveTab('signature')}
         >
           <PenTool size={16} />
-          Authorized Signature
+          {_ts('authorized_signature_fd63dc')}
         </button>
       </div>
 
@@ -533,7 +535,7 @@ export const ProfilePage: React.FC = () => {
                   }}
                 >
                   <Pencil size={12} />
-                  Edit Avatar
+                  {_ts('edit_avatar_b4973a')}
                 </button>
               )}
               <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '2px', color: '#fff' }}>
@@ -555,7 +557,7 @@ export const ProfilePage: React.FC = () => {
                   marginBottom: '10px'
                 }}>
                   <Sparkles size={12} color="#38bdf8" />
-                  <span>{avatarMeta.name} &bull; {avatarMeta.title}</span>
+                  <span>{avatarMeta.name} {_ts('bull_8d0ebc')} {avatarMeta.title}</span>
                 </div>
               )}
               <p className="text-muted text-xs" style={{ marginBottom: '12px', marginTop: isStudent ? '0' : '6px' }}>{user?.email}</p>
@@ -575,12 +577,12 @@ export const ProfilePage: React.FC = () => {
                 gap: '8px'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Account Status:</span>
+                  <span className="text-muted">{_ts('account_status_5e9102')}</span>
                   <span className="badge badge-active">{user?.status || 'Active'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Member Since:</span>
-                  <span>Jan 2026</span>
+                  <span className="text-muted">{_ts('member_since_fbc13c')}</span>
+                  <span>{_ts('jan_2026_ed7d8c')}</span>
                 </div>
               </div>
 
@@ -600,11 +602,11 @@ export const ProfilePage: React.FC = () => {
                 >
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#ffd700', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>
                     <Trophy size={15} color="#ffd700" />
-                    <span>Academy Leaderboard Standing</span>
+                    <span>{_ts('academy_leaderboard_standing_39a8c5')}</span>
                   </div>
 
                   <div style={{ fontSize: '1.75rem', fontWeight: 900, color: '#ffd700', lineHeight: 1.1, marginBottom: '4px' }}>
-                    Learner
+                    {_ts('learner_642eff')}
                   </div>
 
                   <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#38bdf8', marginBottom: '8px' }}>
@@ -612,7 +614,7 @@ export const ProfilePage: React.FC = () => {
                   </div>
 
                   <p className="text-muted text-xs" style={{ margin: '0 0 14px 0', lineHeight: 1.4 }}>
-                    Complete assignments and lessons to earn badges and standing.
+                    {_ts('complete_assignments_and_lessons_863fef')}
                   </p>
 
                   <button
@@ -635,7 +637,7 @@ export const ProfilePage: React.FC = () => {
                     }}
                   >
                     <Trophy size={15} />
-                    <span>View Leaderboard Pop-Up</span>
+                    <span>{_ts('view_leaderboard_pop_up_5ad1d2')}</span>
                   </button>
                 </div>
               )}
@@ -643,7 +645,7 @@ export const ProfilePage: React.FC = () => {
 
             {/* Edit form */}
             <div className="card">
-              <h3 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>Personal Information</h3>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>{_ts('personal_information_61f166')}</h3>
               {profileError && (
                 <div role="alert" className="text-sm" style={{ color: 'var(--danger)', marginBottom: '12px' }}>
                   {profileError}
@@ -652,7 +654,7 @@ export const ProfilePage: React.FC = () => {
               <form onSubmit={handleSave}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div className="form-group">
-                    <label className="form-label">First Name</label>
+                    <label className="form-label">{_ts('first_name_bc910f')}</label>
                     <input
                       type="text"
                       className="form-input"
@@ -661,7 +663,7 @@ export const ProfilePage: React.FC = () => {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Last Name</label>
+                    <label className="form-label">{_ts('last_name_775872')}</label>
                     <input
                       type="text"
                       className="form-input"
@@ -674,7 +676,7 @@ export const ProfilePage: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div className="form-group">
                     <label className="form-label">
-                      <Mail size={14} /> Email Address
+                      <Mail size={14} /> {_ts('email_address_643a86')}
                     </label>
                     <input
                       type="email"
@@ -683,11 +685,11 @@ export const ProfilePage: React.FC = () => {
                       value={user?.email || 'admin@lms.demo'}
                       style={{ opacity: 0.7, cursor: 'not-allowed' }}
                     />
-                    <span className="form-helper">Managed by organizational SSO / directory</span>
+                    <span className="form-helper">{_ts('managed_by_organizational_sso_di_789f52')}</span>
                   </div>
                   <div className="form-group">
                     <label className="form-label">
-                      <Phone size={14} /> Phone Number
+                      <Phone size={14} /> {_ts('phone_number_1e4dbc')}
                     </label>
                     <input
                       type="tel"
@@ -701,35 +703,35 @@ export const ProfilePage: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div className="form-group">
                     <label className="form-label">
-                      <Globe size={14} /> Language / Locale
+                      <Globe size={14} /> {_ts('language_locale_00730f')}
                     </label>
                     <select
                       className="form-select"
                       value={locale}
                       onChange={(e) => setLocale(e.target.value)}
                     >
-                      <option value="en-US">English (United States)</option>
-                      <option value="en-GB">English (United Kingdom)</option>
-                      <option value="es-ES">Español (Spanish)</option>
-                      <option value="fr-FR">Français (French)</option>
-                      <option value="de-DE">Deutsch (German)</option>
+                      <option value="en-US">{_ts('english_united_states_dfb21e')}</option>
+                      <option value="en-GB">{_ts('english_united_kingdom_c130e0')}</option>
+                      <option value="es-ES">{_ts('espa_ol_spanish_d6dfb1')}</option>
+                      <option value="fr-FR">{_ts('fran_ais_french_23ca2a')}</option>
+                      <option value="de-DE">{_ts('deutsch_german_4c1566')}</option>
                     </select>
                   </div>
                   <div className="form-group">
                     <label className="form-label">
-                      <Clock size={14} /> Timezone
+                      <Clock size={14} /> {_ts('timezone_236df5')}
                     </label>
                     <select
                       className="form-select"
                       value={timezone}
                       onChange={(e) => setTimezone(e.target.value)}
                     >
-                      <option value="America/New_York">Eastern Time (US & Canada)</option>
-                      <option value="America/Chicago">Central Time (US & Canada)</option>
-                      <option value="America/Los_Angeles">Pacific Time (US & Canada)</option>
-                      <option value="Europe/London">London (GMT+0 / BST)</option>
-                      <option value="Asia/Kolkata">India Standard Time (IST)</option>
-                      <option value="Asia/Tokyo">Tokyo (JST)</option>
+                      <option value="America/New_York">{_ts('eastern_time_us_canada_cf4790')}</option>
+                      <option value="America/Chicago">{_ts('central_time_us_canada_e59729')}</option>
+                      <option value="America/Los_Angeles">{_ts('pacific_time_us_canada_ba0f00')}</option>
+                      <option value="Europe/London">{_ts('london_gmt_0_bst_29d912')}</option>
+                      <option value="Asia/Kolkata">{_ts('india_standard_time_ist_f79576')}</option>
+                      <option value="Asia/Tokyo">{_ts('tokyo_jst_3976fc')}</option>
                     </select>
                   </div>
                 </div>
@@ -737,7 +739,7 @@ export const ProfilePage: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
                   <button type="submit" className="btn btn-primary" disabled={isProfileLoading || isProfileSaving}>
                     <Save size={16} />
-                    {isProfileLoading ? 'Loading Profile…' : isProfileSaving ? 'Saving…' : 'Save Changes'}
+                    {isProfileLoading ? _ts('loading_profile_2de391') : isProfileSaving ? 'Saving…' : 'Save Changes'}
                   </button>
                 </div>
               </form>
@@ -749,7 +751,7 @@ export const ProfilePage: React.FC = () => {
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Choose Your Animated Profile Avatar"
+              aria-label={_ts('choose_your_animated_profile_ava_e144f6')}
               onClick={() => setShowAvatarModal(false)}
               style={{
                 position: 'fixed',
@@ -780,14 +782,14 @@ export const ProfilePage: React.FC = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Sparkles size={18} color="var(--primary)" />
                       <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 800 }}>
-                        Choose Your Animated Profile Avatar
+                        {_ts('choose_your_animated_profile_ava_e144f6')}
                       </h3>
                       <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>
-                        Live Persona
+                        {_ts('live_persona_56b4cd')}
                       </span>
                     </div>
                     <p className="text-secondary text-xs" style={{ margin: '4px 0 0' }}>
-                      Select an animated vector scholar archetype. Your selection immediately syncs to your personal profile, navigation header, sidebar, and the leaderboard podium.
+                      {_ts('select_an_animated_vector_schola_e5fa7c')}
                     </p>
                   </div>
 
@@ -808,17 +810,17 @@ export const ProfilePage: React.FC = () => {
                         }}
                       >
                         <CheckCheck size={14} />
-                        <span>Avatar Synced Everywhere!</span>
+                        <span>{_ts('avatar_synced_everywhere_77be9c')}</span>
                       </div>
                     )}
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
                       onClick={() => setShowAvatarModal(false)}
-                      aria-label="Close avatar selector"
+                      aria-label={_ts('close_avatar_selector_7f6d93')}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                     >
-                      <X size={14} /> Done
+                      <X size={14} /> {_ts('done_f92965')}
                     </button>
                   </div>
                 </div>
@@ -906,7 +908,7 @@ export const ProfilePage: React.FC = () => {
                                 borderRadius: '999px',
                               }}
                             >
-                              <Check size={12} strokeWidth={2.5} /> Active Avatar
+                              <Check size={12} strokeWidth={2.5} /> {_ts('active_avatar_d98183')}
                             </span>
                           ) : (
                             <span
@@ -917,7 +919,7 @@ export const ProfilePage: React.FC = () => {
                                 borderRadius: '999px',
                               }}
                             >
-                              Select
+                              {_ts('select_e06262')}
                             </span>
                           )}
                         </div>
@@ -934,9 +936,9 @@ export const ProfilePage: React.FC = () => {
       {activeTab === 'security' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="card">
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '8px' }}>Password Management</h3>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: '8px' }}>{_ts('password_management_1dd3e0')}</h3>
             <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-              Update your account password or configure single sign-on synchronization.
+              {_ts('update_your_account_password_or__1bb0df')}
             </p>
 
             {passwordError && (
@@ -955,7 +957,7 @@ export const ProfilePage: React.FC = () => {
             <form onSubmit={handleUpdatePassword}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '16px' }}>
                 <div className="form-group">
-                  <label className="form-label">Current Password</label>
+                  <label className="form-label">{_ts('current_password_4bc28f')}</label>
                   <input
                     type="password"
                     placeholder="••••••••"
@@ -963,10 +965,10 @@ export const ProfilePage: React.FC = () => {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                   />
-                  <span className="text-muted text-xs">Optional if first time updating temporary password.</span>
+                  <span className="text-muted text-xs">{_ts('optional_if_first_time_updating__c0deea')}</span>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">New Password</label>
+                  <label className="form-label">{_ts('new_password_ae3bb2')}</label>
                   <input
                     type="password"
                     placeholder="••••••••"
@@ -976,7 +978,7 @@ export const ProfilePage: React.FC = () => {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Confirm New Password</label>
+                  <label className="form-label">{_ts('confirm_new_password_294ec2')}</label>
                   <input
                     type="password"
                     placeholder="••••••••"
@@ -994,7 +996,7 @@ export const ProfilePage: React.FC = () => {
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
               >
                 <KeyRound size={14} />
-                {isUpdatingPassword ? 'Updating Password...' : 'Update Password'}
+                {isUpdatingPassword ? _ts('updating_password_c79815') : _ts('update_password_bb78dd')}
               </button>
             </form>
           </div>
@@ -1006,24 +1008,24 @@ export const ProfilePage: React.FC = () => {
                   <div>
                     <h3 style={{ fontSize: '1.1rem', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Shield size={17} color="var(--primary)" />
-                      Portal Switch Passwords (Same Email)
+                      {_ts('portal_switch_passwords_same_ema_dcc3a1')}
                     </h3>
                     <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                      Sign in on the login page using <strong>{user?.email}</strong> with a separate portal password to enter another portal directly.
+                      {_ts('sign_in_on_the_login_page_using_4b47b2')} <strong>{user?.email}</strong> {_ts('with_a_separate_portal_password__4778e4')}
                       {currentSessionRole && baseRoleLabel && currentSessionRole !== baseRoleLabel && (
-                        <span> (Currently active in <strong>{currentSessionRole}</strong> session; base role: <strong>{baseRoleLabel}</strong>)</span>
+                        <span> {_ts('currently_active_in_4a2c38')} <strong>{currentSessionRole}</strong> {_ts('session_base_role_809a7e')} <strong>{baseRoleLabel}</strong>)</span>
                       )}
                     </p>
                   </div>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     {allowedPortalRoles.includes('trainer') && (
                       <span className={`badge ${configuredPortals.trainer ? 'badge-active' : 'badge-draft'}`}>
-                        Trainer Portal: {configuredPortals.trainer ? 'Configured' : 'Not Set'}
+                        {_ts('trainer_portal_84b50e')} {configuredPortals.trainer ? _ts('configured_61aa63') : _ts('not_set_cb77f5')}
                       </span>
                     )}
                     {allowedPortalRoles.includes('student') && (
                       <span className={`badge ${configuredPortals.student ? 'badge-active' : 'badge-draft'}`}>
-                        Student Portal: {configuredPortals.student ? 'Configured' : 'Not Set'}
+                        {_ts('student_portal_b1c333')} {configuredPortals.student ? _ts('configured_61aa63') : _ts('not_set_cb77f5')}
                       </span>
                     )}
                   </div>
@@ -1039,26 +1041,26 @@ export const ProfilePage: React.FC = () => {
                 <form onSubmit={handleSavePortalPassword}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '16px' }}>
                     <div className="form-group">
-                      <label className="form-label">Target Portal</label>
+                      <label className="form-label">{_ts('target_portal_366413')}</label>
                       <select
                         className="form-input"
                         value={selectedPortalRole}
                         onChange={(e) => setSelectedPortalRole(e.target.value as 'trainer' | 'student')}
                       >
                         {allowedPortalRoles.includes('trainer') && (
-                          <option value="trainer">Faculty / Trainer Portal</option>
+                          <option value="trainer">{_ts('faculty_trainer_portal_9d612e')}</option>
                         )}
                         {allowedPortalRoles.includes('student') && (
-                          <option value="student">Student Portal</option>
+                          <option value="student">{_ts('student_portal_570326')}</option>
                         )}
                       </select>
                     </div>
 
                     <div className="form-group">
-                      <label className="form-label">Primary Account Password *</label>
+                      <label className="form-label">{_ts('primary_account_password_c64fae')}</label>
                       <input
                         type="password"
-                        placeholder="Verify primary password"
+                        placeholder={_ts('verify_primary_password_9d1eeb')}
                         className="form-input"
                         value={portalCurrentPassword}
                         onChange={(e) => setPortalCurrentPassword(e.target.value)}
@@ -1067,11 +1069,11 @@ export const ProfilePage: React.FC = () => {
 
                     <div className="form-group">
                       <label className="form-label">
-                        {selectedPortalRole === 'trainer' ? 'Trainer Portal Password *' : 'Student Portal Password *'}
+                        {selectedPortalRole === 'trainer' ? _ts('trainer_portal_password_2aa13d') : _ts('student_portal_password_40ad79')}
                       </label>
                       <input
                         type="password"
-                        placeholder="Min 8 chars (must differ)"
+                        placeholder={_ts('min_8_chars_must_differ_79717c')}
                         className="form-input"
                         value={portalNewPassword}
                         onChange={(e) => setPortalNewPassword(e.target.value)}
@@ -1079,10 +1081,10 @@ export const ProfilePage: React.FC = () => {
                     </div>
 
                     <div className="form-group">
-                      <label className="form-label">Confirm Portal Password *</label>
+                      <label className="form-label">{_ts('confirm_portal_password_5cbe47')}</label>
                       <input
                         type="password"
-                        placeholder="Repeat portal password"
+                        placeholder={_ts('repeat_portal_password_9c3b13')}
                         className="form-input"
                         value={portalConfirmPassword}
                         onChange={(e) => setPortalConfirmPassword(e.target.value)}
@@ -1099,7 +1101,7 @@ export const ProfilePage: React.FC = () => {
                     >
                       <Lock size={14} />
                       {isUpdatingPortal
-                        ? 'Saving Portal Password...'
+                        ? _ts('saving_portal_password_91380e')
                         : configuredPortals[selectedPortalRole]
                           ? `Update ${selectedPortalRole === 'trainer' ? 'Trainer' : 'Student'} Password`
                           : `Set ${selectedPortalRole === 'trainer' ? 'Trainer' : 'Student'} Password`}
@@ -1112,7 +1114,7 @@ export const ProfilePage: React.FC = () => {
                         disabled={isUpdatingPortal}
                         onClick={() => handleRemovePortalPassword(selectedPortalRole)}
                       >
-                        Disable {selectedPortalRole === 'trainer' ? 'Trainer' : 'Student'} Login
+                        {_ts('disable_bcfacc')} {selectedPortalRole === 'trainer' ? _ts('trainer_6a637f') : _ts('student_f5c0a1')} {_ts('login_99dea7')}
                       </button>
                     )}
                   </div>
@@ -1128,24 +1130,24 @@ export const ProfilePage: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {/* Interface Theme Selection */}
             <div className="card">
-              <h3 style={{ fontSize: '1.1rem', marginBottom: '4px' }}>Interface Theme</h3>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: '4px' }}>{_ts('interface_theme_5eae84')}</h3>
               <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-                Choose your preferred appearance for the LMS platform
+                {_ts('choose_your_preferred_appearance_ebfae6')}
               </p>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
                 {[
                   {
                     id: 'light' as ThemePreference,
-                    label: 'Light Theme',
-                    description: 'Clean, high-visibility daylight appearance',
+                    label: _ts('light_theme_42519e'),
+                    description: _ts('clean_high_visibility_daylight_a_cfff3a'),
                     icon: Sun,
                     color: 'var(--warning)'
                   },
                   {
                     id: 'dark' as ThemePreference,
-                    label: 'Dark Theme',
-                    description: 'Eye-comfort dark palette for low-light environments',
+                    label: _ts('dark_theme_e1043b'),
+                    description: _ts('eye_comfort_dark_palette_for_low_721eeb'),
                     icon: Moon,
                     color: 'var(--primary)'
                   }
@@ -1183,7 +1185,7 @@ export const ProfilePage: React.FC = () => {
                         </div>
                         {isSelected && (
                           <span className="badge badge-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '0.7rem' }}>
-                            <Check size={11} /> Active
+                            <Check size={11} /> {_ts('active_4d3d76')}
                           </span>
                         )}
                       </div>
@@ -1204,7 +1206,7 @@ export const ProfilePage: React.FC = () => {
 
             <div className="card">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
-                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Notification Preferences</h3>
+                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('notification_preferences_64d6fc')}</h3>
                 {notifPrefsSaved && (
                   <span style={{
                     display: 'inline-flex',
@@ -1225,9 +1227,9 @@ export const ProfilePage: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer' }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>Email Notifications</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{_ts('email_notifications_3caac8')}</div>
                     <div className="text-muted text-xs">
-                      Course enrollments, graded submissions, live session invites &amp; announcements sent to <strong>{user?.email}</strong>
+                      {_ts('course_enrollments_graded_submis_0aea95')} <strong>{user?.email}</strong>
                     </div>
                   </div>
                   <input
@@ -1241,11 +1243,11 @@ export const ProfilePage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', gap: '12px' }}>
                   <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 1, cursor: 'pointer' }}>
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>In-App Alerts &amp; Sound</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{_ts('in_app_alerts_amp_sound_d3e1fe')}</div>
                       <div className="text-muted text-xs">
                         {inAppAlerts
-                          ? 'Play notification chime and show badge indicators for incoming updates'
-                          : 'Notification sounds are muted'}
+                          ? _ts('play_notification_chime_and_show_036ac8')
+                          : _ts('notification_sounds_are_muted_5e1264')}
                       </div>
                     </div>
                     <input
@@ -1262,7 +1264,7 @@ export const ProfilePage: React.FC = () => {
                       onClick={() => playNotificationSound(user?.id)}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}
                     >
-                      <Volume2 size={14} /> Test Sound
+                      <Volume2 size={14} /> {_ts('test_sound_761384')}
                     </button>
                   )}
                 </div>
@@ -1291,9 +1293,9 @@ export const ProfilePage: React.FC = () => {
                   <PenTool size={18} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.15rem', margin: 0 }}>Authorized Digital Signature</h3>
+                  <h3 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('authorized_digital_signature_099c33')}</h3>
                   <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                    Configure your authorized signatory identity for Course and Assessment certificates
+                    {_ts('configure_your_authorized_signat_a71394')}
                   </p>
                 </div>
               </div>
@@ -1302,28 +1304,28 @@ export const ProfilePage: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
                     <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: '6px' }}>
-                      Signatory Full Name *
+                      {_ts('signatory_full_name_95b9b5')}
                     </label>
                     <input
                       type="text"
                       className="form-control"
                       value={signatoryName}
                       onChange={(e) => setSignatoryName(e.target.value)}
-                      placeholder="e.g. Dr. James Wilson"
+                      placeholder={_ts('e_g_dr_james_wilson_ec7840')}
                       required
                       style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}
                     />
                   </div>
                   <div>
                     <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: '6px' }}>
-                      Designation / Official Title *
+                      {_ts('designation_official_title_f221f3')}
                     </label>
                     <input
                       type="text"
                       className="form-control"
                       value={designationTitle}
                       onChange={(e) => setDesignationTitle(e.target.value)}
-                      placeholder="e.g. Principal Faculty & Curriculum Director"
+                      placeholder={_ts('e_g_principal_faculty_curriculum_f68c24')}
                       required
                       style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}
                     />
@@ -1333,7 +1335,7 @@ export const ProfilePage: React.FC = () => {
                 {/* Mode switch */}
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: '6px' }}>
-                    Signature Method
+                    {_ts('signature_method_8dce07')}
                   </label>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button
@@ -1342,7 +1344,7 @@ export const ProfilePage: React.FC = () => {
                       onClick={() => { setSigMode('type'); if (!typedSigText) setTypedSigText(signatoryName); }}
                       style={{ flex: 1 }}
                     >
-                      Type Stylized Signature
+                      {_ts('type_stylized_signature_99057d')}
                     </button>
                     <button
                       type="button"
@@ -1350,7 +1352,7 @@ export const ProfilePage: React.FC = () => {
                       onClick={() => setSigMode('draw')}
                       style={{ flex: 1 }}
                     >
-                      Draw on Screen
+                      {_ts('draw_on_screen_d800da')}
                     </button>
                     <button
                       type="button"
@@ -1358,7 +1360,7 @@ export const ProfilePage: React.FC = () => {
                       onClick={() => setSigMode('upload')}
                       style={{ flex: 1 }}
                     >
-                      Upload Image
+                      {_ts('upload_image_1f9884')}
                     </button>
                   </div>
                 </div>
@@ -1376,20 +1378,20 @@ export const ProfilePage: React.FC = () => {
                   }}>
                     <div>
                       <label className="form-label text-xs" style={{ display: 'block', marginBottom: '4px' }}>
-                        Signatory Text
+                        {_ts('signatory_text_f93770')}
                       </label>
                       <input
                         type="text"
                         className="form-control"
                         value={typedSigText}
                         onChange={(e) => setTypedSigText(e.target.value)}
-                        placeholder="Type your signature name"
+                        placeholder={_ts('type_your_signature_name_3c2c48')}
                         style={{ width: '100%', padding: '8px 12px' }}
                       />
                     </div>
                     <div>
                       <label className="form-label text-xs" style={{ display: 'block', marginBottom: '4px' }}>
-                        Script Style
+                        {_ts('script_style_c3f9a6')}
                       </label>
                       <div style={{ display: 'flex', gap: '8px' }}>
                         {(['cursive', 'serif', 'formal'] as const).map((font) => (
@@ -1416,7 +1418,7 @@ export const ProfilePage: React.FC = () => {
                       onClick={generateTypedSignature}
                       style={{ alignSelf: 'flex-start' }}
                     >
-                      Generate Signature Mark
+                      {_ts('generate_signature_mark_7a92e9')}
                     </button>
                   </div>
                 )}
@@ -1433,9 +1435,9 @@ export const ProfilePage: React.FC = () => {
                     gap: '10px'
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span className="text-xs text-muted">Use mouse or touch pad to sign inside the box</span>
+                      <span className="text-xs text-muted">{_ts('use_mouse_or_touch_pad_to_sign_i_024088')}</span>
                       <button type="button" onClick={clearCanvas} className="btn btn-xs btn-outline" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <RotateCcw size={12} /> Clear Pad
+                        <RotateCcw size={12} /> {_ts('clear_pad_908362')}
                       </button>
                     </div>
                     <canvas
@@ -1470,10 +1472,10 @@ export const ProfilePage: React.FC = () => {
                   }}>
                     <Upload size={24} style={{ color: 'var(--primary)', marginBottom: '8px' }} />
                     <p className="text-xs" style={{ margin: '0 0 8px 0', fontWeight: 600 }}>
-                      Upload transparent PNG or SVG signature image
+                      {_ts('upload_transparent_png_or_svg_si_1a9091')}
                     </p>
                     <p className="text-muted text-xs" style={{ margin: '0 0 12px 0' }}>
-                      Recommended size: 400x120px with transparent background
+                      {_ts('recommended_size_400x120px_with__0cd2f3')}
                     </p>
                     <input
                       type="file"
@@ -1486,7 +1488,7 @@ export const ProfilePage: React.FC = () => {
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
                   <button type="submit" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Save size={16} /> Save Authorized Signature
+                    <Save size={16} /> {_ts('save_authorized_signature_159110')}
                   </button>
                 </div>
               </form>
@@ -1497,10 +1499,10 @@ export const ProfilePage: React.FC = () => {
               <div className="card" style={{ background: '#fdfbf7', border: '2px solid #e2e8f0', color: '#0f172a' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
                   <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#d97706' }}>
-                    Official Certificate Preview
+                    {_ts('official_certificate_preview_d92cff')}
                   </span>
                   <span className={`badge ${signatureImage ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '0.75rem' }}>
-                    {signatureImage ? 'Configured & Active' : 'Unconfigured'}
+                    {signatureImage ? _ts('configured_active_a047fa') : _ts('unconfigured_f5d49b')}
                   </span>
                 </div>
 
@@ -1539,7 +1541,7 @@ export const ProfilePage: React.FC = () => {
                       gap: '6px'
                     }}>
                       <AlertTriangle size={14} />
-                      <span>No signature image uploaded or drawn yet</span>
+                      <span>{_ts('no_signature_image_uploaded_or_d_c8a8cd')}</span>
                     </div>
                   )}
 
@@ -1553,24 +1555,24 @@ export const ProfilePage: React.FC = () => {
                     {designationTitle || 'Lead Faculty & Curriculum Director'}
                   </div>
                   <div style={{ fontSize: '0.65rem', color: '#94a3b8', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Authorized Signatory
+                    {_ts('authorized_signatory_3763ea')}
                   </div>
                 </div>
 
                 <div style={{ marginTop: '16px', fontSize: '0.75rem', color: '#64748b', lineHeight: 1.4 }}>
-                  <strong>VeniLearn Credential Integrity:</strong> When you publish a course or assessment with certificate issuance, this signatory snapshot is affixed to all credentials issued to qualifying learners.
+                  <strong>{_ts('venilearn_credential_integrity_4d6d99')}</strong> {_ts('when_you_publish_a_course_or_ass_718a79')}
                 </div>
               </div>
 
               <div className="card" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)' }}>
                 <h4 style={{ fontSize: '0.9rem', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <CheckCircle size={15} style={{ color: 'var(--success)' }} />
-                  Signatory Requirements
+                  {_ts('signatory_requirements_976da9')}
                 </h4>
                 <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  <li>Course and assessment certificates require an approved signatory.</li>
-                  <li>Admins can select another approved institutional signatory where authorized.</li>
-                  <li>Signatory snapshots are frozen at issuance time and persist permanently.</li>
+                  <li>{_ts('course_and_assessment_certificat_8632d2')}</li>
+                  <li>{_ts('admins_can_select_another_approv_89e0a9')}</li>
+                  <li>{_ts('signatory_snapshots_are_frozen_a_51c7a0')}</li>
                 </ul>
               </div>
             </div>

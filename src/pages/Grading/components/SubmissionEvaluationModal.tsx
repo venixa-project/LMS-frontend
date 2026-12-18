@@ -6,6 +6,7 @@ import {
   Award, ShieldAlert, ArrowRight, BookOpen, Layers, History,
   RotateCcw, ThumbsDown
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface SubmissionEvaluationModalProps {
   attempt: AssessmentAttempt;
@@ -18,6 +19,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
   onClose,
   isFaculty = true,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const {
     tasks,
     activeModalTask,
@@ -225,19 +227,19 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                 </h3>
                 <span className="badge badge-info text-xs">{attempt.learnerRollNo || 'STU-ID'}</span>
                 <span className="badge badge-primary text-xs" style={{ textTransform: 'capitalize' }}>
-                  {attempt.assessmentType || 'Assessment'} (Attempt #{attempt.attemptNumber || 1})
+                  {attempt.assessmentType || 'Assessment'} {_ts('attempt_b54c7e')}{attempt.attemptNumber || 1})
                 </span>
                 {isPublished ? (
-                  <span className="badge badge-completed text-xs">Grade Published</span>
+                  <span className="badge badge-completed text-xs">{_ts('grade_published_d0b608')}</span>
                 ) : attempt.aiSuggestion ? (
-                  <span className="badge badge-warning text-xs">AI Suggestion Awaiting Review</span>
+                  <span className="badge badge-warning text-xs">{_ts('ai_suggestion_awaiting_review_af0baa')}</span>
                 ) : (
-                  <span className="badge badge-draft text-xs">Pending Evaluation</span>
+                  <span className="badge badge-draft text-xs">{_ts('pending_evaluation_99dc3a')}</span>
                 )}
               </div>
               <p className="text-secondary text-xs" style={{ margin: '4px 0 0 0' }}>
-                <strong>{attempt.assessmentTitle}</strong> &bull; {attempt.courseTitle || 'Enrolled Course'} &bull; Submitted on{' '}
-                {attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString() : 'Recent'}
+                <strong>{attempt.assessmentTitle}</strong> {_ts('bull_8d0ebc')} {attempt.courseTitle || 'Enrolled Course'} {_ts('bull_submitted_on_eba33a')}{' '}
+                {attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString() : _ts('recent_dae52b')}
               </p>
             </div>
           </div>
@@ -275,7 +277,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
             onClick={() => setActiveModalTab('evaluation')}
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <BookOpen size={14} /> Questions & Answers
+            <BookOpen size={14} /> {_ts('questions_answers_663dcd')}
           </button>
 
           {rubricCriteria.length > 0 && (
@@ -284,7 +286,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
               onClick={() => setActiveModalTab('rubric')}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <Layers size={14} /> Rubric Matrix ({rubricCriteria.length})
+              <Layers size={14} /> {_ts('rubric_matrix_666f48')}{rubricCriteria.length})
             </button>
           )}
 
@@ -293,7 +295,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
             onClick={() => setActiveModalTab('history')}
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <History size={14} /> Audit Trail ({taskAuditHistory.length})
+            <History size={14} /> {_ts('audit_trail_6baed0')}{taskAuditHistory.length})
           </button>
         </div>
 
@@ -315,7 +317,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <div>
-                <div className="text-muted text-xs">Evaluated Score</div>
+                <div className="text-muted text-xs">{_ts('evaluated_score_9f42e5')}</div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--primary)' }}>
                   {score} / {attempt.totalMarks}{' '}
                   <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
@@ -327,11 +329,11 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
               <div style={{ height: '32px', width: '1px', background: 'var(--border-subtle)' }} />
 
               <div>
-                <div className="text-muted text-xs">Passing Requirement</div>
+                <div className="text-muted text-xs">{_ts('passing_requirement_14d776')}</div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 600 }}>
                   60% (Pass Status:{' '}
                   <span style={{ color: (score / attempt.totalMarks) * 100 >= 60 ? 'var(--success)' : 'var(--danger)' }}>
-                    {(score / attempt.totalMarks) * 100 >= 60 ? 'PASSED' : 'NEEDS IMPROVEMENT'}
+                    {(score / attempt.totalMarks) * 100 >= 60 ? _ts('passed_269f3d') : _ts('needs_improvement_81ce60')}
                   </span>
                   )
                 </div>
@@ -353,7 +355,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                 >
                   <Sparkles size={16} color="var(--primary)" />
                   <div style={{ fontSize: '0.8rem' }}>
-                    <strong>AI Confidence: {Math.round(attempt.aiSuggestion.confidence * 100)}%</strong>
+                    <strong>{_ts('ai_confidence_758046')} {Math.round(attempt.aiSuggestion.confidence * 100)}%</strong>
                     <span className="text-muted"> ({attempt.aiSuggestion.model || 'Local Model'})</span>
                   </div>
                 </div>
@@ -364,10 +366,10 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                 onClick={handleReEvaluate}
                 disabled={isSubmitting}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-                title="Re-run AI evaluation on candidate submission"
+                title={_ts('re_run_ai_evaluation_on_candidat_b3834c')}
               >
                 <RotateCcw size={14} className={isSubmitting ? 'animate-spin' : ''} />
-                Re-evaluate
+                {_ts('re_evaluate_44881a')}
               </button>
             </div>
           </div>
@@ -386,11 +388,11 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Sparkles size={18} color="var(--primary)" />
                   <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>
-                    AI-Assisted Preliminary Score Recommendation
+                    {_ts('ai_assisted_preliminary_score_re_904292')}
                   </h4>
                 </div>
                 <span className="badge badge-primary">
-                  Suggested: {attempt.aiSuggestion.score} / {attempt.totalMarks} pts
+                  {_ts('suggested_a314ee')} {attempt.aiSuggestion.score} / {attempt.totalMarks} {_ts('pts_8c9a70')}
                 </span>
               </div>
 
@@ -401,7 +403,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
               {attempt.aiSuggestion.evidence && attempt.aiSuggestion.evidence.length > 0 && (
                 <div style={{ background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)', padding: '10px 14px', marginBottom: '12px' }}>
                   <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Key Evaluated Evidence & Observations:
+                    {_ts('key_evaluated_evidence_observati_37340c')}
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     {attempt.aiSuggestion.evidence.map((ev, i) => (
@@ -413,7 +415,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
                 <div className="text-muted text-xs">
-                  Preliminary score generated from marking scheme. Final publication requires human approval.
+                  {_ts('preliminary_score_generated_from_da132d')}
                 </div>
                 {!isPublished && (
                   <div style={{ display: 'flex', gap: '8px' }}>
@@ -422,7 +424,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                       onClick={() => setShowRejectPrompt(!showRejectPrompt)}
                       style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ef4444' }}
                     >
-                      <ThumbsDown size={14} /> Reject AI Score
+                      <ThumbsDown size={14} /> {_ts('reject_ai_score_4a64b7')}
                     </button>
                     <button
                       className="btn btn-primary btn-sm"
@@ -430,7 +432,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                       disabled={isSubmitting}
                       style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                     >
-                      <Check size={14} /> Accept AI Score ({attempt.aiSuggestion.score} pts)
+                      <Check size={14} /> {_ts('accept_ai_score_cf304f')}{attempt.aiSuggestion.score} {_ts('pts_7c4cea')}
                     </button>
                   </div>
                 )}
@@ -440,22 +442,22 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
               {showRejectPrompt && (
                 <div style={{ marginTop: '14px', padding: '12px', background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '6px' }}>
                   <label className="form-label text-xs" style={{ fontWeight: 700, color: '#ef4444' }}>
-                    Rejection Reason (Required for Audit Trail):
+                    {_ts('rejection_reason_required_for_au_ef9c56')}
                   </label>
                   <input
                     type="text"
                     className="form-input"
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    placeholder="Provide specific justification for rejecting the AI score suggestion..."
+                    placeholder={_ts('provide_specific_justification_f_386bdf')}
                     style={{ marginBottom: '8px', fontSize: '0.85rem' }}
                   />
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                     <button className="btn btn-secondary btn-sm" onClick={() => setShowRejectPrompt(false)}>
-                      Cancel
+                      {_ts('cancel_ea4788')}
                     </button>
                     <button className="btn btn-primary btn-sm" style={{ background: '#ef4444' }} onClick={handleRejectAI} disabled={isSubmitting}>
-                      Confirm Rejection
+                      {_ts('confirm_rejection_f85fb2')}
                     </button>
                   </div>
                 </div>
@@ -467,7 +469,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
           {activeModalTab === 'evaluation' && (
             <div>
               <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <BookOpen size={18} /> Student Submission & Answer Analysis
+                <BookOpen size={18} /> {_ts('student_submission_answer_analys_a7d1d8')}
               </h4>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -494,12 +496,12 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                             </span>
                             {ans && ans.isCorrect !== undefined && (
                               <span className={`badge ${ans.isCorrect ? 'badge-completed' : 'badge-failed'} text-xs`}>
-                                {ans.isCorrect ? 'Correct' : 'Partial / Incorrect'}
+                                {ans.isCorrect ? _ts('correct_d0a389') : _ts('partial_incorrect_711bba')}
                               </span>
                             )}
                           </div>
                           <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>
-                            {ans?.points !== undefined ? ans.points : '—'} / {q.points || 1} pts
+                            {ans?.points !== undefined ? ans.points : '—'} / {q.points || 1} {_ts('pts_8c9a70')}
                           </div>
                         </div>
 
@@ -519,10 +521,10 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                           }}
                         >
                           <div style={{ fontSize: '0.725rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-                            Student Submitted Answer:
+                            {_ts('student_submitted_answer_4b13d8')}
                           </div>
                           <div style={{ fontSize: '0.85rem', color: 'var(--text-main)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
-                            {ans?.answer ? ans.answer : '— No answer response submitted —'}
+                            {ans?.answer ? ans.answer : _ts('no_answer_response_submitted_d86f93')}
                           </div>
                         </div>
 
@@ -538,7 +540,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                               marginBottom: '8px',
                             }}
                           >
-                            <span style={{ fontWeight: 600, color: 'var(--success)' }}>Correct Answer Key: </span>
+                            <span style={{ fontWeight: 600, color: 'var(--success)' }}>{_ts('correct_answer_key_170225')} </span>
                             {q.options.filter((o: any) => o.isCorrect).map((o: any) => o.text).join('; ') || q.correctAnswerText || 'Marked by criteria'}
                           </div>
                         )}
@@ -546,7 +548,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                         {/* Feedback / AI Notes */}
                         {(ans?.feedback || ans?.aiNotes) && (
                           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ fontWeight: 600 }}>Evaluation Notes:</span> {ans.feedback || ans.aiNotes}
+                            <span style={{ fontWeight: 600 }}>{_ts('evaluation_notes_16761b')}</span> {ans.feedback || ans.aiNotes}
                           </div>
                         )}
                       </div>
@@ -564,17 +566,17 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                        <span className="badge badge-neutral text-xs">Question #{idx + 1}</span>
+                        <span className="badge badge-neutral text-xs">{_ts('question_a745b5')}{idx + 1}</span>
                         <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>
-                          {ans.points !== undefined ? ans.points : '—'} / {ans.maxPoints || 10} pts
+                          {ans.points !== undefined ? ans.points : '—'} / {ans.maxPoints || 10} {_ts('pts_8c9a70')}
                         </div>
                       </div>
                       <div style={{ fontSize: '0.85rem', color: 'var(--text-main)', padding: '10px', background: 'var(--bg-input)', borderRadius: '4px' }}>
-                        <strong>Student Response: </strong> {ans.answer || '— No answer provided —'}
+                        <strong>{_ts('student_response_cac801')} </strong> {ans.answer || '— No answer provided —'}
                       </div>
                       {ans.feedback && (
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '6px' }}>
-                          <strong>Notes: </strong> {ans.feedback}
+                          <strong>{_ts('notes_2a01d5')} </strong> {ans.feedback}
                         </div>
                       )}
                     </div>
@@ -588,17 +590,17 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
           {activeModalTab === 'rubric' && rubricCriteria.length > 0 && (
             <div>
               <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Layers size={18} /> Rubric-Based Scoring Matrix
+                <Layers size={18} /> {_ts('rubric_based_scoring_matrix_60b968')}
               </h4>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {rubricCriteria.map((c: any) => {
                   const currentCriterionScore = rubricScores[c.id] || 0;
                   const levels = c.levels || [
-                    { points: Math.round(c.maxPoints * 0.25), label: 'Developing' },
-                    { points: Math.round(c.maxPoints * 0.5), label: 'Proficient' },
-                    { points: Math.round(c.maxPoints * 0.75), label: 'Advanced' },
-                    { points: c.maxPoints, label: 'Exemplary' },
+                    { points: Math.round(c.maxPoints * 0.25), label: _ts('developing_144d67') },
+                    { points: Math.round(c.maxPoints * 0.5), label: _ts('proficient_073f4f') },
+                    { points: Math.round(c.maxPoints * 0.75), label: _ts('advanced_9b6545') },
+                    { points: c.maxPoints, label: _ts('exemplary_862324') },
                   ];
 
                   return (
@@ -615,11 +617,11 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                         <div>
                           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{c.name || c.title}</span>
                           <span className="text-muted text-xs" style={{ marginLeft: '8px' }}>
-                            (Max {c.maxPoints || 25} pts)
+                            {_ts('max_a55c84')} {c.maxPoints || 25} {_ts('pts_7c4cea')}
                           </span>
                         </div>
                         <span className="badge badge-primary">
-                          Assigned: {currentCriterionScore} pts
+                          {_ts('assigned_302406')} {currentCriterionScore} {_ts('pts_8c9a70')}
                         </span>
                       </div>
                       <p className="text-muted text-xs" style={{ margin: '0 0 10px 0' }}>{c.description}</p>
@@ -642,7 +644,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                               }}
                             >
                               <div style={{ fontWeight: 700, fontSize: '0.8rem', color: isSelected ? 'var(--primary)' : 'var(--text-main)' }}>
-                                {lvl.name || lvl.label} ({lvl.points} pts)
+                                {lvl.name || lvl.label} ({lvl.points} {_ts('pts_7c4cea')}
                               </div>
                             </div>
                           );
@@ -659,15 +661,15 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
           {activeModalTab === 'history' && (
             <div>
               <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <History size={18} /> Grading & Evaluation Audit History
+                <History size={18} /> {_ts('grading_evaluation_audit_history_13f5b7')}
               </h4>
 
               {taskAuditHistory.length === 0 ? (
                 <div style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)' }}>
                   <Clock size={24} style={{ color: 'var(--text-muted)', margin: '0 auto 8px' }} />
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>No Modification Records Logged Yet</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{_ts('no_modification_records_logged_y_373c58')}</div>
                   <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                    Any human grade approval, score override, or rejection will record an immutable audit entry in PostgreSQL.
+                    {_ts('any_human_grade_approval_score_o_1a16a3')}
                   </div>
                 </div>
               ) : (
@@ -694,7 +696,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
                         {log.changeSummary}
                       </div>
                       <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                        Evaluator / Actor: <strong>{log.actorName}</strong>
+                        {_ts('evaluator_actor_5777e1')} <strong>{log.actorName}</strong>
                       </div>
                     </div>
                   ))}
@@ -713,12 +715,12 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
             }}
           >
             <h4 style={{ fontSize: '0.95rem', fontWeight: 700, margin: '0 0 14px 0' }}>
-              Final Evaluator Assessment & Grading Controls
+              {_ts('final_evaluator_assessment_gradi_53539e')}
             </h4>
 
             <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: '16px', marginBottom: '14px' }}>
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label" style={{ fontWeight: 600 }}>Total Score (/{attempt.totalMarks})</label>
+                <label className="form-label" style={{ fontWeight: 600 }}>{_ts('total_score_0e8fe0')}{attempt.totalMarks})</label>
                 <input
                   type="number"
                   min="0"
@@ -730,30 +732,30 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
               </div>
 
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label" style={{ fontWeight: 600 }}>Learner-Visible Feedback & Remarks</label>
+                <label className="form-label" style={{ fontWeight: 600 }}>{_ts('learner_visible_feedback_remarks_039024')}</label>
                 <textarea
                   rows={2}
                   className="form-textarea"
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
-                  placeholder="Provide constructive feedback visible on student portal..."
+                  placeholder={_ts('provide_constructive_feedback_vi_d474d6')}
                 />
               </div>
             </div>
 
             <div className="form-group" style={{ marginBottom: '14px' }}>
-              <label className="form-label" style={{ fontWeight: 600 }}>Internal Grader & Moderator Notes (Private)</label>
+              <label className="form-label" style={{ fontWeight: 600 }}>{_ts('internal_grader_moderator_notes__411622')}</label>
               <input
                 type="text"
                 className="form-input"
                 value={privateNotes}
                 onChange={(e) => setPrivateNotes(e.target.value)}
-                placeholder="Internal audit notes, rubric checks, or discrepancy comments..."
+                placeholder={_ts('internal_audit_notes_rubric_chec_866b5c')}
               />
             </div>
 
             <div className="text-muted text-xs" style={{ marginTop: '8px' }}>
-              Final grade approval will publish marks and feedback to the student portal and unlock credential evaluations.
+              {_ts('final_grade_approval_will_publis_4e9665')}
             </div>
           </div>
         </div>
@@ -771,15 +773,15 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
           }}
         >
           <div className="text-muted text-xs">
-            {isFaculty ? 'Faculty Role: Authorized Course Scope' : 'Institution Admin Evaluation View'}
+            {isFaculty ? _ts('faculty_role_authorized_course_s_5f9377') : _ts('institution_admin_evaluation_vie_76d051')}
           </div>
 
           <div style={{ display: 'flex', gap: '10px' }}>
             <button className="btn btn-secondary" onClick={onClose}>
-              Cancel
+              {_ts('cancel_ea4788')}
             </button>
             <button className="btn btn-secondary" onClick={handleSaveDraft} disabled={isSubmitting}>
-              Save Draft
+              {_ts('save_draft_5778e1')}
             </button>
             <button
               className="btn btn-primary"
@@ -787,7 +789,7 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
               disabled={isSubmitting}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
-              <CheckCircle2 size={16} /> Confirm & Approve Final Grade
+              <CheckCircle2 size={16} /> {_ts('confirm_approve_final_grade_c0f7d0')}
             </button>
           </div>
         </div>

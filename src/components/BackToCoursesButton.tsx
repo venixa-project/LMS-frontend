@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface BackToCoursesButtonProps {
   label?: string;
@@ -13,6 +14,7 @@ export const BackToCoursesButton: React.FC<BackToCoursesButtonProps> = ({
   className = 'btn btn-secondary btn-sm',
   style
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -38,7 +40,7 @@ export const BackToCoursesButton: React.FC<BackToCoursesButtonProps> = ({
         cursor: 'pointer',
         ...style
       }}
-      title="Return to Courses & Catalog"
+      title={_ts('return_to_courses_catalog_353821')}
     >
       <ArrowLeft size={14} /> {label}
     </button>

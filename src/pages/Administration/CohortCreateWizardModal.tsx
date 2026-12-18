@@ -11,6 +11,7 @@ import {
   Trash2, ShieldCheck, CheckCircle2, AlertTriangle, Layers,
   GraduationCap, Sparkles
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -29,6 +30,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
   existingCohorts,
   currentOrganizationId = 'org-001'
 }) => {
+  const { t: _ts } = useTranslation('screens');
   // Wizard Navigation
   const [currentStep, setCurrentStep] = useState<WizardStep>('details');
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
@@ -388,7 +390,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h3 style={{ fontSize: '1.2rem', margin: 0, fontWeight: 800, color: '#FFFFFF' }}>
-                  Create New Cohort / Batch
+                  {_ts('create_new_cohort_batch_864d7f')}
                 </h3>
                 <span
                   style={{
@@ -401,11 +403,11 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                     fontWeight: 700
                   }}
                 >
-                  Multi-Step Workflow
+                  {_ts('multi_step_workflow_2c49f7')}
                 </span>
               </div>
               <p style={{ margin: '2px 0 0 0', fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.85)' }}>
-                Configure academic section details, assign certified faculty, and enroll students across departments
+                {_ts('configure_academic_section_detai_cee83a')}
               </p>
             </div>
           </div>
@@ -423,8 +425,8 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
               justifyContent: 'center',
               transition: 'all 0.15s ease'
             }}
-            title="Close dialog"
-            aria-label="Close dialog"
+            title={_ts('close_dialog_3c62b9')}
+            aria-label={_ts('close_dialog_3c62b9')}
           >
             <X size={18} />
           </button>
@@ -482,7 +484,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 1. Cohort Details
               </div>
               <div className="text-muted" style={{ fontSize: '0.7rem' }}>
-                Name, course & dates
+                {_ts('name_course_dates_7b0535')}
               </div>
             </div>
           </div>
@@ -530,7 +532,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 2. Assign Trainer
               </div>
               <div className="text-muted" style={{ fontSize: '0.7rem' }}>
-                {assignedTrainer ? assignedTrainer.displayName.split(' ')[0] : 'Department faculty'}
+                {assignedTrainer ? assignedTrainer.displayName.split(' ')[0] : _ts('department_faculty_98f8f1')}
               </div>
             </div>
           </div>
@@ -578,7 +580,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 3. Enroll Students
               </div>
               <div className="text-muted" style={{ fontSize: '0.7rem' }}>
-                {selectedStudentIds.length} added ({remainingSeats} seats left)
+                {selectedStudentIds.length} {_ts('added_b33bc6')}{remainingSeats} {_ts('seats_left_1fb509')}
               </div>
             </div>
           </div>
@@ -624,7 +626,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 4. Review & Create
               </div>
               <div className="text-muted" style={{ fontSize: '0.7rem' }}>
-                Final verification
+                {_ts('final_verification_08ad62')}
               </div>
             </div>
           </div>
@@ -647,10 +649,10 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 <Sparkles size={20} color="var(--primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                    Step 1: Define Cohort & Academic Scope
+                    {_ts('step_1_define_cohort_academic_sc_6b8eab')}
                   </h4>
                   <p className="text-secondary text-xs" style={{ margin: '4px 0 0 0' }}>
-                    Provide the official cohort name, unique batch registration code, target curriculum, and seat capacity.
+                    {_ts('provide_the_official_cohort_name_985555')}
                   </p>
                 </div>
               </div>
@@ -658,12 +660,12 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
               <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '16px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">
-                    Cohort / Class Name <span className="required">*</span>
+                    {_ts('cohort_class_name_14e2f5')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Fall 2026 Full-Stack Web Development Batch A"
+                    placeholder={_ts('e_g_fall_2026_full_stack_web_dev_b0dd7b')}
                     className="form-input"
                     value={name}
                     onChange={(e) => {
@@ -680,13 +682,13 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">
-                    Unique Batch Code <span className="required">*</span>
+                    {_ts('unique_batch_code_06de7a')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     readOnly
                     aria-readonly="true"
-                    placeholder={isLoadingCode ? 'Generating unique batch code...' : 'BATCH-ORG-2026-0001'}
+                    placeholder={isLoadingCode ? _ts('generating_unique_batch_code_462493') : 'BATCH-ORG-2026-0001'}
                     className="form-input"
                     value={code}
                     style={{
@@ -704,7 +706,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                     </span>
                   ) : (
                     <span className="form-helper">
-                      Automatically generated unique code for this organization.
+                      {_ts('automatically_generated_unique_c_eb0063')}
                     </span>
                   )}
                 </div>
@@ -712,7 +714,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">
-                  Associated Course Program <span className="required">*</span>
+                  {_ts('associated_course_program_29cca3')} <span className="required">*</span>
                 </label>
                 <select
                   className="form-select"
@@ -721,7 +723,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 >
                   {useCourseStore.getState().courses.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.title} ({c.category} &bull; {c.modules?.length || 0} Modules)
+                      {c.title} ({c.category} {_ts('bull_8d0ebc')} {c.modules?.length || 0} {_ts('modules_8c8b2a')}
                     </option>
                   ))}
                 </select>
@@ -749,7 +751,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">
-                    Start Date <span className="required">*</span>
+                    {_ts('start_date_db3794')} <span className="required">*</span>
                   </label>
                   <input
                     type="date"
@@ -772,7 +774,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">
-                    End Date <span className="required">*</span>
+                    {_ts('end_date_3c1429')} <span className="required">*</span>
                   </label>
                   <input
                     type="date"
@@ -793,7 +795,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">
-                    Max Seat Capacity <span className="required">*</span>
+                    {_ts('max_seat_capacity_6755da')} <span className="required">*</span>
                   </label>
                   <input
                     type="number"
@@ -814,7 +816,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                     </span>
                   ) : (
                     <span className="form-helper">
-                      Maximum student enrollment threshold
+                      {_ts('maximum_student_enrollment_thres_e6d7b6')}
                     </span>
                   )}
                 </div>
@@ -837,10 +839,10 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 <ShieldCheck size={20} color="var(--primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                    Step 2: Assign Certified Faculty or Trainer
+                    {_ts('step_2_assign_certified_faculty__caf1f5')}
                   </h4>
                   <p className="text-secondary text-xs" style={{ margin: '4px 0 0 0' }}>
-                    Select a department to filter faculty, or search by trainer name or ID. System highlights course eligibility.
+                    {_ts('select_a_department_to_filter_fa_76ea29')}
                   </p>
                 </div>
               </div>
@@ -874,14 +876,14 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
               }}>
                 <div>
                   <label className="form-label" style={{ fontSize: '0.775rem' }}>
-                    Select Department
+                    {_ts('select_department_a384e3')}
                   </label>
                   <select
                     className="form-select"
                     value={trainerDeptFilter}
                     onChange={(e) => setTrainerDeptFilter(e.target.value)}
                   >
-                    <option value="all">All Institution Departments</option>
+                    <option value="all">{_ts('all_institution_departments_842956')}</option>
                     {institutionDepartments.map(d => (
                       <option key={d.id} value={d.id}>{d.name}</option>
                     ))}
@@ -890,13 +892,13 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
 
                 <div>
                   <label className="form-label" style={{ fontSize: '0.775rem' }}>
-                    Search Trainer (by name or ID)
+                    {_ts('search_trainer_by_name_or_id_9b2f91')}
                   </label>
                   <div style={{ position: 'relative' }}>
                     <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                     <input
                       type="text"
-                      placeholder="e.g. Dr. James Wilson, u-004, Python..."
+                      placeholder={_ts('e_g_dr_james_wilson_u_004_python_099cba')}
                       className="form-input"
                       style={{ paddingLeft: '36px' }}
                       value={trainerSearch}
@@ -933,10 +935,10 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                     </div>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                        Assigned Trainer: {assignedTrainer.displayName}
+                        {_ts('assigned_trainer_d61f76')} {assignedTrainer.displayName}
                       </div>
                       <div className="text-muted text-xs">
-                        ID: <code style={{ color: 'var(--text-main)' }}>{assignedTrainer.id}</code> &bull;{' '}
+                        {_ts('id_e0f0b0')} <code style={{ color: 'var(--text-main)' }}>{assignedTrainer.id}</code> {_ts('bull_8d0ebc')}{' '}
                         {institutionDepartments.find(d => d.id === assignedTrainer.departmentId)?.name || 'Faculty Department'}
                       </div>
                     </div>
@@ -947,7 +949,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                     onClick={() => setAssignedTrainerId(null)}
                     style={{ color: 'var(--danger)' }}
                   >
-                    Unassign
+                    {_ts('unassign_e4f89a')}
                   </button>
                 </div>
               )}
@@ -964,10 +966,10 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                   }}>
                     <UserIcon size={32} color="var(--text-muted)" style={{ margin: '0 auto 8px auto', display: 'block' }} />
                     <p style={{ fontWeight: 600, margin: '0 0 4px 0', fontSize: '0.9rem' }}>
-                      No trainers found
+                      {_ts('no_trainers_found_62bc92')}
                     </p>
                     <p className="text-muted text-xs" style={{ margin: 0 }}>
-                      No faculty members match the selected department or search keyword. Try selecting "All Institution Departments".
+                      {_ts('no_faculty_members_match_the_sel_3c9e12')}
                     </p>
                   </div>
                 ) : (
@@ -1021,11 +1023,11 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                               </code>
                               {isCourseExpert ? (
                                 <span className="badge badge-active" style={{ fontSize: '0.675rem' }}>
-                                  ✓ Course Specialist
+                                  {_ts('course_specialist_f626e0')}
                                 </span>
                               ) : (
                                 <span className="badge badge-primary" style={{ fontSize: '0.675rem' }}>
-                                  Eligible Faculty
+                                  {_ts('eligible_faculty_4d7136')}
                                 </span>
                               )}
                             </div>
@@ -1048,7 +1050,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                               onClick={() => setAssignedTrainerId(null)}
                             >
-                              <Check size={14} /> Assigned
+                              <Check size={14} /> {_ts('assigned_b12715')}
                             </button>
                           ) : (
                             <button
@@ -1059,7 +1061,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                                 setTrainerError(null);
                               }}
                             >
-                              Assign Trainer
+                              {_ts('assign_trainer_61f1a8')}
                             </button>
                           )}
                         </div>
@@ -1086,10 +1088,10 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 <GraduationCap size={20} color="var(--primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                    Step 3: Multi-Department Student Enrollment
+                    {_ts('step_3_multi_department_student__2355a4')}
                   </h4>
                   <p className="text-secondary text-xs" style={{ margin: '4px 0 0 0' }}>
-                    Select Department A, add students, switch to Department B, and add more. All selections remain safely preserved!
+                    {_ts('select_department_a_add_students_0dc3ca')}
                   </p>
                 </div>
               </div>
@@ -1126,10 +1128,10 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 <div style={{ flex: 1, minWidth: '200px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.825rem', marginBottom: '6px' }}>
                     <span style={{ fontWeight: 700 }}>
-                      Selected Students: <span style={{ color: 'var(--primary)' }}>{selectedStudentIds.length}</span> / {capacity}
+                      {_ts('selected_students_f190c3')} <span style={{ color: 'var(--primary)' }}>{selectedStudentIds.length}</span> / {capacity}
                     </span>
                     <span className="text-muted text-xs">
-                      {remainingSeats} seats remaining ({capacityPercent}% filled)
+                      {remainingSeats} {_ts('seats_remaining_f97727')}{capacityPercent}{_ts('filled_475b0f')}
                     </span>
                   </div>
                   <div className="progress-bar-bg" style={{ height: '7px' }}>
@@ -1149,7 +1151,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
 
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   <span className="badge badge-primary">
-                    {selectedStudentsByDepartment.length} Depts Represented
+                    {selectedStudentsByDepartment.length} {_ts('depts_represented_85e2e4')}
                   </span>
                   {selectedStudentIds.length > 0 && (
                     <button
@@ -1161,7 +1163,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                       }}
                       style={{ color: 'var(--danger)', fontSize: '0.75rem' }}
                     >
-                      Clear All
+                      {_ts('clear_all_e77fef')}
                     </button>
                   )}
                 </div>
@@ -1179,14 +1181,14 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
               }}>
                 <div>
                   <label className="form-label" style={{ fontSize: '0.775rem' }}>
-                    Select Department to Browse
+                    {_ts('select_department_to_browse_2ef9cd')}
                   </label>
                   <select
                     className="form-select"
                     value={studentDeptFilter}
                     onChange={(e) => setStudentDeptFilter(e.target.value)}
                   >
-                    <option value="all">All Departments</option>
+                    <option value="all">{_ts('all_departments_148940')}</option>
                     {institutionDepartments.map(d => (
                       <option key={d.id} value={d.id}>{d.name}</option>
                     ))}
@@ -1195,13 +1197,13 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
 
                 <div>
                   <label className="form-label" style={{ fontSize: '0.775rem' }}>
-                    Search Students (name, roll no, or ID)
+                    {_ts('search_students_name_roll_no_or__50a5d5')}
                   </label>
                   <div style={{ position: 'relative' }}>
                     <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                     <input
                       type="text"
-                      placeholder="e.g. Alex, STU-2026-001, u-007..."
+                      placeholder={_ts('e_g_alex_stu_2026_001_u_007_adeb43')}
                       className="form-input"
                       style={{ paddingLeft: '36px' }}
                       value={studentSearch}
@@ -1215,10 +1217,10 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                    Available Candidates ({filteredStudents.length} Students Found)
+                    {_ts('available_candidates_4799a1')}{filteredStudents.length} {_ts('students_found_4785fc')}
                   </span>
                   <span className="text-muted text-xs">
-                    Persistent selection active &bull; Click "+ Add" to enroll
+                    {_ts('persistent_selection_active_bull_cf6e85')}
                   </span>
                 </div>
 
@@ -1235,7 +1237,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 }}>
                   {filteredStudents.length === 0 ? (
                     <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                      No students found in this department matching "{studentSearch}".
+                      {_ts('no_students_found_in_this_depart_3348b4')}{studentSearch}".
                     </div>
                   ) : (
                     filteredStudents.map((st) => {
@@ -1285,7 +1287,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                                 </code>
                                 {isSuspended && (
                                   <span className="badge badge-danger" style={{ fontSize: '0.65rem' }}>
-                                    Suspended
+                                    {_ts('suspended_8bf906')}
                                   </span>
                                 )}
                               </div>
@@ -1306,7 +1308,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                                 onClick={() => handleToggleStudent(st)}
                                 style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--success)' }}
                               >
-                                <Check size={12} /> Added
+                                <Check size={12} /> {_ts('added_f29ddb')}
                               </button>
                             ) : (
                               <button
@@ -1314,9 +1316,9 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                                 className="btn btn-secondary btn-sm"
                                 disabled={isSuspended || atCapacity}
                                 onClick={() => handleToggleStudent(st)}
-                                title={atCapacity ? 'Capacity limit reached' : 'Add student to cohort'}
+                                title={atCapacity ? _ts('capacity_limit_reached_d53741') : _ts('add_student_to_cohort_6ce87b')}
                               >
-                                {atCapacity ? 'Capacity Full' : '+ Add'}
+                                {atCapacity ? _ts('capacity_full_433340') : _ts('add_111e7b')}
                               </button>
                             )}
                           </div>
@@ -1339,11 +1341,11 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Layers size={15} color="var(--primary)" />
                       <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>
-                        Currently Selected Across Departments ({selectedStudentsList.length} Students)
+                        {_ts('currently_selected_across_depart_2f9310')}{selectedStudentsList.length} {_ts('students_ba4567')}
                       </span>
                     </div>
                     <span className="text-muted text-xs font-semibold">
-                      {remainingSeats} seats available
+                      {remainingSeats} {_ts('seats_available_3e56f7')}
                     </span>
                   </div>
 
@@ -1410,18 +1412,18 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span className="badge badge-primary">{code}</span>
-                    <span className="badge badge-active">Ready to Initialize</span>
+                    <span className="badge badge-active">{_ts('ready_to_initialize_b5004a')}</span>
                   </div>
                   <h3 style={{ margin: '6px 0 2px 0', fontSize: '1.25rem' }}>{name}</h3>
                   <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                    Academic Batch &bull; Section Registration Review
+                    {_ts('academic_batch_bull_section_regi_74b0d8')}
                   </p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--primary)' }}>
                     {selectedStudentIds.length} / {capacity}
                   </div>
-                  <div className="text-muted text-xs">Total Enrolled Seats</div>
+                  <div className="text-muted text-xs">{_ts('total_enrolled_seats_fac72e')}</div>
                 </div>
               </div>
 
@@ -1436,13 +1438,13 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                     <BookOpen size={16} color="var(--primary)" />
-                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>Associated Curriculum</span>
+                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{_ts('associated_curriculum_c47590')}</span>
                   </div>
                   <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>
                     {selectedCourse?.title || 'Course Program'}
                   </div>
                   <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                    Category: {selectedCourse?.category} &bull; Modules: {selectedCourse?.modules?.length || 0}
+                    {_ts('category_56a8a9')} {selectedCourse?.category} {_ts('bull_modules_0d841a')} {selectedCourse?.modules?.length || 0}
                   </div>
                 </div>
 
@@ -1455,13 +1457,13 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                     <ShieldCheck size={16} color="var(--success)" />
-                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>Assigned Faculty Lead</span>
+                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{_ts('assigned_faculty_lead_18ce43')}</span>
                   </div>
                   <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>
                     {assignedTrainer?.displayName || 'No trainer assigned'}
                   </div>
                   <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                    {assignedTrainer?.email ? `${assignedTrainer.email} • ` : ''}Department:{' '}
+                    {assignedTrainer?.email ? `${assignedTrainer.email} • ` : ''}{_ts('department_1b2fae')}{' '}
                     {institutionDepartments.find(d => d.id === assignedTrainer?.departmentId)?.name || 'General'}
                   </div>
                 </div>
@@ -1475,14 +1477,14 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                     <Calendar size={16} color="var(--text-muted)" />
-                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>Academic Period</span>
+                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{_ts('academic_period_4fabe9')}</span>
                   </div>
                   <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
-                    {new Date(startDate).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} &ndash;{' '}
+                    {new Date(startDate).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} {_ts('ndash_47a744')}{' '}
                     {new Date(endDate).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                   </div>
                   <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                    Term Duration: {Math.max(1, Math.round((new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24 * 7)))} weeks
+                    {_ts('term_duration_2177fe')} {Math.max(1, Math.round((new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24 * 7)))} {_ts('weeks_ae60f1')}
                   </div>
                 </div>
 
@@ -1495,13 +1497,13 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                     <UsersRound size={16} color="var(--primary)" />
-                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>Seat Allocation</span>
+                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{_ts('seat_allocation_16e6d0')}</span>
                   </div>
                   <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
-                    {selectedStudentIds.length} Students Enrolled ({remainingSeats} Available Seats)
+                    {selectedStudentIds.length} {_ts('students_enrolled_87cadf')}{remainingSeats} {_ts('available_seats_55cdf6')}
                   </div>
                   <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                    Max Section Limit: {capacity} Seats
+                    {_ts('max_section_limit_47b4ca')} {capacity} {_ts('seats_b29f82')}
                   </div>
                 </div>
               </div>
@@ -1517,7 +1519,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <GraduationCap size={16} color="var(--primary)" />
                     <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                      Enrolled Students Grouped by Department ({selectedStudentsList.length})
+                      {_ts('enrolled_students_grouped_by_dep_718303')}{selectedStudentsList.length})
                     </span>
                   </div>
                   <button
@@ -1526,13 +1528,13 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                     onClick={() => setCurrentStep('students')}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    Modify Selection
+                    {_ts('modify_selection_f0b7c9')}
                   </button>
                 </div>
 
                 {selectedStudentsByDepartment.length === 0 ? (
                   <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                    No students currently added. You can create the cohort now and enroll students later.
+                    {_ts('no_students_currently_added_you__8d3936')}
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -1543,7 +1545,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                             {group.departmentName}
                           </span>
                           <span className="text-muted text-xs">
-                            {group.students.length} student{group.students.length !== 1 ? 's' : ''}
+                            {group.students.length} {_ts('student_cd7350')}{group.students.length !== 1 ? 's' : ''}
                           </span>
                         </div>
 
@@ -1613,7 +1615,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
               className="btn btn-secondary"
               onClick={handleAttemptClose}
             >
-              Cancel
+              {_ts('cancel_ea4788')}
             </button>
           </div>
 
@@ -1629,7 +1631,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 }}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <ChevronLeft size={16} /> Back
+                <ChevronLeft size={16} /> {_ts('back_0557fa')}
               </button>
             )}
 
@@ -1640,7 +1642,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 onClick={handleNextFromStep1}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                Next: Assign Trainer <ChevronRight size={16} />
+                {_ts('next_assign_trainer_28fe3d')} <ChevronRight size={16} />
               </button>
             )}
 
@@ -1651,7 +1653,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 onClick={handleNextFromStep2}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                Next: Enroll Students <ChevronRight size={16} />
+                {_ts('next_enroll_students_5d9d07')} <ChevronRight size={16} />
               </button>
             )}
 
@@ -1662,7 +1664,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 onClick={() => setCurrentStep('review')}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                Next: Review Batch <ChevronRight size={16} />
+                {_ts('next_review_batch_46b0ba')} <ChevronRight size={16} />
               </button>
             )}
 
@@ -1679,7 +1681,7 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                   boxShadow: '0 4px 14px var(--primary-light)'
                 }}
               >
-                <CheckCircle2 size={16} /> Create Cohort
+                <CheckCircle2 size={16} /> {_ts('create_cohort_1d4772')}
               </button>
             )}
           </div>
@@ -1727,10 +1729,10 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                 <AlertTriangle size={24} />
               </div>
               <h4 style={{ margin: '0 0 6px 0', fontSize: '1.1rem' }}>
-                Discard Cohort Setup?
+                {_ts('discard_cohort_setup_611de4')}
               </h4>
               <p className="text-secondary text-xs" style={{ margin: '0 0 20px 0' }}>
-                You have unsaved details and student enrollments. Exiting now will discard this configuration.
+                {_ts('you_have_unsaved_details_and_stu_5fb171')}
               </p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
                 <button
@@ -1738,14 +1740,14 @@ export const CohortCreateWizardModal: React.FC<Props> = ({
                   className="btn btn-secondary"
                   onClick={() => setShowDiscardConfirm(false)}
                 >
-                  Keep Editing
+                  {_ts('keep_editing_219947')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-danger"
                   onClick={handleConfirmDiscard}
                 >
-                  Discard & Exit
+                  {_ts('discard_exit_74cbd5')}
                 </button>
               </div>
             </div>

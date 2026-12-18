@@ -29,8 +29,10 @@ import { useSignatureStore } from '../../lib/signatureStore';
 import { inferVideoInfo, normalizeVideoUrl } from '../../lib/videoService';
 import { listAssessmentsApi, mapBackendResponseToConfig } from '../../api/assessment.api';
 import { migrateLocalStorageAssessmentsToPostgres, isAssessmentMigrationCompleted } from '../../lib/assessmentMigration';
+import { useTranslation } from 'react-i18next';
 
 export const CourseBuilderPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const editingCourseId = searchParams.get('id') || searchParams.get('edit');
@@ -899,7 +901,7 @@ export const CourseBuilderPage: React.FC = () => {
     const targetModule = modules[idx];
     setConfirmModal({
       isOpen: true,
-      title: 'Delete Module',
+      title: _ts('delete_module_c84b32'),
       message: `Are you sure you want to delete "${targetModule.title}"? All contained lessons (${targetModule.lessons?.length || 0}) and any attached module assessment will be permanently removed.`,
       onConfirm: () => {
         const updated = modules.filter((_, i) => i !== idx).map((m, i) => ({ ...m, order: i + 1 }));
@@ -950,7 +952,7 @@ export const CourseBuilderPage: React.FC = () => {
 
     setConfirmModal({
       isOpen: true,
-      title: 'Delete Lesson',
+      title: _ts('delete_lesson_21828a'),
       confirmLabel: 'Delete Lesson',
       cancelLabel: 'Cancel',
       message: `Are you sure you want to remove "${targetLesson.title}" from this module? Any uploaded document or quiz configuration will be discarded.`,
@@ -1066,8 +1068,8 @@ export const CourseBuilderPage: React.FC = () => {
   const requestRemoveLessonQuiz = (modIndex: number, lessonIndex: number) => {
     setConfirmModal({
       isOpen: true,
-      title: 'Remove Lesson Quiz',
-      message: 'Are you sure you want to reset and clear the quiz configuration for this lesson?',
+      title: _ts('remove_lesson_quiz_fca8dd'),
+      message: _ts('are_you_sure_you_want_to_reset_a_6efbc4'),
       onConfirm: () => {
         const updated = [...modules];
         updated[modIndex].lessons[lessonIndex] = {
@@ -1084,7 +1086,7 @@ export const CourseBuilderPage: React.FC = () => {
     const targetMod = modules[modIndex];
     setConfirmModal({
       isOpen: true,
-      title: 'Remove Module Assessment',
+      title: _ts('remove_module_assessment_fb33df'),
       message: `Are you sure you want to delete the assessment attached to "${targetMod.title}"?`,
       onConfirm: () => {
         const updated = [...modules];
@@ -1101,8 +1103,8 @@ export const CourseBuilderPage: React.FC = () => {
   const requestRemoveFinalAssessment = () => {
     setConfirmModal({
       isOpen: true,
-      title: 'Remove Final Course Assessment',
-      message: 'Are you sure you want to remove the Final Course Assessment? Learners will not be evaluated on an overarching course examination.',
+      title: _ts('remove_final_course_assessment_190566'),
+      message: _ts('are_you_sure_you_want_to_remove__e2f86d'),
       onConfirm: () => {
         setFinalAssessment(undefined);
         setConfirmModal((prev) => ({ ...prev, isOpen: false }));
@@ -1485,14 +1487,13 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
           </div>
 
           <span className="badge badge-success" style={{ marginBottom: '12px', fontSize: '0.85rem' }}>
-            Lifecycle: Published & Active
+            {_ts('lifecycle_published_active_c25e91')}
           </span>
           <h1 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '10px' }}>
-            Course Published Successfully!
+            {_ts('course_published_successfully_0257b5')}
           </h1>
           <p className="text-secondary" style={{ maxWidth: '560px', margin: '0 auto 24px', fontSize: '0.95rem' }}>
-            <strong>"{publishedCourse.title}"</strong> ({courseCode}) is now active in the catalog.
-            Eligible students and faculty can access curriculum materials immediately.
+            <strong>"{publishedCourse.title}"</strong> ({courseCode}{_ts('is_now_active_in_the_catalog_eli_fda307')}
           </p>
 
           {/* Quick Metrics Bar */}
@@ -1509,25 +1510,25 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             }}
           >
             <div>
-              <div className="text-muted text-xs">Department</div>
+              <div className="text-muted text-xs">{_ts('department_1d17cb')}</div>
               <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{getDepartmentName(publishedCourse.departmentId)}</div>
             </div>
             <div>
-              <div className="text-muted text-xs">Lead Faculty</div>
+              <div className="text-muted text-xs">{_ts('lead_faculty_68d9a6')}</div>
               <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                {selectedFacultyMember ? selectedFacultyMember.displayName || selectedFacultyMember.firstName : 'Assigned Faculty'}
+                {selectedFacultyMember ? selectedFacultyMember.displayName || selectedFacultyMember.firstName : _ts('assigned_faculty_974222')}
               </div>
             </div>
             <div>
-              <div className="text-muted text-xs">Pre-Enrolled Students</div>
+              <div className="text-muted text-xs">{_ts('pre_enrolled_students_b0a314')}</div>
               <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--primary)' }}>
                 {selectedStudentIds.size > 0 ? `${selectedStudentIds.size} Students Enrolled` : '0 (Open for Enrollment)'}
               </div>
             </div>
             <div>
-              <div className="text-muted text-xs">Curriculum Scope</div>
+              <div className="text-muted text-xs">{_ts('curriculum_scope_d49f71')}</div>
               <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                {publishedCourse?.modules?.length || 0} Modules &bull; {totalLessonsCount} Lessons
+                {publishedCourse?.modules?.length || 0} {_ts('modules_bull_14ca4b')} {totalLessonsCount} {_ts('lessons_454723')}
               </div>
             </div>
           </div>
@@ -1539,7 +1540,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 24px' }}
               onClick={() => navigate('/courses')}
             >
-              <BookOpen size={16} /> {isFaculty ? 'Go to My Courses' : 'View in Courses & Catalog'}
+              <BookOpen size={16} /> {isFaculty ? _ts('go_to_my_courses_4bfc55') : _ts('view_in_courses_catalog_3a5269')}
             </button>
 
             <button
@@ -1547,7 +1548,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 20px' }}
               onClick={() => navigate(`/courses/${publishedCourse.id}/share`)}
             >
-              <Share2 size={16} /> Share Course Link
+              <Share2 size={16} /> {_ts('share_course_link_bcb603')}
             </button>
 
             {isAdmin && (
@@ -1556,7 +1557,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 20px' }}
                 onClick={() => navigate(`/courses/${publishedCourse.id}/assign-students`)}
               >
-                <UserPlus size={16} /> Assign More Students
+                <UserPlus size={16} /> {_ts('assign_more_students_2d4b35')}
               </button>
             )}
 
@@ -1572,7 +1573,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 setSelectedStudentIds(new Set());
               }}
             >
-              <Plus size={16} /> Create Another Course
+              <Plus size={16} /> {_ts('create_another_course_62e94e')}
             </button>
           </div>
         </div>
@@ -1616,16 +1617,16 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
 
           {isEditing ? (
             <span className="badge badge-primary" style={{ fontWeight: 600 }}>
-              Edit Mode: {editingCourse?.title || editingCourseId}
+              {_ts('edit_mode_87952d')} {editingCourse?.title || editingCourseId}
             </span>
           ) : (
             <span className="badge badge-draft" style={{ fontWeight: 600 }}>
-              Create Mode &bull; New Course
+              {_ts('create_mode_bull_new_course_58ba3c')}
             </span>
           )}
 
           <span className="badge badge-warning" style={{ fontWeight: 600, textTransform: 'capitalize' }}>
-            Lifecycle: {publishStatus} (v{isEditing ? (editingCourse?.version || 1) : '1.0'})
+            {_ts('lifecycle_6020c7')} {publishStatus} (v{isEditing ? (editingCourse?.version || 1) : '1.0'})
           </span>
 
           <button
@@ -1634,7 +1635,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             onClick={handleSaveDraft}
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <Save size={14} /> Save Draft
+            <Save size={14} /> {_ts('save_draft_5778e1')}
           </button>
         </div>
       </div>
@@ -1653,10 +1654,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
         }}
       >
         {[
-          { stepNum: 1, title: '1. Basic Information', subtitle: 'Title, code & department' },
-          { stepNum: 2, title: '2. Curriculum & Lessons', subtitle: 'Modules, lessons & format' },
+          { stepNum: 1, title: '1. Basic Information', subtitle: _ts('title_code_department_af2a4d') },
+          { stepNum: 2, title: '2. Curriculum & Lessons', subtitle: _ts('modules_lessons_format_5ec362') },
           { stepNum: 3, title: isFaculty ? '3. Assign Students' : '3. Assign Faculty & Students', subtitle: isFaculty ? 'Pre-enroll cohort students' : 'Lead faculty & pre-enroll' },
-          { stepNum: 4, title: '4. Preview & Publish', subtitle: 'Audit & publish live' }
+          { stepNum: 4, title: '4. Preview & Publish', subtitle: _ts('audit_publish_live_9e302f') }
         ].map((s) => {
           const isActive = step === s.stepNum;
           const isCompleted = step > s.stepNum;
@@ -1752,9 +1753,9 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               <BookOpen size={18} />
             </span>
             <div>
-              <h2 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700 }}>Step 1: Course Basic Information</h2>
+              <h2 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700 }}>{_ts('step_1_course_basic_information_ea5d3e')}</h2>
               <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                Define core academic attributes, code, department ownership, and credential policies.
+                {_ts('define_core_academic_attributes__1b37a2')}
               </p>
             </div>
           </div>
@@ -1784,12 +1785,12 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px', marginBottom: '16px' }}>
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Course Title <span className="required" style={{ color: 'var(--danger)' }}>*</span>
+                {_ts('course_title_3d5e61')} <span className="required" style={{ color: 'var(--danger)' }}>*</span>
               </label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="e.g. Advanced Microservices & Distributed Systems"
+                placeholder={_ts('e_g_advanced_microservices_distr_f1f657')}
                 value={title}
                 onChange={(e) => {
                   setTitle(e.target.value);
@@ -1800,19 +1801,19 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 (c) => c && c.id !== editingCourseId && (c.title || '').trim().toLowerCase() === title.trim().toLowerCase()
               ) && (
                 <span style={{ color: 'var(--danger, #ef4444)', fontSize: '0.78rem', marginTop: '4px', display: 'block' }}>
-                  A course named "{title.trim()}" already exists. Please choose a different course name.
+                  {_ts('a_course_named_7ce6d1')}{title.trim()}{_ts('already_exists_please_choose_a_d_9ee483')}
                 </span>
               )}
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Course Code / Identifier <span className="required" style={{ color: 'var(--danger)' }}>*</span>
+                {_ts('course_code_identifier_94ebed')} <span className="required" style={{ color: 'var(--danger)' }}>*</span>
               </label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="e.g. CRS-2026-401"
+                placeholder={_ts('e_g_crs_2026_401_3dda11')}
                 value={courseCode}
                 onChange={(e) => {
                   setCourseCode(e.target.value);
@@ -1824,12 +1825,12 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
 
           <div className="form-group" style={{ marginBottom: '16px' }}>
             <label className="form-label" style={{ fontWeight: 600 }}>
-              Course Description & Summary <span className="required" style={{ color: 'var(--danger)' }}>*</span>
+              {_ts('course_description_summary_a07724')} <span className="required" style={{ color: 'var(--danger)' }}>*</span>
             </label>
             <textarea
               className="form-textarea"
               rows={3}
-              placeholder="Provide a clear description of the course content, expected learning outcomes, and technical prerequisites..."
+              placeholder={_ts('provide_a_clear_description_of_t_e0119b')}
               value={description}
               onChange={(e) => {
                 setDescription(e.target.value);
@@ -1842,7 +1843,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             {/* Department Selection - Critical for Step 3 filtering */}
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Department <span className="required" style={{ color: 'var(--danger)' }}>*</span>
+                {_ts('department_1d17cb')} <span className="required" style={{ color: 'var(--danger)' }}>*</span>
               </label>
               <select
                 className="form-select"
@@ -1853,7 +1854,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 }}
                 style={{ fontWeight: 600 }}
               >
-                <option value="">Select Department...</option>
+                <option value="">{_ts('select_department_b9c1b9')}</option>
                 {trainerAuthorizedDepartments.map((dept) => (
                   <option key={dept.id} value={dept.id}>
                     {dept.name} ({dept.id})
@@ -1861,14 +1862,14 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 ))}
               </select>
               <span className="text-muted text-xs" style={{ display: 'block', marginTop: '4px' }}>
-                Used to filter and prioritize faculty & students in Step 3
+                {_ts('used_to_filter_and_prioritize_fa_a66614')}
               </span>
             </div>
 
             {/* Difficulty Level */}
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Difficulty Level
+                {_ts('difficulty_level_24fd70')}
               </label>
               <select
                 className="form-select"
@@ -1878,17 +1879,17 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   if (step1Error) setStep1Error(null);
                 }}
               >
-                <option value="">Select Difficulty Level...</option>
-                <option value="beginner">Beginner (Foundational)</option>
-                <option value="intermediate">Intermediate (Core Skills)</option>
-                <option value="advanced">Advanced (Mastery)</option>
+                <option value="">{_ts('select_difficulty_level_498a8e')}</option>
+                <option value="beginner">{_ts('beginner_foundational_d0076f')}</option>
+                <option value="intermediate">{_ts('intermediate_core_skills_f994ff')}</option>
+                <option value="advanced">{_ts('advanced_mastery_78f1bd')}</option>
               </select>
             </div>
 
             {/* Estimated Duration */}
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Estimated Duration (Hours)
+                {_ts('estimated_duration_hours_bebfed')}
               </label>
               <input
                 type="number"
@@ -1909,9 +1910,9 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
           {/* Course Cover / Thumbnail Image Upload (Replaces manual URL & Completion Policy) */}
           <div className="form-group" style={{ marginBottom: '24px' }}>
             <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>Course Cover & Thumbnail Image</span>
+              <span>{_ts('course_cover_thumbnail_image_6adce2')}</span>
               <span className="text-muted text-xs" style={{ fontWeight: 400 }}>
-                PNG, JPG, JPEG, WebP &bull; Max 5 MB &bull; 16:9 Aspect Ratio
+                {_ts('png_jpg_jpeg_webp_bull_max_5_mb__e8be5a')}
               </span>
             </label>
 
@@ -1962,7 +1963,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 }}
               >
                 <RefreshCw size={16} className="animate-spin" />
-                <span>Uploading course cover image to AWS S3 storage...</span>
+                <span>{_ts('uploading_course_cover_image_to__75f72d')}</span>
               </div>
             )}
 
@@ -2012,14 +2013,14 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       backdropFilter: 'blur(2px)',
                     }}
                   >
-                    {thumbnailUrl.includes('amazonaws.com') ? 'AWS S3 Cover' : 'Live Preview'}
+                    {thumbnailUrl.includes('amazonaws.com') ? _ts('aws_s3_cover_03ffb2') : _ts('live_preview_f5c106')}
                   </div>
                 </div>
 
                 <div style={{ flex: 1, minWidth: '240px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                      Cover Image Active
+                      {_ts('cover_image_active_08b1a8')}
                     </span>
                     {thumbnailUrl.includes('amazonaws.com') && (
                       <span
@@ -2033,12 +2034,12 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           fontWeight: 700,
                         }}
                       >
-                        Stored in S3
+                        {_ts('stored_in_s3_f09059')}
                       </span>
                     )}
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                    This cover image will be displayed on course catalogue cards, student dashboards, and the top performing courses overview.
+                    {_ts('this_cover_image_will_be_display_04a9ef')}
                   </p>
 
                   <div style={{ display: 'flex', gap: '10px', marginTop: '6px', flexWrap: 'wrap' }}>
@@ -2048,7 +2049,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       onClick={() => thumbnailFileInputRef.current?.click()}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
                     >
-                      <Upload size={14} /> Upload Custom Image to S3
+                      <Upload size={14} /> {_ts('upload_custom_image_to_s3_861ec8')}
                     </button>
                     <button
                       type="button"
@@ -2056,7 +2057,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       onClick={handleResetDefaultThumbnail}
                       style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}
                     >
-                      Regenerate Academic Banner
+                      {_ts('regenerate_academic_banner_affbc0')}
                     </button>
                     <button
                       type="button"
@@ -2075,7 +2076,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         cursor: 'pointer',
                       }}
                     >
-                      <Trash2 size={14} /> Clear
+                      <Trash2 size={14} /> {_ts('clear_dc30bc')}
                     </button>
                   </div>
                 </div>
@@ -2118,10 +2119,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 </div>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-main)', marginBottom: '3px' }}>
-                    Upload Course Cover to AWS S3, or <span style={{ color: 'var(--primary)', textDecoration: 'underline' }}>Browse Image Files</span>
+                    {_ts('upload_course_cover_to_aws_s3_or_3a8e0c')} <span style={{ color: 'var(--primary)', textDecoration: 'underline' }}>{_ts('browse_image_files_2598c0')}</span>
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Supports PNG, JPG, JPEG, WebP, and SVG (Direct S3 Storage &amp; Database Persistence)
+                    {_ts('supports_png_jpg_jpeg_webp_and_s_f10e27')}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', marginTop: '6px', flexWrap: 'wrap', justifyContent: 'center' }} onClick={(e) => e.stopPropagation()}>
@@ -2131,7 +2132,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     onClick={() => thumbnailFileInputRef.current?.click()}
                     style={{ fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    <Upload size={14} /> Upload Image (S3)
+                    <Upload size={14} /> {_ts('upload_image_s3_00cd6c')}
                   </button>
                   <button
                     type="button"
@@ -2139,7 +2140,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     onClick={handleResetDefaultThumbnail}
                     style={{ fontSize: '0.8rem', color: 'var(--primary)', fontWeight: 600 }}
                   >
-                    Use High-Res Academic Cover
+                    {_ts('use_high_res_academic_cover_647c34')}
                   </button>
                 </div>
               </div>
@@ -2174,16 +2175,16 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   <Clock size={20} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>Course Availability — Start & End Dates</h3>
+                  <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>{_ts('course_availability_start_end_da_c573d2')}</h3>
                   <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                    Configure the access schedule. Standard timezone: <strong>{user?.timezone || 'America/New_York'}</strong>
+                    {_ts('configure_the_access_schedule_st_2e1447')} <strong>{user?.timezone || 'America/New_York'}</strong>
                   </p>
                 </div>
               </div>
 
               {(startDate || endDate) && (
                 <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
-                  Scheduled Window Configured
+                  {_ts('scheduled_window_configured_95d2e9')}
                 </span>
               )}
             </div>
@@ -2191,7 +2192,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '14px' }}>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                  Start Date & Time (Optional)
+                  {_ts('start_date_time_optional_e06ab4')}
                 </label>
                 <input
                   type="datetime-local"
@@ -2204,13 +2205,13 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   style={{ width: '100%' }}
                 />
                 <span className="text-muted text-xs" style={{ display: 'block', marginTop: '4px' }}>
-                  Before start date, students cannot open or start the course.
+                  {_ts('before_start_date_students_canno_54d9cc')}
                 </span>
               </div>
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                  End Date & Time (Optional)
+                  {_ts('end_date_time_optional_c7721d')}
                 </label>
                 <input
                   type="datetime-local"
@@ -2223,7 +2224,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   style={{ width: '100%' }}
                 />
                 <span className="text-muted text-xs" style={{ display: 'block', marginTop: '4px' }}>
-                  After end date, course enters read-only mode for enrolled learners.
+                  {_ts('after_end_date_course_enters_rea_f72beb')}
                 </span>
               </div>
             </div>
@@ -2237,11 +2238,11 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               color: 'var(--text-secondary)',
               lineHeight: 1.5
             }}>
-              <strong>Access Lifecycle Rules:</strong>
+              <strong>{_ts('access_lifecycle_rules_bcb3c6')}</strong>
               <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
-                <li><strong>Before Start Date:</strong> Students see an informative opening notice. Instructors/Admins may preview or edit.</li>
-                <li><strong>Between Dates:</strong> Enrolled students access lessons, submit assignments, and take proctored quizzes.</li>
-                <li><strong>After End Date:</strong> Content remains available in read-only mode. Further lesson completions, submissions, and progress changes are disabled. Previously earned certificates remain downloadable.</li>
+                <li><strong>{_ts('before_start_date_19742e')}</strong> {_ts('students_see_an_informative_open_9f1184')}</li>
+                <li><strong>{_ts('between_dates_773d78')}</strong> {_ts('enrolled_students_access_lessons_68bde5')}</li>
+                <li><strong>{_ts('after_end_date_f41b6a')}</strong> {_ts('content_remains_available_in_rea_a1f6d7')}</li>
               </ul>
             </div>
           </div>
@@ -2274,9 +2275,9 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   <Award size={20} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>Completion, Certificate & Rewards</h3>
+                  <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>{_ts('completion_certificate_rewards_b3bd28')}</h3>
                   <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                    Configure certificate eligibility rules, completion percentage threshold, reward points, and authorized digital signature.
+                    {_ts('configure_certificate_eligibilit_dc223e')}
                   </p>
                 </div>
               </div>
@@ -2289,7 +2290,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     onChange={(e) => setCertificateEnabled(e.target.checked)}
                     style={{ width: '16px', height: '16px', accentColor: 'var(--primary)' }}
                   />
-                  Issue Certificate: {certificateEnabled ? 'Yes' : 'No'}
+                  {_ts('issue_certificate_9b0fad')} {certificateEnabled ? _ts('yes_93cba0') : 'No'}
                 </label>
                 {certificateEnabled && (
                   <button
@@ -2298,7 +2299,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     onClick={() => setShowCertPreviewModal(true)}
                     style={{ gap: '6px', fontSize: '0.78rem' }}
                   >
-                    <Eye size={14} /> Preview Certificate
+                    <Eye size={14} /> {_ts('preview_certificate_9b7fb5')}
                   </button>
                 )}
               </div>
@@ -2310,20 +2311,20 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label" style={{ fontWeight: 600 }}>
-                      Certificate Title
+                      {_ts('certificate_title_5a0d4c')}
                     </label>
                     <input
                       type="text"
                       className="form-input"
                       value={certTitle}
                       onChange={(e) => setCertTitle(e.target.value)}
-                      placeholder="Certificate of Course Completion"
+                      placeholder={_ts('certificate_of_course_completion_58db7c')}
                     />
                   </div>
 
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label" style={{ fontWeight: 600 }}>
-                      Issuing Organization
+                      {_ts('issuing_organization_39078c')}
                     </label>
                     <input
                       type="text"
@@ -2336,30 +2337,30 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
 
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label" style={{ fontWeight: 600 }}>
-                      Certificate Template
+                      {_ts('certificate_template_c92797')}
                     </label>
                     <select
                       className="form-select"
                       value={certTemplateId}
                       onChange={(e) => setCertTemplateId(e.target.value as any)}
                     >
-                      <option value="standard">Standard Executive Gold (Official Seal)</option>
-                      <option value="distinction">Academic Distinction (Crimson Ribbon)</option>
-                      <option value="technical">Technical Mastery (Cyber Navy & Cyan)</option>
-                      <option value="executive">Corporate Executive (Silver & Navy)</option>
+                      <option value="standard">{_ts('standard_executive_gold_official_b7cf52')}</option>
+                      <option value="distinction">{_ts('academic_distinction_crimson_rib_28a5ce')}</option>
+                      <option value="technical">{_ts('technical_mastery_cyber_navy_cya_30fa20')}</option>
+                      <option value="executive">{_ts('corporate_executive_silver_navy_0bca78')}</option>
                     </select>
                   </div>
 
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label" style={{ fontWeight: 600 }}>
-                      Validity Period
+                      {_ts('validity_period_1a674f')}
                     </label>
                     <select
                       className="form-select"
                       value={certValidityMonths}
                       onChange={(e) => setCertValidityMonths(parseInt(e.target.value) || 0)}
                     >
-                      <option value={0}>Lifetime Credential (No Expiry)</option>
+                      <option value={0}>{_ts('lifetime_credential_no_expiry_9927af')}</option>
                       <option value={12}>1 Year (12 Months)</option>
                       <option value={24}>2 Years (24 Months)</option>
                       <option value={36}>3 Years (36 Months)</option>
@@ -2378,14 +2379,14 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   gap: '14px'
                 }}>
                   <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                    Completion Percentage & Reward Points Rules
+                    {_ts('completion_percentage_reward_poi_3bbbe5')}
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                     {/* Completion Percentage */}
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                        Required Course Completion:
+                        {_ts('required_course_completion_762a96')}
                       </label>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <input
@@ -2406,17 +2407,17 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           }}
                         />
                         <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>%</span>
-                        <span className="badge badge-secondary" style={{ fontSize: '0.75rem' }}>Default: 100%</span>
+                        <span className="badge badge-secondary" style={{ fontSize: '0.75rem' }}>{_ts('default_100_3c86e8')}</span>
                       </div>
                       <p className="text-muted text-xs" style={{ margin: '4px 0 0', lineHeight: 1.35 }}>
-                        Learner must achieve this percentage of curriculum progress to earn completion and the certificate. (Clearly distinguished from assessment passing scores).
+                        {_ts('learner_must_achieve_this_percen_3972fc')}
                       </p>
                     </div>
 
                     {/* Reward Points */}
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                        Points on Successful Completion:
+                        {_ts('points_on_successful_completion_b9a49c')}
                       </label>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <input
@@ -2436,11 +2437,11 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                             fontWeight: 700
                           }}
                         />
-                        <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>Points</span>
-                        <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>Gamification</span>
+                        <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{_ts('points_75dd5f')}</span>
+                        <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>{_ts('gamification_36673f')}</span>
                       </div>
                       <p className="text-muted text-xs" style={{ margin: '4px 0 0', lineHeight: 1.35 }}>
-                        These points are awarded once when the learner meets the course completion requirements. Deduplicated to prevent multiple rewards.
+                        {_ts('these_points_are_awarded_once_wh_3d5ce7')}
                       </p>
                     </div>
                   </div>
@@ -2455,12 +2456,12 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           onChange={(e) => setCertRequireAssessment(e.target.checked)}
                           style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }}
                         />
-                        <span>Require passing course assessment / capstone examination</span>
+                        <span>{_ts('require_passing_course_assessmen_bb839c')}</span>
                       </label>
 
                       {certRequireAssessment && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Minimum Assessment Pass Mark:</span>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{_ts('minimum_assessment_pass_mark_e9357f')}</span>
                           <input
                             type="number"
                             min="50"
@@ -2489,7 +2490,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         onChange={(e) => setCertRequireAllLessons(e.target.checked)}
                         style={{ accentColor: 'var(--primary)' }}
                       />
-                      <span>Enforce completion of all mandatory curriculum lesson units</span>
+                      <span>{_ts('enforce_completion_of_all_mandat_eaeb51')}</span>
                     </label>
                   </div>
                 </div>
@@ -2498,10 +2499,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <label className="form-label" style={{ fontWeight: 700, fontSize: '0.9rem', margin: 0 }}>
-                      Certificate Signatory & Digital Signature
+                      {_ts('certificate_signatory_digital_si_50f9d2')}
                     </label>
                     <Link to="/profile" style={{ fontSize: '0.75rem', color: 'var(--primary)', textDecoration: 'none', fontWeight: 600 }}>
-                      Manage Profile Signature &rarr;
+                      {_ts('manage_profile_signature_rarr_698e5b')}
                     </Link>
                   </div>
 
@@ -2519,9 +2520,8 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     }}>
                       <AlertTriangle size={18} style={{ flexShrink: 0 }} />
                       <div>
-                        <strong>Signature Notice:</strong> You have not configured an authorized signature in your profile.
-                        Certificates published with your account will show your title and name with an unconfigured signature mark.
-                        {' '}<Link to="/profile" style={{ color: 'var(--primary)', fontWeight: 700 }}>Click here to configure your digital signature in Profile Settings</Link>.
+                        <strong>{_ts('signature_notice_6326b1')}</strong> {_ts('you_have_not_configured_an_autho_6b549e')}
+                        {' '}<Link to="/profile" style={{ color: 'var(--primary)', fontWeight: 700 }}>{_ts('click_here_to_configure_your_dig_67281c')}</Link>.
                       </div>
                     </div>
                   )}
@@ -2529,7 +2529,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                        Select Signatory Authority
+                        {_ts('select_signatory_authority_659096')}
                       </label>
                       <select
                         className="form-select"
@@ -2554,20 +2554,20 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         }}
                       >
                         <option value="creator_default">
-                          My Profile Signature ({creatorDefaultSig.name || 'Current Creator'}) [Default]
+                          {_ts('my_profile_signature_8ff764')}{creatorDefaultSig.name || 'Current Creator'}{_ts('default_915f7b')}
                         </option>
                         {approvedSignatories.map((sig) => (
                           <option key={sig.id} value={sig.id}>
-                            {sig.name} &bull; {sig.designation} ({sig.department || 'Authority'})
+                            {sig.name} {_ts('bull_8d0ebc')} {sig.designation} ({sig.department || 'Authority'})
                           </option>
                         ))}
-                        <option value="custom">Custom Signatory (Manual Entry)</option>
+                        <option value="custom">{_ts('custom_signatory_manual_entry_4faffb')}</option>
                       </select>
                     </div>
 
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                        Authorized Signer Name
+                        {_ts('authorized_signer_name_1536a5')}
                       </label>
                       <input
                         type="text"
@@ -2577,13 +2577,13 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           setCertSignerName(e.target.value);
                           if (selectedSignatoryOption !== 'custom') setSelectedSignatoryOption('custom');
                         }}
-                        placeholder="e.g. Lead Instructor Name"
+                        placeholder={_ts('e_g_lead_instructor_name_9c174c')}
                       />
                     </div>
 
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                        Signer Designation / Title
+                        {_ts('signer_designation_title_ae3043')}
                       </label>
                       <input
                         type="text"
@@ -2593,7 +2593,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           setCertSignerTitle(e.target.value);
                           if (selectedSignatoryOption !== 'custom') setSelectedSignatoryOption('custom');
                         }}
-                        placeholder="e.g. Principal Faculty & Curriculum Director"
+                        placeholder={_ts('e_g_principal_faculty_curriculum_f68c24')}
                       />
                     </div>
                   </div>
@@ -2643,7 +2643,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span className={`badge ${certSignerSignatureImage ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '0.72rem' }}>
-                        {certSignerSignatureImage ? 'Digital Signature Affixed' : 'Signature Image Pending'}
+                        {certSignerSignatureImage ? _ts('digital_signature_affixed_7e6062') : _ts('signature_image_pending_216d21')}
                       </span>
                     </div>
                   </div>
@@ -2660,7 +2660,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               onClick={handleNextFromStep1}
               style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 22px' }}
             >
-              Continue to Curriculum Builder <ArrowRight size={16} />
+              {_ts('continue_to_curriculum_builder_5bf09f')} <ArrowRight size={16} />
             </button>
           </div>
         </div>
@@ -2673,15 +2673,15 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
         <div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h2 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700 }}>Step 2: Curriculum & Lessons Builder</h2>
+              <h2 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700 }}>{_ts('step_2_curriculum_lessons_builde_dc9e4d')}</h2>
               <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                Build structured modules, lessons, video content, and interactive assessments.
+                {_ts('build_structured_modules_lessons_aecdfc')}
               </p>
             </div>
 
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <span className="badge badge-secondary">
-                {(modules || []).length} Modules &bull; {totalLessonsCount} Lessons ({totalCurriculumMinutes} Mins)
+                {(modules || []).length} {_ts('modules_bull_14ca4b')} {totalLessonsCount} {_ts('lessons_a24cf1')}{totalCurriculumMinutes} {_ts('mins_e659d9')}
               </span>
               <button
                 type="button"
@@ -2689,7 +2689,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 onClick={handleAddModule}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <Plus size={14} /> Add New Module
+                <Plus size={14} /> {_ts('add_new_module_73eecf')}
               </button>
             </div>
           </div>
@@ -2718,8 +2718,8 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             {/* Left Column: Modules Navigation */}
             <div className="card" style={{ padding: '16px', height: 'fit-content', position: 'sticky', top: '24px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, margin: 0 }}>Syllabus Modules</h3>
-                <span className="text-muted text-xs">{(modules || []).length} total</span>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, margin: 0 }}>{_ts('syllabus_modules_206059')}</h3>
+                <span className="text-muted text-xs">{(modules || []).length} {_ts('total_fbb44b')}</span>
               </div>
 
               <div
@@ -2765,16 +2765,16 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       </div>
                       <div className="text-muted text-xs" style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '2px', flexWrap: 'wrap' }}>
                         <span>
-                          {m.lessons?.length || 0} {(m.lessons?.length || 0) === 1 ? 'lesson' : 'lessons'} &bull;{' '}
+                          {m.lessons?.length || 0} {(m.lessons?.length || 0) === 1 ? 'lesson' : 'lessons'} {_ts('bull_8d0ebc')}{' '}
                           {(m.lessons || []).reduce((a, l) => a + (l.durationMinutes || 0), 0)}m
                         </span>
                         {m.assessment && (
                           <span
                             className="badge badge-warning"
                             style={{ fontSize: '0.65rem', padding: '1px 5px' }}
-                            title="Module Assessment Attached"
+                            title={_ts('module_assessment_attached_e6cbd0')}
                           >
-                            Assessment ({m.assessment.questions?.length || 0} Qs)
+                            {_ts('assessment_83f04b')}{m.assessment.questions?.length || 0} {_ts('qs_20ec41')}
                           </span>
                         )}
                       </div>
@@ -2786,7 +2786,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         onClick={() => handleMoveModule(idx, 'up')}
                         disabled={idx === 0}
                         className="btn-icon"
-                        title="Move Module Up"
+                        title={_ts('move_module_up_50ad48')}
                         style={{ padding: '3px', opacity: idx === 0 ? 0.3 : 1 }}
                       >
                         <MoveUp size={13} />
@@ -2796,7 +2796,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         onClick={() => handleMoveModule(idx, 'down')}
                         disabled={idx === (modules || []).length - 1}
                         className="btn-icon"
-                        title="Move Module Down"
+                        title={_ts('move_module_down_a1a13a')}
                         style={{ padding: '3px', opacity: idx === (modules || []).length - 1 ? 0.3 : 1 }}
                       >
                         <MoveDown size={13} />
@@ -2805,7 +2805,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         type="button"
                         onClick={() => requestDeleteModule(idx)}
                         className="btn-icon"
-                        title="Delete Module"
+                        title={_ts('delete_module_c84b32')}
                         style={{ color: 'var(--danger, #ef4444)', padding: '3px' }}
                       >
                         <Trash2 size={13} />
@@ -2821,7 +2821,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 onClick={handleAddModule}
                 style={{ width: '100%', marginTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
               >
-                <Plus size={14} /> Add Another Module
+                <Plus size={14} /> {_ts('add_another_module_663c61')}
               </button>
             </div>
 
@@ -2830,9 +2830,9 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               {(modules || []).length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '60px 20px' }}>
                   <Layers size={44} style={{ color: 'var(--text-muted)', margin: '0 auto 12px', opacity: 0.6 }} />
-                  <h3 style={{ fontSize: '1.1rem', margin: '0 0 8px' }}>Your Curriculum is Empty</h3>
+                  <h3 style={{ fontSize: '1.1rem', margin: '0 0 8px' }}>{_ts('your_curriculum_is_empty_b2a27a')}</h3>
                   <p className="text-secondary text-sm" style={{ maxWidth: '420px', margin: '0 auto 20px', lineHeight: 1.5 }}>
-                    Start structuring your course syllabus by adding your first learning module. Each module can hold video lessons, documents, and interactive quizzes.
+                    {_ts('start_structuring_your_course_sy_47b89f')}
                   </p>
                   <button
                     type="button"
@@ -2840,7 +2840,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     onClick={handleAddModule}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                   >
-                    <Plus size={16} /> Add First Module
+                    <Plus size={16} /> {_ts('add_first_module_9ee3a9')}
                   </button>
                 </div>
               ) : modules[activeModuleIndex] ? (
@@ -2868,7 +2868,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         style={{ fontWeight: 700, fontSize: '1.1rem', padding: '6px 10px' }}
                       />
                       <p className="text-muted text-xs" style={{ margin: '4px 0 0 2px' }}>
-                        Manage lessons, attach learning material, and configure module-level assessments
+                        {_ts('manage_lessons_attach_learning_m_c64839')}
                       </p>
                     </div>
 
@@ -2879,7 +2879,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         onClick={() => handleAddLesson(activeModuleIndex, 'video')}
                         style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                       >
-                        <Video size={13} color="var(--primary)" /> + Video
+                        <Video size={13} color="var(--primary)" /> {_ts('video_fd8725')}
                       </button>
                       <button
                         type="button"
@@ -2887,7 +2887,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         onClick={() => handleAddLesson(activeModuleIndex, 'document')}
                         style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                       >
-                        <FileText size={13} color="var(--accent-cyan, #06b6d4)" /> + Document
+                        <FileText size={13} color="var(--accent-cyan, #06b6d4)" /> {_ts('document_950bf1')}
                       </button>
                       <button
                         type="button"
@@ -2895,7 +2895,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         onClick={() => handleAddLesson(activeModuleIndex, 'quiz')}
                         style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                       >
-                        <HelpCircle size={13} color="var(--warning, #f59e0b)" /> + Quiz
+                        <HelpCircle size={13} color="var(--warning, #f59e0b)" /> {_ts('quiz_ba03bf')}
                       </button>
                       <button
                         type="button"
@@ -2909,7 +2909,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           color: 'var(--accent-purple, #a855f7)'
                         }}
                       >
-                        <Award size={13} /> {modules[activeModuleIndex]?.assessment ? 'Edit Assessment' : '+ Module Assessment'}
+                        <Award size={13} /> {modules[activeModuleIndex]?.assessment ? _ts('edit_assessment_35205a') : _ts('module_assessment_66a61d')}
                       </button>
                     </div>
                   </div>
@@ -2939,7 +2939,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                 onClick={() => handleMoveLesson(activeModuleIndex, lIdx, 'up')}
                                 disabled={lIdx === 0}
                                 className="btn-icon"
-                                title="Move Lesson Up"
+                                title={_ts('move_lesson_up_e17c6d')}
                                 style={{ padding: '2px', opacity: lIdx === 0 ? 0.3 : 1 }}
                               >
                                 <MoveUp size={12} />
@@ -2949,7 +2949,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                 onClick={() => handleMoveLesson(activeModuleIndex, lIdx, 'down')}
                                 disabled={lIdx === (modules[activeModuleIndex]?.lessons?.length || 0) - 1}
                                 className="btn-icon"
-                                title="Move Lesson Down"
+                                title={_ts('move_lesson_down_a4a1f6')}
                                 style={{ padding: '2px', opacity: lIdx === (modules[activeModuleIndex]?.lessons?.length || 0) - 1 ? 0.3 : 1 }}
                               >
                                 <MoveDown size={12} />
@@ -2992,11 +2992,11 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                               />
                               <div className="text-muted text-xs" style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <span>
-                                  Type: <strong style={{ textTransform: 'capitalize' }}>{lesson.type}</strong>
+                                  {_ts('type_e659b5')} <strong style={{ textTransform: 'capitalize' }}>{lesson.type}</strong>
                                 </span>
-                                &bull;
+                                {_ts('bull_8d0ebc')}
                                 <span>
-                                  Duration:{' '}
+                                  {_ts('duration_683115')}{' '}
                                   <input
                                     type="number"
                                     min="1"
@@ -3017,7 +3017,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                       background: 'var(--bg-surface)'
                                     }}
                                   />{' '}
-                                  mins
+                                  {_ts('mins_1442a7')}
                                 </span>
                               </div>
                             </div>
@@ -3028,7 +3028,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                               type="button"
                               onClick={() => requestDeleteLesson(activeModuleIndex, lIdx)}
                               className="btn-icon"
-                              title="Delete Lesson"
+                              title={_ts('delete_lesson_21828a')}
                               style={{ color: 'var(--danger, #ef4444)' }}
                             >
                               <Trash2 size={14} />
@@ -3079,7 +3079,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                 <div>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                                     <span className="badge badge-success" style={{ fontSize: '0.72rem' }}>
-                                      <CheckCircle2 size={11} style={{ marginRight: '3px' }} /> Quiz Configured
+                                      <CheckCircle2 size={11} style={{ marginRight: '3px' }} /> {_ts('quiz_configured_24af63')}
                                     </span>
                                     <span className="badge badge-secondary" style={{ fontSize: '0.7rem', textTransform: 'capitalize' }}>
                                       {lesson.quizConfig.difficulty}
@@ -3087,7 +3087,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                   </div>
                                   <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>{lesson.quizConfig.title}</div>
                                   <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                                    <strong>{(lesson.quizConfig.questions || []).length} Questions</strong> &bull; Total Marks: {lesson.quizConfig.totalMarks} &bull; Pass: {lesson.quizConfig.passingPercentage}% &bull; Time: {lesson.quizConfig.timeLimitMinutes}m &bull; Attempts: {lesson.quizConfig.allowedAttempts}
+                                    <strong>{(lesson.quizConfig.questions || []).length} {_ts('questions_6ce3bd')}</strong> {_ts('bull_total_marks_a2de31')} {lesson.quizConfig.totalMarks} {_ts('bull_pass_6a14e5')} {lesson.quizConfig.passingPercentage}{_ts('bull_time_7444bf')} {lesson.quizConfig.timeLimitMinutes}{_ts('m_bull_attempts_3c6ae2')} {lesson.quizConfig.allowedAttempts}
                                   </div>
                                 </div>
 
@@ -3098,16 +3098,16 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                     onClick={() => handleOpenLessonQuizModal(activeModuleIndex, lIdx)}
                                     style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem' }}
                                   >
-                                    <Edit2 size={13} /> Edit Quiz
+                                    <Edit2 size={13} /> {_ts('edit_quiz_1851fe')}
                                   </button>
                                   <button
                                     type="button"
                                     className="btn btn-secondary btn-sm"
                                     onClick={() => requestRemoveLessonQuiz(activeModuleIndex, lIdx)}
                                     style={{ color: 'var(--danger, #ef4444)', fontSize: '0.78rem' }}
-                                    title="Reset Quiz"
+                                    title={_ts('reset_quiz_312c92')}
                                   >
-                                    Reset
+                                    {_ts('reset_526d68')}
                                   </button>
                                 </div>
                               </div>
@@ -3129,10 +3129,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                   <AlertCircle size={16} color="var(--warning, #f59e0b)" />
                                   <div>
                                     <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                                      Quiz not yet configured
+                                      {_ts('quiz_not_yet_configured_50dabb')}
                                     </div>
                                     <div className="text-muted text-xs">
-                                      Generate questions with AI assistance from lesson documents or compose questions manually.
+                                      {_ts('generate_questions_with_ai_assis_11c50c')}
                                     </div>
                                   </div>
                                 </div>
@@ -3143,7 +3143,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                   onClick={() => handleOpenLessonQuizModal(activeModuleIndex, lIdx)}
                                   style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem' }}
                                 >
-                                  <Sparkles size={13} /> Configure Quiz (AI / Manual)
+                                  <Sparkles size={13} /> {_ts('configure_quiz_ai_manual_043a7d')}
                                 </button>
                               </div>
                             )}
@@ -3163,9 +3163,9 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         }}
                       >
                         <Layers size={24} style={{ margin: '0 auto 8px', opacity: 0.5 }} />
-                        <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>No lessons in this module yet</div>
+                        <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{_ts('no_lessons_in_this_module_yet_9ee188')}</div>
                         <p className="text-xs" style={{ marginTop: '4px' }}>
-                          Click the + Video, + Document, or + Quiz buttons above to add content.
+                          {_ts('click_the_video_document_or_quiz_8959cc')}
                         </p>
                       </div>
                     )}
@@ -3177,10 +3177,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Award size={16} color="var(--accent-purple, #a855f7)" />
                         <span style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                          Module Assessment Checkpoint
+                          {_ts('module_assessment_checkpoint_810828')}
                         </span>
                       </div>
-                      <span className="text-muted text-xs">Evaluates all lessons in {modules[activeModuleIndex]?.title || 'Active Module'}</span>
+                      <span className="text-muted text-xs">{_ts('evaluates_all_lessons_in_a62672')} {modules[activeModuleIndex]?.title || 'Active Module'}</span>
                     </div>
 
                     {modules[activeModuleIndex]?.assessment ? (
@@ -3200,10 +3200,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                             <span className="badge badge-primary" style={{ fontSize: '0.72rem', background: 'var(--accent-purple, #a855f7)' }}>
-                              Module Assessment Active
+                              {_ts('module_assessment_active_456ef2')}
                             </span>
                             <span className="badge badge-secondary" style={{ fontSize: '0.7rem', textTransform: 'capitalize' }}>
-                              Difficulty: {modules[activeModuleIndex]?.assessment?.difficulty}
+                              {_ts('difficulty_3abaf5')} {modules[activeModuleIndex]?.assessment?.difficulty}
                             </span>
                           </div>
                           <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
@@ -3213,7 +3213,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                             {modules[activeModuleIndex]?.assessment?.description}
                           </p>
                           <div className="text-muted text-xs">
-                            <strong>{modules[activeModuleIndex]?.assessment?.questions?.length || 0} Questions</strong> &bull; Total Marks: {modules[activeModuleIndex]?.assessment?.totalMarks} &bull; Pass: {modules[activeModuleIndex]?.assessment?.passingPercentage}% &bull; Time: {modules[activeModuleIndex]?.assessment?.timeLimitMinutes}m &bull; Max Attempts: {modules[activeModuleIndex]?.assessment?.allowedAttempts}
+                            <strong>{modules[activeModuleIndex]?.assessment?.questions?.length || 0} {_ts('questions_6ce3bd')}</strong> {_ts('bull_total_marks_a2de31')} {modules[activeModuleIndex]?.assessment?.totalMarks} {_ts('bull_pass_6a14e5')} {modules[activeModuleIndex]?.assessment?.passingPercentage}{_ts('bull_time_7444bf')} {modules[activeModuleIndex]?.assessment?.timeLimitMinutes}{_ts('m_bull_max_attempts_62fc77')} {modules[activeModuleIndex]?.assessment?.allowedAttempts}
                           </div>
                         </div>
 
@@ -3224,7 +3224,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                             onClick={() => handleOpenModuleAssessmentModal(activeModuleIndex)}
                             style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem' }}
                           >
-                            <Edit2 size={13} /> Edit Assessment
+                            <Edit2 size={13} /> {_ts('edit_assessment_35205a')}
                           </button>
                           <button
                             type="button"
@@ -3232,7 +3232,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                             onClick={() => requestRemoveModuleAssessment(activeModuleIndex)}
                             style={{ color: 'var(--danger, #ef4444)', fontSize: '0.8rem' }}
                           >
-                            Remove
+                            {_ts('remove_1063e3')}
                           </button>
                         </div>
                       </div>
@@ -3251,9 +3251,9 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         }}
                       >
                         <div>
-                          <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>No module assessment configured</div>
+                          <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('no_module_assessment_configured_2b923e')}</div>
                           <div className="text-muted text-xs">
-                            Attach a comprehensive test evaluating all lessons & documents in this module.
+                            {_ts('attach_a_comprehensive_test_eval_672991')}
                           </div>
                         </div>
 
@@ -3270,7 +3270,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                             fontSize: '0.8rem'
                           }}
                         >
-                          <Plus size={13} /> Add Module Assessment (AI / Manual)
+                          <Plus size={13} /> {_ts('add_module_assessment_ai_manual_f5b0d8')}
                         </button>
                       </div>
                     )}
@@ -3294,7 +3294,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   onClick={() => setStep(1)}
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  <ArrowLeft size={16} /> Back to Basic Information
+                  <ArrowLeft size={16} /> {_ts('back_to_basic_information_5f16b0')}
                 </button>
 
                 <button
@@ -3303,7 +3303,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   onClick={handleNextFromStep2}
                   style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 22px' }}
                 >
-                  Continue to Assign Faculty & Students <ArrowRight size={16} />
+                  {_ts('continue_to_assign_faculty_stude_5c156c')} <ArrowRight size={16} />
                 </button>
               </div>
             </div>
@@ -3336,19 +3336,19 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <span className="badge badge-primary" style={{ marginBottom: '6px' }}>
-                  Target Department: {getDepartmentName(departmentId)}
+                  {_ts('target_department_559d8c')} {getDepartmentName(departmentId)}
                 </span>
                 <h2 style={{ fontSize: '1.3rem', margin: '4px 0', fontWeight: 800 }}>
-                  Step 3: Assign Faculty & Students
+                  {_ts('step_3_assign_faculty_students_d19ca6')}
                 </h2>
                 <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                  Assign the Lead Faculty member and pre-enroll eligible students from the department.
+                  {_ts('assign_the_lead_faculty_member_a_6ae285')}
                 </p>
               </div>
 
               <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                 <div style={{ textAlign: 'right' }}>
-                  <div className="text-muted text-xs">Course Reference</div>
+                  <div className="text-muted text-xs">{_ts('course_reference_66602a')}</div>
                   <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{courseCode}</div>
                 </div>
               </div>
@@ -3376,16 +3376,16 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     <Award size={18} />
                   </span>
                   <div>
-                    <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>A. Select Lead Faculty</h3>
+                    <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>{_ts('a_select_lead_faculty_5c95ff')}</h3>
                     <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                      Select one certified lead faculty member to oversee curriculum and grading.
+                      {_ts('select_one_certified_lead_facult_e17eec')}
                     </p>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <label className="text-xs text-muted" style={{ fontWeight: 600 }}>
-                    Faculty Department:
+                    {_ts('faculty_department_d07cfd')}
                   </label>
                   <select
                     className="form-select"
@@ -3393,10 +3393,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     onChange={(e) => setFacultyDeptFilter(e.target.value)}
                     style={{ fontSize: '0.82rem', padding: '5px 10px', minWidth: '180px' }}
                   >
-                    {!isFaculty && <option value="all">All Departments ({(trainerAuthorizedDepartments || []).length})</option>}
+                    {!isFaculty && <option value="all">{_ts('all_departments_5d1f7c')}{(trainerAuthorizedDepartments || []).length})</option>}
                     {(trainerAuthorizedDepartments || []).map((d) => (
                       <option key={d.id} value={d.id}>
-                        {d.name} {d.id === departmentId ? '(Course Dept)' : ''}
+                        {d.name} {d.id === departmentId ? _ts('course_dept_f43c52') : ''}
                       </option>
                     ))}
                   </select>
@@ -3417,7 +3417,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Search faculty by name, employee/faculty ID (e.g. FAC-2026-004), or email..."
+                  placeholder={_ts('search_faculty_by_name_employee__9cdd83')}
                   value={facultySearchQuery}
                   onChange={(e) => setFacultySearchQuery(e.target.value)}
                   style={{ paddingLeft: '36px' }}
@@ -3455,11 +3455,11 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 {isPeopleLoading ? (
                   <div style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)', gridColumn: '1 / -1' }}>
                     <RefreshCw size={22} className="animate-spin" style={{ margin: '0 auto 8px', display: 'block' }} />
-                    Loading faculty members from database...
+                    {_ts('loading_faculty_members_from_dat_27bc4c')}
                   </div>
                 ) : (filteredFaculty || []).length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)', gridColumn: '1 / -1' }}>
-                    No faculty members found for the current department and search criteria.
+                    {_ts('no_faculty_members_found_for_the_7202b0')}
                   </div>
                 ) : (
                   (filteredFaculty || []).map((fac) => {
@@ -3567,14 +3567,14 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     <Award size={18} />
                   </span>
                   <div>
-                    <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>A. Appointed Lead Faculty</h3>
+                    <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>{_ts('a_appointed_lead_faculty_23a8f9')}</h3>
                     <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                      As the course creator, you are automatically designated as Lead Faculty to direct curriculum content and oversee grading.
+                      {_ts('as_the_course_creator_you_are_au_5905f8')}
                     </p>
                   </div>
                 </div>
                 <span className="badge badge-active" style={{ fontSize: '0.75rem' }}>
-                  Automatic Lead Assignment
+                  {_ts('automatic_lead_assignment_b5d393')}
                 </span>
               </div>
 
@@ -3615,21 +3615,21 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         {user?.displayName || `${user?.firstName || 'Dr.'} ${user?.lastName || 'Wilson'}`}
                       </h4>
                       <span className="badge badge-primary" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
-                        Lead Faculty
+                        {_ts('lead_faculty_68d9a6')}
                       </span>
                     </div>
                     <div className="text-secondary text-xs" style={{ marginTop: '2px' }}>
-                      <strong>Faculty ID:</strong> {user?.rollNo || 'FAC-2026-004'} &bull; <strong>Department:</strong> {getDepartmentName(departmentId || user?.departmentId)}
+                      <strong>{_ts('faculty_id_bcca04')}</strong> {user?.rollNo || 'FAC-2026-004'} {_ts('bull_8d0ebc')} <strong>{_ts('department_1b2fae')}</strong> {getDepartmentName(departmentId || user?.departmentId)}
                     </div>
                     <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                      {user?.email} &bull; {user?.specialization || 'Full-Stack Systems & Architecture'}
+                      {user?.email} {_ts('bull_8d0ebc')} {user?.specialization || 'Full-Stack Systems & Architecture'}
                     </div>
                   </div>
                 </div>
 
                 <div style={{ textAlign: 'right' }}>
                   <div className="badge badge-neutral" style={{ fontSize: '0.72rem', border: '1px solid var(--border-subtle)' }}>
-                    Assigned Scope: Authorized Cohorts Only
+                    {_ts('assigned_scope_authorized_cohort_719f08')}
                   </div>
                 </div>
               </div>
@@ -3657,14 +3657,14 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>
-                      B. Select Students for Initial Pre-Enrollment
+                      {_ts('b_select_students_for_initial_pr_98009b')}
                     </h3>
                     <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>
-                      Optional
+                      {_ts('optional_ebb061')}
                     </span>
                   </div>
                   <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                    Select students to enroll immediately upon publishing, or leave empty to invite learners later.
+                    {_ts('select_students_to_enroll_immedi_0d8a6c')}
                   </p>
                 </div>
               </div>
@@ -3673,7 +3673,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <label className="text-xs text-muted" style={{ fontWeight: 600 }}>
-                    Dept:
+                    {_ts('dept_ab36ed')}
                   </label>
                   <select
                     className="form-select"
@@ -3681,10 +3681,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     onChange={(e) => setStudentDeptFilter(e.target.value)}
                     style={{ fontSize: '0.82rem', padding: '5px 8px', minWidth: '150px' }}
                   >
-                    <option value="all">All Departments ({(trainerAuthorizedDepartments || []).length})</option>
+                    <option value="all">{_ts('all_departments_5d1f7c')}{(trainerAuthorizedDepartments || []).length})</option>
                     {(trainerAuthorizedDepartments || []).map((d) => (
                       <option key={d.id} value={d.id}>
-                        {d.name} {d.id === departmentId ? '(Course Dept)' : ''}
+                        {d.name} {d.id === departmentId ? _ts('course_dept_f43c52') : ''}
                       </option>
                     ))}
                   </select>
@@ -3692,7 +3692,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <label className="text-xs text-muted" style={{ fontWeight: 600 }}>
-                    Cohort:
+                    {_ts('cohort_742993')}
                   </label>
                   <select
                     className="form-select"
@@ -3701,7 +3701,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     style={{ fontSize: '0.82rem', padding: '5px 8px', minWidth: '150px' }}
                   >
                     <option value="all">
-                      {isFaculty ? `Authorized Cohorts (${(trainerAuthorizedCohorts || []).length})` : 'All Cohorts / Batches'}
+                      {isFaculty ? `Authorized Cohorts (${(trainerAuthorizedCohorts || []).length})` : _ts('all_cohorts_batches_f2ea58')}
                     </option>
                     {(trainerAuthorizedCohorts || []).map((c) => (
                       <option key={c.id} value={c.id}>
@@ -3730,7 +3730,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             >
               <Info size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
               <span>
-                <strong>Note:</strong> Pre-enrollment is optional. If no students are selected, the course publishes with 0 enrollments and learners can join later via <strong>Share Course Link</strong> or the <strong>Assign Students</strong> roster.
+                <strong>{_ts('note_fc9d3d')}</strong> {_ts('pre_enrollment_is_optional_if_no_5ab56c')} <strong>{_ts('share_course_link_bcb603')}</strong> {_ts('or_the_9f3b67')} <strong>{_ts('assign_students_28f35e')}</strong> roster.
               </span>
             </div>
 
@@ -3750,7 +3750,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 }}
               >
                 <span className="text-xs text-muted" style={{ fontWeight: 700, marginRight: '4px' }}>
-                  Selected Learners ({selectedStudentIds.size}):
+                  {_ts('selected_learners_f2542e')}{selectedStudentIds.size}):
                 </span>
                 {Array.from(selectedStudentIds).map((sId) => {
                   const st = allStudents.find((s) => s.id === sId);
@@ -3818,7 +3818,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Search students by name, roll no / ID, or email..."
+                  placeholder={_ts('search_students_by_name_roll_no__cc39cd')}
                   value={studentSearchQuery}
                   onChange={(e) => setStudentSearchQuery(e.target.value)}
                   style={{ paddingLeft: '32px', fontSize: '0.85rem', padding: '6px 32px' }}
@@ -3832,7 +3832,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   onClick={handleSelectAllFilteredStudents}
                   style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem' }}
                 >
-                  <CheckSquare size={13} /> Select All Eligible ({(filteredStudents || []).length})
+                  <CheckSquare size={13} /> {_ts('select_all_eligible_acfcab')}{(filteredStudents || []).length})
                 </button>
 
                 <button
@@ -3841,14 +3841,14 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   onClick={handleDeselectAllFilteredStudents}
                   style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem' }}
                 >
-                  <Square size={13} /> Deselect All
+                  <Square size={13} /> {_ts('deselect_all_ddda55')}
                 </button>
 
                 <span
                   className="badge badge-primary"
                   style={{ fontWeight: 700, fontSize: '0.8rem', padding: '4px 10px' }}
                 >
-                  {selectedStudentIds.size} Selected
+                  {selectedStudentIds.size} {_ts('selected_91b442')}
                 </span>
               </div>
             </div>
@@ -3866,12 +3866,12 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 <thead>
                   <tr style={{ background: 'var(--bg-input)', fontSize: '0.78rem', textTransform: 'uppercase' }}>
                     <th style={{ width: '40px', textAlign: 'center', padding: '8px' }}></th>
-                    <th style={{ padding: '8px 12px' }}>Student Name</th>
-                    <th style={{ padding: '8px 12px' }}>Student ID</th>
-                    <th style={{ padding: '8px 12px' }}>Email</th>
-                    <th style={{ padding: '8px 12px' }}>Department</th>
-                    <th style={{ padding: '8px 12px' }}>Cohort / Batch</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'center' }}>Eligibility</th>
+                    <th style={{ padding: '8px 12px' }}>{_ts('student_name_1f517a')}</th>
+                    <th style={{ padding: '8px 12px' }}>{_ts('student_id_d40041')}</th>
+                    <th style={{ padding: '8px 12px' }}>{_ts('email_ce8ae9')}</th>
+                    <th style={{ padding: '8px 12px' }}>{_ts('department_1d17cb')}</th>
+                    <th style={{ padding: '8px 12px' }}>{_ts('cohort_batch_3cf85e')}</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'center' }}>{_ts('eligibility_b13387')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3879,13 +3879,13 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     <tr>
                       <td colSpan={7} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
                         <RefreshCw size={22} className="animate-spin" style={{ margin: '0 auto 8px', display: 'block' }} />
-                        Loading student roster from database...
+                        {_ts('loading_student_roster_from_data_22b435')}
                       </td>
                     </tr>
                   ) : (filteredStudents || []).length === 0 ? (
                     <tr>
                       <td colSpan={7} style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
-                        No eligible students found for the current department and search criteria.
+                        {_ts('no_eligible_students_found_for_t_5c2c77')}
                       </td>
                     </tr>
                   ) : (
@@ -3952,15 +3952,15 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           <td style={{ padding: '8px 12px', textAlign: 'center' }}>
                             {isAlreadyEnrolled ? (
                               <span className="badge badge-primary" style={{ fontSize: '0.68rem' }}>
-                                Already Enrolled
+                                {_ts('already_enrolled_135f52')}
                               </span>
                             ) : isInactive ? (
                               <span className="badge badge-danger" style={{ fontSize: '0.68rem' }}>
-                                Suspended
+                                {_ts('suspended_8bf906')}
                               </span>
                             ) : (
                               <span className="badge badge-active" style={{ fontSize: '0.68rem' }}>
-                                Eligible
+                                {_ts('eligible_435887')}
                               </span>
                             )}
                           </td>
@@ -3982,7 +3982,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               padding: '16px 20px'
             }}
           >
-            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, margin: '0 0 10px' }}>Assignment Configuration Summary</h3>
+            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, margin: '0 0 10px' }}>{_ts('assignment_configuration_summary_b5e1b6')}</h3>
             <div
               style={{
                 display: 'grid',
@@ -3992,25 +3992,25 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               }}
             >
               <div>
-                <span className="text-muted text-xs">Target Course:</span>
+                <span className="text-muted text-xs">{_ts('target_course_a99bd3')}</span>
                 <div style={{ fontWeight: 700 }}>
                   {title} ({courseCode})
                 </div>
               </div>
               <div>
-                <span className="text-muted text-xs">Department:</span>
+                <span className="text-muted text-xs">{_ts('department_1b2fae')}</span>
                 <div style={{ fontWeight: 700 }}>{getDepartmentName(departmentId)}</div>
               </div>
               <div>
-                <span className="text-muted text-xs">Lead Faculty:</span>
+                <span className="text-muted text-xs">{_ts('lead_faculty_b30681')}</span>
                 <div style={{ fontWeight: 700, color: 'var(--primary)' }}>
-                  {selectedFacultyMember ? selectedFacultyMember.displayName || selectedFacultyMember.firstName : 'Unassigned'}
+                  {selectedFacultyMember ? selectedFacultyMember.displayName || selectedFacultyMember.firstName : _ts('unassigned_3476bf')}
                 </div>
               </div>
               <div>
-                <span className="text-muted text-xs">Pre-Enrolled Students:</span>
+                <span className="text-muted text-xs">{_ts('pre_enrolled_students_236645')}</span>
                 <div style={{ fontWeight: 700, color: 'var(--success)' }}>
-                  {selectedStudentIds.size > 0 ? `${selectedStudentIds.size} Students Selected` : 'None (Optional)'}
+                  {selectedStudentIds.size > 0 ? `${selectedStudentIds.size} Students Selected` : _ts('none_optional_dfedc8')}
                 </div>
               </div>
             </div>
@@ -4020,7 +4020,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               selectedStudentIds.size > 0 && (
                 <div style={{ marginTop: '12px', borderTop: '1px solid var(--border-subtle)', paddingTop: '10px' }}>
                   <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '6px' }}>
-                    Selected Students Preview:
+                    {_ts('selected_students_preview_008dbc')}
                   </span>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', maxHeight: '70px', overflowY: 'auto' }}>
                     {Array.from(selectedStudentIds).map((sId) => {
@@ -4051,7 +4051,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                               marginLeft: '2px'
                             }}
                           >
-                            &times;
+                            {_ts('times_789e4f')}
                           </button>
                         </span>
                       );
@@ -4077,7 +4077,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               onClick={() => setStep(2)}
               style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
             >
-              <ArrowLeft size={16} /> Back to Curriculum
+              <ArrowLeft size={16} /> {_ts('back_to_curriculum_28e1c2')}
             </button>
 
             <button
@@ -4086,7 +4086,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
               onClick={handleNextFromStep3}
               style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 24px' }}
             >
-              Continue to Preview & Publish <ArrowRight size={16} />
+              {_ts('continue_to_preview_publish_440792')} <ArrowRight size={16} />
             </button>
           </div >
         </div >
@@ -4110,11 +4110,11 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             >
               <div>
                 <span className="badge badge-primary" style={{ marginBottom: '6px' }}>
-                  Step 4 of 4: Final Review
+                  {_ts('step_4_of_4_final_review_4cae02')}
                 </span>
-                <h2 style={{ fontSize: '1.35rem', margin: '4px 0', fontWeight: 800 }}>Preview & Publish Course</h2>
+                <h2 style={{ fontSize: '1.35rem', margin: '4px 0', fontWeight: 800 }}>{_ts('preview_publish_course_dc0af5')}</h2>
                 <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                  Perform the final governance audit. Review curriculum structure, faculty assignment, and enrolled learners.
+                  {_ts('perform_the_final_governance_aud_bc19dc')}
                 </p>
               </div>
 
@@ -4125,7 +4125,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   onClick={() => setStep(1)}
                   style={{ fontSize: '0.78rem' }}
                 >
-                  Edit Basic Info
+                  {_ts('edit_basic_info_5664e9')}
                 </button>
                 <button
                   type="button"
@@ -4133,7 +4133,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   onClick={() => setStep(2)}
                   style={{ fontSize: '0.78rem' }}
                 >
-                  Edit Curriculum
+                  {_ts('edit_curriculum_e648e2')}
                 </button>
                 <button
                   type="button"
@@ -4141,7 +4141,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   onClick={() => setStep(3)}
                   style={{ fontSize: '0.78rem' }}
                 >
-                  Edit Assignments
+                  {_ts('edit_assignments_bf3904')}
                 </button>
               </div>
             </div>
@@ -4212,9 +4212,9 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
                     <span className="badge badge-primary">{category}</span>
                     <span className="badge badge-secondary" style={{ textTransform: 'capitalize' }}>
-                      Level: {difficultyLevel}
+                      {_ts('level_07ad81')} {difficultyLevel}
                     </span>
-                    <span className="badge badge-secondary">Dept: {getDepartmentName(departmentId)}</span>
+                    <span className="badge badge-secondary">{_ts('dept_ab36ed')} {getDepartmentName(departmentId)}</span>
                   </div>
 
                   <h1 style={{ fontSize: '1.6rem', fontWeight: 800, margin: '0 0 8px' }}>
@@ -4235,13 +4235,13 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     }}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Clock size={14} /> {durationHours} Hours Duration
+                      <Clock size={14} /> {durationHours} {_ts('hours_duration_831d41')}
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Layers size={14} /> {(modules || []).length} Modules &bull; {totalLessonsCount} Lessons
+                      <Layers size={14} /> {(modules || []).length} {_ts('modules_bull_14ca4b')} {totalLessonsCount} {_ts('lessons_454723')}
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Award size={14} /> Certificate Eligible
+                      <Award size={14} /> {_ts('certificate_eligible_a782d2')}
                     </span>
                   </div>
                 </div>
@@ -4259,34 +4259,34 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 }}
               >
                 <div>
-                  <span className="text-muted text-xs">Curriculum Units</span>
+                  <span className="text-muted text-xs">{_ts('curriculum_units_80f6f6')}</span>
                   <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                     <Layers size={14} color="var(--primary)" />
-                    {(modules || []).length} Modules &bull; {totalLessonsCount} Lessons
+                    {(modules || []).length} {_ts('modules_bull_14ca4b')} {totalLessonsCount} {_ts('lessons_454723')}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-muted text-xs">Evaluative Assessments</span>
+                  <span className="text-muted text-xs">{_ts('evaluative_assessments_2c8d9b')}</span>
                   <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                     <HelpCircle size={14} color="var(--warning, #f59e0b)" />
-                    {evaluationStats.totalAssessments} Total ({evaluationStats.lessonQuizzesCount} Quizzes, {evaluationStats.moduleAssessmentsCount} Mod)
+                    {evaluationStats.totalAssessments} {_ts('total_03543c')}{evaluationStats.lessonQuizzesCount} {_ts('quizzes_c84d9b')} {evaluationStats.moduleAssessmentsCount} {_ts('mod_734cd8')}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-muted text-xs">Final Course Capstone</span>
+                  <span className="text-muted text-xs">{_ts('final_course_capstone_6876ab')}</span>
                   <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                     <Award size={14} color="var(--accent-purple, #a855f7)" />
-                    {evaluationStats.hasFinal ? 'Configured & Active' : 'None Configured'}
+                    {evaluationStats.hasFinal ? _ts('configured_active_a047fa') : _ts('none_configured_17c8df')}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-muted text-xs">Total Evaluative Marks</span>
+                  <span className="text-muted text-xs">{_ts('total_evaluative_marks_8f39e2')}</span>
                   <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                     <Sparkles size={14} />
-                    {evaluationStats.totalMarks} Marks ({evaluationStats.totalQuestions} Qs)
+                    {evaluationStats.totalMarks} {_ts('marks_b32537')}{evaluationStats.totalQuestions} {_ts('qs_20ec41')}
                   </div>
                 </div>
               </div>
@@ -4296,7 +4296,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 {/* Left Column: Syllabus Breakdown with Assessments */}
                 <div>
                   <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <BookOpen size={16} color="var(--primary)" /> Course Syllabus & Evaluation Blueprint
+                    <BookOpen size={16} color="var(--primary)" /> {_ts('course_syllabus_evaluation_bluep_e456f7')}
                   </h3>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -4346,12 +4346,12 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                                 {l.type === 'quiz' && l.quizConfig && (
                                   <span className="badge badge-warning" style={{ fontSize: '0.68rem', padding: '1px 6px' }}>
-                                    {l.quizConfig.questions?.length || 0} Qs &bull; {l.quizConfig.totalMarks} Marks
+                                    {l.quizConfig.questions?.length || 0} {_ts('qs_bull_a0991d')} {l.quizConfig.totalMarks} {_ts('marks_b6e4b1')}
                                   </span>
                                 )}
                                 {l.type === 'document' && l.uploadedDocument && (
                                   <span className="badge badge-secondary" style={{ fontSize: '0.68rem', padding: '1px 6px' }}>
-                                    PDF/Doc attached
+                                    {_ts('pdf_doc_attached_f2df3c')}
                                   </span>
                                 )}
                                 <span className="text-muted text-xs">{l.durationMinutes}m</span>
@@ -4379,10 +4379,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           >
                             <div>
                               <div style={{ fontWeight: 700, color: 'var(--accent-purple, #a855f7)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <Award size={13} /> Module Assessment: {m.assessment.title}
+                                <Award size={13} /> {_ts('module_assessment_3732ef')} {m.assessment.title}
                               </div>
                               <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                                <strong>{m.assessment.questions?.length || 0} Questions</strong> &bull; Total Marks: {m.assessment.totalMarks} &bull; Pass: {m.assessment.passingPercentage}% &bull; Time: {m.assessment.timeLimitMinutes}m &bull; Attempts: {m.assessment.allowedAttempts}
+                                <strong>{m.assessment.questions?.length || 0} {_ts('questions_6ce3bd')}</strong> {_ts('bull_total_marks_a2de31')} {m.assessment.totalMarks} {_ts('bull_pass_6a14e5')} {m.assessment.passingPercentage}{_ts('bull_time_7444bf')} {m.assessment.timeLimitMinutes}{_ts('m_bull_attempts_3c6ae2')} {m.assessment.allowedAttempts}
                               </div>
                             </div>
                             <span className="badge badge-secondary" style={{ fontSize: '0.68rem', textTransform: 'capitalize' }}>
@@ -4408,10 +4408,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                           <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
-                            Final Course Capstone Exam
+                            {_ts('final_course_capstone_exam_3d6cb4')}
                           </span>
                           <span className="badge badge-secondary" style={{ fontSize: '0.7rem', textTransform: 'capitalize' }}>
-                            Difficulty: {finalAssessment.difficulty}
+                            {_ts('difficulty_3abaf5')} {finalAssessment.difficulty}
                           </span>
                         </div>
                         <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{finalAssessment.title}</div>
@@ -4419,7 +4419,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           {finalAssessment.description}
                         </p>
                         <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                          <strong>{finalAssessment.questions?.length || 0} Questions</strong> &bull; Total Marks: {finalAssessment.totalMarks} &bull; Passing Score: {finalAssessment.passingPercentage}% &bull; Time Limit: {finalAssessment.timeLimitMinutes} mins &bull; Allowed Attempts: {finalAssessment.allowedAttempts}
+                          <strong>{finalAssessment.questions?.length || 0} {_ts('questions_6ce3bd')}</strong> {_ts('bull_total_marks_a2de31')} {finalAssessment.totalMarks} {_ts('bull_passing_score_d868ab')} {finalAssessment.passingPercentage}{_ts('bull_time_limit_cead0c')} {finalAssessment.timeLimitMinutes} {_ts('mins_bull_allowed_attempts_261751')} {finalAssessment.allowedAttempts}
                         </div>
                       </div>
                     ) : (
@@ -4433,7 +4433,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           color: 'var(--text-muted)'
                         }}
                       >
-                        No Final Course Assessment configured. You can configure one in Step 2 if required.
+                        {_ts('no_final_course_assessment_confi_ae048e')}
                       </div>
                     )}
                   </div>
@@ -4451,7 +4451,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     }}
                   >
                     <h4 style={{ fontSize: '0.9rem', fontWeight: 700, margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Award size={15} color="var(--primary)" /> Assigned Lead Faculty
+                      <Award size={15} color="var(--primary)" /> {_ts('assigned_lead_faculty_287848')}
                     </h4>
 
                     {selectedFacultyMember ? (
@@ -4478,14 +4478,14 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                             {selectedFacultyMember.displayName || `${selectedFacultyMember.firstName} ${selectedFacultyMember.lastName}`}
                           </div>
                           <div className="text-muted text-xs">
-                            ID: <strong style={{ color: 'var(--text-primary)' }}>{selectedFacultyMember.rollNo || selectedFacultyMember.id}</strong> &bull;{' '}
+                            {_ts('id_e0f0b0')} <strong style={{ color: 'var(--text-primary)' }}>{selectedFacultyMember.rollNo || selectedFacultyMember.id}</strong> {_ts('bull_8d0ebc')}{' '}
                             {getDepartmentName(selectedFacultyMember.departmentId)}
                           </div>
                           <div className="text-muted text-xs">{selectedFacultyMember.email}</div>
                         </div>
                       </div>
                     ) : (
-                      <div className="text-muted text-xs">No faculty member assigned. (A default instructor will be assigned).</div>
+                      <div className="text-muted text-xs">{_ts('no_faculty_member_assigned_a_def_161536')}</div>
                     )}
                   </div>
 
@@ -4500,17 +4500,17 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                       <h4 style={{ fontSize: '0.9rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Users size={15} color="var(--accent-cyan, #06b6d4)" /> Pre-Enrolled Learners
+                        <Users size={15} color="var(--accent-cyan, #06b6d4)" /> {_ts('pre_enrolled_learners_173586')}
                       </h4>
                       <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
-                        {selectedStudentIds.size} Enrolled
+                        {selectedStudentIds.size} {_ts('enrolled_a5b739')}
                       </span>
                     </div>
 
                     {selectedStudentIds.size > 0 ? (
                       <div>
                         <p className="text-secondary text-xs" style={{ margin: '0 0 10px' }}>
-                          These students will be registered into the course immediately upon publishing:
+                          {_ts('these_students_will_be_registere_5fe962')}
                         </p>
                         <div
                           style={{
@@ -4538,7 +4538,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                                 }}
                               >
                                 <span style={{ fontWeight: 600 }}>{st.displayName || st.firstName}</span>
-                                <span className="text-muted text-xs">{st.rollNo || st.id} &bull; {getDepartmentName(st.departmentId)}</span>
+                                <span className="text-muted text-xs">{st.rollNo || st.id} {_ts('bull_8d0ebc')} {getDepartmentName(st.departmentId)}</span>
                               </div>
                             );
                           })}
@@ -4546,7 +4546,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       </div>
                     ) : (
                       <div style={{ padding: '8px 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                        No students pre-assigned. The course will be published with 0 enrolled learners. You can invite learners later using <strong>Share Course</strong> or the <strong>Assign Students</strong> roster.
+                        {_ts('no_students_pre_assigned_the_cou_10fd0c')} <strong>{_ts('share_course_95f7db')}</strong> {_ts('or_the_9f3b67')} <strong>{_ts('assign_students_28f35e')}</strong> roster.
                       </div>
                     )}
                   </div>
@@ -4562,55 +4562,55 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                       <h4 style={{ fontSize: '0.9rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Award size={15} color={certificateEnabled ? 'var(--success)' : 'var(--text-muted)'} /> Completion, Certificate & Rewards
+                        <Award size={15} color={certificateEnabled ? _ts('var_success_ad364d') : _ts('var_text_muted_6ad669')} /> {_ts('completion_certificate_rewards_b3bd28')}
                       </h4>
                       <span className={`badge ${certificateEnabled ? 'badge-active' : 'badge-secondary'}`} style={{ fontSize: '0.75rem' }}>
-                        {certificateEnabled ? 'Certificate Enabled' : 'No Certificate'}
+                        {certificateEnabled ? _ts('certificate_enabled_165d41') : _ts('no_certificate_8dba8c')}
                       </span>
                     </div>
 
                     <div style={{ fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       <div>
-                        <strong>Availability Window:</strong>{' '}
+                        <strong>{_ts('availability_window_342b1f')}</strong>{' '}
                         {startDate || endDate ? (
                           <span>
-                            {startDate ? new Date(startDate).toLocaleString() : 'Immediate'} &rarr;{' '}
-                            {endDate ? new Date(endDate).toLocaleString() : 'Open (No End Date)'}{' '}
+                            {startDate ? new Date(startDate).toLocaleString() : _ts('immediate_43f661')} {_ts('rarr_2ee55a')}{' '}
+                            {endDate ? new Date(endDate).toLocaleString() : _ts('open_no_end_date_1aaecc')}{' '}
                             <span className="text-muted text-xs">({user?.timezone || 'America/New_York'})</span>
                           </span>
                         ) : (
-                          <span className="text-muted">Open access (No date restrictions)</span>
+                          <span className="text-muted">{_ts('open_access_no_date_restrictions_8a5f52')}</span>
                         )}
                       </div>
 
                       <div>
-                        <strong>Completion Rule:</strong>{' '}
-                        <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{certMinPercentage}% Progress</span>
+                        <strong>{_ts('completion_rule_400431')}</strong>{' '}
+                        <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{certMinPercentage}{_ts('progress_1b46cf')}</span>
                         {certRequireAllLessons ? ' &bull; All Lessons Mandatory' : ''}
                       </div>
 
                       <div>
-                        <strong>Assessment Requirement:</strong>{' '}
-                        {certRequireAssessment ? `Examination Passed (>=${certMinScore}%)` : 'None required'}
+                        <strong>{_ts('assessment_requirement_2d4aef')}</strong>{' '}
+                        {certRequireAssessment ? `Examination Passed (>=${certMinScore}%)` : _ts('none_required_0276f5')}
                       </div>
 
                       <div>
-                        <strong>Gamification Reward:</strong>{' '}
-                        <span style={{ fontWeight: 700, color: 'var(--primary)' }}>{certPoints} Points</span>{' '}
-                        <span className="text-muted text-xs">(Awarded once upon completion)</span>
+                        <strong>{_ts('gamification_reward_7b244f')}</strong>{' '}
+                        <span style={{ fontWeight: 700, color: 'var(--primary)' }}>{certPoints} {_ts('points_75dd5f')}</span>{' '}
+                        <span className="text-muted text-xs">{_ts('awarded_once_upon_completion_c726c3')}</span>
                       </div>
 
                       {certificateEnabled && (
                         <>
                           <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '6px', marginTop: '2px' }}>
-                            <strong>Template:</strong> <span style={{ textTransform: 'capitalize' }}>{certTemplateId}</span> &bull; <strong>Issuing Org:</strong> {certIssuingOrg}
+                            <strong>{_ts('template_18fd64')}</strong> <span style={{ textTransform: 'capitalize' }}>{certTemplateId}</span> {_ts('bull_8d0ebc')} <strong>{_ts('issuing_org_f66581')}</strong> {certIssuingOrg}
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             <div>
-                              <strong>Signatory:</strong> {certSignerName} ({certSignerTitle})
+                              <strong>{_ts('signatory_85b0d6')}</strong> {certSignerName} ({certSignerTitle})
                             </div>
                             <span className={`badge ${certSignerSignatureImage ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '0.68rem' }}>
-                              {certSignerSignatureImage ? 'Signature Attached' : 'Pending'}
+                              {certSignerSignatureImage ? _ts('signature_attached_58c084') : _ts('pending_2d13df')}
                             </span>
                           </div>
                           <div style={{ marginTop: '6px' }}>
@@ -4620,7 +4620,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                               onClick={() => setShowCertPreviewModal(true)}
                               style={{ gap: '6px', width: '100%', justifyContent: 'center', fontSize: '0.78rem' }}
                             >
-                              <Eye size={14} /> Preview Certificate Diploma
+                              <Eye size={14} /> {_ts('preview_certificate_diploma_959de8')}
                             </button>
                           </div>
                         </>
@@ -4638,7 +4638,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     }}
                   >
                     <h4 style={{ fontSize: '0.9rem', fontWeight: 700, margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Shield size={15} color="var(--success)" /> Publication & Enrollment Settings
+                      <Shield size={15} color="var(--success)" /> {_ts('publication_enrollment_settings_4cb624')}
                     </h4>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.85rem' }}>
@@ -4651,8 +4651,8 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           style={{ accentColor: 'var(--primary)' }}
                         />
                         <div>
-                          <strong>Publish Immediately (Live in Catalog)</strong>
-                          <div className="text-muted text-xs">Visible to enrolled students and catalog discovery</div>
+                          <strong>{_ts('publish_immediately_live_in_cata_47d20f')}</strong>
+                          <div className="text-muted text-xs">{_ts('visible_to_enrolled_students_and_a8b0e0')}</div>
                         </div>
                       </label>
 
@@ -4665,8 +4665,8 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                           style={{ accentColor: 'var(--primary)' }}
                         />
                         <div>
-                          <strong>Save as Private Draft</strong>
-                          <div className="text-muted text-xs">Keeps materials private for continuing revisions</div>
+                          <strong>{_ts('save_as_private_draft_bfb2a4')}</strong>
+                          <div className="text-muted text-xs">{_ts('keeps_materials_private_for_cont_162bfd')}</div>
                         </div>
                       </label>
 
@@ -4678,7 +4678,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                             onChange={(e) => setShareableLinkEnabled(e.target.checked)}
                             style={{ accentColor: 'var(--primary)' }}
                           />
-                          <span>Enable instant public/shareable enrollment link</span>
+                          <span>{_ts('enable_instant_public_shareable__6aa21c')}</span>
                         </label>
                       </div>
                     </div>
@@ -4705,7 +4705,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   onClick={() => setStep(3)}
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  <ArrowLeft size={16} /> Back to Faculty & Students
+                  <ArrowLeft size={16} /> {_ts('back_to_faculty_students_1d3ea0')}
                 </button>
 
                 <div style={{ display: 'flex', gap: '12px' }}>
@@ -4717,7 +4717,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       setIsConfirmModalOpen(true);
                     }}
                   >
-                    Save as Draft
+                    {_ts('save_as_draft_ca87ba')}
                   </button>
 
                   <button
@@ -4736,7 +4736,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       fontSize: '0.95rem'
                     }}
                   >
-                    <Send size={16} /> Publish Course
+                    <Send size={16} /> {_ts('publish_course_f3f301')}
                   </button>
                 </div>
               </div>
@@ -4794,10 +4794,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
 
                 <div>
                   <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0 }}>
-                    Publish Course
+                    {_ts('publish_course_f3f301')}
                   </h3>
                   <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                    Please confirm publishing details before releasing to the catalog.
+                    {_ts('please_confirm_publishing_detail_03f088')}
                   </p>
                 </div>
               </div>
@@ -4815,32 +4815,32 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Course Title:</span>
+                  <span className="text-muted">{_ts('course_title_7daf8d')}</span>
                   <strong>{title}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Course Code:</span>
+                  <span className="text-muted">{_ts('course_code_0c1788')}</span>
                   <strong>{courseCode}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Department:</span>
+                  <span className="text-muted">{_ts('department_1b2fae')}</span>
                   <strong>{getDepartmentName(departmentId)}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Lead Faculty:</span>
+                  <span className="text-muted">{_ts('lead_faculty_b30681')}</span>
                   <strong>
-                    {selectedFacultyMember ? selectedFacultyMember.displayName || selectedFacultyMember.firstName : 'Unassigned'}
+                    {selectedFacultyMember ? selectedFacultyMember.displayName || selectedFacultyMember.firstName : _ts('unassigned_3476bf')}
                   </strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Pre-Enrolled Students:</span>
+                  <span className="text-muted">{_ts('pre_enrolled_students_236645')}</span>
                   <strong style={{ color: selectedStudentIds.size > 0 ? 'var(--primary)' : 'inherit' }}>
-                    {selectedStudentIds.size > 0 ? `${selectedStudentIds.size} Students` : 'None (Optional)'}
+                    {selectedStudentIds.size > 0 ? `${selectedStudentIds.size} Students` : _ts('none_optional_dfedc8')}
                   </strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Curriculum Content:</span>
-                  <strong>{(modules || []).length} Modules &bull; {totalLessonsCount} Lessons</strong>
+                  <span className="text-muted">{_ts('curriculum_content_60b4d9')}</span>
+                  <strong>{(modules || []).length} {_ts('modules_bull_14ca4b')} {totalLessonsCount} {_ts('lessons_454723')}</strong>
                 </div>
               </div>
 
@@ -4862,14 +4862,14 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 >
                   <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
                   <div>
-                    <strong>Publication Failed:</strong>
+                    <strong>{_ts('publication_failed_8f2139')}</strong>
                     <div style={{ marginTop: '2px' }}>{publishError}</div>
                   </div>
                 </div>
               )}
 
               <p className="text-secondary text-xs" style={{ marginBottom: '24px' }}>
-                Once published, the course will be discoverable in the course catalog. Pre-assigned students will have immediate access to all curriculum modules.
+                {_ts('once_published_the_course_will_b_9f1dd9')}
               </p>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
@@ -4879,7 +4879,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   disabled={isPublishing}
                   onClick={() => setIsConfirmModalOpen(false)}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
 
                 <button
@@ -4893,7 +4893,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     <span>Publishing...</span>
                   ) : (
                     <>
-                      <CheckCircle2 size={16} /> Confirm Publish
+                      <CheckCircle2 size={16} /> {_ts('confirm_publish_f6096f')}
                     </>
                   )}
                 </button>
@@ -4984,7 +4984,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Award size={20} color="var(--primary)" />
-                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Certificate Preview — {certTitle}</h3>
+                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('certificate_preview_cd74fe')} {certTitle}</h3>
               </div>
               <button onClick={() => setShowCertPreviewModal(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -5008,7 +5008,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   />
                 </div>
                 <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                  {certIssuingOrg} &bull; Official Credentials Registry
+                  {certIssuingOrg} {_ts('bull_official_credentials_regist_9c40cf')}
                 </div>
                 <div style={{ width: '80px', height: '2px', background: 'linear-gradient(90deg, transparent, #d97706, transparent)', margin: '8px auto 14px' }} />
 
@@ -5016,25 +5016,25 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   {certTitle}
                 </div>
                 <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#d97706', marginBottom: '14px' }}>
-                  Template: {certTemplateId.toUpperCase()} &bull; Verified Academic Credential
+                  {_ts('template_18fd64')} {certTemplateId.toUpperCase()} {_ts('bull_verified_academic_credentia_0114e1')}
                 </div>
 
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  This credential is officially conferred upon
+                  {_ts('this_credential_is_officially_co_39e920')}
                 </div>
                 <div style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--primary)', fontFamily: 'Georgia, serif', margin: '6px 0 10px' }}>
-                  Alex Thompson (Learner Name Preview)
+                  {_ts('alex_thompson_learner_name_previ_df979c')}
                 </div>
 
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', maxWidth: '540px', margin: '0 auto 12px', lineHeight: 1.5 }}>
-                  for successfully satisfying all completion requirements, proctored examinations, and applied competencies in
+                  {_ts('for_successfully_satisfying_all__43aea8')}
                 </div>
 
                 <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--accent-cyan)', marginBottom: '4px' }}>
                   {title || 'Course Title Preview'}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: '22px' }}>
-                  Demonstrating advanced engineering rigor, technical competency, and verified professional excellence.
+                  {_ts('demonstrating_advanced_engineeri_079a13')}
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', paddingLeft: '20px', paddingRight: '20px' }}>
@@ -5067,17 +5067,17 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     margin: '0 10px'
                   }}>
                     <Award size={18} color="#d97706" />
-                    <span style={{ fontSize: '0.5rem', fontWeight: 800, color: '#d97706', textTransform: 'uppercase' }}>OFFICIAL</span>
+                    <span style={{ fontSize: '0.5rem', fontWeight: 800, color: '#d97706', textTransform: 'uppercase' }}>{_ts('official_27bb58')}</span>
                   </div>
 
                   <div style={{ textAlign: 'center', width: '160px' }}>
                     <div style={{ fontFamily: 'Georgia, cursive', fontStyle: 'italic', fontSize: '1.1rem', color: 'var(--text-main)', marginBottom: '2px' }}>
-                      Sarah Chen
+                      {_ts('sarah_chen_094c0a')}
                     </div>
                     <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '4px', fontWeight: 700, fontSize: '0.75rem', color: 'var(--text-main)' }}>
-                      Sarah Chen, M.Sc.
+                      {_ts('sarah_chen_m_sc_6c1c32')}
                     </div>
-                    <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>Dean of Academic Affairs</div>
+                    <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{_ts('dean_of_academic_affairs_a290c8')}</div>
                   </div>
                 </div>
               </div>
@@ -5085,7 +5085,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
 
             <div className="modal-footer" style={{ justifyContent: 'flex-end' }}>
               <button className="btn btn-secondary" onClick={() => setShowCertPreviewModal(false)}>
-                Close Preview
+                {_ts('close_preview_33321f')}
               </button>
             </div>
           </div>

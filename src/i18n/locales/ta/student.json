@@ -1,0 +1,20 @@
+{
+  "title": "மாணவர் டாஷ்போர்டு",
+  "enrolledCourses": "எனது பாடநெறிகள்",
+  "courseCatalogue": "பாடநெறி பட்டியல்",
+  "learningPaths": "கற்றல் பாதைகள்",
+  "learningMomentum": "கற்றல் வேகம்",
+  "leaderboard": "தரவரிசைப் பலகை",
+  "myTimetable": "எனது கால அட்டவணை",
+  "liveSessions": "நேரலை வகுப்புகள்",
+  "recordedClasses": "பதிவுசெய்யப்பட்ட வகுப்புகள்",
+  "myAssignments": "எனது பணிகள்",
+  "quizzesExams": "வினாடி வினா & தேர்வுகள்",
+  "resultsGrades": "முடிவுகள் & மதிப்பெண்கள்",
+  "proctoringReports": "கண்காணிப்பு அறிக்கைகள்",
+  "myCertificates": "எனது சான்றிதழ்கள்",
+  "askToJoin": "சேர அனுமதி கேள்",
+  "submitAssignment": "பணியைச் சமர்ப்பி",
+  "watchReplay": "மீண்டும் பார்",
+  "continueLearning": "தொடர்ந்து கற்கவும்"
+}

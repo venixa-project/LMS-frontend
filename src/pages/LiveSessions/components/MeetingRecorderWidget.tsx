@@ -4,6 +4,7 @@ import {
   Video, CheckCircle2, Loader2, Sparkles, Volume2, VolumeX
 } from 'lucide-react';
 import { RecorderState } from '../../../lib/useScreenRecorder';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   state: RecorderState;
@@ -20,6 +21,7 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
   onStop,
   onCancel,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   if (!state.isRecording && !state.isUploading) return null;
 
   const formatDuration = (totalSeconds: number) => {
@@ -65,10 +67,10 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
           <Loader2 size={24} className="animate-spin" color="var(--primary)" />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--text-main)' }}>
-              Saving & Archiving HD Class Recording...
+              {_ts('saving_archiving_hd_class_record_91be65')}
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-              Saving the HD recording to cloud storage.
+              {_ts('saving_the_hd_recording_to_cloud_891d61')}
             </div>
           </div>
         </div>
@@ -90,7 +92,7 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '0.74rem', fontWeight: 800, color: state.isPaused ? '#f59e0b' : '#ef4444', letterSpacing: '0.05em' }}>
-                  {state.isPaused ? 'RECORDING PAUSED' : 'RECORDING LIVE'}
+                  {state.isPaused ? _ts('recording_paused_bdb4ed') : _ts('recording_live_4ed520')}
                 </span>
                 <span style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.85rem', color: '#ffffff' }}>
                   {formatDuration(state.duration)}
@@ -125,10 +127,10 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
                     color: state.hasAudio ? '#4ade80' : '#f87171',
                     border: `1px solid ${state.hasAudio ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.4)'}`,
                   }}
-                  title={state.hasAudio ? 'Audio stream actively recording' : 'No audio detected - enable tab audio'}
+                  title={state.hasAudio ? _ts('audio_stream_actively_recording_df36b2') : _ts('no_audio_detected_enable_tab_aud_2e4efc')}
                 >
                   {state.hasAudio ? <Volume2 size={11} /> : <VolumeX size={11} />}
-                  {state.hasAudio ? 'Audio ON' : 'No Sound'}
+                  {state.hasAudio ? _ts('audio_on_ded9c4') : _ts('no_sound_c7cfc6')}
                 </span>
               </div>
               <div
@@ -154,20 +156,20 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
                 type="button"
                 onClick={onResume}
                 className="btn btn-secondary btn-sm"
-                title="Resume Recording"
+                title={_ts('resume_recording_d8076c')}
                 style={{ padding: '6px 10px', gap: '5px', fontSize: '0.78rem' }}
               >
-                <Play size={13} /> Resume
+                <Play size={13} /> {_ts('resume_f1cefe')}
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onPause}
                 className="btn btn-secondary btn-sm"
-                title="Pause Recording"
+                title={_ts('pause_recording_afbbe2')}
                 style={{ padding: '6px 10px', gap: '5px', fontSize: '0.78rem' }}
               >
-                <Pause size={13} /> Pause
+                <Pause size={13} /> {_ts('pause_105b29')}
               </button>
             )}
 
@@ -175,7 +177,7 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
               type="button"
               onClick={handleStopClick}
               className="btn btn-primary btn-sm"
-              title="Stop and save recording to Recorded Classes"
+              title={_ts('stop_and_save_recording_to_recor_69b94c')}
               style={{
                 background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
                 borderColor: '#ef4444',
@@ -186,14 +188,14 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
               }}
             >
               <Square size={13} fill="#ffffff" />
-              <span>Finish & Save</span>
+              <span>{_ts('finish_save_12bfe5')}</span>
             </button>
 
             <button
               type="button"
               onClick={onCancel}
               className="btn btn-ghost btn-sm"
-              title="Cancel recording without saving"
+              title={_ts('cancel_recording_without_saving_303142')}
               style={{ padding: '6px 6px', color: 'var(--text-muted)' }}
             >
               <X size={15} />

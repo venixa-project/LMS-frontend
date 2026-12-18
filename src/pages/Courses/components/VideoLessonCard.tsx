@@ -23,6 +23,7 @@ import {
   normalizeVideoUrl,
   getActiveVideoFile,
 } from '../../../lib/videoService';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   videoInfo?: VideoLessonInfo;
@@ -37,6 +38,7 @@ export const VideoLessonCard: React.FC<Props> = ({
   onEdit,
   onRemove,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [showPreview, setShowPreview] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
   const videoPlayerRef = useRef<HTMLVideoElement | null>(null);
@@ -142,10 +144,10 @@ export const VideoLessonCard: React.FC<Props> = ({
           </div>
           <div>
             <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary, #0f172a)' }}>
-              No Video Configured
+              {_ts('no_video_configured_94486d')}
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary, #64748b)' }}>
-              Upload an MP4/WebM video or link a YouTube/Vimeo stream for this lesson.
+              {_ts('upload_an_mp4_webm_video_or_link_66b160')}
             </div>
           </div>
         </div>
@@ -164,7 +166,7 @@ export const VideoLessonCard: React.FC<Props> = ({
             color: 'var(--primary, #6366f1)',
           }}
         >
-          <Upload size={13} /> Configure Video
+          <Upload size={13} /> {_ts('configure_video_75f267')}
         </button>
       </div>
     );
@@ -244,7 +246,7 @@ export const VideoLessonCard: React.FC<Props> = ({
                   letterSpacing: '0.03em',
                 }}
               >
-                {isYouTube ? 'YouTube' : isVimeo ? 'Vimeo' : isExternalStream ? 'Web Stream' : 'Local Upload'}
+                {isYouTube ? _ts('youtube_8dd1ba') : isVimeo ? 'Vimeo' : isExternalStream ? 'Web Stream' : 'Local Upload'}
               </span>
 
               <span
@@ -274,7 +276,7 @@ export const VideoLessonCard: React.FC<Props> = ({
                     color: 'var(--text-secondary, #64748b)',
                   }}
                 >
-                  &bull; {formatVideoFileSize(videoInfo.fileSize)}
+                  {_ts('bull_8d0ebc')} {formatVideoFileSize(videoInfo.fileSize)}
                 </span>
               )}
 
@@ -294,7 +296,7 @@ export const VideoLessonCard: React.FC<Props> = ({
                   }}
                   title={`Cropped: ${videoInfo.cropMetadata.startTime || 0}s to ${videoInfo.cropMetadata.endTime || 'end'}s`}
                 >
-                  <Scissors size={10} /> Cropped ({videoInfo.cropMetadata.aspectRatio || 'Custom'})
+                  <Scissors size={10} /> {_ts('cropped_5a9096')}{videoInfo.cropMetadata.aspectRatio || 'Custom'})
                 </span>
               )}
 
@@ -311,7 +313,7 @@ export const VideoLessonCard: React.FC<Props> = ({
                   alignItems: 'center',
                   gap: '3px',
                 }}
-                title="Optimized and compressed in 420p Standard SD"
+                title={_ts('optimized_and_compressed_in_420p_79e238')}
               >
                 <Sliders size={10} /> 420p Compressed
               </span>
@@ -341,7 +343,7 @@ export const VideoLessonCard: React.FC<Props> = ({
             className="btn btn-secondary btn-sm"
             style={{ fontSize: '0.76rem', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '4px' }}
           >
-            <Play size={11} /> {showPreview ? 'Hide Preview' : 'Preview'}
+            <Play size={11} /> {showPreview ? _ts('hide_preview_d96e0a') : _ts('preview_31fde7')}
             {showPreview ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
           </button>
 
@@ -350,9 +352,9 @@ export const VideoLessonCard: React.FC<Props> = ({
             onClick={onEdit}
             className="btn btn-secondary btn-sm"
             style={{ fontSize: '0.76rem', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '4px' }}
-            title="Edit video settings"
+            title={_ts('edit_video_settings_f502de')}
           >
-            <Edit2 size={11} /> Edit
+            <Edit2 size={11} /> {_ts('edit_7dce12')}
           </button>
 
           <button
@@ -366,7 +368,7 @@ export const VideoLessonCard: React.FC<Props> = ({
               display: 'flex',
               alignItems: 'center',
             }}
-            title="Remove video from lesson"
+            title={_ts('remove_video_from_lesson_89bd49')}
           >
             <Trash2 size={12} />
           </button>
@@ -399,7 +401,7 @@ export const VideoLessonCard: React.FC<Props> = ({
               }}
             >
               <AlertCircle size={24} />
-              <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>Video Preview Unavailable</div>
+              <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{_ts('video_preview_unavailable_a977ef')}</div>
               <div style={{ fontSize: '0.75rem', color: '#94a3b8', maxWidth: '380px' }}>
                 {videoError}
               </div>
@@ -409,7 +411,7 @@ export const VideoLessonCard: React.FC<Props> = ({
                 className="btn btn-secondary btn-sm"
                 style={{ marginTop: '6px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <Edit2 size={12} /> Re-configure or Re-upload Video
+                <Edit2 size={12} /> {_ts('re_configure_or_re_upload_video_17c82b')}
               </button>
             </div>
           ) : isYouTube || isVimeo ? (
@@ -474,7 +476,7 @@ export const VideoLessonCard: React.FC<Props> = ({
                   }}
                 >
                   <Scissors size={10} />
-                  Trimmed: {Math.round(videoInfo.cropMetadata.startTime || 0)}s - {videoInfo.cropMetadata.endTime ? `${Math.round(videoInfo.cropMetadata.endTime)}s` : 'end'}
+                  {_ts('trimmed_f30ad5')} {Math.round(videoInfo.cropMetadata.startTime || 0)}s - {videoInfo.cropMetadata.endTime ? `${Math.round(videoInfo.cropMetadata.endTime)}s` : 'end'}
                 </div>
               )}
             </div>

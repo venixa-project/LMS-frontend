@@ -35,8 +35,10 @@ import { useAuthStore } from '../../lib/store';
 import { useAssessmentStore } from '../../lib/assessmentStore';
 import { useLiveSessionStore } from '../../lib/liveSessionStore';
 import { useThemeStore } from '../../lib/themeStore';
+import { useTranslation } from 'react-i18next';
 
 export const AdminPlannerPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { resolvedTheme } = useThemeStore();
   const isLight = resolvedTheme === 'light';
@@ -350,7 +352,7 @@ export const AdminPlannerPage: React.FC = () => {
     switch (type) {
       case 'lms_event':
         return {
-          label: 'Class',
+          label: _ts('class_9bd813'),
           color: '#38bdf8',
           bg: 'rgba(6, 182, 212, 0.15)',
           border: 'rgba(6, 182, 212, 0.4)',
@@ -358,7 +360,7 @@ export const AdminPlannerPage: React.FC = () => {
         };
       case 'deadline':
         return {
-          label: 'Deadline',
+          label: _ts('deadline_159f7d'),
           color: '#fb7185',
           bg: 'rgba(244, 63, 94, 0.15)',
           border: 'rgba(244, 63, 94, 0.4)',
@@ -366,7 +368,7 @@ export const AdminPlannerPage: React.FC = () => {
         };
       case 'meeting':
         return {
-          label: 'Meeting',
+          label: _ts('meeting_a6e348'),
           color: '#a78bfa',
           bg: 'rgba(139, 92, 246, 0.15)',
           border: 'rgba(139, 92, 246, 0.4)',
@@ -374,7 +376,7 @@ export const AdminPlannerPage: React.FC = () => {
         };
       case 'reminder':
         return {
-          label: 'Reminder',
+          label: _ts('reminder_92a977'),
           color: '#fbbf24',
           bg: 'rgba(245, 158, 11, 0.15)',
           border: 'rgba(245, 158, 11, 0.4)',
@@ -382,7 +384,7 @@ export const AdminPlannerPage: React.FC = () => {
         };
       default: // task
         return {
-          label: 'Task',
+          label: _ts('task_eaeb30'),
           color: '#34d399',
           bg: 'rgba(16, 185, 129, 0.15)',
           border: 'rgba(16, 185, 129, 0.4)',
@@ -524,14 +526,14 @@ export const AdminPlannerPage: React.FC = () => {
             letterSpacing: '-0.02em',
             color: 'var(--text-main)'
           }}>
-            Academic Calendar
+            {_ts('academic_calendar_f35a0c')}
           </h1>
           <p style={{
             margin: '3px 0 0',
             fontSize: '0.825rem',
             color: 'var(--text-muted)'
           }}>
-            Manage classes, assessments, deadlines, and academic activities in one place.
+            {_ts('manage_classes_assessments_deadl_99f9c6')}
           </p>
         </div>
 
@@ -552,7 +554,7 @@ export const AdminPlannerPage: React.FC = () => {
             }}
           >
             {notifStatus.permission === 'granted' ? <BellRing size={14} /> : <Bell size={14} />}
-            <span>{notifStatus.permission === 'granted' ? 'Reminders Active' : 'Enable Reminders'}</span>
+            <span>{notifStatus.permission === 'granted' ? _ts('reminders_active_1053f5') : _ts('enable_reminders_4037c8')}</span>
           </button>
 
           <button
@@ -570,7 +572,7 @@ export const AdminPlannerPage: React.FC = () => {
               boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)'
             }}
           >
-            <Plus size={15} /> Add Activity
+            <Plus size={15} /> {_ts('add_activity_00ea7d')}
           </button>
         </div>
       </div>
@@ -602,23 +604,23 @@ export const AdminPlannerPage: React.FC = () => {
         <div className="card stat-card" style={{ borderLeft: '4px solid #f59e0b', padding: '16px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {isTrainer ? 'Trainer Action Queue' : isStudent ? 'My Study Tasks' : 'Pending Tasks'}
+              {isTrainer ? _ts('trainer_action_queue_ca71c0') : isStudent ? 'My Study Tasks' : 'Pending Tasks'}
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#f59e0b', fontSize: '0.72rem', fontWeight: 700 }}>
-              <Flame size={13} fill="#f59e0b" /> ACTIVE
+              <Flame size={13} fill="#f59e0b" /> {_ts('active_18ff74')}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '8px 0 3px' }}>
             <span style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', lineHeight: 1 }}>
               {isTrainer ? trainerPendingTasksCount : adminPendingTasksCount}
             </span>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}>tasks to review</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}>{_ts('tasks_to_review_102f75')}</span>
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-            Action items: <strong style={{ color: 'var(--text-main)' }}>{topPendingTask ? topPendingTask.title : (isTrainer ? 'Session preparation' : isStudent ? 'All study tasks completed' : 'All operational tasks up to date')}</strong>
+            {_ts('action_items_ddc460')} <strong style={{ color: 'var(--text-main)' }}>{topPendingTask ? topPendingTask.title : (isTrainer ? 'Session preparation' : isStudent ? 'All study tasks completed' : 'All operational tasks up to date')}</strong>
           </div>
           <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', background: 'var(--bg-input)', padding: '5px 8px', borderRadius: '6px', border: '1px solid var(--border-subtle)' }}>
-            {(isTrainer ? trainerPendingTasksCount : adminPendingTasksCount) > 0 ? 'Requires action or verification.' : 'All scheduled activities are verified.'}
+            {(isTrainer ? trainerPendingTasksCount : adminPendingTasksCount) > 0 ? _ts('requires_action_or_verification_93e9ec') : _ts('all_scheduled_activities_are_ver_826675')}
           </div>
         </div>
 
@@ -626,7 +628,7 @@ export const AdminPlannerPage: React.FC = () => {
         <div className="card stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Assessment Deadlines
+              {_ts('assessment_deadlines_fbe2e1')}
             </span>
             <span className="badge badge-primary" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
               {isTrainer ? `${trainerUpcomingDeadlinesCount} milestones` : `${adminUpcomingDeadlinesCount} milestones`}
@@ -636,13 +638,13 @@ export const AdminPlannerPage: React.FC = () => {
             <span style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', lineHeight: 1 }}>
               {isTrainer ? trainerUpcomingDeadlinesCount : adminUpcomingDeadlinesCount}
             </span>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}>upcoming</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}>{_ts('upcoming_97d57d')}</span>
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
             {nextUpcomingDeadline ? (
-              <>Next deadline: <strong style={{ color: 'var(--text-main)' }}>{nextUpcomingDeadline.title} ({nextUpcomingDeadline.startTime || '18:00'})</strong></>
+              <>{_ts('next_deadline_00fa82')} <strong style={{ color: 'var(--text-main)' }}>{nextUpcomingDeadline.title} ({nextUpcomingDeadline.startTime || '18:00'})</strong></>
             ) : (
-              <span style={{ color: 'var(--text-muted)' }}>No upcoming deadlines scheduled</span>
+              <span style={{ color: 'var(--text-muted)' }}>{_ts('no_upcoming_deadlines_scheduled_c6d3b0')}</span>
             )}
           </div>
           <div className="progress-bar-bg" style={{ height: '6px', marginTop: '6px' }}>
@@ -654,21 +656,21 @@ export const AdminPlannerPage: React.FC = () => {
         <div className="card stat-card" style={{ borderLeft: '4px solid #3B82F6', padding: '16px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {isTrainer ? "Today's Live Sessions" : isStudent ? "Today's Scheduled Classes" : 'Classes & Sessions'}
+              {isTrainer ? _ts('today_s_live_sessions_c0a45d') : isStudent ? "Today's Scheduled Classes" : 'Classes & Sessions'}
             </span>
-            <span className="badge badge-secondary" style={{ fontSize: '0.68rem' }}>On Schedule</span>
+            <span className="badge badge-secondary" style={{ fontSize: '0.68rem' }}>{_ts('on_schedule_49bb7f')}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '8px 0 3px' }}>
             <span style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', lineHeight: 1 }}>
               {isTrainer ? trainerTodayClassesCount : adminScheduledMeetingsCount}
             </span>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}>scheduled</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}>{_ts('scheduled_638a6d')}</span>
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
             {nextScheduledMeeting ? (
-              <>Next: <strong style={{ color: 'var(--text-main)' }}>{nextScheduledMeeting.title} ({nextScheduledMeeting.startTime || '10:00'})</strong></>
+              <>{_ts('next_db5ca4')} <strong style={{ color: 'var(--text-main)' }}>{nextScheduledMeeting.title} ({nextScheduledMeeting.startTime || '10:00'})</strong></>
             ) : (
-              <span style={{ color: 'var(--text-muted)' }}>No live sessions today</span>
+              <span style={{ color: 'var(--text-muted)' }}>{_ts('no_live_sessions_today_16ffe0')}</span>
             )}
           </div>
           <div className="progress-bar-bg" style={{ height: '6px', margin: '6px 0 10px' }}>
@@ -679,7 +681,7 @@ export const AdminPlannerPage: React.FC = () => {
             className="btn btn-secondary btn-sm"
             style={{ width: '100%', justifyContent: 'center', gap: '6px', fontSize: '0.76rem', padding: '4px 8px' }}
           >
-            <Play size={11} color="var(--primary)" /> View In Live Sessions &rarr;
+            <Play size={11} color="var(--primary)" /> {_ts('view_in_live_sessions_rarr_5381c5')}
           </Link>
         </div>
 
@@ -687,27 +689,27 @@ export const AdminPlannerPage: React.FC = () => {
         <div className="card stat-card" style={{ borderLeft: '4px solid #10b981', padding: '16px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {isTrainer ? 'Pending Grading' : isStudent ? 'Overdue Tasks' : 'Overdue Audits'}
+              {isTrainer ? _ts('pending_grading_6ebb4d') : isStudent ? 'Overdue Tasks' : 'Overdue Audits'}
             </span>
             <span className="badge badge-success" style={{ fontSize: '0.68rem', fontWeight: 700 }}>
-              {adminOverdueCount > 0 ? `${adminOverdueCount} past-due` : 'All Clear'}
+              {adminOverdueCount > 0 ? `${adminOverdueCount} past-due` : _ts('all_clear_f56ff4')}
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '8px 0 3px' }}>
             <span style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em', lineHeight: 1 }}>
               {isTrainer ? trainerAssessmentsNeedingAttentionCount : adminOverdueCount}
             </span>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}>items</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600 }}>{_ts('items_691d50')}</span>
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-            Status: <strong style={{ color: 'var(--text-main)' }}>{adminOverdueCount > 0 ? 'Requires attention' : 'Turnout certified'}</strong>
+            {_ts('status_24a23d')} <strong style={{ color: 'var(--text-main)' }}>{adminOverdueCount > 0 ? _ts('requires_attention_3adec6') : _ts('turnout_certified_3278d5')}</strong>
           </div>
           <Link
             to={isStudent ? '/my-learning' : '/attendance'}
             className="btn btn-secondary btn-sm"
             style={{ width: '100%', justifyContent: 'center', gap: '6px', fontSize: '0.76rem', padding: '4px 8px' }}
           >
-            Audit Attendance Ledger &rarr;
+            {_ts('audit_attendance_ledger_rarr_4d7c7d')}
           </Link>
         </div>
       </div>
@@ -737,11 +739,11 @@ export const AdminPlannerPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <CalendarDays size={18} color="var(--primary)" />
                 <h2 style={{ fontSize: '1.2rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                  Academic Activity Calendar
+                  {_ts('academic_activity_calendar_342df9')}
                 </h2>
               </div>
               <p className="text-secondary text-xs" style={{ margin: '4px 0 0 0' }}>
-                Inspect and schedule classes, assessments, deadlines, and cohort events.
+                {_ts('inspect_and_schedule_classes_ass_3d5c5b')}
               </p>
             </div>
 
@@ -771,7 +773,7 @@ export const AdminPlannerPage: React.FC = () => {
                       color: viewMode === mode ? '#ffffff' : 'var(--text-secondary)'
                     }}
                   >
-                    {mode} View
+                    {mode} {_ts('view_4351cf')}
                   </button>
                 ))}
               </div>
@@ -783,27 +785,27 @@ export const AdminPlannerPage: React.FC = () => {
                   className="btn btn-secondary btn-sm"
                   onClick={handlePrev}
                   style={{ padding: '6px 10px', fontSize: '0.75rem' }}
-                  title="Previous period"
+                  title={_ts('previous_period_97bf2d')}
                 >
-                  <ChevronLeft size={14} /> Prev
+                  <ChevronLeft size={14} /> {_ts('prev_14230d')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={handleToday}
                   style={{ padding: '6px 10px', fontSize: '0.75rem', fontWeight: 600 }}
-                  title="Current Window"
+                  title={_ts('current_window_291b4c')}
                 >
-                  Today
+                  {_ts('today_1dd1c5')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={handleNext}
                   style={{ padding: '6px 10px', fontSize: '0.75rem' }}
-                  title="Next period"
+                  title={_ts('next_period_11b062')}
                 >
-                  Next <ChevronRight size={14} />
+                  {_ts('next_10ac3d')} <ChevronRight size={14} />
                 </button>
               </div>
             </div>
@@ -825,7 +827,7 @@ export const AdminPlannerPage: React.FC = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                Period: {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })} (Current Academic Term)
+                {_ts('period_0abc69')} {currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })} {_ts('current_academic_term_5e142d')}
               </span>
             </div>
 
@@ -833,23 +835,23 @@ export const AdminPlannerPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: 'rgba(6, 182, 212, 0.25)', border: '1px solid #38bdf8' }} />
-                <span>Classes &amp; Sessions</span>
+                <span>{_ts('classes_amp_sessions_fcb14e')}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: 'rgba(244, 63, 94, 0.25)', border: '1px solid #fb7185' }} />
-                <span>Deadlines &amp; Exams</span>
+                <span>{_ts('deadlines_amp_exams_a22ff3')}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: 'rgba(139, 92, 246, 0.25)', border: '1px solid #a78bfa' }} />
-                <span>Leadership Meetings</span>
+                <span>{_ts('leadership_meetings_8daf3c')}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: 'rgba(16, 185, 129, 0.25)', border: '1px solid #10b981' }} />
-                <span>Tasks</span>
+                <span>{_ts('tasks_ef6155')}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: 'rgba(245, 158, 11, 0.25)', border: '1px solid #fbbf24' }} />
-                <span>Reminders</span>
+                <span>{_ts('reminders_d59484')}</span>
               </div>
             </div>
           </div>
@@ -865,7 +867,7 @@ export const AdminPlannerPage: React.FC = () => {
               <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 type="text"
-                placeholder="Search activities, courses, or notes..."
+                placeholder={_ts('search_activities_courses_or_not_3bad10')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="form-input"
@@ -891,12 +893,12 @@ export const AdminPlannerPage: React.FC = () => {
               className="form-select"
               style={{ width: 'auto', fontSize: '0.74rem', height: '30px', padding: '2px 8px' }}
             >
-              <option value="all">All Types</option>
-              <option value="task">Tasks</option>
-              <option value="lms_event">Classes</option>
-              <option value="meeting">Meetings</option>
-              <option value="deadline">Deadlines</option>
-              <option value="reminder">Reminders</option>
+              <option value="all">{_ts('all_types_90b2f7')}</option>
+              <option value="task">{_ts('tasks_ef6155')}</option>
+              <option value="lms_event">{_ts('classes_e9878b')}</option>
+              <option value="meeting">{_ts('meetings_2fd5c0')}</option>
+              <option value="deadline">{_ts('deadlines_3b940b')}</option>
+              <option value="reminder">{_ts('reminders_d59484')}</option>
             </select>
 
             <select
@@ -905,10 +907,10 @@ export const AdminPlannerPage: React.FC = () => {
               className="form-select"
               style={{ width: 'auto', fontSize: '0.74rem', height: '30px', padding: '2px 8px' }}
             >
-              <option value="all">All Priorities</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
+              <option value="all">{_ts('all_priorities_55fcc1')}</option>
+              <option value="high">{_ts('high_655d20')}</option>
+              <option value="medium">{_ts('medium_87f8a6')}</option>
+              <option value="low">{_ts('low_28d0ed')}</option>
             </select>
 
             <select
@@ -917,10 +919,10 @@ export const AdminPlannerPage: React.FC = () => {
               className="form-select"
               style={{ width: 'auto', fontSize: '0.74rem', height: '30px', padding: '2px 8px' }}
             >
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="in_progress">In Progress</option>
-              <option value="completed">Completed</option>
+              <option value="all">{_ts('all_statuses_a775fc')}</option>
+              <option value="pending">{_ts('pending_2d13df')}</option>
+              <option value="in_progress">{_ts('in_progress_c9413d')}</option>
+              <option value="completed">{_ts('completed_07ca50')}</option>
             </select>
 
             {isFiltered && (
@@ -938,7 +940,7 @@ export const AdminPlannerPage: React.FC = () => {
                   gap: '4px'
                 }}
               >
-                <RotateCcw size={11} /> Reset
+                <RotateCcw size={11} /> {_ts('reset_526d68')}
               </button>
             )}
           </div>
@@ -1078,7 +1080,7 @@ export const AdminPlannerPage: React.FC = () => {
                           boxShadow: isLight ? '0 2px 6px rgba(37, 99, 235, 0.35)' : '0 2px 8px rgba(56, 189, 248, 0.5)'
                         }}
                       >
-                        Today
+                        {_ts('today_1dd1c5')}
                       </span>
                     )}
 
@@ -1129,7 +1131,7 @@ export const AdminPlannerPage: React.FC = () => {
                             gap: '3px'
                           }}
                         >
-                          {dayActivities.length} item{dayActivities.length > 1 ? 's' : ''} {badgeSuffix}
+                          {dayActivities.length} {_ts('item_447b71')}{dayActivities.length > 1 ? 's' : ''} {badgeSuffix}
                         </span>
 
                         {/* Colored Bottom Indicator Line (Exact Pic 1 Style) */}
@@ -1146,7 +1148,7 @@ export const AdminPlannerPage: React.FC = () => {
                       </div>
                     ) : (
                       <span style={{ fontSize: '0.65rem', color: isLight ? '#cbd5e1' : 'rgba(255, 255, 255, 0.18)', fontWeight: 600 }}>
-                        &mdash;
+                        {_ts('mdash_6c3ae8')}
                       </span>
                     )}
                   </div>
@@ -1240,7 +1242,7 @@ export const AdminPlannerPage: React.FC = () => {
           {viewMode === 'day' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '8px' }}>
-                Timeline for {currentDate.toLocaleDateString('default', { weekday: 'long', month: 'short', day: 'numeric' })}
+                {_ts('timeline_for_439e6d')} {currentDate.toLocaleDateString('default', { weekday: 'long', month: 'short', day: 'numeric' })}
               </div>
               {(activitiesByDate[selectedDateStr] || []).map((act) => {
                 const config = getCategoryConfig(act.type);
@@ -1340,7 +1342,7 @@ export const AdminPlannerPage: React.FC = () => {
                   fontWeight: 700,
                   display: 'block'
                 }}>
-                  Daily Schedule
+                  {_ts('daily_schedule_eb21a2')}
                 </span>
                 <h3 style={{
                   margin: 0,
@@ -1353,10 +1355,10 @@ export const AdminPlannerPage: React.FC = () => {
                   overflow: 'hidden',
                   textOverflow: 'ellipsis'
                 }} title={`Schedule for ${formattedSelectedDate}`}>
-                  Schedule for {formattedSelectedDate}
+                  {_ts('schedule_for_7ca56e')} {formattedSelectedDate}
                 </h3>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', display: 'block', marginTop: '2px' }}>
-                  {selectedDateActivities.length} scheduled item{selectedDateActivities.length === 1 ? '' : 's'}
+                  {selectedDateActivities.length} {_ts('scheduled_item_24dacd')}{selectedDateActivities.length === 1 ? '' : 's'}
                 </span>
               </div>
             </div>
@@ -1377,7 +1379,7 @@ export const AdminPlannerPage: React.FC = () => {
                   padding: '6px 10px',
                 }}
               >
-                <Plus size={13} /> Schedule Activity
+                <Plus size={13} /> {_ts('schedule_activity_20d785')}
               </button>
             )}
           </div>
@@ -1403,10 +1405,10 @@ export const AdminPlannerPage: React.FC = () => {
               }}>
                 <CalendarIcon size={26} color="var(--text-muted)" style={{ margin: '0 auto 6px' }} />
                 <div style={{ fontSize: '0.825rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                  No activities scheduled
+                  {_ts('no_activities_scheduled_786071')}
                 </div>
                 <p style={{ margin: '4px 0 12px', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                  No sessions or tasks on this date.
+                  {_ts('no_sessions_or_tasks_on_this_dat_06babe')}
                 </p>
                 {selectedDateStr >= getLocalTodayStr() && (
                   <button
@@ -1415,7 +1417,7 @@ export const AdminPlannerPage: React.FC = () => {
                     className="btn btn-secondary btn-sm"
                     style={{ fontSize: '0.72rem' }}
                   >
-                    <Plus size={11} style={{ marginRight: '3px' }} /> Schedule Activity
+                    <Plus size={11} style={{ marginRight: '3px' }} /> {_ts('schedule_activity_20d785')}
                   </button>
                 )}
               </div>
@@ -1461,7 +1463,7 @@ export const AdminPlannerPage: React.FC = () => {
                             flexShrink: 0,
                             marginTop: '2px'
                           }}
-                          title={isDone ? 'Mark pending' : 'Mark completed'}
+                          title={isDone ? _ts('mark_pending_4d3bd0') : _ts('mark_completed_d37b9c')}
                         >
                           {isDone && <Check size={11} strokeWidth={3} />}
                         </button>
@@ -1521,7 +1523,7 @@ export const AdminPlannerPage: React.FC = () => {
                             className="text-primary"
                             style={{ fontWeight: 600, textDecoration: 'none' }}
                           >
-                            Open &rarr;
+                            {_ts('open_rarr_eb7c0f')}
                           </Link>
                         )}
                         <button
@@ -1537,7 +1539,7 @@ export const AdminPlannerPage: React.FC = () => {
                             cursor: 'pointer',
                             padding: '1px'
                           }}
-                          title="Edit activity"
+                          title={_ts('edit_activity_60ae04')}
                         >
                           <PenTool size={11} />
                         </button>
@@ -1554,8 +1556,8 @@ export const AdminPlannerPage: React.FC = () => {
                             cursor: 'pointer',
                             padding: '1px'
                           }}
-                          title="Delete activity"
-                          aria-label="Delete activity"
+                          title={_ts('delete_activity_a70916')}
+                          aria-label={_ts('delete_activity_a70916')}
                         >
                           <Trash2 size={11} />
                         </button>

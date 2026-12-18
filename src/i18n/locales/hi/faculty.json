@@ -1,0 +1,17 @@
+{
+  "title": "ट्रेनर डैशबोर्ड",
+  "assignedCourses": "असाइन किए गए कोर्स",
+  "assignedClasses": "असाइन कक्षाएं",
+  "assignedStudents": "असाइन छात्र",
+  "pendingEvaluations": "लंबित मूल्यांकन",
+  "upcomingLive": "आगामी लाइव सेशन",
+  "myCourses": "मेरे कोर्स",
+  "allCourses": "सभी कोर्स",
+  "addNewCourse": "नया कोर्स जोड़ें",
+  "createAssignment": "असाइनमेंट बनाएं",
+  "createAssessment": "आकलन बनाएं",
+  "gradingQueue": "ग्रेडिंग कतार",
+  "markAttendance": "उपस्थिति दर्ज करें",
+  "studentProgress": "छात्र प्रगति",
+  "courseAnnouncements": "कोर्स घोषणाएं"
+}

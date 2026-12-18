@@ -6,11 +6,13 @@ import {
   formatSpeed,
   UploadSyncItem,
 } from '../lib/uploadSyncStore';
+import { useTranslation } from 'react-i18next';
 
 const RING_RADIUS = 24;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export const GlobalFileUploadAnimation: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const uploads = useUploadSyncStore((state) => state.uploads);
   const cancelUpload = useUploadSyncStore((state) => state.cancelUpload);
   const retryUpload = useUploadSyncStore((state) => state.retryUpload);
@@ -89,7 +91,7 @@ export const GlobalFileUploadAnimation: React.FC = () => {
             <button
               type="button"
               onClick={() => setQueueExpanded((prev) => !prev)}
-              title="Toggle upload queue"
+              title={_ts('toggle_upload_queue_364701')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -104,7 +106,7 @@ export const GlobalFileUploadAnimation: React.FC = () => {
                 cursor: 'pointer',
               }}
             >
-              <span>{uploads.length} files</span>
+              <span>{uploads.length} {_ts('files_45b963')}</span>
               {queueExpanded ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
             </button>
           )}
@@ -113,8 +115,8 @@ export const GlobalFileUploadAnimation: React.FC = () => {
             <button
               type="button"
               onClick={() => retryUpload(primaryUpload.id)}
-              title="Retry upload"
-              aria-label="Retry upload"
+              title={_ts('retry_upload_19fcac')}
+              aria-label={_ts('retry_upload_19fcac')}
               style={{
                 border: 'none',
                 background: 'transparent',
@@ -137,8 +139,8 @@ export const GlobalFileUploadAnimation: React.FC = () => {
                 ? cancelUpload(primaryUpload.id)
                 : dismissUpload(primaryUpload.id)
             }
-            title={isUploading ? 'Cancel upload' : 'Dismiss'}
-            aria-label={isUploading ? 'Cancel upload' : 'Dismiss'}
+            title={isUploading ? _ts('cancel_upload_59af31') : _ts('dismiss_c8a59e')}
+            aria-label={isUploading ? _ts('cancel_upload_59af31') : _ts('dismiss_c8a59e')}
             style={{
               border: 'none',
               background: 'transparent',
@@ -245,7 +247,7 @@ export const GlobalFileUploadAnimation: React.FC = () => {
 
           {isUploading && (
             <p style={{ margin: '4px 0 0', fontSize: '11.5px', color: '#94a3b8' }}>
-              Uploading {clampedProgress}%
+              {_ts('uploading_3f1c5b')} {clampedProgress}%
               {totalSize > 0 ? ` · ${formatBytes(totalSize)}` : ''}
               {primaryUpload.speedBps > 0 ? ` · ${formatSpeed(primaryUpload.speedBps)}` : ''}
             </p>
@@ -253,7 +255,7 @@ export const GlobalFileUploadAnimation: React.FC = () => {
 
           {isCompleted && (
             <p style={{ margin: '4px 0 0', fontSize: '11.5px', fontWeight: 600, color: '#34d399' }}>
-              Upload Completed Successfully
+              {_ts('upload_completed_successfully_9d394e')}
               {totalSize > 0 ? ` · ${formatBytes(totalSize)}` : ''}
             </p>
           )}
@@ -282,7 +284,7 @@ export const GlobalFileUploadAnimation: React.FC = () => {
                   }}
                 >
                   <RotateCcw size={12} />
-                  Retry Upload
+                  {_ts('retry_upload_a3b31a')}
                 </button>
               )}
             </div>
@@ -290,7 +292,7 @@ export const GlobalFileUploadAnimation: React.FC = () => {
 
           {isCancelled && (
             <p style={{ margin: '4px 0 0', fontSize: '11.5px', color: '#94a3b8' }}>
-              Upload Cancelled
+              {_ts('upload_cancelled_fe927d')}
             </p>
           )}
 
@@ -384,7 +386,7 @@ export const GlobalFileUploadAnimation: React.FC = () => {
                       ? cancelUpload(item.id)
                       : dismissUpload(item.id)
                   }
-                  title={item.status === 'uploading' ? 'Cancel' : 'Dismiss'}
+                  title={item.status === 'uploading' ? _ts('cancel_ea4788') : _ts('dismiss_c8a59e')}
                   style={{
                     border: 'none',
                     background: 'transparent',

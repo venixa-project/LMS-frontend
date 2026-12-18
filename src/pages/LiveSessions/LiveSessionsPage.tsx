@@ -33,6 +33,7 @@ import { apiClient } from '../../lib/apiClient';
 // Dedicated Sub-Pages for Backward Compatibility & Direct Routing
 import { TimetablePage } from './TimetablePage';
 import { AttendanceLedgerPage } from './AttendanceLedgerPage';
+import { useTranslation } from 'react-i18next';
 
 export { TimetablePage, AttendanceLedgerPage };
 
@@ -41,6 +42,7 @@ interface Props {
 }
 
 export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions' }) => {
+  const { t: _ts } = useTranslation('screens');
   const location = useLocation();
   const navigate = useNavigate();
   const currentPath = location.pathname;
@@ -537,14 +539,14 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
         <div>
           <h1 style={{ fontSize: '1.85rem', margin: '0 0 4px 0', fontWeight: 800 }}>
             {activeTab === 'timetable'
-              ? 'My Weekly Timetable'
+              ? _ts('my_weekly_timetable_bbe5f2')
               : activeTab === 'recordings'
                 ? 'Recorded Classes & Lectures'
                 : 'Live Sessions & Broadcasts'}
           </h1>
           <p className="text-secondary text-sm" style={{ margin: 0 }}>
             {activeTab === 'timetable'
-              ? 'Personalized weekly schedule, time slots, room locations, and class calendar.'
+              ? _ts('personalized_weekly_schedule_tim_7b6957')
               : activeTab === 'recordings'
                 ? 'On-demand video lecture library with AI transcripts, chapter bookmarks, and downloadable slide materials.'
                 : 'Schedule and manage live classes, broadcasts, and interactive webinars.'}
@@ -566,7 +568,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               }}
               style={{ gap: '8px', padding: '10px 20px', fontWeight: 700 }}
             >
-              <Plus size={18} /> {activeTab === 'timetable' ? 'Add Class Period' : 'Schedule Live Session'}
+              <Plus size={18} /> {activeTab === 'timetable' ? _ts('add_class_period_c09bfe') : _ts('schedule_live_session_c8f70f')}
             </button>
           )}
         </div>
@@ -641,7 +643,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
             <div className="stat-card ls-stat-card" style={{ borderLeft: '4px solid #ef4444', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                  <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>Live Now</span>
+                  <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('live_now_d7d30c')}</span>
                   {stats.liveCount > 0 && (
                     <span className="ls-live-dot" style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#ef4444' }} />
                   )}
@@ -650,7 +652,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   {stats.liveCount}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {stats.liveCount > 0 ? 'Active broadcasts' : 'No active stream'}
+                  {stats.liveCount > 0 ? _ts('active_broadcasts_e189bd') : _ts('no_active_stream_f84e55')}
                 </div>
               </div>
               <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -660,12 +662,12 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
             <div className="stat-card ls-stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', animationDelay: '40ms' }}>
               <div>
-                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Upcoming</span>
+                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('upcoming_14ab5b')}</span>
                 <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--primary)' }}>
                   {stats.upcomingCount}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Scheduled ahead
+                  {_ts('scheduled_ahead_2ef7e7')}
                 </div>
               </div>
               <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(59, 130, 246, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -675,12 +677,12 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
             <div className="stat-card ls-stat-card" style={{ borderLeft: '4px solid var(--success)', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', animationDelay: '80ms' }}>
               <div>
-                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Completed</span>
+                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('completed_07ca50')}</span>
                 <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--success)' }}>
                   {stats.endedCount}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Finished sessions
+                  {_ts('finished_sessions_cb2dc5')}
                 </div>
               </div>
               <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -690,12 +692,12 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
             <div className="stat-card ls-stat-card" style={{ borderLeft: '4px solid var(--accent-purple)', padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', animationDelay: '120ms' }}>
               <div>
-                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Total Enrolled</span>
+                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('total_enrolled_49f2fd')}</span>
                 <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--text-main)' }}>
                   {stats.totalEnrolled}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Across all sessions
+                  {_ts('across_all_sessions_a66c0e')}
                 </div>
               </div>
               <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(139, 92, 246, 0.1)', color: 'var(--accent-purple)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -731,7 +733,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 <input
                   type="text"
                   className="input"
-                  placeholder="Search live sessions by title, trainer or topic..."
+                  placeholder={_ts('search_live_sessions_by_title_tr_9e069c')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   style={{ paddingLeft: '38px', height: '40px' }}
@@ -746,7 +748,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   onChange={(e) => setDeptFilter(e.target.value)}
                   style={{ width: 'auto', height: '40px', fontSize: '0.85rem' }}
                 >
-                  <option value="all">All Departments</option>
+                  <option value="all">{_ts('all_departments_148940')}</option>
                   {useDepartmentStore.getState().departments.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name}
@@ -761,7 +763,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   onChange={(e) => setCourseFilter(e.target.value)}
                   style={{ width: 'auto', height: '40px', fontSize: '0.85rem' }}
                 >
-                  <option value="all">All Courses</option>
+                  <option value="all">{_ts('all_courses_96eb58')}</option>
                   {useCourseStore.getState().courses.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.title}
@@ -776,7 +778,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   onChange={(e) => setCohortFilter(e.target.value)}
                   style={{ width: 'auto', height: '40px', fontSize: '0.85rem' }}
                 >
-                  <option value="all">All Cohorts / Batches</option>
+                  <option value="all">{_ts('all_cohorts_batches_f2ea58')}</option>
                   {cohorts.map((coh) => (
                     <option key={coh.id} value={coh.id}>
                       {coh.name}
@@ -803,7 +805,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                       color: viewMode === 'list' ? '#ffffff' : 'var(--text-secondary)',
                     }}
                   >
-                    <List size={14} /> List
+                    <List size={14} /> {_ts('list_4ee29c')}
                   </button>
                   <button
                     className={`btn btn-sm ${viewMode === 'calendar' ? 'btn-primary' : 'btn-ghost'}`}
@@ -814,7 +816,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                       color: viewMode === 'calendar' ? '#ffffff' : 'var(--text-secondary)',
                     }}
                   >
-                    <Calendar size={14} /> Calendar
+                    <Calendar size={14} /> {_ts('calendar_8ff922')}
                   </button>
                 </div>
               </div>
@@ -822,7 +824,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
             {/* Bottom Row: Status Filter Badges */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', paddingTop: '4px' }}>
-              <span className="text-muted text-xs" style={{ fontWeight: 600 }}>Filter by status:</span>
+              <span className="text-muted text-xs" style={{ fontWeight: 600 }}>{_ts('filter_by_status_f0d612')}</span>
               {(['all', 'live', 'upcoming', 'ended', 'cancelled'] as const).map((stat) => (
                 <button
                   key={stat}
@@ -835,7 +837,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                     borderRadius: '20px',
                   }}
                 >
-                  {stat === 'all' ? 'All Sessions' : stat === 'live' ? 'Live Now' : stat === 'upcoming' ? 'Upcoming' : stat === 'ended' ? 'Completed' : 'Cancelled'}
+                  {stat === 'all' ? _ts('all_sessions_6951ec') : stat === 'live' ? 'Live Now' : stat === 'upcoming' ? 'Upcoming' : stat === 'ended' ? 'Completed' : 'Cancelled'}
                 </button>
               ))}
             </div>
@@ -845,9 +847,9 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
           {displayedSessions.length === 0 ? (
             <div className="card" style={{ padding: '48px 24px', textAlign: 'center', background: 'var(--bg-surface)' }}>
               <Video size={48} color="var(--text-muted)" style={{ margin: '0 auto 16px' }} />
-              <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: 700 }}>No Live Sessions Found</h3>
+              <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: 700 }}>{_ts('no_live_sessions_found_412626')}</h3>
               <p className="text-secondary text-sm" style={{ maxWidth: '460px', margin: '0 auto 20px' }}>
-                There are no live or scheduled sessions matching your current filter criteria.
+                {_ts('there_are_no_live_or_scheduled_s_7c1a2f')}
               </p>
               {!isStudent && (
                 <button
@@ -857,7 +859,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                     setIsScheduleModalOpen(true);
                   }}
                 >
-                  <Plus size={16} /> Schedule a Session
+                  <Plus size={16} /> {_ts('schedule_a_session_eef0d7')}
                 </button>
               )}
             </div>
@@ -909,22 +911,22 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                               }}
                             >
                               <span className="ls-live-dot" style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#fff' }} />
-                              LIVE NOW
+                              {_ts('live_now_ef155c')}
                             </span>
                           )}
                           {isScheduled && (
                             <span className="badge badge-published" style={{ fontSize: '0.7rem', padding: '3px 9px', whiteSpace: 'nowrap' }}>
-                              Upcoming
+                              {_ts('upcoming_14ab5b')}
                             </span>
                           )}
                           {isEnded && (
                             <span className="badge badge-secondary" style={{ fontSize: '0.7rem', padding: '3px 9px', whiteSpace: 'nowrap' }}>
-                              Completed
+                              {_ts('completed_07ca50')}
                             </span>
                           )}
                           {isCancelled && (
                             <span className="badge badge-danger" style={{ fontSize: '0.7rem', padding: '3px 9px', whiteSpace: 'nowrap' }}>
-                              Cancelled
+                              {_ts('cancelled_a149e8')}
                             </span>
                           )}
 
@@ -943,12 +945,12 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             }}
                           >
                             {isInPerson ? <MapPin size={11} /> : <Video size={11} />}
-                            {isInPerson ? 'In-Person' : 'Google Meet'}
+                            {isInPerson ? 'In-Person' : _ts('google_meet_8ecf06')}
                           </span>
                         </div>
 
                         <span
-                          title={s.audienceScope === 'faculty' ? 'Faculty Internal' : s.cohortName || 'All Enrolled'}
+                          title={s.audienceScope === 'faculty' ? _ts('faculty_internal_f016ae') : s.cohortName || 'All Enrolled'}
                           style={{
                             fontSize: '0.72rem',
                             color: 'var(--text-muted)',
@@ -960,7 +962,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             textAlign: 'right',
                           }}
                         >
-                          {s.audienceScope === 'faculty' ? 'Faculty' : s.cohortName || 'All Enrolled'}
+                          {s.audienceScope === 'faculty' ? _ts('faculty_837b36') : s.cohortName || 'All Enrolled'}
                         </span>
                       </div>
 
@@ -1054,7 +1056,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', minWidth: 0 }}>
                           <Users size={13} color="var(--accent-purple)" style={{ flexShrink: 0 }} />
                           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {s.enrolledCount || 0} enrolled
+                            {s.enrolledCount || 0} {_ts('enrolled_ff7af2')}
                           </span>
                         </div>
                       </div>
@@ -1089,8 +1091,8 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                                 textAlign: 'left',
                               }}
                             >
-                              <span>Meet link not synced — students cannot join yet</span>
-                              <span style={{ textDecoration: 'underline', whiteSpace: 'nowrap' }}>Paste Link</span>
+                              <span>{_ts('meet_link_not_synced_students_ca_56a792')}</span>
+                              <span style={{ textDecoration: 'underline', whiteSpace: 'nowrap' }}>{_ts('paste_link_240f50')}</span>
                             </button>
                           )}
                           <div style={{ display: 'flex', gap: '8px' }}>
@@ -1098,7 +1100,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                               sessionId={s.id}
                               meetingUrl={s.meetingUrl || s.joinLink}
                               isHost={isSessionCreator}
-                              label={isSessionCreator ? 'Join as Host' : 'Join Now'}
+                              label={isSessionCreator ? _ts('join_as_host_a5905b') : _ts('join_now_329183')}
                               size="md"
                               onLinkMissing={
                                 isSessionCreator
@@ -1116,10 +1118,10 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                               <button
                                 className="btn btn-secondary"
                                 onClick={() => setConcludeModalSession(s)}
-                                title="Conclude live broadcast and save recording"
+                                title={_ts('conclude_live_broadcast_and_save_c59aad')}
                                 style={{ padding: '8px 12px', color: 'var(--danger)', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
                               >
-                                End Stream
+                                {_ts('end_stream_59e0f2')}
                               </button>
                             )}
                           </div>
@@ -1194,7 +1196,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                                       }}
                                     >
                                       <Square size={12} fill="#ffffff" />
-                                      <span>Stop Recording</span>
+                                      <span>{_ts('stop_recording_182150')}</span>
                                     </button>
                                   ) : (
                                     <button
@@ -1210,10 +1212,10 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                                         fontSize: '0.75rem',
                                         padding: '4px 10px',
                                       }}
-                                      title="Start recording Google Meet tab & audio"
+                                      title={_ts('start_recording_google_meet_tab__41dc05')}
                                     >
                                       <Radio size={13} color="#ef4444" />
-                                      <span>Start Recording</span>
+                                      <span>{_ts('start_recording_616441')}</span>
                                     </button>
                                   )}
                                 </div>
@@ -1256,7 +1258,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                               sessionId={s.id}
                               meetingUrl={s.meetingUrl || s.joinLink}
                               isHost
-                              label="Join as Host"
+                              label={_ts('join_as_host_a5905b')}
                               size="md"
                               onJoined={() => { void startBroadcast(s.id); }}
                               style={{ flex: 1, justifyContent: 'center' }}
@@ -1265,7 +1267,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             <GoogleMeetJoinButton
                               sessionId={s.id}
                               meetingUrl={s.meetingUrl || s.joinLink}
-                              label="Join Now"
+                              label={_ts('join_now_329183')}
                               size="md"
                               style={{ flex: 1, justifyContent: 'center' }}
                             />
@@ -1275,9 +1277,9 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                               disabled
                               className="btn btn-secondary"
                               style={{ flex: 1, justifyContent: 'center', opacity: 0.75, cursor: 'not-allowed', fontSize: '0.82rem' }}
-                              title="Meeting room opens 15 minutes before scheduled start time."
+                              title={_ts('meeting_room_opens_15_minutes_be_3001f8')}
                             >
-                              Scheduled &bull; Opens {s.startTime}
+                              {_ts('scheduled_bull_opens_83bc17')} {s.startTime}
                             </button>
                           )}
                           {isCreatorOrAdmin && (
@@ -1289,7 +1291,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                                   setAttachMeetUrlInput(s.meetingUrl || '');
                                   setAttachMeetError(null);
                                 }}
-                                title="Google Meet Settings & Room Link"
+                                title={_ts('google_meet_settings_room_link_053dc0')}
                                 style={{ padding: '8px 10px' }}
                               >
                                 <Settings size={15} />
@@ -1297,10 +1299,10 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                               <button
                                 className="btn btn-secondary"
                                 onClick={() => setConcludeModalSession(s)}
-                                title="Conclude class and archive recording for students"
+                                title={_ts('conclude_class_and_archive_recor_cc4299')}
                                 style={{ padding: '8px 12px', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
                               >
-                                Conclude Class
+                                {_ts('conclude_class_eee528')}
                               </button>
                             </>
                           )}
@@ -1308,7 +1310,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             <button
                               className="btn btn-secondary"
                               onClick={() => handleShareLink(s)}
-                              title="Share Meeting Link"
+                              title={_ts('share_meeting_link_fa75ee')}
                               style={{ padding: '8px 12px' }}
                             >
                               <Share2 size={15} />
@@ -1317,7 +1319,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                           <button
                             className="btn btn-secondary"
                             onClick={() => handleCopyLink(s)}
-                            title="Copy Meeting Link"
+                            title={_ts('copy_meeting_link_cf8c55')}
                             style={{ padding: '8px 12px' }}
                           >
                             {copiedSessionId === s.id ? <Check size={15} color="var(--success)" /> : <Copy size={15} />}
@@ -1332,7 +1334,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             onClick={() => setRecordingModalSession(s)}
                             style={{ flex: 1, justifyContent: 'center', gap: '6px', fontWeight: 700 }}
                           >
-                            <Play size={15} /> Watch Recording
+                            <Play size={15} /> {_ts('watch_recording_c7ffd5')}
                           </button>
                         </div>
                       ) : isEnded ? (
@@ -1348,7 +1350,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             textAlign: 'center',
                           }}
                         >
-                          No Recording Available
+                          {_ts('no_recording_available_c9de91')}
                         </div>
                       ) : null}
 
@@ -1359,7 +1361,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                           onClick={() => setRosterModalSession(s)}
                           style={{ fontSize: '0.75rem', padding: '4px 8px', gap: '4px' }}
                         >
-                          <Users size={13} /> View Roster
+                          <Users size={13} /> {_ts('view_roster_4b5d4a')}
                         </button>
 
                         {isCreatorOrAdmin && !isEnded && !isCancelled && (
@@ -1370,7 +1372,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                                 setSessionToEdit(s);
                                 setIsScheduleModalOpen(true);
                               }}
-                              title="Edit live session details"
+                              title={_ts('edit_live_session_details_c57e9e')}
                               style={{ padding: '4px 8px' }}
                             >
                               <Edit2 size={13} />
@@ -1379,7 +1381,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             <button
                               className="btn btn-ghost btn-sm"
                               onClick={() => setCancelModalSession(s)}
-                              title="Cancel session and notify scholars"
+                              title={_ts('cancel_session_and_notify_schola_d1e751')}
                               style={{ padding: '4px 8px', color: 'var(--danger)' }}
                             >
                               <AlertTriangle size={13} />
@@ -1395,7 +1397,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             }}
                             style={{ padding: '4px 8px', color: 'var(--danger)', gap: '4px' }}
                           >
-                            <Trash2 size={13} /> Delete Record
+                            <Trash2 size={13} /> {_ts('delete_record_e5e0f9')}
                           </button>
                         )}
                       </div>
@@ -1490,10 +1492,10 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 </div>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                    Start Live Class Recording
+                    {_ts('start_live_class_recording_32f73d')}
                   </h3>
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Up to 720p HD • Mixed Microphone & Tab Audio
+                    {_ts('up_to_720p_hd_mixed_microphone_t_d2a02e')}
                   </span>
                 </div>
               </div>
@@ -1520,7 +1522,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   lineHeight: 1.45,
                 }}
               >
-                <strong>HTTPS Required:</strong> You are currently on <code>{window.location.origin}</code>. Browsers block screen recording on non-HTTPS LAN IPs. Open the site via <strong>HTTPS</strong> or <strong>http://localhost</strong> to record.
+                <strong>{_ts('https_required_109407')}</strong> {_ts('you_are_currently_on_344970')} <code>{window.location.origin}</code>{_ts('browsers_block_screen_recording__a013e1')} <strong>{_ts('https_0e8433')}</strong> {_ts('or_e81c4e')} <strong>http://localhost</strong> {_ts('to_record_fc549f')}
               </div>
             )}
 
@@ -1536,17 +1538,17 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               }}
             >
               <div style={{ fontWeight: 700, color: '#60a5fa', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CheckCircle2 size={16} /> Important Checklist Before Starting:
+                <CheckCircle2 size={16} /> {_ts('important_checklist_before_start_0f4998')}
               </div>
               <ol style={{ margin: 0, paddingLeft: '20px', color: 'var(--text-main)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <li>
-                  Make sure you have clicked <strong>"Join now"</strong> in Google Meet and are inside the active meeting room (not on the "Getting ready..." lobby screen).
+                  {_ts('make_sure_you_have_clicked_f02aa1')} <strong>{_ts('join_now_d7a716')}</strong> {_ts('in_google_meet_and_are_inside_th_676cd4')}
                 </li>
                 <li>
-                  In Chrome's next popup, select the <strong>Chrome Tab</strong> containing Google Meet.
+                  {_ts('in_chrome_s_next_popup_select_th_83ad94')} <strong>{_ts('chrome_tab_2a89aa')}</strong> {_ts('containing_google_meet_c54da9')}
                 </li>
                 <li>
-                  Ensure <strong>"Also share tab audio"</strong> is checked so student and trainer voices are recorded.
+                  {_ts('ensure_d7ed16')} <strong>{_ts('also_share_tab_audio_1df2ed')}</strong> {_ts('is_checked_so_student_and_traine_18de88')}
                 </li>
               </ol>
             </div>
@@ -1558,7 +1560,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 className="btn btn-secondary btn-sm"
                 style={{ padding: '8px 16px', fontSize: '0.82rem' }}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -1575,7 +1577,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   gap: '6px',
                 }}
               >
-                <Radio size={14} /> I'm In The Meeting — Start Recording
+                <Radio size={14} /> {_ts('i_m_in_the_meeting_start_recordi_502eaf')}
               </button>
             </div>
           </div>
@@ -1618,18 +1620,18 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px', color: 'var(--danger)' }}>
               <AlertTriangle size={24} />
               <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700 }}>
-                Cancel Live Session
+                {_ts('cancel_live_session_d47795')}
               </h3>
             </div>
 
             <p className="text-secondary text-sm" style={{ margin: '0 0 16px 0', lineHeight: 1.5 }}>
-              Are you sure you want to cancel <strong>"{cancelModalSession.title}"</strong> scheduled for{' '}
-              {cancelModalSession.date} at {cancelModalSession.startTime}?
+              {_ts('are_you_sure_you_want_to_cancel_2258c8')} <strong>"{cancelModalSession.title}"</strong> {_ts('scheduled_for_24fbb7')}{' '}
+              {cancelModalSession.date} {_ts('at_7d0db3')} {cancelModalSession.startTime}?
             </p>
 
             <div style={{ marginBottom: '20px' }}>
               <label className="label" style={{ fontWeight: 600 }}>
-                Reason for Cancellation (included in student alert)
+                {_ts('reason_for_cancellation_included_b2190c')}
               </label>
               <textarea
                 className="input"
@@ -1641,10 +1643,10 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button className="btn btn-secondary" onClick={() => setCancelModalSession(null)}>
-                Keep Session
+                {_ts('keep_session_3107f0')}
               </button>
               <button className="btn btn-danger" onClick={handleConfirmCancel}>
-                Confirm Cancellation
+                {_ts('confirm_cancellation_0b74c0')}
               </button>
             </div>
           </div>
@@ -1725,7 +1727,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
             >
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Date & Day
+                  {_ts('date_day_72ea79')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                   {selectedDetailSession.dayOfWeek || 'Scheduled Day'}, {selectedDetailSession.date || 'Weekly'}
@@ -1734,7 +1736,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Time Slot
+                  {_ts('time_slot_c74537')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
                   {selectedDetailSession.startTime && selectedDetailSession.endTime
@@ -1745,7 +1747,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Assigned Instructor
+                  {_ts('assigned_instructor_c38854')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                   {selectedDetailSession.instructorName || 'Faculty Trainer'}
@@ -1754,7 +1756,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Cohort / Class
+                  {_ts('cohort_class_da3690')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                   {selectedDetailSession.cohortName || 'Spring 2026 Engineering'}
@@ -1763,14 +1765,14 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Meeting Provider
+                  {_ts('meeting_provider_c94216')}
                 </span>
                 <MeetingProviderBadge provider={selectedDetailSession.provider || 'Google Meet'} hasLink={Boolean(selectedDetailSession.meetingUrl || selectedDetailSession.joinLink)} />
               </div>
 
               <div style={{ gridColumn: '1 / -1' }}>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '4px' }}>
-                  Google Meet Link
+                  {_ts('google_meet_link_e5be54')}
                 </span>
                 {selectedDetailSession.meetingUrl || selectedDetailSession.joinLink ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1796,29 +1798,29 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                       style={{ padding: '3px 8px', fontSize: '0.72rem' }}
                       onClick={() => handleCopyLink(selectedDetailSession)}
                     >
-                      <Copy size={12} /> Copy
+                      <Copy size={12} /> {_ts('copy_5fb635')}
                     </button>
                   </div>
                 ) : (
                   <span style={{ fontSize: '0.78rem', color: '#f59e0b', fontStyle: 'italic' }}>
-                    This session does not have a Google Meet link configured yet.
+                    {_ts('this_session_does_not_have_a_goo_95d0c8')}
                   </span>
                 )}
               </div>
 
               <div>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
-                  Status
+                  {_ts('status_ec53a8')}
                 </span>
                 <span>
                   {selectedDetailSession.status === 'live' ? (
                     <span className="badge badge-active" style={{ background: '#ef4444', color: '#fff', fontSize: '0.68rem' }}>
-                      ● LIVE NOW
+                      {_ts('live_now_e6f783')}
                     </span>
                   ) : selectedDetailSession.status === 'ended' ? (
-                    <span className="badge badge-secondary" style={{ fontSize: '0.68rem' }}>Completed</span>
+                    <span className="badge badge-secondary" style={{ fontSize: '0.68rem' }}>{_ts('completed_07ca50')}</span>
                   ) : (
-                    <span className="badge badge-published" style={{ fontSize: '0.68rem' }}>Scheduled</span>
+                    <span className="badge badge-published" style={{ fontSize: '0.68rem' }}>{_ts('scheduled_2b7dab')}</span>
                   )}
                 </span>
               </div>
@@ -1827,7 +1829,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
             {selectedDetailSession.description && (
               <div style={{ marginBottom: '16px' }}>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '4px' }}>
-                  Objectives & Curriculum Agenda
+                  {_ts('objectives_curriculum_agenda_93b075')}
                 </span>
                 <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
                   {selectedDetailSession.description}
@@ -1848,7 +1850,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                     }}
                     style={{ gap: '6px' }}
                   >
-                    <Play size={13} /> Watch Replay
+                    <Play size={13} /> {_ts('watch_replay_899e83')}
                   </button>
                 )}
               </div>
@@ -1866,7 +1868,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                     }}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                   >
-                    <Edit2 size={13} /> Reschedule / Edit
+                    <Edit2 size={13} /> {_ts('reschedule_edit_30f5ef')}
                   </button>
                 )}
                 {(selectedDetailSession.status === 'live' || selectedDetailSession.status === 'scheduled') && (
@@ -1874,7 +1876,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                     sessionId={selectedDetailSession.id}
                     meetingUrl={selectedDetailSession.meetingUrl || selectedDetailSession.joinLink}
                     isHost={Boolean(user?.id) && selectedDetailSession.createdBy === user?.id}
-                    label={user?.id && selectedDetailSession.createdBy === user.id ? 'Join as Host' : 'Join Now'}
+                    label={user?.id && selectedDetailSession.createdBy === user.id ? _ts('join_as_host_a5905b') : _ts('join_now_329183')}
                     size="sm"
                   />
                 )}
@@ -1882,7 +1884,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   className="btn btn-secondary btn-sm"
                   onClick={() => setSelectedDetailSession(null)}
                 >
-                  Close
+                  {_ts('close_d3d2e6')}
                 </button>
               </div>
             </div>
@@ -1914,7 +1916,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <GoogleMeetIcon size={20} />
                 <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700 }}>
-                  Configure Google Meet Room
+                  {_ts('configure_google_meet_room_677985')}
                 </h3>
               </div>
               <button
@@ -1936,7 +1938,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   {attachMeetSession.title}
                 </h4>
                 <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                  {attachMeetSession.date} &bull; {attachMeetSession.startTime} - {attachMeetSession.endTime} ({attachMeetSession.timezone || 'Asia/Kolkata'})
+                  {attachMeetSession.date} {_ts('bull_8d0ebc')} {attachMeetSession.startTime} - {attachMeetSession.endTime} ({attachMeetSession.timezone || 'Asia/Kolkata'})
                 </p>
               </div>
 
@@ -1971,10 +1973,10 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   <div>
                     <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#15803d', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <GoogleMeetIcon size={18} />
-                      <span>Google Meet Virtual Classroom</span>
+                      <span>{_ts('google_meet_virtual_classroom_08450d')}</span>
                     </div>
                     <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '3px', lineHeight: 1.45 }}>
-                      Launch a new Google Meet room, copy its link, and paste it below.
+                      {_ts('launch_a_new_google_meet_room_co_28def4')}
                     </div>
                   </div>
 
@@ -1991,7 +1993,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                         style={{ gap: '6px', fontWeight: 700 }}
                       >
                         <Sparkles size={14} color="var(--primary)" />
-                        <span>Use Default Room</span>
+                        <span>{_ts('use_default_room_54fe00')}</span>
                       </button>
                     )}
 
@@ -2012,7 +2014,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                         transition: 'transform 0.15s ease',
                       }}
                     >
-                      <GoogleMeetIcon size={14} /> Launch Google Meet
+                      <GoogleMeetIcon size={14} /> {_ts('launch_google_meet_f4612b')}
                     </button>
                   </div>
                 </div>
@@ -2032,7 +2034,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                     lineHeight: 1.4,
                   }}>
                     <CheckCircle2 size={15} color="#16a34a" style={{ flexShrink: 0 }} />
-                    <span>Google Meet opened in your new tab! Copy the meeting URL from that tab's address bar and click Paste below:</span>
+                    <span>{_ts('google_meet_opened_in_your_new_t_6f4cb2')}</span>
                   </div>
                 )}
               </div>
@@ -2040,7 +2042,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               {/* Paste & Confirm Real Meeting URL */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <label style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                  Google Meet Room URL:
+                  {_ts('google_meet_room_url_405d34')}
                 </label>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   <input
@@ -2068,10 +2070,10 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                         // ignore
                       }
                     }}
-                    title="Paste from clipboard"
+                    title={_ts('paste_from_clipboard_d814e7')}
                     style={{ padding: '9px 14px', fontSize: '0.8rem', gap: '5px', whiteSpace: 'nowrap' }}
                   >
-                    <Copy size={14} /> Paste
+                    <Copy size={14} /> {_ts('paste_36bb65')}
                   </button>
                 </div>
 
@@ -2081,11 +2083,11 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                     checked={saveAsDefaultRoom}
                     onChange={(e) => setSaveAsDefaultRoom(e.target.checked)}
                   />
-                  <span>Save as permanent default Google Meet room for all future classes</span>
+                  <span>{_ts('save_as_permanent_default_google_613887')}</span>
                 </label>
 
                 <span className="text-muted text-xs" style={{ lineHeight: 1.45 }}>
-                  This room link is saved in PostgreSQL and immediately accessible to all enrolled students without "Check your meeting code" errors.
+                  {_ts('this_room_link_is_saved_in_postg_46f75f')}
                 </span>
               </div>
             </div>
@@ -2099,7 +2101,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   setMeetLaunchedNotice(false);
                 }}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -2118,7 +2120,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 }}
                 style={{ whiteSpace: 'nowrap', fontWeight: 700 }}
               >
-                Save & Sync Link
+                {_ts('save_sync_link_d5e635')}
               </button>
             </div>
           </div>
@@ -2133,7 +2135,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <GoogleMeetIcon size={20} />
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
-                  Legacy Default Google Meet Link
+                  {_ts('legacy_default_google_meet_link_a128ba')}
                 </h3>
               </div>
               <button
@@ -2148,7 +2150,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
 
             <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '20px 0' }}>
               <p className="text-secondary text-xs" style={{ margin: 0, lineHeight: 1.5 }}>
-                This legacy default is retained for older workflows only. Newly scheduled sessions create a separate room under the creator's connected Google account and do not use this link.
+                {_ts('this_legacy_default_is_retained__ffe77f')}
               </p>
 
               {defaultMeetError && (
@@ -2179,7 +2181,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 gap: '10px',
               }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  Need to create a legacy room? Open Google Meet:
+                  {_ts('need_to_create_a_legacy_room_ope_034c90')}
                 </span>
                 <button
                   type="button"
@@ -2187,13 +2189,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   onClick={() => window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer')}
                   style={{ gap: '6px', fontWeight: 700, fontSize: '0.78rem', whiteSpace: 'nowrap' }}
                 >
-                  <ExternalLink size={13} /> Launch meet.new
+                  <ExternalLink size={13} /> {_ts('launch_meet_new_44b147')}
                 </button>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, marginBottom: '6px' }}>
-                  Google Meet Room URL:
+                  {_ts('google_meet_room_url_405d34')}
                 </label>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <input
@@ -2219,10 +2221,10 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                         }
                       } catch { }
                     }}
-                    title="Paste from clipboard"
+                    title={_ts('paste_from_clipboard_d814e7')}
                     style={{ padding: '8px 12px', fontSize: '0.78rem', gap: '4px' }}
                   >
-                    <Copy size={13} /> Paste
+                    <Copy size={13} /> {_ts('paste_36bb65')}
                   </button>
                 </div>
               </div>
@@ -2234,7 +2236,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 className="btn btn-secondary"
                 onClick={() => setIsDefaultMeetModalOpen(false)}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -2252,7 +2254,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 }}
                 style={{ fontWeight: 700 }}
               >
-                Save Legacy Default
+                {_ts('save_legacy_default_3172c5')}
               </button>
             </div>
           </div>
@@ -2274,7 +2276,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Square size={20} color="var(--danger)" />
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Conclude Live Class</h3>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>{_ts('conclude_live_class_c71278')}</h3>
               </div>
               <button
                 type="button"
@@ -2287,24 +2289,23 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
             </div>
 
             <p className="text-secondary text-sm" style={{ margin: 0, lineHeight: 1.5 }}>
-              Are you sure you want to end the live broadcast for <strong>"{concludeModalSession.title}"</strong>?
-              This will transition the session to <em>Completed</em> and publish it to the <strong>Recorded Classes</strong> tab.
+              {_ts('are_you_sure_you_want_to_end_the_1f2ce3')} <strong>"{concludeModalSession.title}"</strong>{_ts('this_will_transition_the_session_472eda')} <em>{_ts('completed_07ca50')}</em> {_ts('and_publish_it_to_the_8c8f96')} <strong>{_ts('recorded_classes_a85cd6')}</strong> tab.
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                Cloud Recording Link <span className="text-muted">(Optional)</span>:
+                {_ts('cloud_recording_link_362773')} <span className="text-muted">{_ts('optional_d9e6f3')}</span>:
               </label>
               <input
                 type="url"
                 className="form-input"
-                placeholder="Google Drive, YouTube, or AWS S3 video link..."
+                placeholder={_ts('google_drive_youtube_or_aws_s3_v_b0ff58')}
                 defaultValue={concludeModalSession.recordingUrl || ''}
                 id="conclude-recording-url-input"
                 style={{ fontSize: '0.85rem' }}
               />
               <span className="text-muted text-xs">
-                Leave empty to automatically use the LMS high-definition lecture cloud recording stream.
+                {_ts('leave_empty_to_automatically_use_f9a703')}
               </span>
             </div>
 
@@ -2314,7 +2315,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 className="btn btn-secondary"
                 onClick={() => setConcludeModalSession(null)}
               >
-                Keep Live
+                {_ts('keep_live_f081a7')}
               </button>
               <button
                 type="button"
@@ -2334,7 +2335,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   setConcludeModalSession(null);
                 }}
               >
-                End Stream & Save
+                {_ts('end_stream_save_7d2a67')}
               </button>
             </div>
           </div>
@@ -2353,7 +2354,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
       {/* DELETE SESSION CONFIRMATION MODAL */}
       <ConfirmationModal
         isOpen={Boolean(deleteSessionModal)}
-        title="Delete Live Session Record"
+        title={_ts('delete_live_session_record_28e46a')}
         message={`Are you sure you want to permanently delete "${deleteSessionModal?.title}"? This action cannot be undone.`}
         confirmLabel="Delete Record"
         cancelLabel="Cancel"

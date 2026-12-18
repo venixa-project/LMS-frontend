@@ -11,8 +11,10 @@ import {
   CheckCircle2, AlertCircle, Sparkles, Building, BookOpen,
   Briefcase, Mail, Phone, Hash, Award, Check, X, GitBranch
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const PersonCreatePage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { addUser, isEmailTaken } = usePeopleStore();
@@ -299,24 +301,24 @@ export const PersonCreatePage: React.FC = () => {
 
   const roleMeta = {
     student: {
-      title: 'Enroll New Student / Learner',
-      subtitle: 'Create a permanent scholar record, allocate an academic cohort, and provision course access.',
+      title: _ts('enroll_new_student_learner_1f7711'),
+      subtitle: _ts('create_a_permanent_scholar_recor_1cbc2c'),
       icon: UserPlus,
-      badge: 'Student Onboarding',
+      badge: _ts('student_onboarding_6d7d86'),
       badgeClass: 'badge-primary'
     },
     faculty: {
-      title: 'Appoint Faculty / Trainer',
-      subtitle: 'Register instructor credentials, designate department chair, and allocate teaching course scopes.',
+      title: _ts('appoint_faculty_trainer_49f0f0'),
+      subtitle: _ts('register_instructor_credentials__b4edb0'),
       icon: GraduationCap,
-      badge: 'Faculty Appointment',
+      badge: _ts('faculty_appointment_f51b64'),
       badgeClass: 'badge-warning'
     },
     staff: {
-      title: 'Add Administrative Staff Member',
-      subtitle: 'Provision administrative access for campus coordinators, examination staff, and academic registrars.',
+      title: _ts('add_administrative_staff_member_e57d4c'),
+      subtitle: _ts('provision_administrative_access__4775c1'),
       icon: Shield,
-      badge: 'Staff Provisioning',
+      badge: _ts('staff_provisioning_d6802e'),
       badgeClass: 'badge-draft'
     }
   }[activeRoleType];
@@ -331,11 +333,11 @@ export const PersonCreatePage: React.FC = () => {
           className="btn btn-secondary btn-sm"
           style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
         >
-          <ArrowLeft size={14} /> Back to People & Faculty
+          <ArrowLeft size={14} /> {_ts('back_to_people_faculty_319d4f')}
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-          <Link to="/people" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>People & Faculty</Link>
+          <Link to="/people" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>{_ts('people_faculty_c4a9c0')}</Link>
           <span>/</span>
           <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>{roleMeta.title}</span>
         </div>
@@ -375,7 +377,7 @@ export const PersonCreatePage: React.FC = () => {
                 transition: 'all 0.15s ease'
               }}
             >
-              Student
+              {_ts('student_f5c0a1')}
             </button>
             <button
               type="button"
@@ -390,7 +392,7 @@ export const PersonCreatePage: React.FC = () => {
                 transition: 'all 0.15s ease'
               }}
             >
-              Faculty / Trainer
+              {_ts('faculty_trainer_da85b8')}
             </button>
             <button
               type="button"
@@ -405,7 +407,7 @@ export const PersonCreatePage: React.FC = () => {
                 transition: 'all 0.15s ease'
               }}
             >
-              Staff Member
+              {_ts('staff_member_2bf7ae')}
             </button>
           </div>
         </div>
@@ -435,18 +437,18 @@ export const PersonCreatePage: React.FC = () => {
         <div className="card" style={{ padding: '24px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
             <Users size={18} color="var(--primary)" />
-            <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>Personal & Account Information</h3>
+            <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>{_ts('personal_account_information_5ef79d')}</h3>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '16px' }}>
             <div className="form-group">
               <label className="form-label">
-                First Name <span className="required">*</span>
+                {_ts('first_name_bc910f')} <span className="required">*</span>
               </label>
               <input
                 type="text"
                 className={`form-input ${errors.firstName ? 'input-error' : ''}`}
-                placeholder="e.g. Maya"
+                placeholder={_ts('e_g_maya_3bbd41')}
                 value={firstName}
                 onChange={(e) => {
                   setFirstName(e.target.value);
@@ -458,12 +460,12 @@ export const PersonCreatePage: React.FC = () => {
 
             <div className="form-group">
               <label className="form-label">
-                Last Name <span className="required">*</span>
+                {_ts('last_name_775872')} <span className="required">*</span>
               </label>
               <input
                 type="text"
                 className={`form-input ${errors.lastName ? 'input-error' : ''}`}
-                placeholder="e.g. Angelou"
+                placeholder={_ts('e_g_angelou_b482c9')}
                 value={lastName}
                 onChange={(e) => {
                   setLastName(e.target.value);
@@ -477,14 +479,14 @@ export const PersonCreatePage: React.FC = () => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
             <div className="form-group">
               <label className="form-label">
-                Institution Email Address <span className="required">*</span>
+                {_ts('institution_email_address_e29517')} <span className="required">*</span>
               </label>
               <div style={{ position: 'relative' }}>
                 <Mail size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="email"
                   className={`form-input ${errors.email ? 'input-error' : ''}`}
-                  placeholder="m.angelou@university.edu"
+                  placeholder={_ts('m_angelou_university_edu_a234be')}
                   style={{ paddingLeft: '36px' }}
                   value={email}
                   onChange={(e) => {
@@ -496,12 +498,12 @@ export const PersonCreatePage: React.FC = () => {
               {errors.email ? (
                 <span className="form-error-msg">{errors.email}</span>
               ) : (
-                <span className="text-muted text-xs">Used for system authentication, MFA codes, and coursework notifications.</span>
+                <span className="text-muted text-xs">{_ts('used_for_system_authentication_m_8e0df5')}</span>
               )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Contact Phone Number (Optional)</label>
+              <label className="form-label">{_ts('contact_phone_number_optional_3d2242')}</label>
               <div style={{ position: 'relative' }}>
                 <Phone size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
@@ -526,14 +528,14 @@ export const PersonCreatePage: React.FC = () => {
         <div className="card" style={{ padding: '24px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
             <Building size={18} color="var(--primary)" />
-            <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>Institutional & Academic Allocation</h3>
+            <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>{_ts('institutional_academic_allocatio_e72631')}</h3>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '16px' }}>
             {/* Primary Department / Academic Division */}
             <div className="form-group">
               <label className="form-label">
-                Academic Division / Main Department <span className="required">*</span>
+                {_ts('academic_division_main_departmen_0a3dd3')} <span className="required">*</span>
               </label>
               <select
                 className={`form-select ${errors.departmentId ? 'input-error' : ''}`}
@@ -542,13 +544,13 @@ export const PersonCreatePage: React.FC = () => {
                 disabled={isDeptsLoading}
               >
                 {isDeptsLoading ? (
-                  <option value="">Loading academic divisions...</option>
+                  <option value="">{_ts('loading_academic_divisions_cec4a3')}</option>
                 ) : mainDepartments.length === 0 ? (
-                  <option value="">No main departments available</option>
+                  <option value="">{_ts('no_main_departments_available_e465ee')}</option>
                 ) : (
                   mainDepartments.map((dept) => (
                     <option key={dept.id} value={dept.id}>
-                      {dept.name} ({dept.code}) &bull; {dept._count?.users ?? dept.memberCount ?? 0} active members
+                      {dept.name} ({dept.code}{_ts('bull_8b949a')} {dept._count?.users ?? dept.memberCount ?? 0} {_ts('active_members_6569db')}
                     </option>
                   ))
                 )}
@@ -556,7 +558,7 @@ export const PersonCreatePage: React.FC = () => {
               {errors.departmentId && <span className="form-error-msg">{errors.departmentId}</span>}
               {mainDepartments.length === 0 && !isDeptsLoading && (
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                  No departments found. Go to <Link to="/organisation/departments-designations" style={{ color: 'var(--brand-blue)', fontWeight: 600 }}>Departments & Hierarchy</Link> to create one.
+                  {_ts('no_departments_found_go_to_6dd60c')} <Link to="/organisation/departments-designations" style={{ color: 'var(--brand-blue)', fontWeight: 600 }}>{_ts('departments_hierarchy_bf0749')}</Link> {_ts('to_create_one_e3a4af')}
                 </span>
               )}
             </div>
@@ -564,7 +566,7 @@ export const PersonCreatePage: React.FC = () => {
             {/* Sub-Department / Academic Branch (Specialization) */}
             <div className="form-group">
               <label className="form-label">
-                Sub-Department / Academic Branch
+                {_ts('sub_department_academic_branch_6bc45a')}
                 {activeRoleType === 'student' && availableSubDepartments.length > 0 && (
                   <span className="required" style={{ marginLeft: '4px' }}>*</span>
                 )}
@@ -579,17 +581,17 @@ export const PersonCreatePage: React.FC = () => {
                 disabled={isDeptsLoading || availableSubDepartments.length === 0}
               >
                 {availableSubDepartments.length === 0 ? (
-                  <option value="">No sub-units &mdash; Direct division enrollment</option>
+                  <option value="">{_ts('no_sub_units_mdash_direct_divisi_1e12f1')}</option>
                 ) : (
                   <>
                     <option value="">
                       {activeRoleType === 'student'
-                        ? 'Select Academic Branch / Sub-Department *'
-                        : 'General Division (No Sub-Unit)'}
+                        ? _ts('select_academic_branch_sub_depar_e3a0ae')
+                        : _ts('general_division_no_sub_unit_5b647f')}
                     </option>
                     {availableSubDepartments.map((sub) => (
                       <option key={sub.id} value={sub.id}>
-                        {sub.name} ({sub.code}) [Sub-Unit] &bull; {sub._count?.users ?? sub.memberCount ?? 0} active members
+                        {sub.name} ({sub.code}{_ts('sub_unit_bull_1c532c')} {sub._count?.users ?? sub.memberCount ?? 0} {_ts('active_members_6569db')}
                       </option>
                     ))}
                   </>
@@ -598,21 +600,21 @@ export const PersonCreatePage: React.FC = () => {
               {errors.subDepartmentId && <span className="form-error-msg">{errors.subDepartmentId}</span>}
               <span className="text-muted text-xs">
                 {availableSubDepartments.length > 0
-                  ? 'Assigns scholar to a specific academic branch under the parent division.'
-                  : 'This academic division has no sub-units; enrollment is directly under the division.'}
+                  ? _ts('assigns_scholar_to_a_specific_ac_16adf7')
+                  : _ts('this_academic_division_has_no_su_356db1')}
               </span>
             </div>
 
             {/* Account Status */}
             <div className="form-group">
-              <label className="form-label">Account Provisioning Status</label>
+              <label className="form-label">{_ts('account_provisioning_status_2dd749')}</label>
               <select
                 className="form-select"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as UserAccountStatus)}
               >
-                <option value="pending_approval">Pending Dean / Admin Review</option>
-                <option value="invited">Invited (Awaiting Password Setup)</option>
+                <option value="pending_approval">{_ts('pending_dean_admin_review_e9d275')}</option>
+                <option value="invited">{_ts('invited_awaiting_password_setup_d8f5bc')}</option>
               </select>
             </div>
           </div>
@@ -634,20 +636,20 @@ export const PersonCreatePage: React.FC = () => {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <GitBranch size={16} color="var(--primary, #6366f1)" />
-              <span style={{ color: 'var(--text-secondary)' }}>Assigned Academic Path:</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{_ts('assigned_academic_path_bd7de5')}</span>
               <strong style={{ color: 'var(--text-main)' }}>
-                {selectedMainDept ? `${selectedMainDept.name} (${selectedMainDept.code})` : 'Unassigned'}
+                {selectedMainDept ? `${selectedMainDept.name} (${selectedMainDept.code})` : _ts('unassigned_3476bf')}
               </strong>
               {selectedSubDept ? (
                 <>
-                  <span style={{ color: 'var(--primary)', fontWeight: 700 }}>&rarr;</span>
+                  <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{_ts('rarr_2ee55a')}</span>
                   <span className="badge badge-primary" style={{ fontWeight: 600 }}>
                     {selectedSubDept.name} ({selectedSubDept.code})
                   </span>
                 </>
               ) : (
                 <span className="badge badge-secondary" style={{ fontStyle: 'italic' }}>
-                  Main Division Only (No Sub-Unit)
+                  {_ts('main_division_only_no_sub_unit_a762f6')}
                 </span>
               )}
             </div>
@@ -663,18 +665,18 @@ export const PersonCreatePage: React.FC = () => {
           {activeRoleType === 'student' && (
             <div style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '14px', color: 'var(--primary)', fontWeight: 700, fontSize: '0.85rem' }}>
-                <Hash size={14} /> Student Academic Records
+                <Hash size={14} /> {_ts('student_academic_records_5a6ad0')}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '14px' }}>
                 <div className="form-group">
                   <label className="form-label">
-                    Roll Number / Scholar ID <span className="required">*</span>
+                    {_ts('roll_number_scholar_id_960d7e')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     className={`form-input ${errors.rollNo ? 'input-error' : ''}`}
-                    placeholder="e.g. STU-2026-104"
+                    placeholder={_ts('e_g_stu_2026_104_4bb073')}
                     value={rollNo}
                     onChange={(e) => {
                       setRollNo(e.target.value);
@@ -685,7 +687,7 @@ export const PersonCreatePage: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Primary Cohort / Batch Section</label>
+                  <label className="form-label">{_ts('primary_cohort_batch_section_abc5ff')}</label>
                   <select
                     className="form-select"
                     value={cohortName}
@@ -693,14 +695,14 @@ export const PersonCreatePage: React.FC = () => {
                   >
                     {cohorts.map((c) => (
                       <option key={c.id} value={c.name}>
-                        {c.name} ({c.code}) &bull; Cap: {c.capacity}
+                        {c.name} ({c.code}{_ts('bull_cap_7d0303')} {c.capacity}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Admission / Enrollment Date</label>
+                  <label className="form-label">{_ts('admission_enrollment_date_498be8')}</label>
                   <input
                     type="date"
                     className="form-input"
@@ -713,18 +715,18 @@ export const PersonCreatePage: React.FC = () => {
               {/* Guardian / Contact info */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
                 <div className="form-group">
-                  <label className="form-label">Emergency / Guardian Contact Name</label>
+                  <label className="form-label">{_ts('emergency_guardian_contact_name_6353a0')}</label>
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="e.g. Robert Angelou (Parent)"
+                    placeholder={_ts('e_g_robert_angelou_parent_c6ec9d')}
                     value={guardianName}
                     onChange={(e) => setGuardianName(e.target.value)}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Guardian Emergency Phone</label>
+                  <label className="form-label">{_ts('guardian_emergency_phone_2013bf')}</label>
                   <input
                     type="tel"
                     className="form-input"
@@ -745,18 +747,18 @@ export const PersonCreatePage: React.FC = () => {
           {activeRoleType === 'faculty' && (
             <div style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '14px', color: 'var(--primary)', fontWeight: 700, fontSize: '0.85rem' }}>
-                <Award size={14} /> Faculty Appointment & Teaching Credentials
+                <Award size={14} /> {_ts('faculty_appointment_teaching_cre_c80a42')}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '16px' }}>
                 <div className="form-group">
                   <label className="form-label">
-                    Faculty Employee ID <span className="required">*</span>
+                    {_ts('faculty_employee_id_211127')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     className={`form-input ${errors.facultyEmpId ? 'input-error' : ''}`}
-                    placeholder="e.g. FAC-2026-055"
+                    placeholder={_ts('e_g_fac_2026_055_28a2b0')}
                     value={facultyEmpId}
                     onChange={(e) => {
                       setFacultyEmpId(e.target.value);
@@ -767,26 +769,26 @@ export const PersonCreatePage: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Academic Title / Designation</label>
+                  <label className="form-label">{_ts('academic_title_designation_8cc0b5')}</label>
                   <select
                     className="form-select"
                     value={facultyTitle}
                     onChange={(e) => setFacultyTitle(e.target.value)}
                   >
-                    <option value="Lead Trainer / Professor">Lead Trainer / Professor</option>
-                    <option value="Associate Professor">Associate Professor</option>
-                    <option value="Assistant Professor">Assistant Professor</option>
-                    <option value="Adjunct Lecturer">Adjunct Lecturer</option>
-                    <option value="Industry Fellow">Industry Fellow</option>
+                    <option value="Lead Trainer / Professor">{_ts('lead_trainer_professor_a4190b')}</option>
+                    <option value="Associate Professor">{_ts('associate_professor_d2e9a8')}</option>
+                    <option value="Assistant Professor">{_ts('assistant_professor_6be7a1')}</option>
+                    <option value="Adjunct Lecturer">{_ts('adjunct_lecturer_b5849d')}</option>
+                    <option value="Industry Fellow">{_ts('industry_fellow_029b00')}</option>
                   </select>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Primary Research / Subject Specialization</label>
+                  <label className="form-label">{_ts('primary_research_subject_special_f56e92')}</label>
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="e.g. High-Performance Distributed Computing"
+                    placeholder={_ts('e_g_high_performance_distributed_4300f5')}
                     value={specialization}
                     onChange={(e) => setSpecialization(e.target.value)}
                   />
@@ -796,7 +798,7 @@ export const PersonCreatePage: React.FC = () => {
               {/* Permitted Courses Allocation */}
               <div>
                 <label className="form-label" style={{ marginBottom: '8px' }}>
-                  Permitted Curriculum Teaching Scopes (Select all that apply)
+                  {_ts('permitted_curriculum_teaching_sc_c729da')}
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px' }}>
                   {useCourseStore.getState().courses.map((crs) => {
@@ -835,7 +837,7 @@ export const PersonCreatePage: React.FC = () => {
                           <div style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {crs.title}
                           </div>
-                          <span className="text-muted text-xs">{crs.level} &bull; {crs.category}</span>
+                          <span className="text-muted text-xs">{crs.level} {_ts('bull_8d0ebc')} {crs.category}</span>
                         </div>
                       </div>
                     );
@@ -848,18 +850,18 @@ export const PersonCreatePage: React.FC = () => {
           {activeRoleType === 'staff' && (
             <div style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '14px', color: 'var(--primary)', fontWeight: 700, fontSize: '0.85rem' }}>
-                <Briefcase size={14} /> Staff Responsibilities & Office Allocation
+                <Briefcase size={14} /> {_ts('staff_responsibilities_office_al_ad4528')}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
                 <div className="form-group">
                   <label className="form-label">
-                    Staff Employee ID <span className="required">*</span>
+                    {_ts('staff_employee_id_ce1737')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     className={`form-input ${errors.staffEmpId ? 'input-error' : ''}`}
-                    placeholder="e.g. STF-2026-019"
+                    placeholder={_ts('e_g_stf_2026_019_a3aff2')}
                     value={staffEmpId}
                     onChange={(e) => {
                       setStaffEmpId(e.target.value);
@@ -870,22 +872,22 @@ export const PersonCreatePage: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Administrative Role Title</label>
+                  <label className="form-label">{_ts('administrative_role_title_9d6cdb')}</label>
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="e.g. Department Academic Registrar"
+                    placeholder={_ts('e_g_department_academic_registra_9e7fa9')}
                     value={staffRoleTitle}
                     onChange={(e) => setStaffRoleTitle(e.target.value)}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Assigned Campus Office Location</label>
+                  <label className="form-label">{_ts('assigned_campus_office_location_a099f8')}</label>
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="e.g. Main Administrative Wing, Suite 102"
+                    placeholder={_ts('e_g_main_administrative_wing_sui_0e50ba')}
                     value={officeLocation}
                     onChange={(e) => setOfficeLocation(e.target.value)}
                   />
@@ -903,7 +905,7 @@ export const PersonCreatePage: React.FC = () => {
             onClick={handleCancel}
             disabled={isSubmitting}
           >
-            Cancel & Return
+            {_ts('cancel_return_f7a636')}
           </button>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -914,10 +916,10 @@ export const PersonCreatePage: React.FC = () => {
               style={{ minWidth: '170px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
             >
               {isSubmitting ? (
-                <>Provisioning Member...</>
+                <>{_ts('provisioning_member_dc50d2')}</>
               ) : (
                 <>
-                  <CheckCircle2 size={16} /> Complete & Register
+                  <CheckCircle2 size={16} /> {_ts('complete_register_fd9d25')}
                 </>
               )}
             </button>
@@ -930,22 +932,22 @@ export const PersonCreatePage: React.FC = () => {
         <div className="modal-overlay" onClick={() => setShowDiscardPrompt(false)}>
           <div className="modal-card" style={{ maxWidth: '460px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Discard Unsaved Information?</h3>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('discard_unsaved_information_b0dca3')}</h3>
               <button onClick={() => setShowDiscardPrompt(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
               </button>
             </div>
             <div className="modal-body">
               <p className="text-secondary text-sm">
-                You have entered details for this new {activeRoleType}. If you leave this page now, your entries will be lost.
+                {_ts('you_have_entered_details_for_thi_cfc039')} {activeRoleType}{_ts('if_you_leave_this_page_now_your__c51a39')}
               </p>
             </div>
             <div className="modal-footer">
               <button className="btn btn-secondary" onClick={() => setShowDiscardPrompt(false)}>
-                Stay on Form
+                {_ts('stay_on_form_16118b')}
               </button>
               <button className="btn btn-danger" style={{ background: 'var(--danger)', color: '#fff' }} onClick={navigateBackToPeople}>
-                Discard & Leave
+                {_ts('discard_leave_e4dd25')}
               </button>
             </div>
           </div>
@@ -980,8 +982,8 @@ export const PersonCreatePage: React.FC = () => {
                   <CheckCircle2 size={24} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>Account Created Successfully</h3>
-                  <span className="text-muted text-xs">Persistent login credentials provisioned in database</span>
+                  <h3 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>{_ts('account_created_successfully_55ed9b')}</h3>
+                  <span className="text-muted text-xs">{_ts('persistent_login_credentials_pro_a3523b')}</span>
                 </div>
               </div>
             </div>
@@ -995,13 +997,13 @@ export const PersonCreatePage: React.FC = () => {
                 marginBottom: '16px'
               }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: '10px', fontSize: '0.875rem' }}>
-                  <span className="text-muted">Member Name:</span>
+                  <span className="text-muted">{_ts('member_name_8c3367')}</span>
                   <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{createdCredentials.name}</span>
 
-                  <span className="text-muted">Login Email:</span>
+                  <span className="text-muted">{_ts('login_email_4178b0')}</span>
                   <span style={{ fontWeight: 600, color: 'var(--primary)', wordBreak: 'break-all' }}>{createdCredentials.email}</span>
 
-                  <span className="text-muted">Assigned Role:</span>
+                  <span className="text-muted">{_ts('assigned_role_9769a3')}</span>
                   <span><span className="badge badge-primary">{createdCredentials.role}</span></span>
                 </div>
               </div>
@@ -1015,7 +1017,7 @@ export const PersonCreatePage: React.FC = () => {
                   marginBottom: '16px'
                 }}>
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Temporary Initial Password
+                    {_ts('temporary_initial_password_18d222')}
                   </label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <input
@@ -1073,11 +1075,11 @@ export const PersonCreatePage: React.FC = () => {
                     >
                       {copied ? (
                         <>
-                          <Check size={16} /> Copied!
+                          <Check size={16} /> {_ts('copied_6d6db5')}
                         </>
                       ) : (
                         <>
-                          Copy Password
+                          {_ts('copy_password_03c672')}
                         </>
                       )}
                     </button>
@@ -1097,7 +1099,7 @@ export const PersonCreatePage: React.FC = () => {
               }}>
                 <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
-                  <strong>Mandatory First-Login Password Change:</strong> The member will be required to set a permanent password upon first sign-in. This temporary password is only visible once and cannot be viewed again after closing this window.
+                  <strong>{_ts('mandatory_first_login_password_c_0b0e76')}</strong> {_ts('the_member_will_be_required_to_s_f3eff7')}
                 </div>
               </div>
             </div>
@@ -1114,7 +1116,7 @@ export const PersonCreatePage: React.FC = () => {
                 }}
                 style={{ minWidth: '180px' }}
               >
-                Done & View in Directory
+                {_ts('done_view_in_directory_2df28d')}
               </button>
             </div>
           </div>

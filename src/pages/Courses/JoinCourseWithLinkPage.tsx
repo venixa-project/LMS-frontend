@@ -6,8 +6,10 @@ import {
   Link2, BookOpen, Search, ArrowRight, AlertCircle,
   CheckCircle2, Sparkles, Clock, Layers, Award, Check
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const JoinCourseWithLinkPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const [inputUrl, setInputUrl] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -93,15 +95,15 @@ export const JoinCourseWithLinkPage: React.FC = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-          <span className="badge badge-primary">Course Discovery & Direct Access</span>
-          <span className="text-muted text-xs">VeniLearn Academic Gateway</span>
+          <span className="badge badge-primary">{_ts('course_discovery_direct_access_4f6ad6')}</span>
+          <span className="text-muted text-xs">{_ts('venilearn_academic_gateway_568f27')}</span>
         </div>
 
         <h1 style={{ fontSize: '1.85rem', margin: '0 0 8px 0' }}>
-          Join Course with Shareable Link
+          {_ts('join_course_with_shareable_link_5803cd')}
         </h1>
         <p className="text-secondary text-sm" style={{ margin: 0, maxWidth: '640px', lineHeight: 1.5 }}>
-          Paste an official invitation link shared by your instructor or campus administrator to immediately inspect course outcomes and enroll.
+          {_ts('paste_an_official_invitation_lin_a513c5')}
         </p>
       </div>
 
@@ -110,13 +112,13 @@ export const JoinCourseWithLinkPage: React.FC = () => {
         <form onSubmit={handleOpenCourse}>
           <div className="form-group" style={{ marginBottom: '16px' }}>
             <label className="form-label" style={{ fontSize: '0.9rem', marginBottom: '8px' }}>
-              <Link2 size={16} color="var(--primary)" /> Paste Course Link or Course Code
+              <Link2 size={16} color="var(--primary)" /> {_ts('paste_course_link_or_course_code_5275f8')}
             </label>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <div style={{ position: 'relative', flex: 1, minWidth: '280px' }}>
                 <input
                   type="text"
-                  placeholder="e.g. http://localhost:5173/course/crs-003 or crs-003"
+                  placeholder={_ts('e_g_http_localhost_5173_course_c_0314dc')}
                   className="form-input"
                   style={{
                     paddingLeft: '14px',
@@ -142,11 +144,11 @@ export const JoinCourseWithLinkPage: React.FC = () => {
                   boxShadow: '0 4px 14px var(--primary-light)'
                 }}
               >
-                Open Course <ArrowRight size={16} />
+                {_ts('open_course_f17b4e')} <ArrowRight size={16} />
               </button>
             </div>
             <span className="form-helper" style={{ marginTop: '6px' }}>
-              Supports both full URL formats (http://.../course/crs-001) and direct course codes.
+              {_ts('supports_both_full_url_formats_h_ae68a6')}
             </span>
           </div>
 
@@ -176,14 +178,14 @@ export const JoinCourseWithLinkPage: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <h2 style={{ fontSize: '1.2rem', margin: '0 0 2px 0' }}>
-              Available Open Courses ({openCourses.length})
+              {_ts('available_open_courses_4989a0')}{openCourses.length})
             </h2>
             <p className="text-muted text-xs" style={{ margin: 0 }}>
-              Curriculum programs currently published and open for link enrollment
+              {_ts('curriculum_programs_currently_pu_93c7e0')}
             </p>
           </div>
           <Link to="/catalog" className="btn btn-secondary btn-sm" style={{ gap: '6px' }}>
-            <BookOpen size={14} /> View Full Catalog
+            <BookOpen size={14} /> {_ts('view_full_catalog_7a1fdf')}
           </Link>
         </div>
 
@@ -228,12 +230,12 @@ export const JoinCourseWithLinkPage: React.FC = () => {
                       <code style={{ fontSize: '0.725rem', color: 'var(--text-muted)' }}>{c.id}</code>
                       {enrolled && (
                         <span className="badge badge-active" style={{ fontSize: '0.675rem' }}>
-                          ✓ Enrolled
+                          {_ts('enrolled_0b9514')}
                         </span>
                       )}
                     </div>
                     <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                      {c.category} &bull; {c.durationHours || 40} hrs curriculum &bull; {c.level || 'Intermediate'}
+                      {c.category} {_ts('bull_8d0ebc')} {c.durationHours || 40} {_ts('hrs_curriculum_bull_0d1050')} {c.level || 'Intermediate'}
                     </div>
                   </div>
                 </div>
@@ -247,14 +249,14 @@ export const JoinCourseWithLinkPage: React.FC = () => {
                     }}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    Paste Link
+                    {_ts('paste_link_240f50')}
                   </button>
                   <Link
                     to={`/course/${c.id}`}
                     className="btn btn-primary btn-sm"
                     style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
-                    Open Course <ArrowRight size={13} />
+                    {_ts('open_course_f17b4e')} <ArrowRight size={13} />
                   </Link>
                 </div>
               </div>

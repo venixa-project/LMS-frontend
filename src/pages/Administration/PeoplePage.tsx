@@ -14,12 +14,14 @@ import {
   GraduationCap, Edit2, UserMinus, UserCheck, BookOpen, Award,
   Calendar, Activity, ArrowRight, Check, Key
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   initialMode?: 'all' | 'students' | 'faculty' | 'staff';
 }
 
 export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -338,8 +340,8 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span className="badge badge-primary">{isFacultyViewer ? 'Faculty Scope' : 'People & Faculty'}</span>
-            {isFacultyViewer && <span className="badge badge-draft">Dr. James Wilson</span>}
+            <span className="badge badge-primary">{isFacultyViewer ? _ts('faculty_scope_546fd8') : _ts('people_faculty_c4a9c0')}</span>
+            {isFacultyViewer && <span className="badge badge-draft">{_ts('dr_james_wilson_c3af1a')}</span>}
           </div>
           <h1 style={{ fontSize: '1.75rem', margin: 0 }}>{getPageTitle()}</h1>
           <p className="text-secondary text-sm">{getPageSubtitle()}</p>
@@ -348,24 +350,24 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           {isFacultyViewer ? (
             <span className="badge badge-draft" style={{ padding: '8px 14px', fontSize: '0.85rem' }}>
-              Enrolled Course Mentorship Active
+              {_ts('enrolled_course_mentorship_activ_f71376')}
             </span>
           ) : (
             <>
               <button className="btn btn-secondary" onClick={() => { setCsvStep('upload'); setIsCsvModalOpen(true); }}>
-                <Upload size={16} /> Bulk CSV Import
+                <Upload size={16} /> {_ts('bulk_csv_import_d9f4c2')}
               </button>
               {activeTab === 'students' ? (
                 <Link to="/people/new?role=student" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <UserPlus size={16} /> Add Student
+                  <UserPlus size={16} /> {_ts('add_student_8d90f0')}
                 </Link>
               ) : activeTab === 'faculty' ? (
                 <Link to="/people/new?role=faculty" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <GraduationCap size={16} /> Add Faculty / Trainer
+                  <GraduationCap size={16} /> {_ts('add_faculty_trainer_8701d5')}
                 </Link>
               ) : (
                 <Link to="/people/new?role=staff" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <UserPlus size={16} /> Add Staff Member
+                  <UserPlus size={16} /> {_ts('add_staff_member_4b1e92')}
                 </Link>
               )}
             </>
@@ -426,7 +428,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
             }}
           >
             <UserCheck size={16} />
-            Students ({studentCount})
+            {_ts('students_b76b50')}{studentCount})
           </button>
 
           <button
@@ -451,7 +453,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
             }}
           >
             <GraduationCap size={16} />
-            Faculty & Trainers ({facultyCount})
+            {_ts('faculty_trainers_0fd0a7')}{facultyCount})
           </button>
 
           <button
@@ -476,7 +478,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
             }}
           >
             <Shield size={16} />
-            All Staff ({staffCount})
+            {_ts('all_staff_7e9a46')}{staffCount})
           </button>
         </div>
       )}
@@ -504,7 +506,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
               onChange={(e) => setDeptFilter(e.target.value)}
               style={{ width: 'auto' }}
             >
-              <option value="all">All Departments &amp; Branches</option>
+              <option value="all">{_ts('all_departments_amp_branches_9d6492')}</option>
               {departments
                 .filter((d) => !d.parentId)
                 .map((main) => {
@@ -516,7 +518,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                       </option>
                       {subDepts.map((sub) => (
                         <option key={sub.id} value={sub.id}>
-                          &nbsp;&nbsp;&nbsp;&nbsp;↳ {sub.name} ({sub.code})
+                          {_ts('nbsp_nbsp_nbsp_nbsp_bd3f8d')} {sub.name} ({sub.code})
                         </option>
                       ))}
                     </React.Fragment>
@@ -531,15 +533,15 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
               onChange={(e) => setStatusFilter(e.target.value)}
               style={{ width: 'auto' }}
             >
-              <option value="all">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="invited">Invited / Pending</option>
-              <option value="suspended">Suspended</option>
-              <option value="deactivated">Deactivated</option>
+              <option value="all">{_ts('all_statuses_a775fc')}</option>
+              <option value="active">{_ts('active_4d3d76')}</option>
+              <option value="invited">{_ts('invited_pending_bac851')}</option>
+              <option value="suspended">{_ts('suspended_8bf906')}</option>
+              <option value="deactivated">{_ts('deactivated_43c758')}</option>
             </select>
           </div>
 
-          <span className="text-muted text-xs font-semibold">{filteredUsers.length} Records found</span>
+          <span className="text-muted text-xs font-semibold">{filteredUsers.length} {_ts('records_found_e4dcdb')}</span>
         </div>
       </div>
 
@@ -549,21 +551,21 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
           <thead>
             {activeTab === 'students' ? (
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Roll / Scholar ID</th>
-                <th>Department</th>
-                <th>Status</th>
-                <th style={{ textAlign: 'center', width: '60px' }}>Actions</th>
+                <th>{_ts('name_49ee30')}</th>
+                <th>{_ts('email_ce8ae9')}</th>
+                <th>{_ts('roll_scholar_id_10cdcc')}</th>
+                <th>{_ts('department_1d17cb')}</th>
+                <th>{_ts('status_ec53a8')}</th>
+                <th style={{ textAlign: 'center', width: '60px' }}>{_ts('actions_06df33')}</th>
               </tr>
             ) : (
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Department</th>
-                <th>Status</th>
-                <th style={{ textAlign: 'center', width: '60px' }}>Actions</th>
+                <th>{_ts('name_49ee30')}</th>
+                <th>{_ts('email_ce8ae9')}</th>
+                <th>{_ts('role_bbbabd')}</th>
+                <th>{_ts('department_1d17cb')}</th>
+                <th>{_ts('status_ec53a8')}</th>
+                <th style={{ textAlign: 'center', width: '60px' }}>{_ts('actions_06df33')}</th>
               </tr>
             )}
           </thead>
@@ -620,11 +622,11 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                         ) : (
                           <div>
                             <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.85rem' }}>{dept.name}</div>
-                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>({dept.code}) &bull; Main Division</div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>({dept.code}{_ts('bull_main_division_e6a707')}</div>
                           </div>
                         )
                       ) : (
-                        <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.82rem' }}>General / Unassigned</span>
+                        <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.82rem' }}>{_ts('general_unassigned_12958e')}</span>
                       )}
                     </td>
 
@@ -643,7 +645,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                             e.stopPropagation();
                             setActiveActionMenuId(activeActionMenuId === u.id ? null : u.id);
                           }}
-                          title="Actions"
+                          title={_ts('actions_06df33')}
                         >
                           <MoreVertical size={16} />
                         </button>
@@ -662,7 +664,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                               }}
                             >
                               <Eye size={14} />
-                              <span>View Details</span>
+                              <span>{_ts('view_details_5d5cd2')}</span>
                             </button>
 
                             {!isFacultyViewer && (
@@ -673,7 +675,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                   onClick={() => setActiveActionMenuId(null)}
                                 >
                                   <Edit2 size={14} />
-                                  <span>Edit Details</span>
+                                  <span>{_ts('edit_details_d76541')}</span>
                                 </Link>
 
                                 <button
@@ -685,7 +687,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                   }}
                                 >
                                   <Key size={14} />
-                                  <span>Reset Password</span>
+                                  <span>{_ts('reset_password_6072e8')}</span>
                                 </button>
 
                                 <button
@@ -697,7 +699,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                   }}
                                 >
                                   {u.status === 'active' ? <UserMinus size={14} /> : <UserCheck size={14} />}
-                                  <span>{u.status === 'active' ? 'Suspend Account' : 'Activate Account'}</span>
+                                  <span>{u.status === 'active' ? _ts('suspend_account_85766d') : _ts('activate_account_4f8c03')}</span>
                                 </button>
                               </>
                             )}
@@ -736,7 +738,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   <td style={{ whiteSpace: 'nowrap' }}>{u.email}</td>
                   <td>
                     <span className="badge badge-primary" style={{ textTransform: 'capitalize' }}>
-                      {isFaculty ? 'Trainer' : 'Platform Admin'}
+                      {isFaculty ? _ts('trainer_6a637f') : _ts('platform_admin_151d97')}
                     </span>
                   </td>
                   <td>
@@ -753,11 +755,11 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                       ) : (
                         <div>
                           <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.85rem' }}>{dept.name}</div>
-                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>({dept.code}) &bull; Main Division</div>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>({dept.code}{_ts('bull_main_division_e6a707')}</div>
                         </div>
                       )
                     ) : (
-                      <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.82rem' }}>General / Unassigned</span>
+                      <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.82rem' }}>{_ts('general_unassigned_12958e')}</span>
                     )}
                   </td>
                   <td>
@@ -774,7 +776,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                           e.stopPropagation();
                           setActiveActionMenuId(activeActionMenuId === u.id ? null : u.id);
                         }}
-                        title="Actions"
+                        title={_ts('actions_06df33')}
                       >
                         <MoreVertical size={16} />
                       </button>
@@ -793,7 +795,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                             }}
                           >
                             <Eye size={14} />
-                            <span>{isFacultyViewer ? 'View Progress' : 'View Details'}</span>
+                            <span>{isFacultyViewer ? _ts('view_progress_6aa068') : _ts('view_details_5d5cd2')}</span>
                           </button>
 
                           {!isFacultyViewer && (
@@ -804,7 +806,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                 onClick={() => setActiveActionMenuId(null)}
                               >
                                 <Edit2 size={14} />
-                                <span>Edit Profile</span>
+                                <span>{_ts('edit_profile_1860fb')}</span>
                               </Link>
 
                               {isFaculty && (
@@ -818,7 +820,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                   }}
                                 >
                                   <BookOpen size={14} />
-                                  <span>Assign Course</span>
+                                  <span>{_ts('assign_course_53d1da')}</span>
                                 </button>
                               )}
 
@@ -831,7 +833,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                 }}
                               >
                                 <Key size={14} />
-                                <span>Reset Password</span>
+                                <span>{_ts('reset_password_6072e8')}</span>
                               </button>
 
                               <button
@@ -843,7 +845,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                 }}
                               >
                                 {u.status === 'active' ? <UserMinus size={14} /> : <UserCheck size={14} />}
-                                <span>{u.status === 'active' ? 'Suspend Account' : 'Activate Account'}</span>
+                                <span>{u.status === 'active' ? _ts('suspend_account_85766d') : _ts('activate_account_4f8c03')}</span>
                               </button>
                             </>
                           )}
@@ -864,7 +866,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
           <div className="modal-card" style={{ maxWidth: '480px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 style={{ fontSize: '1.1rem', margin: 0 }}>
-                {statusChangeUser.status === 'active' ? 'Suspend Account Access' : 'Reactivate Account'}
+                {statusChangeUser.status === 'active' ? _ts('suspend_account_access_479c77') : _ts('reactivate_account_f9af34')}
               </h3>
               <button onClick={() => setStatusChangeUser(null)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -874,12 +876,12 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
             <div className="modal-body">
               <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
                 {statusChangeUser.status === 'active'
-                  ? <>Are you sure you want to <strong>suspend</strong> <strong>{statusChangeUser.displayName}</strong> ({statusChangeUser.email})?</>
+                  ? <>{_ts('are_you_sure_you_want_to_7a8327')} <strong>{_ts('suspend_497927')}</strong> <strong>{statusChangeUser.displayName}</strong> ({statusChangeUser.email})?</>
                   : statusChangeUser.status === 'pending_approval'
-                    ? <>Approve <strong>{statusChangeUser.displayName}</strong>? We will email their student login email and a temporary password. They must replace it at first sign-in.</>
+                    ? <>{_ts('approve_6f7351')} <strong>{statusChangeUser.displayName}</strong>{_ts('we_will_email_their_student_logi_163331')}</>
                     : statusChangeUser.status === 'invited'
-                      ? <>Resend temporary login credentials to <strong>{statusChangeUser.displayName}</strong> ({statusChangeUser.email})?</>
-                    : <>Reactivate <strong>{statusChangeUser.displayName}</strong> ({statusChangeUser.email})?</>}
+                      ? <>{_ts('resend_temporary_login_credentia_332017')} <strong>{statusChangeUser.displayName}</strong> ({statusChangeUser.email})?</>
+                    : <>{_ts('reactivate_8e88e8')} <strong>{statusChangeUser.displayName}</strong> ({statusChangeUser.email})?</>}
               </p>
               {statusChangeUser.status === 'active' ? (
                 <div style={{
@@ -890,7 +892,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   borderRadius: 'var(--radius-md)',
                   fontSize: '0.8rem'
                 }}>
-                  Suspending this user will temporarily pause their login session, course access, and live class roster eligibility.
+                  {_ts('suspending_this_user_will_tempor_f2a6b3')}
                 </div>
               ) : (
                 <div style={{
@@ -901,19 +903,19 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   borderRadius: 'var(--radius-md)',
                   fontSize: '0.8rem'
                 }}>
-                  Reactivating this account will restore full coursework access and attendance tracking.
+                  {_ts('reactivating_this_account_will_r_02620d')}
                 </div>
               )}
             </div>
 
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => setStatusChangeUser(null)}>Cancel</button>
+              <button className="btn btn-secondary" onClick={() => setStatusChangeUser(null)}>{_ts('cancel_ea4788')}</button>
               <button
                 className={`btn ${statusChangeUser.status === 'active' ? 'btn-danger' : 'btn-primary'}`}
                 style={statusChangeUser.status === 'active' ? { background: 'var(--danger)', color: '#fff' } : undefined}
                 onClick={handleConfirmStatusChange}
               >
-                {statusChangeUser.status === 'active' ? 'Confirm Suspension' : statusChangeUser.status === 'pending_approval' ? 'Approve & Email Login' : statusChangeUser.status === 'invited' ? 'Resend Login Credentials' : 'Confirm Reactivation'}
+                {statusChangeUser.status === 'active' ? _ts('confirm_suspension_c4df93') : statusChangeUser.status === 'pending_approval' ? 'Approve & Email Login' : statusChangeUser.status === 'invited' ? 'Resend Login Credentials' : 'Confirm Reactivation'}
               </button>
             </div>
           </div>
@@ -925,7 +927,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
         <div className="modal-overlay" onClick={() => setFacultyAssignUser(null)}>
           <div className="modal-card" style={{ maxWidth: '520px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Assign Course to Faculty</h3>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('assign_course_to_faculty_67b9da')}</h3>
               <button onClick={() => setFacultyAssignUser(null)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
               </button>
@@ -933,11 +935,11 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
 
             <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <p className="text-secondary text-sm">
-                Assign a curriculum course to <strong>{facultyAssignUser.displayName}</strong> as lead instructor:
+                {_ts('assign_a_curriculum_course_to_b459fa')} <strong>{facultyAssignUser.displayName}</strong> {_ts('as_lead_instructor_998ac4')}
               </p>
 
               <div className="form-group">
-                <label className="form-label">Available Courses</label>
+                <label className="form-label">{_ts('available_courses_69523b')}</label>
                 <select
                   className="form-select"
                   value={selectedCourseToAssign}
@@ -957,13 +959,13 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                 fontSize: '0.75rem',
                 color: 'var(--text-muted)'
               }}>
-                <strong>Instructor Scoping:</strong> Faculty will only be granted grading, live broadcast, and student progress rights for their permitted course assignments.
+                <strong>{_ts('instructor_scoping_af58a7')}</strong> {_ts('faculty_will_only_be_granted_gra_927cff')}
               </div>
             </div>
 
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => setFacultyAssignUser(null)}>Cancel</button>
-              <button className="btn btn-primary" onClick={handleAssignCourse}>Confirm Course Assignment</button>
+              <button className="btn btn-secondary" onClick={() => setFacultyAssignUser(null)}>{_ts('cancel_ea4788')}</button>
+              <button className="btn btn-primary" onClick={handleAssignCourse}>{_ts('confirm_course_assignment_4b5664')}</button>
             </div>
           </div>
         </div>
@@ -1024,20 +1026,20 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '8px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                      Academic Summary
+                      {_ts('academic_summary_2b7a24')}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '10px' }}>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
                         <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--success)' }}>{(selectedUserDetail as any).attendanceRate ?? '0.0%'}</div>
-                        <div className="text-muted text-xs">Attendance Rate</div>
+                        <div className="text-muted text-xs">{_ts('attendance_rate_de7d5a')}</div>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
                         <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--primary)' }}>{(selectedUserDetail as any).enrolledCoursesCount ?? 0}</div>
-                        <div className="text-muted text-xs">Enrolled Courses</div>
+                        <div className="text-muted text-xs">{_ts('enrolled_courses_f1f0a2')}</div>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
                         <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>{(selectedUserDetail as any).avgExamScore ? `${(selectedUserDetail as any).avgExamScore} / 100` : '—'}</div>
-                        <div className="text-muted text-xs">Avg Exam Score</div>
+                        <div className="text-muted text-xs">{_ts('avg_exam_score_62b133')}</div>
                       </div>
                     </div>
                   </div>
@@ -1053,7 +1055,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                       <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-main)' }}>
-                        Academic Enrollment & Account Status
+                        {_ts('academic_enrollment_account_stat_b8fc4c')}
                       </span>
                       <span className={`badge badge-${selectedUserDetail.status}`}>
                         {selectedUserDetail.status}
@@ -1062,25 +1064,25 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.8rem' }}>
                       <div style={{ background: 'var(--bg-input)', padding: '8px 10px', borderRadius: '6px' }}>
-                        <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>Roll Number</span>
+                        <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>{_ts('roll_number_aeba82')}</span>
                         <strong style={{ color: 'var(--text-main)', fontFamily: 'monospace' }}>
                           {selectedUserDetail.rollNo || `STU-2026-${selectedUserDetail.id.slice(-4)}`}
                         </strong>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '8px 10px', borderRadius: '6px' }}>
-                        <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>Academic Batch</span>
-                        <strong style={{ color: 'var(--primary)' }}>Spring 2026 Engineering</strong>
+                        <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>{_ts('academic_batch_a5d4c6')}</span>
+                        <strong style={{ color: 'var(--primary)' }}>{_ts('spring_2026_engineering_3bf29c')}</strong>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '8px 10px', borderRadius: '6px' }}>
-                        <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>Authentication</span>
+                        <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>{_ts('authentication_c75f78')}</span>
                         <strong style={{ color: selectedUserDetail.status === 'active' ? 'var(--success)' : 'var(--warning)' }}>
-                          {selectedUserDetail.status === 'active' ? 'Login Enabled' : 'Access Suspended'}
+                          {selectedUserDetail.status === 'active' ? _ts('login_enabled_d68838') : _ts('access_suspended_dedde7')}
                         </strong>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '8px 10px', borderRadius: '6px' }}>
-                        <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>Last Login</span>
+                        <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>{_ts('last_login_32829c')}</span>
                         <strong style={{ color: 'var(--text-main)' }}>
-                          {selectedUserDetail.lastLogin ? new Date(selectedUserDetail.lastLogin).toLocaleDateString() : 'Never'}
+                          {selectedUserDetail.lastLogin ? new Date(selectedUserDetail.lastLogin).toLocaleDateString() : _ts('never_6e7b34')}
                         </strong>
                       </div>
                     </div>
@@ -1089,12 +1091,12 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   {/* Course Progress breakdown */}
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '8px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                      Course Syllabus Progress
+                      {_ts('course_syllabus_progress_1fd437')}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: 'var(--radius-md)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '4px' }}>
-                          <span style={{ fontWeight: 600 }}>Advanced React & TypeScript Architecture</span>
+                          <span style={{ fontWeight: 600 }}>{_ts('advanced_react_typescript_archit_0b2400')}</span>
                           <strong>68% Completed</strong>
                         </div>
                         <div className="progress-bar-bg" style={{ height: '6px' }}>
@@ -1104,7 +1106,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
 
                       <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: 'var(--radius-md)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '4px' }}>
-                          <span style={{ fontWeight: 600 }}>Introduction to Modern PostgreSQL</span>
+                          <span style={{ fontWeight: 600 }}>{_ts('introduction_to_modern_postgresq_28a2e0')}</span>
                           <strong style={{ color: 'var(--success)' }}>100% Completed</strong>
                         </div>
                         <div className="progress-bar-bg" style={{ height: '6px' }}>
@@ -1121,20 +1123,20 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '8px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                      Faculty Teaching Workload
+                      {_ts('faculty_teaching_workload_90c833')}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '10px' }}>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
                         <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--primary)' }}>2 Courses</div>
-                        <div className="text-muted text-xs">Assigned Teaching</div>
+                        <div className="text-muted text-xs">{_ts('assigned_teaching_b522c9')}</div>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
                         <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>142</div>
-                        <div className="text-muted text-xs">Total Students</div>
+                        <div className="text-muted text-xs">{_ts('total_students_44da05')}</div>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
                         <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--warning)' }}>2 Sessions</div>
-                        <div className="text-muted text-xs">Scheduled This Week</div>
+                        <div className="text-muted text-xs">{_ts('scheduled_this_week_89fdca')}</div>
                       </div>
                     </div>
                   </div>
@@ -1142,7 +1144,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                        Permitted Course Assignments
+                        {_ts('permitted_course_assignments_cfb26e')}
                       </span>
                       <button
                         className="btn btn-secondary btn-sm"
@@ -1150,24 +1152,24 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                           setFacultyAssignUser(selectedUserDetail);
                         }}
                       >
-                        + Assign Course
+                        {_ts('assign_course_965575')}
                       </button>
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
                         <div>
-                          <div style={{ fontWeight: 600, fontSize: '0.825rem' }}>Advanced React & TypeScript Architecture</div>
-                          <span className="text-muted text-xs">Spring 2026 Engineering Batch</span>
+                          <div style={{ fontWeight: 600, fontSize: '0.825rem' }}>{_ts('advanced_react_typescript_archit_0b2400')}</div>
+                          <span className="text-muted text-xs">{_ts('spring_2026_engineering_batch_528f7e')}</span>
                         </div>
-                        <span className="badge badge-active">Lead Faculty</span>
+                        <span className="badge badge-active">{_ts('lead_faculty_68d9a6')}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
                         <div>
-                          <div style={{ fontWeight: 600, fontSize: '0.825rem' }}>Cloud Native Microservices with Go</div>
-                          <span className="text-muted text-xs">Summer 2026 Cloud Architects</span>
+                          <div style={{ fontWeight: 600, fontSize: '0.825rem' }}>{_ts('cloud_native_microservices_with__72fe52')}</div>
+                          <span className="text-muted text-xs">{_ts('summer_2026_cloud_architects_b11943')}</span>
                         </div>
-                        <span className="badge badge-active">Co-Instructor</span>
+                        <span className="badge badge-active">{_ts('co_instructor_be1740')}</span>
                       </div>
                     </div>
                   </div>
@@ -1182,7 +1184,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   className="btn btn-secondary btn-sm"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
-                  <Edit2 size={14} /> Edit Profile
+                  <Edit2 size={14} /> {_ts('edit_profile_1860fb')}
                 </Link>
 
                 <button
@@ -1192,7 +1194,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   onClick={() => handleResetPassword(selectedUserDetail)}
                   disabled={isResetting}
                 >
-                  <Key size={14} /> Reset Password
+                  <Key size={14} /> {_ts('reset_password_6072e8')}
                 </button>
               </div>
 
@@ -1200,7 +1202,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setSelectedUserDetail(null)}
               >
-                Close
+                {_ts('close_d3d2e6')}
               </button>
             </div>
           </div>
@@ -1212,7 +1214,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
         <div className="modal-overlay" onClick={() => !isBulkImporting && setIsCsvModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '720px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Bulk People &amp; User Excel/CSV Import</h3>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('bulk_people_amp_user_excel_csv_i_c58941')}</h3>
               <button
                 type="button"
                 onClick={() => !isBulkImporting && setIsCsvModalOpen(false)}
@@ -1246,7 +1248,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
               {csvStep === 'upload' && (
                 <div>
                   <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-                    Upload an Excel (.xlsx / .xls) or CSV file containing user emails, names, roles, department/branch codes, Roll No / Employee IDs, and phone numbers.
+                    {_ts('upload_an_excel_xlsx_xls_or_csv__7fcf8c')}
                   </p>
 
                   <input
@@ -1281,9 +1283,9 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   >
                     <Upload size={36} color="var(--primary)" style={{ margin: '0 auto 12px' }} />
                     <div style={{ fontWeight: 600, fontSize: '0.95rem', marginBottom: '4px' }}>
-                      Click to choose or drag &amp; drop Excel / CSV file
+                      {_ts('click_to_choose_or_drag_amp_drop_9f7106')}
                     </div>
-                    <div className="text-muted text-xs">Supports .xlsx, .xls, or .csv up to 20MB</div>
+                    <div className="text-muted text-xs">{_ts('supports_xlsx_xls_or_csv_up_to_2_6f85f1')}</div>
                   </div>
 
                   <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1296,7 +1298,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                         })
                       }
                     >
-                      <Download size={14} /> Download Excel Template (.xlsx)
+                      <Download size={14} /> {_ts('download_excel_template_xlsx_54b050')}
                     </button>
                     <button
                       type="button"
@@ -1307,7 +1309,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                         })
                       }
                     >
-                      <Download size={14} /> Download CSV Template (.csv)
+                      <Download size={14} /> {_ts('download_csv_template_csv_1bbac6')}
                     </button>
                   </div>
                 </div>
@@ -1316,19 +1318,19 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
               {csvStep === 'preview' && (
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>File: {csvFileName}</span>
-                    <span className="badge badge-primary">{bulkPreviewRows.length} Records Parsed</span>
+                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{_ts('file_ae21d8')} {csvFileName}</span>
+                    <span className="badge badge-primary">{bulkPreviewRows.length} {_ts('records_parsed_b5df59')}</span>
                   </div>
 
                   <div className="table-container" style={{ maxHeight: '240px', overflowY: 'auto', marginBottom: '14px' }}>
                     <table className="table">
                       <thead>
                         <tr>
-                          <th>Row</th>
-                          <th>Name</th>
-                          <th>Email</th>
-                          <th>Role</th>
-                          <th>Pre-Check</th>
+                          <th>{_ts('row_a70367')}</th>
+                          <th>{_ts('name_49ee30')}</th>
+                          <th>{_ts('email_ce8ae9')}</th>
+                          <th>{_ts('role_bbbabd')}</th>
+                          <th>{_ts('pre_check_1ce6ee')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1342,7 +1344,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                               {r.issue ? (
                                 <span className="badge badge-failed">{r.issue}</span>
                               ) : (
-                                <span className="badge badge-active">Ready</span>
+                                <span className="badge badge-active">{_ts('ready_e7d31f')}</span>
                               )}
                             </td>
                           </tr>
@@ -1361,7 +1363,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                       color: 'var(--text-muted)',
                     }}
                   >
-                    <strong>Row-Level Handling:</strong> Valid rows will be saved to PostgreSQL with temporary login credentials. Invalid or duplicate rows will be skipped and included in a downloadable error report.
+                    <strong>{_ts('row_level_handling_076a45')}</strong> {_ts('valid_rows_will_be_saved_to_post_dbe23f')}
                   </div>
                 </div>
               )}
@@ -1369,9 +1371,9 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
               {csvStep === 'complete' && bulkImportResult && (
                 <div style={{ textAlign: 'center', padding: '18px 0' }}>
                   <CheckCircle2 size={48} color="var(--success)" style={{ margin: '0 auto 12px' }} />
-                  <h3 style={{ fontSize: '1.25rem', marginBottom: '8px' }}>Import Completed!</h3>
+                  <h3 style={{ fontSize: '1.25rem', marginBottom: '8px' }}>{_ts('import_completed_f11ea4')}</h3>
                   <p className="text-secondary text-sm" style={{ marginBottom: '14px' }}>
-                    Processed <strong>{bulkImportResult.totalProcessed}</strong> rows: <strong>{bulkImportResult.importedCount}</strong> imported into PostgreSQL,{' '}
+                    {_ts('processed_e6f641')} <strong>{bulkImportResult.totalProcessed}</strong> {_ts('rows_41c1f5')} <strong>{bulkImportResult.importedCount}</strong> {_ts('imported_into_postgresql_945c76')}{' '}
                     <strong>{bulkImportResult.failedCount}</strong> failed/skipped.
                   </p>
 
@@ -1382,7 +1384,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                         className="btn btn-secondary btn-sm"
                         onClick={handleDownloadBulkErrorReport}
                       >
-                        <Download size={14} /> Download Error Log (.csv)
+                        <Download size={14} /> {_ts('download_error_log_csv_5ce15a')}
                       </button>
                     </div>
                   )}
@@ -1393,7 +1395,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
             <div className="modal-footer">
               {csvStep === 'upload' && (
                 <button type="button" className="btn btn-secondary" onClick={() => setIsCsvModalOpen(false)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
               )}
               {csvStep === 'preview' && (
@@ -1407,7 +1409,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                       setBulkUploadError(null);
                     }}
                   >
-                    Back
+                    {_ts('back_0557fa')}
                   </button>
                   <button
                     type="button"
@@ -1416,7 +1418,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                     onClick={handleConfirmBulkImport}
                   >
                     {isBulkImporting
-                      ? 'Importing to Database...'
+                      ? _ts('importing_to_database_d02b74')
                       : `Confirm & Import ${bulkPreviewRows.filter((r) => !r.issue).length} Valid Rows`}
                   </button>
                 </>
@@ -1433,7 +1435,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                     setBulkImportResult(null);
                   }}
                 >
-                  Done
+                  {_ts('done_f92965')}
                 </button>
               )}
             </div>
@@ -1469,8 +1471,8 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   <Shield size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>Temporary Password Reset</h3>
-                  <span className="text-muted text-xs">New credentials generated for {resetConfirmation.user.displayName}</span>
+                  <h3 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>{_ts('temporary_password_reset_d584c4')}</h3>
+                  <span className="text-muted text-xs">{_ts('new_credentials_generated_for_d178ab')} {resetConfirmation.user.displayName}</span>
                 </div>
               </div>
             </div>
@@ -1484,13 +1486,13 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                 marginBottom: '16px'
               }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: '10px', fontSize: '0.875rem' }}>
-                  <span className="text-muted">Member Name:</span>
+                  <span className="text-muted">{_ts('member_name_8c3367')}</span>
                   <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{resetConfirmation.user.displayName}</span>
 
-                  <span className="text-muted">Login Email:</span>
+                  <span className="text-muted">{_ts('login_email_4178b0')}</span>
                   <span style={{ fontWeight: 600, color: 'var(--primary)', wordBreak: 'break-all' }}>{resetConfirmation.user.email}</span>
 
-                  <span className="text-muted">Assigned Role:</span>
+                  <span className="text-muted">{_ts('assigned_role_9769a3')}</span>
                   <span><span className="badge badge-primary" style={{ textTransform: 'capitalize' }}>{resetConfirmation.user.activeRole}</span></span>
                 </div>
               </div>
@@ -1503,7 +1505,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                 marginBottom: '16px'
               }}>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  New Temporary Password
+                  {_ts('new_temporary_password_50d667')}
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <input
@@ -1535,11 +1537,11 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   >
                     {copiedReset ? (
                       <>
-                        <Check size={16} /> Copied!
+                        <Check size={16} /> {_ts('copied_6d6db5')}
                       </>
                     ) : (
                       <>
-                        Copy Password
+                        {_ts('copy_password_03c672')}
                       </>
                     )}
                   </button>
@@ -1558,7 +1560,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
               }}>
                 <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
-                  <strong>Mandatory Password Change Enforced:</strong> The member will be required to change this password on their next sign-in. This temporary password cannot be viewed again once this modal is closed.
+                  <strong>{_ts('mandatory_password_change_enforc_b606c9')}</strong> {_ts('the_member_will_be_required_to_c_6f0db3')}
                 </div>
               </div>
             </div>
@@ -1570,7 +1572,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                 onClick={() => setResetConfirmation(null)}
                 style={{ minWidth: '140px' }}
               >
-                Close & Done
+                {_ts('close_done_37b261')}
               </button>
             </div>
           </div>

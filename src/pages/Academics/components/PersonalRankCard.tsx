@@ -8,6 +8,7 @@ import { AnimatedAvatar } from '../../../components/AnimatedAvatar';
 import { useGamificationStore } from '../../../lib/gamificationStore';
 import { getRankForPoints, getNextRank, getRankProgress } from '../../../lib/gamificationConfig';
 import { RankBadge } from '../../../components/Gamification/RankBadge';
+import { useTranslation } from 'react-i18next';
 
 interface PersonalRankCardProps {
   currentUser: LeaderboardMember | null;
@@ -26,6 +27,7 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
   timeframeLabel,
   onInspect,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   if (!currentUser) return null;
 
   const { profiles } = useGamificationStore();
@@ -99,7 +101,7 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
               borderRadius: '999px',
             }}
           >
-            Your Performance &bull; {timeframeLabel}
+            {_ts('your_performance_bull_3ecc52')} {timeframeLabel}
           </span>
           {isFirstPlace && (
             <span
@@ -115,13 +117,13 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
                 gap: '4px',
               }}
             >
-              👑 Current Leader
+              {_ts('current_leader_dfefc5')}
             </span>
           )}
         </div>
 
         <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-          Ranked against <strong>{totalMembers} Active Scholars</strong>
+          {_ts('ranked_against_f676b0')} <strong>{totalMembers} {_ts('active_scholars_bb8b51')}</strong>
         </div>
       </div>
 
@@ -156,7 +158,7 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
               e.currentTarget.style.background = 'transparent';
             }
           }}
-          title={onInspect ? 'Click to inspect your scholar analytics' : undefined}
+          title={onInspect ? _ts('click_to_inspect_your_scholar_an_53505a') : undefined}
         >
           {/* Avatar with Rank Pill */}
           <div style={{ position: 'relative', flexShrink: 0 }}>
@@ -177,10 +179,10 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
               <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
                 {currentUser.name.replace(' (You)', '')}
               </h3>
-              <span className="badge badge-primary" style={{ fontSize: '0.62rem' }}>YOU</span>
+              <span className="badge badge-primary" style={{ fontSize: '0.62rem' }}>{_ts('you_bba78e')}</span>
             </div>
             <div className="text-secondary text-xs" style={{ marginBottom: '6px' }}>
-              {currentUser.cohort} &bull; {currentUser.rollNo}
+              {currentUser.cohort} {_ts('bull_8d0ebc')} {currentUser.rollNo}
             </div>
 
             {/* Micro Stats Row */}
@@ -192,7 +194,7 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
                 </span>
               </div>
 
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>&bull;</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>{_ts('bull_8d0ebc')}</span>
 
               <span
                 style={{
@@ -205,10 +207,10 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
                 }}
               >
                 <Flame size={13} color="#f97316" />
-                {currentStreak}d Streak
+                {currentStreak}{_ts('d_streak_7e73fc')}
               </span>
 
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>&bull;</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>{_ts('bull_8d0ebc')}</span>
 
               <span
                 style={{
@@ -221,7 +223,7 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
                 }}
               >
                 <Award size={12} color="#10b981" />
-                {totalRewardsEarned} Rewards
+                {totalRewardsEarned} {_ts('rewards_0d1c60')}
               </span>
             </div>
           </div>
@@ -241,7 +243,7 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>
-                  MY LEARNING RANK &bull;
+                  {_ts('my_learning_rank_bull_762a47')}
                 </span>
                 <span style={{ fontSize: '0.75rem', fontWeight: 900, color: rankTier.color, textTransform: 'uppercase' }}>
                   {rankTier.name}
@@ -249,14 +251,14 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
               </div>
               <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#ffd700', display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <Zap size={18} color="#ffd700" />
-                {totalPoints.toLocaleString()} Learning Points
+                {totalPoints.toLocaleString()} {_ts('learning_points_fd432d')}
               </div>
             </div>
 
             {/* Leaderboard Standing & Movement Indicator */}
             <div style={{ textAlign: 'right' }}>
               <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 600 }}>
-                Leaderboard Position
+                {_ts('leaderboard_position_2b6939')}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px', marginTop: '2px' }}>
                 <span style={{ fontSize: '0.95rem', fontWeight: 900, color: '#fff' }}>
@@ -311,7 +313,7 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
                       fontWeight: 700,
                     }}
                   >
-                    <Minus size={12} /> Stable
+                    <Minus size={12} /> {_ts('stable_fa3aff')}
                   </span>
                 )}
               </div>
@@ -324,7 +326,7 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#ffd700', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <Crown size={15} color="#ffd700" /> MAX RANK REACHED (Legendary Scholar)
+                    <Crown size={15} color="#ffd700" /> {_ts('max_rank_reached_legendary_schol_921dcd')}
                   </span>
                   <span style={{ fontSize: '0.78rem', color: '#ffd700', fontWeight: 800 }}>100% Champion</span>
                 </div>
@@ -344,10 +346,10 @@ export const PersonalRankCard: React.FC<PersonalRankCardProps> = ({
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Progress to <strong style={{ color: nextTier.color }}>{nextTier.name}</strong>: <strong>{rankProgress.progressPercent}%</strong>
+                    {_ts('progress_to_ccd709')} <strong style={{ color: nextTier.color }}>{nextTier.name}</strong>: <strong>{rankProgress.progressPercent}%</strong>
                   </span>
                   <span style={{ fontSize: '0.78rem', color: nextTier.color, fontWeight: 800 }}>
-                    {rankProgress.pointsToNextRank.toLocaleString()} Points Needed
+                    {rankProgress.pointsToNextRank.toLocaleString()} {_ts('points_needed_3adbbe')}
                   </span>
                 </div>
                 <div style={{ height: '8px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: '999px', overflow: 'hidden' }}>

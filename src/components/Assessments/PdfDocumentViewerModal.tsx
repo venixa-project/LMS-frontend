@@ -19,6 +19,7 @@ import {
   QuestionBankDocumentItem,
   formatFileSize,
 } from '../../lib/questionBankMaterialsApi';
+import { useTranslation } from 'react-i18next';
 
 interface PdfDocumentViewerModalProps {
   documentItem: QuestionBankDocumentItem | null;
@@ -29,6 +30,7 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
   documentItem,
   onClose,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pdfDocRef = useRef<any>(null);
@@ -226,7 +228,7 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
                 {documentItem.title}
               </div>
               <div className="text-muted text-xs">
-                {documentItem.category} &bull; {formatFileSize(documentItem.fileSize)} &bull; {documentItem.originalFileName}
+                {documentItem.category} {_ts('bull_8d0ebc')} {formatFileSize(documentItem.fileSize)} {_ts('bull_8d0ebc')} {documentItem.originalFileName}
               </div>
             </div>
           </div>
@@ -251,12 +253,12 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
                   disabled={currentPage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   style={{ padding: '2px 6px' }}
-                  title="Previous page"
+                  title={_ts('previous_page_16ded2')}
                 >
                   <ChevronLeft size={15} />
                 </button>
                 <span style={{ fontSize: '0.78rem', fontWeight: 600, minWidth: '72px', textAlign: 'center' }}>
-                  Page {currentPage} / {numPages}
+                  {_ts('page_193cfc')} {currentPage} / {numPages}
                 </span>
                 <button
                   type="button"
@@ -264,7 +266,7 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
                   disabled={currentPage >= numPages}
                   onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
                   style={{ padding: '2px 6px' }}
-                  title="Next page"
+                  title={_ts('next_page_374bea')}
                 >
                   <ChevronRight size={15} />
                 </button>
@@ -287,7 +289,7 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
                 className="btn btn-ghost btn-sm"
                 onClick={() => setScale((s) => Math.max(0.5, Number((s - 0.2).toFixed(2))))}
                 style={{ padding: '2px 6px' }}
-                title="Zoom out"
+                title={_ts('zoom_out_52ebc2')}
               >
                 <ZoomOut size={15} />
               </button>
@@ -299,7 +301,7 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
                 className="btn btn-ghost btn-sm"
                 onClick={() => setScale((s) => Math.min(2.5, Number((s + 0.2).toFixed(2))))}
                 style={{ padding: '2px 6px' }}
-                title="Zoom in"
+                title={_ts('zoom_in_7b9115')}
               >
                 <ZoomIn size={15} />
               </button>
@@ -309,7 +311,7 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={handleToggleFullscreen}
-              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+              title={isFullscreen ? _ts('exit_fullscreen_b5607f') : _ts('fullscreen_0829ea')}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
             >
               {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
@@ -323,14 +325,14 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
               <Download size={14} />
-              {isDownloading ? 'Downloading...' : 'Download PDF'}
+              {isDownloading ? 'Downloading...' : _ts('download_pdf_260729')}
             </button>
 
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={onClose}
-              aria-label="Close preview"
+              aria-label={_ts('close_preview_79ea73')}
             >
               <X size={18} />
             </button>
@@ -352,7 +354,7 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
           {isLoading ? (
             <div style={{ textAlign: 'center', color: '#e2e8f0' }}>
               <RefreshCw size={28} className="spin" style={{ marginBottom: '10px' }} />
-              <div style={{ fontWeight: 600 }}>Loading PDF document...</div>
+              <div style={{ fontWeight: 600 }}>{_ts('loading_pdf_document_07e7fb')}</div>
             </div>
           ) : error ? (
             <div
@@ -367,17 +369,17 @@ export const PdfDocumentViewerModal: React.FC<PdfDocumentViewerModalProps> = ({
             >
               <AlertCircle size={32} color="#ef4444" style={{ marginBottom: '10px' }} />
               <div style={{ fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                Preview Unavailable
+                {_ts('preview_unavailable_028c67')}
               </div>
               <p className="text-secondary text-xs" style={{ marginBottom: '16px' }}>
                 {error}
               </p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => void loadPdf()}>
-                  <RefreshCw size={13} /> Retry
+                  <RefreshCw size={13} /> {_ts('retry_6327b4')}
                 </button>
                 <button type="button" className="btn btn-primary btn-sm" onClick={handleDownload}>
-                  <Download size={13} /> Download PDF
+                  <Download size={13} /> {_ts('download_pdf_260729')}
                 </button>
               </div>
             </div>

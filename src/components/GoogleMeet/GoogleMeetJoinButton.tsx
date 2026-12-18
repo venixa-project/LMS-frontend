@@ -3,6 +3,7 @@ import { ExternalLink, AlertCircle } from 'lucide-react';
 import { GoogleMeetIcon } from './GoogleMeetIcon';
 import { openGoogleMeetSession, isValidGoogleMeetUrl } from '../../lib/googleMeet';
 import { apiClient } from '../../lib/apiClient';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   meetingUrl?: string | null;
@@ -33,6 +34,7 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
   className = '',
   style,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [missingNotice, setMissingNotice] = useState<string | null>(null);
 
   const effectiveHost = isHost;
@@ -231,7 +233,7 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
         onClick={handleClick}
         className={`btn ${className}`}
         disabled={isAutoGenerating}
-        title={effectiveHost ? "Retrieve verified host access to this session's original Google Meet room" : isConfigured ? `Open Google Meet: ${meetingUrl}` : 'No Google Meet link configured'}
+        title={effectiveHost ? _ts('retrieve_verified_host_access_to_e12dcb') : isConfigured ? `Open Google Meet: ${meetingUrl}` : 'No Google Meet link configured'}
         style={{
           width: fullWidth ? '100%' : 'auto',
           display: 'inline-flex',

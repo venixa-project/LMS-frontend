@@ -8,6 +8,7 @@ import React from 'react';
 import { RankTier, RankTierConfig, RANK_TIERS, getRankForPoints } from '../../lib/gamificationConfig';
 import { Sparkles, Crown, Shield, Award, Zap } from 'lucide-react';
 import { useThemeStore } from '../../lib/themeStore';
+import { useTranslation } from 'react-i18next';
 
 export interface RankBadgeProps {
   tier?: RankTier | RankTierConfig | string;
@@ -30,6 +31,7 @@ export const RankBadge: React.FC<RankBadgeProps> = ({
   className = '',
   style = {},
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { resolvedTheme } = useThemeStore();
   const isLight = resolvedTheme === 'light';
 
@@ -123,7 +125,7 @@ export const RankBadge: React.FC<RankBadgeProps> = ({
             borderLeft: lightConfig ? `1px solid ${lightConfig.border}` : `1px solid ${resolvedTierConfig.borderColor}`,
           }}
         >
-          {points.toLocaleString()} XP
+          {points.toLocaleString()} {_ts('xp_9b57db')}
         </span>
       )}
     </div>

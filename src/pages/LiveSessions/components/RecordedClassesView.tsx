@@ -10,6 +10,7 @@ import {
   SlidersHorizontal, Check, RefreshCw, UploadCloud, Edit2, X, ExternalLink
 } from 'lucide-react';
 import { apiClient, buildFullUrl } from '../../../lib/apiClient';
+import { useTranslation } from 'react-i18next';
 
 function hasActualVideoRecording(s: LiveSession): boolean {
   const url = (s.recordingUrl || '').trim().toLowerCase();
@@ -70,6 +71,7 @@ export const RecordedClassesView: React.FC<Props> = ({
   onPlayRecording,
   showNotice = () => {},
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { toggleBookmark, updateRecordingUrl, fetchSessions } = useLiveSessionStore();
   const { courses, enrolledCourseIds } = useCourseStore();
@@ -311,46 +313,46 @@ export const RecordedClassesView: React.FC<Props> = ({
       <div className="grid-4" style={{ gap: '16px' }}>
         <div className="stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-muted text-xs font-semibold">Available Recordings</span>
+            <span className="text-muted text-xs font-semibold">{_ts('available_recordings_635146')}</span>
             <Video size={18} color="var(--primary)" />
           </div>
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)' }}>
             {stats.totalCount}
           </div>
-          <span className="text-xs text-muted">Full HD on-demand lecture replays</span>
+          <span className="text-xs text-muted">{_ts('full_hd_on_demand_lecture_replay_fae261')}</span>
         </div>
 
         <div className="stat-card" style={{ borderLeft: '4px solid #06b6d4', padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-muted text-xs font-semibold">Total Video Material</span>
+            <span className="text-muted text-xs font-semibold">{_ts('total_video_material_bb7993')}</span>
             <Clock size={18} color="#06b6d4" />
           </div>
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#06b6d4' }}>
             {stats.totalHours}
           </div>
-          <span className="text-xs text-muted">With timestamped chapters & AI notes</span>
+          <span className="text-xs text-muted">{_ts('with_timestamped_chapters_ai_not_502b4c')}</span>
         </div>
 
         <div className="stat-card" style={{ borderLeft: '4px solid var(--success)', padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-muted text-xs font-semibold">Watched & Completed</span>
+            <span className="text-muted text-xs font-semibold">{_ts('watched_completed_1bd562')}</span>
             <CheckCircle2 size={18} color="var(--success)" />
           </div>
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--success)' }}>
             {stats.completedCount}
           </div>
-          <span className="text-xs text-muted">{stats.inProgressCount} classes in progress</span>
+          <span className="text-xs text-muted">{stats.inProgressCount} {_ts('classes_in_progress_3751b2')}</span>
         </div>
 
         <div className="stat-card" style={{ borderLeft: '4px solid var(--accent-purple)', padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-muted text-xs font-semibold">Saved / Bookmarked</span>
+            <span className="text-muted text-xs font-semibold">{_ts('saved_bookmarked_1d12f9')}</span>
             <Bookmark size={18} color="var(--accent-purple)" />
           </div>
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--accent-purple)' }}>
             {stats.bookmarkedCount}
           </div>
-          <span className="text-xs text-muted">Bookmarked for exam revision</span>
+          <span className="text-xs text-muted">{_ts('bookmarked_for_exam_revision_c4e814')}</span>
         </div>
       </div>
 
@@ -382,7 +384,7 @@ export const RecordedClassesView: React.FC<Props> = ({
             <input
               type="text"
               className="input"
-              placeholder="Search recorded lectures by topic, faculty or key concepts..."
+              placeholder={_ts('search_recorded_lectures_by_topi_37a5c2')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{ paddingLeft: '38px', height: '40px', fontSize: '0.84rem' }}
@@ -397,7 +399,7 @@ export const RecordedClassesView: React.FC<Props> = ({
               onChange={(e) => setCourseFilter(e.target.value)}
               style={{ width: 'auto', height: '40px', fontSize: '0.84rem' }}
             >
-              <option value="all">All Courses</option>
+              <option value="all">{_ts('all_courses_96eb58')}</option>
               {recordedCoursesList.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
@@ -412,7 +414,7 @@ export const RecordedClassesView: React.FC<Props> = ({
               onChange={(e) => setInstructorFilter(e.target.value)}
               style={{ width: 'auto', height: '40px', fontSize: '0.84rem' }}
             >
-              <option value="all">All Instructors</option>
+              <option value="all">{_ts('all_instructors_4527ad')}</option>
               {instructorsList.map((inst) => (
                 <option key={inst.id} value={inst.id}>
                   {inst.name}
@@ -427,10 +429,10 @@ export const RecordedClassesView: React.FC<Props> = ({
               onChange={(e) => setSortBy(e.target.value as any)}
               style={{ width: 'auto', height: '40px', fontSize: '0.84rem' }}
             >
-              <option value="date_desc">Latest Recorded</option>
-              <option value="date_asc">Oldest First</option>
-              <option value="duration">Longest Duration</option>
-              <option value="views">Most Viewed</option>
+              <option value="date_desc">{_ts('latest_recorded_d99560')}</option>
+              <option value="date_asc">{_ts('oldest_first_32e0af')}</option>
+              <option value="duration">{_ts('longest_duration_989796')}</option>
+              <option value="views">{_ts('most_viewed_be5006')}</option>
             </select>
 
             {/* Grid / List Switcher */}
@@ -446,7 +448,7 @@ export const RecordedClassesView: React.FC<Props> = ({
               <button
                 className={`btn btn-sm ${viewMode === 'grid' ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setViewMode('grid')}
-                title="Grid view"
+                title={_ts('grid_view_b3d7c3')}
                 style={{ padding: '6px 12px' }}
               >
                 <Grid size={15} />
@@ -454,7 +456,7 @@ export const RecordedClassesView: React.FC<Props> = ({
               <button
                 className={`btn btn-sm ${viewMode === 'list' ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setViewMode('list')}
-                title="List view"
+                title={_ts('list_view_f13001')}
                 style={{ padding: '6px 12px' }}
               >
                 <List size={15} />
@@ -466,12 +468,12 @@ export const RecordedClassesView: React.FC<Props> = ({
         {/* Bottom Row: Watch Status Badges */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', paddingTop: '4px', borderTop: '1px solid var(--border-subtle)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span className="text-muted text-xs font-semibold">Filter by status:</span>
+            <span className="text-muted text-xs font-semibold">{_ts('filter_by_status_f0d612')}</span>
             {[
-              { id: 'all', label: 'All Recordings' },
-              { id: 'completed', label: 'Watched' },
-              { id: 'in_progress', label: 'In Progress' },
-              { id: 'bookmarked', label: '★ Bookmarked' },
+              { id: 'all', label: _ts('all_recordings_630a61') },
+              { id: 'completed', label: _ts('watched_8a10e0') },
+              { id: 'in_progress', label: _ts('in_progress_c9413d') },
+              { id: 'bookmarked', label: _ts('bookmarked_d30462') },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -499,7 +501,7 @@ export const RecordedClassesView: React.FC<Props> = ({
               }}
               style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}
             >
-              Reset Filters
+              {_ts('reset_filters_937d34')}
             </button>
           )}
         </div>
@@ -509,9 +511,9 @@ export const RecordedClassesView: React.FC<Props> = ({
       {displayedRecordings.length === 0 ? (
         <div className="card" style={{ padding: '48px 24px', textAlign: 'center', background: 'var(--bg-surface)' }}>
           <Video size={48} color="var(--text-muted)" style={{ margin: '0 auto 16px' }} />
-          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: 700 }}>No Recorded Classes Found</h3>
+          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: 700 }}>{_ts('no_recorded_classes_found_9a6aec')}</h3>
           <p className="text-secondary text-sm" style={{ maxWidth: '460px', margin: '0 auto 20px' }}>
-            No lecture replays match your selected filters. Try broadening your search or resetting filters.
+            {_ts('no_lecture_replays_match_your_se_96dedf')}
           </p>
           <button
             className="btn btn-secondary btn-sm"
@@ -522,7 +524,7 @@ export const RecordedClassesView: React.FC<Props> = ({
               setStatusFilter('all');
             }}
           >
-            Clear All Filters
+            {_ts('clear_all_filters_f040e7')}
           </button>
         </div>
       ) : viewMode === 'grid' ? (
@@ -775,7 +777,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                       toggleBookmark(s.id);
                       showNotice(s.isBookmarked ? `Removed "${s.title}" from saved bookmarks.` : `Saved "${s.title}" to bookmarks!`);
                     }}
-                    title={s.isBookmarked ? 'Remove bookmark' : 'Bookmark this lecture'}
+                    title={s.isBookmarked ? _ts('remove_bookmark_4b5c4c') : _ts('bookmark_this_lecture_da7be5')}
                     style={{
                       position: 'absolute',
                       top: '12px',
@@ -909,7 +911,7 @@ export const RecordedClassesView: React.FC<Props> = ({
 
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <Eye size={12} />
-                        <span>{s.recordingViews ?? 0} views</span>
+                        <span>{s.recordingViews ?? 0} {_ts('views_59a14a')}</span>
                       </span>
                     </div>
 
@@ -944,11 +946,11 @@ export const RecordedClassesView: React.FC<Props> = ({
                     <div style={{ fontSize: '0.75rem', fontWeight: 600 }}>
                       {isCompleted ? (
                         <span style={{ color: 'var(--success)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <CheckCircle2 size={13} /> Completed
+                          <CheckCircle2 size={13} /> {_ts('completed_07ca50')}
                         </span>
                       ) : isInProgress ? (
                         <span style={{ color: 'var(--primary)' }}>
-                          {progress}% Watched
+                          {progress}{_ts('watched_b9537d')}
                         </span>
                       ) : null}
                     </div>
@@ -957,7 +959,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                       <button
                         className="btn btn-ghost btn-sm"
                         onClick={() => handleShare(s)}
-                        title="Copy recording link"
+                        title={_ts('copy_recording_link_3703a3')}
                         style={{ padding: '6px 8px' }}
                       >
                         {copiedSessionId === s.id ? <Check size={14} color="var(--success)" /> : <Share2 size={14} />}
@@ -971,11 +973,11 @@ export const RecordedClassesView: React.FC<Props> = ({
                             e.stopPropagation();
                             handleOpenAttachModal(s);
                           }}
-                          title="Upload or attach an MP4/WebM video recording for this class"
+                          title={_ts('upload_or_attach_an_mp4_webm_vid_b4ac89')}
                           style={{ padding: '6px 10px', fontSize: '0.76rem', gap: '4px' }}
                         >
                           <UploadCloud size={13} />
-                          <span>Upload Video</span>
+                          <span>{_ts('upload_video_dc2cb2')}</span>
                         </button>
                       )}
 
@@ -988,7 +990,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                   }}
                         style={{ gap: '6px', fontWeight: 700, padding: '6px 14px' }}
                       >
-                        <Play size={14} /> Watch Recording
+                        <Play size={14} /> {_ts('watch_recording_c7ffd5')}
                       </button>
                     </div>
                   </div>
@@ -1013,13 +1015,13 @@ export const RecordedClassesView: React.FC<Props> = ({
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
               <thead>
                 <tr style={{ background: 'var(--bg-card)', borderBottom: '1px solid var(--border-subtle)' }}>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Lecture Recording</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Course</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Instructor</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Duration</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Date</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Progress</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)', textAlign: 'right' }}>Action</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('lecture_recording_c69f0d')}</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('course_3730c9')}</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('instructor_07f8bc')}</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('duration_e02d2a')}</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('date_447497')}</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('progress_46b5f8')}</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)', textAlign: 'right' }}>{_ts('action_004bf6')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1084,7 +1086,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                       </td>
                       <td style={{ padding: '14px 16px' }}>
                         {isCompleted ? (
-                          <span className="badge badge-success" style={{ fontSize: '0.72rem' }}>Watched</span>
+                          <span className="badge badge-success" style={{ fontSize: '0.72rem' }}>{_ts('watched_8a10e0')}</span>
                         ) : progress > 0 ? (
                           <span className="badge badge-secondary" style={{ fontSize: '0.72rem' }}>{progress}%</span>
                         ) : null}
@@ -1098,10 +1100,10 @@ export const RecordedClassesView: React.FC<Props> = ({
                               toggleBookmark(s.id);
                               showNotice(s.isBookmarked ? 'Removed from bookmarks' : 'Added to bookmarks');
                             }}
-                            title="Bookmark"
+                            title={_ts('bookmark_38afb4')}
                             style={{ padding: '4px 8px' }}
                           >
-                            <Bookmark size={14} fill={s.isBookmarked ? 'var(--accent-purple)' : 'none'} color={s.isBookmarked ? 'var(--accent-purple)' : 'currentColor'} />
+                            <Bookmark size={14} fill={s.isBookmarked ? _ts('var_accent_purple_b30a4f') : 'none'} color={s.isBookmarked ? _ts('var_accent_purple_b30a4f') : _ts('currentcolor_be92d0')} />
                           </button>
                           <button
                             className="btn btn-primary btn-sm"
@@ -1111,7 +1113,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                             }}
                             style={{ padding: '4px 12px', fontSize: '0.78rem', fontWeight: 700 }}
                           >
-                            Play
+                            {_ts('play_de3c73')}
                           </button>
                         </div>
                       </td>
@@ -1159,10 +1161,10 @@ export const RecordedClassesView: React.FC<Props> = ({
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <UploadCloud size={20} color="var(--primary)" />
-                  Attach Class Video Recording
+                  {_ts('attach_class_video_recording_97578a')}
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                  Session: <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>{attachModalSession.title}</span>
+                  {_ts('session_5a028e')} <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>{attachModalSession.title}</span>
                 </p>
               </div>
               <button
@@ -1194,7 +1196,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                   gap: '6px',
                 }}
               >
-                <UploadCloud size={15} /> Upload Video File (.mp4 / .webm)
+                <UploadCloud size={15} /> {_ts('upload_video_file_mp4_webm_adb711')}
               </button>
               <button
                 type="button"
@@ -1213,7 +1215,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                   gap: '6px',
                 }}
               >
-                <ExternalLink size={15} /> Direct Video URL
+                <ExternalLink size={15} /> {_ts('direct_video_url_7f06a1')}
               </button>
             </div>
 
@@ -1253,16 +1255,16 @@ export const RecordedClassesView: React.FC<Props> = ({
                         {selectedFile.name}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Ready to upload
+                        {(selectedFile.size / (1024 * 1024)).toFixed(2)} {_ts('mb_ready_to_upload_35bfb8')}
                       </div>
                     </div>
                   ) : (
                     <div>
                       <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.9rem' }}>
-                        Click or drag to choose lecture video
+                        {_ts('click_or_drag_to_choose_lecture__0ff58d')}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                        Supports MP4, WebM, MKV (up to 500MB)
+                        {_ts('supports_mp4_webm_mkv_up_to_500m_db3a71')}
                       </div>
                     </div>
                   )}
@@ -1271,7 +1273,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                 {uploadProgress !== null && (
                   <div style={{ marginBottom: '16px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                      <span>Uploading to cloud storage...</span>
+                      <span>{_ts('uploading_to_cloud_storage_43b6de')}</span>
                       <span>{uploadProgress}%</span>
                     </div>
                     <div style={{ width: '100%', height: '6px', background: 'var(--bg-card)', borderRadius: '3px', overflow: 'hidden' }}>
@@ -1293,7 +1295,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                     disabled={isSaving}
                     onClick={() => setAttachModalSession(null)}
                   >
-                    Cancel
+                    {_ts('cancel_ea4788')}
                   </button>
                   <button
                     className="btn btn-primary btn-sm"
@@ -1301,7 +1303,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                     onClick={handleUploadRecordingFile}
                     style={{ gap: '6px', fontWeight: 700 }}
                   >
-                    {isSaving ? 'Uploading...' : 'Save & Publish Recording'}
+                    {isSaving ? 'Uploading...' : _ts('save_publish_recording_4c0581')}
                   </button>
                 </div>
               </div>
@@ -1312,7 +1314,7 @@ export const RecordedClassesView: React.FC<Props> = ({
               <div>
                 <div style={{ marginBottom: '16px' }}>
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
-                    Video URL (.mp4, .webm, or S3 link)
+                    {_ts('video_url_mp4_webm_or_s3_link_9218a8')}
                   </label>
                   <input
                     type="url"
@@ -1331,7 +1333,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                     }}
                   />
                   <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                    Provide a direct video link or S3 bucket recording URL.
+                    {_ts('provide_a_direct_video_link_or_s_a8cd37')}
                   </span>
                 </div>
 
@@ -1341,7 +1343,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                     disabled={isSaving}
                     onClick={() => setAttachModalSession(null)}
                   >
-                    Cancel
+                    {_ts('cancel_ea4788')}
                   </button>
                   <button
                     className="btn btn-primary btn-sm"
@@ -1349,7 +1351,7 @@ export const RecordedClassesView: React.FC<Props> = ({
                     onClick={handleSaveRecordingUrl}
                     style={{ gap: '6px', fontWeight: 700 }}
                   >
-                    {isSaving ? 'Saving...' : 'Save Recording URL'}
+                    {isSaving ? 'Saving...' : _ts('save_recording_url_82ac2d')}
                   </button>
                 </div>
               </div>

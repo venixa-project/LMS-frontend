@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Flame, Sparkles, X, Gift, CheckCircle2 } from 'lucide-react';
 import { GAMIFICATION_CONFIG } from '../../lib/gamificationConfig';
+import { useTranslation } from 'react-i18next';
 
 export interface LoginRewardToastData {
   dailyPoints: number;
@@ -20,6 +21,7 @@ export const LoginRewardToast: React.FC<LoginRewardToastProps> = ({
   onClose,
   autoCloseMs = 7000,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export const LoginRewardToast: React.FC<LoginRewardToastProps> = ({
       <div style={{ flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
           <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#fff' }}>
-            {hasMilestone ? `🔥 ${data.milestoneDays}-Day Streak Achieved!` : 'Welcome back!'}
+            {hasMilestone ? `🔥 ${data.milestoneDays}-Day Streak Achieved!` : _ts('welcome_back_9beea1')}
           </span>
           <span
             style={{
@@ -94,7 +96,7 @@ export const LoginRewardToast: React.FC<LoginRewardToastProps> = ({
               borderRadius: '999px',
             }}
           >
-            +{data.dailyPoints + (data.milestoneBonus || 0)} pts
+            +{data.dailyPoints + (data.milestoneBonus || 0)} {_ts('pts_8c9a70')}
           </span>
         </div>
 
@@ -121,7 +123,7 @@ export const LoginRewardToast: React.FC<LoginRewardToastProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
         }}
-        aria-label="Dismiss"
+        aria-label={_ts('dismiss_c8a59e')}
       >
         <X size={16} />
       </button>

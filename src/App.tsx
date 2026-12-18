@@ -12,13 +12,14 @@ const lazyPage = <T extends Record<string, any>>(loader: () => Promise<T>, expor
 const RouteLoadingFallback: React.FC = () => (
   <div
     style={{
-      padding: '32px 24px',
+      padding: '48px 24px',
       display: 'flex',
       flexDirection: 'column',
-      gap: '16px',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '14px',
       width: '100%',
-      maxWidth: '1200px',
-      margin: '0 auto',
+      minHeight: '320px',
     }}
   >
     <div
@@ -34,28 +35,18 @@ const RouteLoadingFallback: React.FC = () => (
     />
     <div
       style={{
+        width: '36px',
         height: '36px',
-        width: '240px',
-        background: 'rgba(255,255,255,0.05)',
-        borderRadius: '8px',
+        borderRadius: '50%',
+        border: '3px solid rgba(109, 40, 217, 0.2)',
+        borderTopColor: '#6D28D9',
+        animation: 'spin 0.8s linear infinite',
       }}
     />
-    <div
-      style={{
-        height: '120px',
-        width: '100%',
-        background: 'rgba(255,255,255,0.04)',
-        borderRadius: '12px',
-      }}
-    />
-    <div
-      style={{
-        height: '240px',
-        width: '100%',
-        background: 'rgba(255,255,255,0.03)',
-        borderRadius: '12px',
-      }}
-    />
+    <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#64748B' }}>
+      VeniLearn LMS...
+    </span>
+    <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
   </div>
 );
 

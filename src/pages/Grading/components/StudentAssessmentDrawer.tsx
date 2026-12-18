@@ -5,6 +5,7 @@ import {
   X, CheckCircle2, Clock, AlertTriangle, Eye, ArrowRight,
   Filter, Search, Calendar, Award, FileText, Check, ChevronDown
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface StudentAssessmentDrawerProps {
   studentId: string;
@@ -19,6 +20,7 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
   authorizedCourseIds,
   isFaculty = true,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { attempts, openSubmissionModal } = useGradingStore();
 
   // Internal drawer filter state
@@ -231,16 +233,16 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
                 </h2>
                 <span className="badge badge-primary">{studentProfile.rollNo}</span>
                 {isFaculty && (
-                  <span className="badge badge-info text-xs">Assigned Faculty Scope</span>
+                  <span className="badge badge-info text-xs">{_ts('assigned_faculty_scope_7cc290')}</span>
                 )}
               </div>
               <p className="text-secondary text-xs" style={{ margin: '4px 0 8px 0' }}>
-                {studentProfile.email} &bull; {studentProfile.department}
+                {studentProfile.email} {_ts('bull_8d0ebc')} {studentProfile.department}
               </p>
 
               {/* Enrolled Courses Badges */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <span className="text-muted text-xs" style={{ fontWeight: 600 }}>Courses:</span>
+                <span className="text-muted text-xs" style={{ fontWeight: 600 }}>{_ts('courses_334561')}</span>
                 {studentCourses.map((c) => (
                   <span key={c.id} className="badge badge-neutral text-xs">
                     {c.title}
@@ -277,34 +279,34 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
           }}
         >
           <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-            <div className="text-muted text-xs">Total Assigned</div>
+            <div className="text-muted text-xs">{_ts('total_assigned_1acaf3')}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{metrics.totalAssigned}</div>
           </div>
 
           <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-            <div className="text-muted text-xs">Completed</div>
+            <div className="text-muted text-xs">{_ts('completed_07ca50')}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--success)' }}>{metrics.completedCount}</div>
           </div>
 
           <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-            <div className="text-muted text-xs">Pending Eval</div>
+            <div className="text-muted text-xs">{_ts('pending_eval_514beb')}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--warning)' }}>{metrics.pendingCount}</div>
           </div>
 
           <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-            <div className="text-muted text-xs">Average Score</div>
+            <div className="text-muted text-xs">{_ts('average_score_1a4f20')}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--primary)' }}>{metrics.avgScore}%</div>
           </div>
 
           <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-            <div className="text-muted text-xs">Pass Rate</div>
+            <div className="text-muted text-xs">{_ts('pass_rate_308ab2')}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 700, color: metrics.passRate >= 70 ? 'var(--success)' : 'var(--danger)' }}>
               {metrics.passRate}%
             </div>
           </div>
 
           <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-            <div className="text-muted text-xs">Last Activity</div>
+            <div className="text-muted text-xs">{_ts('last_activity_6307dd')}</div>
             <div style={{ fontSize: '0.9rem', fontWeight: 600, marginTop: '4px' }}>{metrics.lastActivity}</div>
           </div>
         </div>
@@ -326,7 +328,7 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
             <Search size={14} style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--text-muted)' }} />
             <input
               type="text"
-              placeholder="Search assessment..."
+              placeholder={_ts('search_assessment_e4b1bb')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="form-input"
@@ -341,7 +343,7 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
             className="form-select"
             style={{ height: '34px', fontSize: '0.825rem', minWidth: '150px' }}
           >
-            <option value="all">All Courses</option>
+            <option value="all">{_ts('all_courses_96eb58')}</option>
             {studentCourses.map((c) => (
               <option key={c.id} value={c.id}>{c.title}</option>
             ))}
@@ -354,11 +356,11 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
             className="form-select"
             style={{ height: '34px', fontSize: '0.825rem', minWidth: '120px' }}
           >
-            <option value="all">All Types</option>
-            <option value="quiz">Quiz</option>
-            <option value="assignment">Assignment</option>
-            <option value="exam">Exam</option>
-            <option value="capstone">Capstone</option>
+            <option value="all">{_ts('all_types_90b2f7')}</option>
+            <option value="quiz">{_ts('quiz_ab458f')}</option>
+            <option value="assignment">{_ts('assignment_f3b92f')}</option>
+            <option value="exam">{_ts('exam_b66068')}</option>
+            <option value="capstone">{_ts('capstone_c1d915')}</option>
           </select>
 
           {/* Status Filter */}
@@ -368,11 +370,11 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
             className="form-select"
             style={{ height: '34px', fontSize: '0.825rem', minWidth: '130px' }}
           >
-            <option value="all">All Statuses</option>
-            <option value="passed">Passed</option>
-            <option value="failed">Failed</option>
-            <option value="pending">Pending Eval</option>
-            <option value="ai_review">AI Review Required</option>
+            <option value="all">{_ts('all_statuses_a775fc')}</option>
+            <option value="passed">{_ts('passed_a0d062')}</option>
+            <option value="failed">{_ts('failed_d7c8c8')}</option>
+            <option value="pending">{_ts('pending_eval_514beb')}</option>
+            <option value="ai_review">{_ts('ai_review_required_17d191')}</option>
           </select>
 
           {/* Date Filter */}
@@ -382,10 +384,10 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
             className="form-select"
             style={{ height: '34px', fontSize: '0.825rem', minWidth: '120px' }}
           >
-            <option value="all">All Time</option>
-            <option value="today">Today</option>
-            <option value="7days">Last 7 Days</option>
-            <option value="30days">Last 30 Days</option>
+            <option value="all">{_ts('all_time_85fb1a')}</option>
+            <option value="today">{_ts('today_1dd1c5')}</option>
+            <option value="7days">{_ts('last_7_days_4b2994')}</option>
+            <option value="30days">{_ts('last_30_days_015a82')}</option>
           </select>
         </div>
 
@@ -393,9 +395,9 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
         <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
             <h4 style={{ fontSize: '0.95rem', fontWeight: 700, margin: 0 }}>
-              Assessment Submissions ({filteredHistory.length})
+              {_ts('assessment_submissions_73ba3f')}{filteredHistory.length})
             </h4>
-            <span className="text-muted text-xs">Sorted by latest submission</span>
+            <span className="text-muted text-xs">{_ts('sorted_by_latest_submission_e136d5')}</span>
           </div>
 
           {filteredHistory.length === 0 ? (
@@ -409,9 +411,9 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
               }}
             >
               <FileText size={36} color="var(--text-muted)" style={{ margin: '0 auto 12px auto' }} />
-              <h4 style={{ fontSize: '1rem', margin: '0 0 6px 0' }}>No Assessment Records Found</h4>
+              <h4 style={{ fontSize: '1rem', margin: '0 0 6px 0' }}>{_ts('no_assessment_records_found_c03c8f')}</h4>
               <p className="text-muted text-xs" style={{ margin: '0 0 16px 0' }}>
-                No assessment attempts match the selected filter criteria for this student.
+                {_ts('no_assessment_attempts_match_the_e49907')}
               </p>
               <button
                 className="btn btn-secondary btn-sm"
@@ -423,7 +425,7 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
                   setSearchQuery('');
                 }}
               >
-                Clear Drawer Filters
+                {_ts('clear_drawer_filters_c48cc1')}
               </button>
             </div>
           ) : (
@@ -431,16 +433,16 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
               <table className="table" style={{ fontSize: '0.825rem' }}>
                 <thead>
                   <tr>
-                    <th>Assessment & Course</th>
-                    <th>Type</th>
-                    <th>Attempt</th>
-                    <th>Submitted At</th>
-                    <th>Evaluated At</th>
-                    <th>Score / Max</th>
-                    <th>Result</th>
-                    <th>Evaluation Status</th>
-                    <th>Evaluated By</th>
-                    <th style={{ textAlign: 'right' }}>Action</th>
+                    <th>{_ts('assessment_course_b77ce7')}</th>
+                    <th>{_ts('type_a1fa27')}</th>
+                    <th>{_ts('attempt_cb1856')}</th>
+                    <th>{_ts('submitted_at_626a47')}</th>
+                    <th>{_ts('evaluated_at_51d3ca')}</th>
+                    <th>{_ts('score_max_3047c1')}</th>
+                    <th>{_ts('result_8eea62')}</th>
+                    <th>{_ts('evaluation_status_8a1fab')}</th>
+                    <th>{_ts('evaluated_by_2903b7')}</th>
+                    <th style={{ textAlign: 'right' }}>{_ts('action_004bf6')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -503,28 +505,28 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
                         <td>
                           {isPublished ? (
                             isPassed ? (
-                              <span className="badge badge-completed text-xs">Passed</span>
+                              <span className="badge badge-completed text-xs">{_ts('passed_a0d062')}</span>
                             ) : isFailed ? (
-                              <span className="badge badge-failed text-xs">Failed</span>
+                              <span className="badge badge-failed text-xs">{_ts('failed_d7c8c8')}</span>
                             ) : (
                               <span className="badge badge-draft text-xs">—</span>
                             )
                           ) : (
-                            <span className="badge badge-draft text-xs">In Review</span>
+                            <span className="badge badge-draft text-xs">{_ts('in_review_516d27')}</span>
                           )}
                         </td>
 
                         <td>
                           {att.evaluationStatus === 'auto_graded' ? (
-                            <span className="badge badge-info text-xs">Auto-Graded</span>
+                            <span className="badge badge-info text-xs">{_ts('auto_graded_018ad1')}</span>
                           ) : att.evaluationStatus === 'ai_review_required' ? (
-                            <span className="badge badge-warning text-xs">AI Review Required</span>
+                            <span className="badge badge-warning text-xs">{_ts('ai_review_required_17d191')}</span>
                           ) : att.evaluationStatus === 'awaiting_human_approval' ? (
-                            <span className="badge badge-draft text-xs">Awaiting Approval</span>
+                            <span className="badge badge-draft text-xs">{_ts('awaiting_approval_af6558')}</span>
                           ) : isPublished ? (
-                            <span className="badge badge-completed text-xs">Approved & Graded</span>
+                            <span className="badge badge-completed text-xs">{_ts('approved_graded_d1aa10')}</span>
                           ) : (
-                            <span className="badge badge-draft text-xs">Submitted</span>
+                            <span className="badge badge-draft text-xs">{_ts('submitted_5c835c')}</span>
                           )}
                         </td>
 
@@ -540,7 +542,7 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
                             style={{ padding: '4px 10px', fontSize: '0.75rem' }}
                             onClick={() => openSubmissionModal(att)}
                           >
-                            View Submission
+                            {_ts('view_submission_c3efd9')}
                           </button>
                         </td>
                       </tr>
@@ -564,10 +566,10 @@ export const StudentAssessmentDrawer: React.FC<StudentAssessmentDrawerProps> = (
           }}
         >
           <div className="text-muted text-xs">
-            Showing {filteredHistory.length} of {studentAllAttempts.length} authorized assessment records
+            {_ts('showing_b4e610')} {filteredHistory.length} {_ts('of_8bf885')} {studentAllAttempts.length} {_ts('authorized_assessment_records_7ab187')}
           </div>
           <button className="btn btn-secondary btn-sm" onClick={onClose}>
-            Close Profile
+            {_ts('close_profile_e587a3')}
           </button>
         </div>
       </div>

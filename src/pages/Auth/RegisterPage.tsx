@@ -18,8 +18,10 @@ import {
   CreditCard,
   Shield,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const RegisterPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -390,8 +392,8 @@ export const RegisterPage: React.FC = () => {
       <div className="venilearn-glass-card">
         {/* Header */}
         <div className="campus-card-header">
-          <h1 className="campus-card-title">Register Institution</h1>
-          <p className="campus-card-subtitle">Set up your institution administration account in 3 steps</p>
+          <h1 className="campus-card-title">{_ts('register_institution_589b72')}</h1>
+          <p className="campus-card-subtitle">{_ts('set_up_your_institution_administ_b2fb23')}</p>
         </div>
 
         {/* Error / Success Alerts */}
@@ -452,10 +454,10 @@ export const RegisterPage: React.FC = () => {
               <CheckCircle2 size={32} />
             </div>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px' }}>
-              Academy Activated & Live!
+              {_ts('academy_activated_live_f67d85')}
             </h2>
             <p style={{ fontSize: '0.82rem', color: '#475569', lineHeight: 1.5, marginBottom: '14px' }}>
-              Payment of <strong style={{ color: '#d97706' }}>₹{onboardedTenant.payment?.amount?.toLocaleString('en-IN') || '3,999'}</strong> verified via Razorpay. Campus <strong style={{ color: '#0f172a' }}>{institutionName}</strong> has been provisioned and registered in Product Admin.
+              {_ts('payment_of_ce0edf')} <strong style={{ color: '#d97706' }}>₹{onboardedTenant.payment?.amount?.toLocaleString('en-IN') || '3,999'}</strong> {_ts('verified_via_razorpay_campus_7ed434')} <strong style={{ color: '#0f172a' }}>{institutionName}</strong> {_ts('has_been_provisioned_and_registe_0a2f38')}
             </p>
 
             <div style={{
@@ -472,29 +474,29 @@ export const RegisterPage: React.FC = () => {
               marginBottom: '16px'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#94a3b8' }}>Institution Tenant Code:</span>
+                <span style={{ color: '#94a3b8' }}>{_ts('institution_tenant_code_39280c')}</span>
                 <span style={{ fontFamily: 'monospace', fontWeight: 800, color: '#fbbf24' }}>
                   {onboardedTenant.client?.credentials?.tenantCode || onboardedTenant.client?.id || 'LMS-4100'}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#94a3b8' }}>Subscribed Plan:</span>
+                <span style={{ color: '#94a3b8' }}>{_ts('subscribed_plan_06784c')}</span>
                 <span style={{ fontWeight: 800, color: '#34d399', textTransform: 'uppercase' }}>
                   {selectedPlanTier} ({billingFrequency})
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#94a3b8' }}>Razorpay Payment ID:</span>
+                <span style={{ color: '#94a3b8' }}>{_ts('razorpay_payment_id_19f1c3')}</span>
                 <span style={{ fontFamily: 'monospace', color: '#f8fafc' }}>{onboardedTenant.payment?.paymentId || 'pay_verified'}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#94a3b8' }}>Dean Login Email:</span>
+                <span style={{ color: '#94a3b8' }}>{_ts('dean_login_email_d83bb4')}</span>
                 <span style={{ fontWeight: 600, color: '#fff' }}>{instEmail}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px solid rgba(147, 51, 234, 0.3)' }}>
-                <span style={{ color: '#94a3b8' }}>Account Status:</span>
+                <span style={{ color: '#94a3b8' }}>{_ts('account_status_5e9102')}</span>
                 <span style={{ padding: '2px 8px', borderRadius: '999px', fontSize: '0.65rem', fontWeight: 800, background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.4)' }}>
-                  ACTIVE & OPERATIONAL
+                  {_ts('active_operational_528393')}
                 </span>
               </div>
             </div>
@@ -516,7 +518,7 @@ export const RegisterPage: React.FC = () => {
                 boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)'
               }}
             >
-              <span>Launch Campus Admin Portal</span>
+              <span>{_ts('launch_campus_admin_portal_fc9f69')}</span>
               <ArrowRight size={17} />
             </button>
           </div>
@@ -636,7 +638,7 @@ export const RegisterPage: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                   <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <Zap size={14} color="#f59e0b" />
-                    Select Academy Plan
+                    {_ts('select_academy_plan_b3a407')}
                   </span>
                   <div style={{ display: 'flex', gap: '4px', background: '#F1F5F9', border: '1px solid #E2E8F0', padding: '3px', borderRadius: '10px' }}>
                     <button
@@ -653,7 +655,7 @@ export const RegisterPage: React.FC = () => {
                         cursor: 'pointer'
                       }}
                     >
-                      Monthly
+                      {_ts('monthly_9030e3')}
                     </button>
                     <button
                       type="button"
@@ -669,7 +671,7 @@ export const RegisterPage: React.FC = () => {
                         cursor: 'pointer'
                       }}
                     >
-                      Annual <span style={{ color: '#10b981', fontWeight: 800 }}>-10%</span>
+                      {_ts('annual_c4c696')} <span style={{ color: '#10b981', fontWeight: 800 }}>-10%</span>
                     </button>
                   </div>
                 </div>
@@ -709,7 +711,7 @@ export const RegisterPage: React.FC = () => {
                             padding: '1px 5px',
                             borderRadius: '8px'
                           }}>
-                            POPULAR
+                            {_ts('popular_0a8c18')}
                           </span>
                         )}
                         <div style={{ fontSize: '0.74rem', fontWeight: 800, color: isSel ? '#4c1d95' : '#0f172a' }}>{p.name}</div>
@@ -718,7 +720,7 @@ export const RegisterPage: React.FC = () => {
                           <span style={{ fontSize: '0.62rem', fontWeight: 500, color: '#64748b' }}>/{billingFrequency === 'annual' ? 'yr' : 'mo'}</span>
                         </div>
                         <div style={{ fontSize: '0.65rem', color: isSel ? '#5b21b6' : '#64748b', marginTop: '4px', fontWeight: 500 }}>
-                          Up to {p.userLimit === 999 ? 'Unlimited' : p.userLimit} Students
+                          {_ts('up_to_26f5a2')} {p.userLimit === 999 ? _ts('unlimited_545f6c') : p.userLimit} {_ts('students_aba064')}
                         </div>
                       </div>
                     );
@@ -726,11 +728,11 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '14px' }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#5b21b6', marginBottom: '4px' }}>Included with your subscription:</div>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#5b21b6', marginBottom: '4px' }}>{_ts('included_with_your_subscription_36a1c0')}</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', fontSize: '0.68rem', color: '#334155' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> Live Classes & Tests</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> Auto Grading & LMS</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> Student Portals</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> {_ts('live_classes_tests_202784')}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> {_ts('auto_grading_lms_1d6cd4')}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> {_ts('student_portals_ddff32')}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><CheckCircle2 size={11} color="#10b981" /> 24/7 Priority Support</div>
                   </div>
                 </div>
@@ -748,7 +750,7 @@ export const RegisterPage: React.FC = () => {
                     marginTop: '6px'
                   }}
                 >
-                  <span>Proceed to Campus Details</span>
+                  <span>{_ts('proceed_to_campus_details_e1f5f5')}</span>
                   <ArrowRight size={17} />
                 </button>
               </div>
@@ -759,13 +761,13 @@ export const RegisterPage: React.FC = () => {
               <div>
                 <div style={{ maxHeight: '420px', overflowY: 'auto', paddingRight: '4px', marginBottom: '12px' }}>
                   <div className="campus-field-group">
-                    <label className="campus-field-label">Institution / Academy Name *</label>
+                    <label className="campus-field-label">{_ts('institution_academy_name_299914')}</label>
                     <input
                       type="text"
                       required
                       className="campus-input-field"
                       style={{ paddingLeft: '12px' }}
-                      placeholder="e.g. Apex Institute of Technology"
+                      placeholder={_ts('e_g_apex_institute_of_technology_0ffa4a')}
                       value={institutionName}
                       onChange={(e) => setInstitutionName(e.target.value)}
                     />
@@ -773,48 +775,48 @@ export const RegisterPage: React.FC = () => {
 
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">Dean / Director Name *</label>
+                      <label className="campus-field-label">{_ts('dean_director_name_9aad53')}</label>
                       <input
                         type="text"
                         required
                         className="campus-input-field"
                         style={{ paddingLeft: '12px' }}
-                        placeholder="Prof. K. Venkatesh"
+                        placeholder={_ts('prof_k_venkatesh_ef0676')}
                         value={adminName}
                         onChange={(e) => setAdminName(e.target.value)}
                       />
                     </div>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">Category *</label>
+                      <label className="campus-field-label">{_ts('category_39fe0a')}</label>
                       <select
                         className="campus-input-field"
                         style={{ paddingLeft: '12px' }}
                         value={businessType}
                         onChange={(e) => setBusinessType(e.target.value)}
                       >
-                        <option value="higher_education">University & College</option>
-                        <option value="k12_school">K-12 School</option>
-                        <option value="coaching_testprep">Coaching & Test-Prep</option>
-                        <option value="corporate_training">Corporate Academy</option>
+                        <option value="higher_education">{_ts('university_college_4a136a')}</option>
+                        <option value="k12_school">{_ts('k_12_school_5af0dd')}</option>
+                        <option value="coaching_testprep">{_ts('coaching_test_prep_451a51')}</option>
+                        <option value="corporate_training">{_ts('corporate_academy_c8f11c')}</option>
                       </select>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">Official Work Email *</label>
+                      <label className="campus-field-label">{_ts('official_work_email_01a437')}</label>
                       <input
                         type="email"
                         required
                         className="campus-input-field"
                         style={{ paddingLeft: '12px' }}
-                        placeholder="dean@apex.edu.in"
+                        placeholder={_ts('dean_apex_edu_in_9829cd')}
                         value={instEmail}
                         onChange={(e) => setInstEmail(e.target.value)}
                       />
                     </div>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">Mobile (+91) *</label>
+                      <label className="campus-field-label">{_ts('mobile_91_4fae57')}</label>
                       <input
                         type="tel"
                         required
@@ -830,25 +832,25 @@ export const RegisterPage: React.FC = () => {
 
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">City *</label>
+                      <label className="campus-field-label">{_ts('city_c05439')}</label>
                       <input
                         type="text"
                         required
                         className="campus-input-field"
                         style={{ paddingLeft: '12px' }}
-                        placeholder="Vijayawada"
+                        placeholder={_ts('vijayawada_ca7401')}
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                       />
                     </div>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">State *</label>
+                      <label className="campus-field-label">{_ts('state_2f4d03')}</label>
                       <input
                         type="text"
                         required
                         className="campus-input-field"
                         style={{ paddingLeft: '12px' }}
-                        placeholder="Andhra Pradesh"
+                        placeholder={_ts('andhra_pradesh_fed4ae')}
                         value={state}
                         onChange={(e) => setState(e.target.value)}
                       />
@@ -857,7 +859,7 @@ export const RegisterPage: React.FC = () => {
 
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">GSTIN (Optional)</label>
+                      <label className="campus-field-label">{_ts('gstin_optional_104a15')}</label>
                       <input
                         type="text"
                         className="campus-input-field"
@@ -868,13 +870,13 @@ export const RegisterPage: React.FC = () => {
                       />
                     </div>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">Admin Master Password *</label>
+                      <label className="campus-field-label">{_ts('admin_master_password_f65381')}</label>
                       <input
                         type="password"
                         required
                         className="campus-input-field"
                         style={{ paddingLeft: '12px' }}
-                        placeholder="Min 8 characters"
+                        placeholder={_ts('min_8_characters_60f275')}
                         value={instPassword}
                         onChange={(e) => setInstPassword(e.target.value)}
                       />
@@ -882,12 +884,12 @@ export const RegisterPage: React.FC = () => {
                   </div>
 
                   <div className="campus-field-group" style={{ marginBottom: 4 }}>
-                    <label className="campus-field-label">Campus Physical Address</label>
+                    <label className="campus-field-label">{_ts('campus_physical_address_7df0dc')}</label>
                     <input
                       type="text"
                       className="campus-input-field"
                       style={{ paddingLeft: '12px' }}
-                      placeholder="Campus Avenue, Tech Corridor"
+                      placeholder={_ts('campus_avenue_tech_corridor_128b6a')}
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                     />
@@ -912,7 +914,7 @@ export const RegisterPage: React.FC = () => {
                       whiteSpace: 'nowrap'
                     }}
                   >
-                    ← Back to Plans
+                    {_ts('back_to_plans_2237d1')}
                   </button>
                   <button
                     type="button"
@@ -937,7 +939,7 @@ export const RegisterPage: React.FC = () => {
                       boxShadow: '0 6px 18px rgba(109, 40, 217, 0.35)'
                     }}
                   >
-                    <span>Proceed to Review &amp; Confirm</span>
+                    <span>{_ts('proceed_to_review_amp_confirm_c6ff06')}</span>
                     <ArrowRight size={17} />
                   </button>
                 </div>
@@ -951,35 +953,35 @@ export const RegisterPage: React.FC = () => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                     <div>
                       <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0F172A' }}>
-                        {selectedPlanTier.toUpperCase()} PLAN
+                        {selectedPlanTier.toUpperCase()} {_ts('plan_c80c3c')}
                       </div>
                       <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
-                        Billed {billingFrequency === 'annual' ? 'Annually (10% Off)' : 'Monthly'}
+                        {_ts('billed_81a4d7')} {billingFrequency === 'annual' ? _ts('annually_10_off_2eca5a') : _ts('monthly_9030e3')}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#6D28D9' }}>
                         ₹{((selectedPlanTier === 'enterprise' ? 6499 : selectedPlanTier === 'starter' ? 1899 : 3999) * (billingFrequency === 'annual' ? 12 * 0.9 : 1)).toLocaleString('en-IN')}
                       </div>
-                      <div style={{ fontSize: '0.65rem', color: '#64748B' }}>+ 18% GST Applicable</div>
+                      <div style={{ fontSize: '0.65rem', color: '#64748B' }}>{_ts('18_gst_applicable_b0a6dd')}</div>
                     </div>
                   </div>
 
                   <div style={{ borderTop: '1px dashed #CBD5E1', paddingTop: '10px', fontSize: '0.76rem', color: '#334155' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                      <span style={{ color: '#64748B' }}>Institution:</span>
+                      <span style={{ color: '#64748B' }}>{_ts('institution_9fbf0f')}</span>
                       <span style={{ fontWeight: 700, color: '#0F172A' }}>{institutionName}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                      <span style={{ color: '#64748B' }}>Dean/Admin:</span>
+                      <span style={{ color: '#64748B' }}>{_ts('dean_admin_c28683')}</span>
                       <span style={{ fontWeight: 700, color: '#0F172A' }}>{adminName}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                      <span style={{ color: '#64748B' }}>Official Email:</span>
+                      <span style={{ color: '#64748B' }}>{_ts('official_email_c07cca')}</span>
                       <span style={{ fontWeight: 700, color: '#0F172A' }}>{instEmail}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: '#64748B' }}>Campus Location:</span>
+                      <span style={{ color: '#64748B' }}>{_ts('campus_location_329c04')}</span>
                       <span style={{ fontWeight: 700, color: '#0F172A' }}>{city}, {state}</span>
                     </div>
                   </div>
@@ -987,7 +989,7 @@ export const RegisterPage: React.FC = () => {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: '#047857', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '8px 12px', borderRadius: '10px', marginBottom: '12px', fontWeight: 600 }}>
                   <Shield size={14} />
-                  <span>Auto-onboards client into Product Admin upon successful payment</span>
+                  <span>{_ts('auto_onboards_client_into_produc_132ac0')}</span>
                 </div>
 
                 {/* Sticky Action Buttons Step 3 */}
@@ -1008,7 +1010,7 @@ export const RegisterPage: React.FC = () => {
                       whiteSpace: 'nowrap'
                     }}
                   >
-                    ← Back to Edit
+                    {_ts('back_to_edit_76c557')}
                   </button>
                   <button
                     type="button"
@@ -1025,7 +1027,7 @@ export const RegisterPage: React.FC = () => {
                     }}
                   >
                     <CreditCard size={17} />
-                    <span>{isLoading ? 'Connecting to Razorpay...' : 'Confirm & Pay with Razorpay'}</span>
+                    <span>{isLoading ? _ts('connecting_to_razorpay_3f64fb') : _ts('confirm_pay_with_razorpay_346ebc')}</span>
                   </button>
                 </div>
               </div>
@@ -1035,9 +1037,9 @@ export const RegisterPage: React.FC = () => {
 
         {/* Footer */}
         <div className="campus-card-footer">
-          Already have an account?{' '}
+          {_ts('already_have_an_account_21bdc5')}{' '}
           <Link to="/login" className="campus-create-link">
-            Sign In
+            {_ts('sign_in_f2fdea')}
           </Link>
         </div>
       </div>

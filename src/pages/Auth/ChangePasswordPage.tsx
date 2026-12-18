@@ -4,8 +4,10 @@ import { CheckCircle2, Eye, EyeOff, LockKeyhole, Camera, Upload, RefreshCw, Shie
 import { apiClient } from '../../lib/apiClient';
 import { useAuthStore } from '../../lib/store';
 import { arcFaceRecognizer } from '../../lib/arcFaceRecognizer';
+import { useTranslation } from 'react-i18next';
 
 export const ChangePasswordPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -199,7 +201,7 @@ export const ChangePasswordPage: React.FC = () => {
           </span>
           <div>
             <h1 style={{ fontSize: '1.25rem', margin: 0 }}>
-              {isStudent ? 'Set your password & identity selfie' : 'Choose your private password'}
+              {isStudent ? _ts('set_your_password_identity_selfi_972565') : _ts('choose_your_private_password_3a4397')}
             </h1>
             <p className="text-muted text-xs" style={{ margin: '4px 0 0' }}>{user?.email}</p>
           </div>
@@ -207,15 +209,15 @@ export const ChangePasswordPage: React.FC = () => {
 
         <p className="text-secondary text-sm" style={{ lineHeight: 1.5, marginBottom: '20px' }}>
           {isStudent
-            ? 'Your temporary login is for first access only. Set a new password and upload a clear selfie for exam biometric verification.'
-            : 'Your temporary login is for first access only. Set a new password to continue to your portal.'}
+            ? _ts('your_temporary_login_is_for_firs_bb7d77')
+            : _ts('your_temporary_login_is_for_firs_5eef45')}
         </p>
 
         {error && <div className="form-error" role="alert" style={{ marginBottom: '14px' }}>{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label" htmlFor="new-password">New password</label>
+            <label className="form-label" htmlFor="new-password">{_ts('new_password_354484')}</label>
             <div style={{ position: 'relative' }}>
               <input
                 id="new-password"
@@ -227,14 +229,14 @@ export const ChangePasswordPage: React.FC = () => {
                 required
                 style={{ paddingRight: '42px' }}
               />
-              <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((visible) => !visible)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>
+              <button type="button" aria-label={showPassword ? _ts('hide_password_3f5b7a') : _ts('show_password_a1cc7b')} onClick={() => setShowPassword((visible) => !visible)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </div>
 
           <div className="form-group">
-            <label className="form-label" htmlFor="confirm-password">Confirm new password</label>
+            <label className="form-label" htmlFor="confirm-password">{_ts('confirm_new_password_6ab96a')}</label>
             <input
               id="confirm-password"
               className="form-input"
@@ -247,11 +249,11 @@ export const ChangePasswordPage: React.FC = () => {
           </div>
 
           <div className="text-muted text-xs" style={{ display: 'grid', gap: '6px', margin: '12px 0 18px' }}>
-            <span style={{ color: password.length >= 8 ? 'var(--success)' : undefined }}><CheckCircle2 size={12} /> At least 8 characters</span>
-            <span style={{ color: /[A-Z]/.test(password) ? 'var(--success)' : undefined }}><CheckCircle2 size={12} /> An uppercase letter</span>
-            <span style={{ color: /[0-9]/.test(password) ? 'var(--success)' : undefined }}><CheckCircle2 size={12} /> A number</span>
-            <span style={{ color: /[!@#$%^&*]/.test(password) ? 'var(--success)' : undefined }}><CheckCircle2 size={12} /> A special character</span>
-            {confirmation && password !== confirmation && <span className="form-error">Passwords do not match</span>}
+            <span style={{ color: password.length >= 8 ? 'var(--success)' : undefined }}><CheckCircle2 size={12} /> {_ts('at_least_8_characters_f641d7')}</span>
+            <span style={{ color: /[A-Z]/.test(password) ? 'var(--success)' : undefined }}><CheckCircle2 size={12} /> {_ts('an_uppercase_letter_72dc72')}</span>
+            <span style={{ color: /[0-9]/.test(password) ? 'var(--success)' : undefined }}><CheckCircle2 size={12} /> {_ts('a_number_e9e041')}</span>
+            <span style={{ color: /[!@#$%^&*]/.test(password) ? 'var(--success)' : undefined }}><CheckCircle2 size={12} /> {_ts('a_special_character_edaa65')}</span>
+            {confirmation && password !== confirmation && <span className="form-error">{_ts('passwords_do_not_match_867cee')}</span>}
           </div>
 
           {/* Student Identity Selfie Section */}
@@ -270,11 +272,11 @@ export const ChangePasswordPage: React.FC = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.84rem', color: 'var(--text-main)' }}>
-                  Identity Selfie (Exam Verification) <span className="required">*</span>
+                  {_ts('identity_selfie_exam_verificatio_41ea6c')} <span className="required">*</span>
                 </span>
                 {faceEmbedding && (
                   <span className="badge badge-published" style={{ fontSize: '0.68rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                    <ShieldCheck size={11} /> Verified
+                    <ShieldCheck size={11} /> {_ts('verified_3f68e6')}
                   </span>
                 )}
               </div>
@@ -298,10 +300,10 @@ export const ChangePasswordPage: React.FC = () => {
                   />
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button type="button" className="btn btn-primary btn-sm" onClick={handleCaptureSelfie}>
-                      <Camera size={13} /> Capture Selfie
+                      <Camera size={13} /> {_ts('capture_selfie_2e2724')}
                     </button>
                     <button type="button" className="btn btn-secondary btn-sm" onClick={stopCamera}>
-                      Cancel
+                      {_ts('cancel_ea4788')}
                     </button>
                   </div>
                 </div>
@@ -324,10 +326,10 @@ export const ChangePasswordPage: React.FC = () => {
                     </div>
                     <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
                       <button type="button" className="btn btn-secondary btn-sm" onClick={() => void handleOpenCamera()}>
-                        <Camera size={12} /> Retake
+                        <Camera size={12} /> {_ts('retake_84cf27')}
                       </button>
                       <button type="button" className="btn btn-secondary btn-sm" onClick={() => fileInputRef.current?.click()}>
-                        <Upload size={12} /> Change Photo
+                        <Upload size={12} /> {_ts('change_photo_80def0')}
                       </button>
                     </div>
                   </div>
@@ -335,10 +337,10 @@ export const ChangePasswordPage: React.FC = () => {
               ) : (
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => void handleOpenCamera()} style={{ flex: 1 }}>
-                    <Camera size={14} /> Take Live Selfie
+                    <Camera size={14} /> {_ts('take_live_selfie_aa232f')}
                   </button>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => fileInputRef.current?.click()} style={{ flex: 1 }}>
-                    <Upload size={14} /> Upload Selfie Photo
+                    <Upload size={14} /> {_ts('upload_selfie_photo_7c7a68')}
                   </button>
                 </div>
               )}
@@ -346,7 +348,7 @@ export const ChangePasswordPage: React.FC = () => {
           )}
 
           <button className="btn btn-primary" type="submit" disabled={isSaving || isProcessingSelfie} style={{ width: '100%', padding: '12px' }}>
-            {isSaving ? 'Updating password & saving selfie...' : 'Save Password & Continue'}
+            {isSaving ? _ts('updating_password_saving_selfie_efb6c3') : _ts('save_password_continue_fcaf02')}
           </button>
         </form>
       </section>

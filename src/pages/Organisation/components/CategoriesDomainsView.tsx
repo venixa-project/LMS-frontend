@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 import { useDomainStore, OrganizationDomain, DEFAULT_COURSE_CATEGORIES } from '../../../lib/domainStore';
 import { useHRMS } from '../context/OrganisationContext';
+import { useTranslation } from 'react-i18next';
 
 export const CategoriesDomainsView: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { showToast } = useHRMS();
   const { domains, isLoading, fetchDomains, createDomain, updateDomain, deleteDomain } = useDomainStore();
 
@@ -167,37 +169,37 @@ export const CategoriesDomainsView: React.FC = () => {
       >
         <div className="card" style={{ padding: '18px 20px' }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-            Custom Categories / Domains
+            {_ts('custom_categories_domains_8121a0')}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '6px', color: 'var(--text-main)' }}>
-            {domains.length} <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Domains</span>
+            {domains.length} <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{_ts('domains_78cd2c')}</span>
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Organization-specific curriculum tracks
+            {_ts('organization_specific_curriculum_4ccc88')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '18px 20px' }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-            Active &amp; Published
+            {_ts('active_amp_published_aa1052')}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '6px', color: 'var(--brand-blue)' }}>
-            {activeCount} <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Active</span>
+            {activeCount} <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{_ts('active_4d3d76')}</span>
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Available in Courses, Learning Paths &amp; Question Banks
+            {_ts('available_in_courses_learning_pa_1b5175')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '18px 20px' }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-            Built-in Defaults
+            {_ts('built_in_defaults_6d4ccb')}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '6px', color: 'var(--brand-indigo, #5447FF)' }}>
-            {DEFAULT_COURSE_CATEGORIES.length} <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Presets</span>
+            {DEFAULT_COURSE_CATEGORIES.length} <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{_ts('presets_eb8144')}</span>
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Automatically merged with custom domains
+            {_ts('automatically_merged_with_custom_c5f831')}
           </div>
         </div>
       </div>
@@ -232,12 +234,12 @@ export const CategoriesDomainsView: React.FC = () => {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h2 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0 }}>
-                  Categories &amp; Domains
+                  {_ts('categories_amp_domains_46d965')}
                 </h2>
-                <span className="badge badge-secondary">{domains.length} Custom</span>
+                <span className="badge badge-secondary">{domains.length} {_ts('custom_90589c')}</span>
               </div>
               <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                Create academic or corporate domains that automatically populate Course Builder, Course Catalogue, Learning Paths, and Question Banks.
+                {_ts('create_academic_or_corporate_dom_60e3a3')}
               </p>
             </div>
           </div>
@@ -248,7 +250,7 @@ export const CategoriesDomainsView: React.FC = () => {
             onClick={openCreateModal}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <Plus size={16} /> Create Category / Domain
+            <Plus size={16} /> {_ts('create_category_domain_eb4c04')}
           </button>
         </div>
 
@@ -267,7 +269,7 @@ export const CategoriesDomainsView: React.FC = () => {
           <input
             type="text"
             className="form-input"
-            placeholder="Search category / domain name or code..."
+            placeholder={_ts('search_category_domain_name_or_c_ed6c5b')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             style={{ paddingLeft: '36px' }}
@@ -278,7 +280,7 @@ export const CategoriesDomainsView: React.FC = () => {
         {isLoading && domains.length === 0 ? (
           <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
             <Loader2 size={24} className="spin" style={{ marginBottom: '8px' }} />
-            <div>Loading Categories &amp; Domains...</div>
+            <div>{_ts('loading_categories_amp_domains_84dc8c')}</div>
           </div>
         ) : filteredDomains.length === 0 ? (
           <div
@@ -292,16 +294,16 @@ export const CategoriesDomainsView: React.FC = () => {
           >
             <Sparkles size={26} style={{ color: 'var(--brand-indigo, #5447FF)', marginBottom: '8px' }} />
             <h4 style={{ margin: '0 0 6px 0', fontSize: '0.98rem' }}>
-              {searchTerm ? 'No matching categories / domains found' : 'No custom Categories / Domains yet'}
+              {searchTerm ? _ts('no_matching_categories_domains_f_ba0a2c') : _ts('no_custom_categories_domains_yet_bd14dc')}
             </h4>
             <p style={{ margin: '0 0 14px 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
               {searchTerm
-                ? 'Try adjusting your search query.'
-                : 'Create your first custom domain (e.g., Generative AI, Cloud Security, FinTech) to make it selectable across the entire LMS.'}
+                ? _ts('try_adjusting_your_search_query_0c8000')
+                : _ts('create_your_first_custom_domain__aa5837')}
             </p>
             {!searchTerm && (
               <button type="button" className="btn btn-primary" onClick={openCreateModal}>
-                <Plus size={15} /> Create Category / Domain
+                <Plus size={15} /> {_ts('create_category_domain_eb4c04')}
               </button>
             )}
           </div>
@@ -310,11 +312,11 @@ export const CategoriesDomainsView: React.FC = () => {
             <table className="table" style={{ width: '100%' }}>
               <thead>
                 <tr>
-                  <th>Category / Domain</th>
-                  <th>Code</th>
-                  <th>Description</th>
-                  <th>Status</th>
-                  <th style={{ textAlign: 'right' }}>Actions</th>
+                  <th>{_ts('category_domain_fcf39b')}</th>
+                  <th>{_ts('code_ca0dba')}</th>
+                  <th>{_ts('description_b5a7ad')}</th>
+                  <th>{_ts('status_ec53a8')}</th>
+                  <th style={{ textAlign: 'right' }}>{_ts('actions_06df33')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -353,7 +355,7 @@ export const CategoriesDomainsView: React.FC = () => {
                           color: '#10b981',
                         }}
                       >
-                        <CheckCircle2 size={12} /> Active
+                        <CheckCircle2 size={12} /> {_ts('active_4d3d76')}
                       </span>
                     </td>
                     <td style={{ textAlign: 'right' }}>
@@ -364,7 +366,7 @@ export const CategoriesDomainsView: React.FC = () => {
                           style={{ padding: '4px 10px', fontSize: '0.78rem' }}
                           onClick={() => openEditModal(d)}
                         >
-                          <Edit size={13} /> Edit
+                          <Edit size={13} /> {_ts('edit_7dce12')}
                         </button>
                         <button
                           type="button"
@@ -372,7 +374,7 @@ export const CategoriesDomainsView: React.FC = () => {
                           style={{ padding: '4px 10px', fontSize: '0.78rem', color: 'var(--danger)' }}
                           onClick={() => setDeletingDomain(d)}
                         >
-                          <Trash2 size={13} /> Delete
+                          <Trash2 size={13} /> {_ts('delete_f2a6c4')}
                         </button>
                       </div>
                     </td>
@@ -394,13 +396,13 @@ export const CategoriesDomainsView: React.FC = () => {
           >
             <div className="modal-header">
               <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
-                {editingDomain ? 'Edit Category / Domain' : 'Create Category / Domain'}
+                {editingDomain ? _ts('edit_category_domain_64689e') : _ts('create_category_domain_eb4c04')}
               </h3>
               <button
                 type="button"
                 className="btn-icon"
                 onClick={() => !isSaving && setIsModalOpen(false)}
-                aria-label="Close"
+                aria-label={_ts('close_d3d2e6')}
               >
                 <X size={18} />
               </button>
@@ -429,30 +431,30 @@ export const CategoriesDomainsView: React.FC = () => {
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">
-                    Category / Domain Name <span className="required">*</span>
+                    {_ts('category_domain_name_51d82d')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="e.g. Generative AI & LLMs"
+                    placeholder={_ts('e_g_generative_ai_llms_7d1d57')}
                     value={name}
                     onChange={(e) => handleNameChange(e.target.value)}
                     autoFocus
                     required
                   />
                   <span className="form-helper">
-                    This domain will immediately appear in Course Builder, Course Catalogue, Learning Paths, and Question Banks.
+                    {_ts('this_domain_will_immediately_app_479dfe')}
                   </span>
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">
-                    Domain Code <span className="required">*</span>
+                    {_ts('domain_code_43e28f')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="e.g. GEN-AI"
+                    placeholder={_ts('e_g_gen_ai_c5c4a5')}
                     value={code}
                     onChange={(e) => {
                       setIsCodeManuallyEdited(true);
@@ -465,11 +467,11 @@ export const CategoriesDomainsView: React.FC = () => {
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Description (Optional)</label>
+                  <label className="form-label">{_ts('description_optional_01cf1b')}</label>
                   <textarea
                     rows={3}
                     className="form-textarea"
-                    placeholder="Brief description of topics or curriculum tracks covered under this domain..."
+                    placeholder={_ts('brief_description_of_topics_or_c_e47f24')}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                   />
@@ -483,7 +485,7 @@ export const CategoriesDomainsView: React.FC = () => {
                   onClick={() => setIsModalOpen(false)}
                   disabled={isSaving}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={isSaving}>
                   {isSaving ? 'Saving...' : editingDomain ? 'Save Changes' : 'Create Category / Domain'}
@@ -503,7 +505,7 @@ export const CategoriesDomainsView: React.FC = () => {
             style={{ maxWidth: '420px', width: '95%' }}
           >
             <div className="modal-header">
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>Delete Category / Domain</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>{_ts('delete_category_domain_bfd6ad')}</h3>
               <button
                 type="button"
                 className="btn-icon"
@@ -514,8 +516,7 @@ export const CategoriesDomainsView: React.FC = () => {
             </div>
             <div className="modal-body">
               <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                Are you sure you want to delete <strong>"{deletingDomain.name}"</strong> ({deletingDomain.code})?
-                Existing courses tagged with this domain will remain intact.
+                {_ts('are_you_sure_you_want_to_delete_05fd7d')} <strong>"{deletingDomain.name}"</strong> ({deletingDomain.code}{_ts('existing_courses_tagged_with_thi_4fbb04')}
               </p>
             </div>
             <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -525,7 +526,7 @@ export const CategoriesDomainsView: React.FC = () => {
                 onClick={() => setDeletingDomain(null)}
                 disabled={isDeleting}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -534,7 +535,7 @@ export const CategoriesDomainsView: React.FC = () => {
                 onClick={handleConfirmDelete}
                 disabled={isDeleting}
               >
-                {isDeleting ? 'Deleting...' : 'Delete'}
+                {isDeleting ? 'Deleting...' : _ts('delete_f2a6c4')}
               </button>
             </div>
           </div>

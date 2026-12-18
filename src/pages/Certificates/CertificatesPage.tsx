@@ -22,8 +22,10 @@ import {
   AlertTriangle, Filter, Users, Sparkles, RefreshCw, Sliders,
   ShieldAlert, Building2, Check, Shield, FileText, ChevronRight
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const CertificatesPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { companyName } = useOrganisationBranding();
   const {
@@ -290,21 +292,21 @@ export const CertificatesPage: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge badge-primary">
-              {isAdmin ? 'Institution Administration' : isTrainer ? 'Faculty & Grading' : 'Verified Credentials'}
+              {isAdmin ? _ts('institution_administration_995988') : isTrainer ? 'Faculty & Grading' : 'Verified Credentials'}
             </span>
-            <span className="text-muted text-xs">{(user as any)?.organizationName || companyName || 'VeniLearn Academic Institution'} &bull; Official Credentials Registry</span>
+            <span className="text-muted text-xs">{(user as any)?.organizationName || companyName || 'VeniLearn Academic Institution'} {_ts('bull_official_credentials_regist_9c40cf')}</span>
             {isLearner && <span className="badge badge-active">{user?.displayName || (user as any)?.name || 'Enrolled Student'}</span>}
           </div>
           <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>
             {isAdmin
-              ? 'Certificates & Credential Governance'
+              ? _ts('certificates_credential_governan_4e8f40')
               : isTrainer
                 ? 'Course Certificates & Learner Eligibility'
                 : 'My Verified Certificates & Diplomas'}
           </h1>
           <p className="text-secondary text-sm">
             {isAdmin
-              ? 'Oversee institution-wide credentials, audit issuance, configure template security, and govern validity'
+              ? _ts('oversee_institution_wide_credent_96a747')
               : isTrainer
                 ? 'Monitor learner qualification standards, track completion requirements, and audit course certificates'
                 : 'Cryptographically verified graduation awards, course completion diplomas, and official digital credentials'}
@@ -313,16 +315,16 @@ export const CertificatesPage: React.FC = () => {
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <Link to="/verify-certificate" className="btn btn-secondary" style={{ gap: '6px' }}>
-            <ShieldCheck size={16} /> Public Verification Portal
+            <ShieldCheck size={16} /> {_ts('public_verification_portal_c65d87')}
           </Link>
           {isAdmin && (
             <Link to="/course-builder" className="btn btn-primary" style={{ gap: '6px' }}>
-              <Award size={16} /> Configure Course Certificates
+              <Award size={16} /> {_ts('configure_course_certificates_6aa63c')}
             </Link>
           )}
           {isLearner && (
             <Link to="/my-learning" className="btn btn-secondary" style={{ gap: '6px' }}>
-              <BookOpen size={16} /> My Enrolled Courses
+              <BookOpen size={16} /> {_ts('my_enrolled_courses_9e54f4')}
             </Link>
           )}
         </div>
@@ -354,37 +356,37 @@ export const CertificatesPage: React.FC = () => {
           {/* Admin KPI Stat Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
             <div className="card" style={{ padding: '18px' }}>
-              <span className="text-muted text-xs font-semibold uppercase">Total Issued Certificates</span>
+              <span className="text-muted text-xs font-semibold uppercase">{_ts('total_issued_certificates_96520c')}</span>
               <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--primary)', marginTop: '4px' }}>
                 {certificates.length}
               </div>
               <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                Across {courses.length} courses
+                {_ts('across_810f43')} {courses.length} {_ts('courses_0dfcce')}
               </div>
             </div>
 
             <div className="card" style={{ padding: '18px' }}>
-              <span className="text-muted text-xs font-semibold uppercase">Active Credentials</span>
+              <span className="text-muted text-xs font-semibold uppercase">{_ts('active_credentials_19e142')}</span>
               <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--success)', marginTop: '4px' }}>
                 {certificates.filter((c) => c.status === 'active').length}
               </div>
               <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                Cryptographically registered
+                {_ts('cryptographically_registered_7c93cd')}
               </div>
             </div>
 
             <div className="card" style={{ padding: '18px' }}>
-              <span className="text-muted text-xs font-semibold uppercase">Revoked Credentials</span>
+              <span className="text-muted text-xs font-semibold uppercase">{_ts('revoked_credentials_5f3d67')}</span>
               <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--danger)', marginTop: '4px' }}>
                 {certificates.filter((c) => c.status === 'revoked').length}
               </div>
               <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                Logged in audit registry
+                {_ts('logged_in_audit_registry_c68af1')}
               </div>
             </div>
 
             <div className="card" style={{ padding: '18px' }}>
-              <span className="text-muted text-xs font-semibold uppercase">Avg Qualification Score</span>
+              <span className="text-muted text-xs font-semibold uppercase">{_ts('avg_qualification_score_a6747d')}</span>
               <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--accent-purple, #a855f7)', marginTop: '4px' }}>
                 {(() => {
                   const validScores = certificates
@@ -396,7 +398,7 @@ export const CertificatesPage: React.FC = () => {
                 })()}
               </div>
               <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                Exam & assessment average
+                {_ts('exam_assessment_average_fcc3ba')}
               </div>
             </div>
           </div>
@@ -413,7 +415,7 @@ export const CertificatesPage: React.FC = () => {
                 color: adminTab === 'ledger' ? 'var(--primary)' : 'var(--text-secondary)'
               }}
             >
-              Issued Certificates Registry ({filteredCertificates.length})
+              {_ts('issued_certificates_registry_6580c4')}{filteredCertificates.length})
             </button>
             <button
               className={`btn btn-ghost btn-sm ${adminTab === 'courses' ? 'btn-active' : ''}`}
@@ -425,7 +427,7 @@ export const CertificatesPage: React.FC = () => {
                 color: adminTab === 'courses' ? 'var(--primary)' : 'var(--text-secondary)'
               }}
             >
-              Course Certificate Settings & Rules
+              {_ts('course_certificate_settings_rule_cff88c')}
             </button>
             <button
               className={`btn btn-ghost btn-sm ${adminTab === 'templates' ? 'btn-active' : ''}`}
@@ -437,7 +439,7 @@ export const CertificatesPage: React.FC = () => {
                 color: adminTab === 'templates' ? 'var(--primary)' : 'var(--text-secondary)'
               }}
             >
-              Templates & Institution Branding
+              {_ts('templates_institution_branding_579211')}
             </button>
           </div>
 
@@ -455,7 +457,7 @@ export const CertificatesPage: React.FC = () => {
                     <input
                       type="text"
                       className="form-input"
-                      placeholder="Search recipient, course, or certificate ID..."
+                      placeholder={_ts('search_recipient_course_or_certi_a3f222')}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       style={{ paddingLeft: '36px', fontSize: '0.85rem' }}
@@ -468,7 +470,7 @@ export const CertificatesPage: React.FC = () => {
                     onChange={(e) => setCourseFilter(e.target.value)}
                     style={{ width: '180px', fontSize: '0.85rem' }}
                   >
-                    <option value="all">All Courses</option>
+                    <option value="all">{_ts('all_courses_96eb58')}</option>
                     {courses.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.title}
@@ -482,10 +484,10 @@ export const CertificatesPage: React.FC = () => {
                     onChange={(e) => setStatusFilter(e.target.value as any)}
                     style={{ width: '140px', fontSize: '0.85rem' }}
                   >
-                    <option value="all">All Statuses</option>
-                    <option value="active">Active</option>
-                    <option value="revoked">Revoked</option>
-                    <option value="expired">Expired</option>
+                    <option value="all">{_ts('all_statuses_a775fc')}</option>
+                    <option value="active">{_ts('active_4d3d76')}</option>
+                    <option value="revoked">{_ts('revoked_efb216')}</option>
+                    <option value="expired">{_ts('expired_24fe48')}</option>
                   </select>
 
                   <select
@@ -494,10 +496,10 @@ export const CertificatesPage: React.FC = () => {
                     onChange={(e) => setDateRangeFilter(e.target.value)}
                     style={{ width: '150px', fontSize: '0.85rem' }}
                   >
-                    <option value="all">All Dates</option>
-                    <option value="30d">Last 30 Days</option>
-                    <option value="90d">Last 90 Days</option>
-                    <option value="year">Past Year</option>
+                    <option value="all">{_ts('all_dates_5516f9')}</option>
+                    <option value="30d">{_ts('last_30_days_015a82')}</option>
+                    <option value="90d">{_ts('last_90_days_ec0118')}</option>
+                    <option value="year">{_ts('past_year_6bddb0')}</option>
                   </select>
                 </div>
               </div>
@@ -507,20 +509,20 @@ export const CertificatesPage: React.FC = () => {
                 <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-input)', borderBottom: '1px solid var(--border-subtle)', textAlign: 'left' }}>
-                      <th style={{ padding: '12px 16px' }}>Credential ID</th>
-                      <th style={{ padding: '12px 16px' }}>Recipient Learner</th>
-                      <th style={{ padding: '12px 16px' }}>Course Title</th>
-                      <th style={{ padding: '12px 16px' }}>Issued Date</th>
-                      <th style={{ padding: '12px 16px' }}>Score</th>
-                      <th style={{ padding: '12px 16px' }}>Status</th>
-                      <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('credential_id_2e823e')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('recipient_learner_e0d3d2')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('course_title_3d5e61')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('issued_date_a0e12b')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('score_5dd135')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('status_ec53a8')}</th>
+                      <th style={{ padding: '12px 16px', textAlign: 'right' }}>{_ts('actions_06df33')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredCertificates.length === 0 ? (
                       <tr>
                         <td colSpan={7} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                          No certificates match the selected filters.
+                          {_ts('no_certificates_match_the_select_2deea8')}
                         </td>
                       </tr>
                     ) : (
@@ -561,7 +563,7 @@ export const CertificatesPage: React.FC = () => {
                               <button
                                 className="btn btn-secondary btn-sm"
                                 onClick={() => setSelectedCert(cert)}
-                                title="View Diploma Preview"
+                                title={_ts('view_diploma_preview_f017f1')}
                                 style={{ padding: '4px 8px' }}
                               >
                                 <Eye size={13} />
@@ -569,7 +571,7 @@ export const CertificatesPage: React.FC = () => {
                               <button
                                 className="btn btn-secondary btn-sm"
                                 onClick={() => handleDownloadPdf(cert)}
-                                title="Download Official PDF"
+                                title={_ts('download_official_pdf_d066f3')}
                                 style={{ padding: '4px 8px' }}
                               >
                                 <Download size={13} />
@@ -577,7 +579,7 @@ export const CertificatesPage: React.FC = () => {
                               <Link
                                 to={`/verify-certificate/${cert.id}`}
                                 className="btn btn-secondary btn-sm"
-                                title="Verify Online"
+                                title={_ts('verify_online_291afa')}
                                 style={{ padding: '4px 8px' }}
                               >
                                 <ExternalLink size={13} />
@@ -590,7 +592,7 @@ export const CertificatesPage: React.FC = () => {
                                     setRevocationReason('');
                                     setRevokeError(null);
                                   }}
-                                  title="Revoke Certificate"
+                                  title={_ts('revoke_certificate_d30f19')}
                                   style={{ padding: '4px 8px', color: 'var(--danger)' }}
                                 >
                                   <ShieldAlert size={13} />
@@ -620,9 +622,9 @@ export const CertificatesPage: React.FC = () => {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                         <span className={`badge ${isEnabled ? 'badge-active' : 'badge-secondary'}`}>
-                          {isEnabled ? 'Certificate Enabled' : 'Disabled'}
+                          {isEnabled ? _ts('certificate_enabled_165d41') : _ts('disabled_b9f5c7')}
                         </span>
-                        <span className="text-muted text-xs">{issuedCount} Issued</span>
+                        <span className="text-muted text-xs">{issuedCount} {_ts('issued_76bfc7')}</span>
                       </div>
 
                       <h3 style={{ fontSize: '1.15rem', marginBottom: '6px' }}>{course.title}</h3>
@@ -631,17 +633,17 @@ export const CertificatesPage: React.FC = () => {
                       </p>
 
                       <div style={{ background: 'var(--bg-input)', padding: '12px 14px', borderRadius: 'var(--radius-md)', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <div><strong>Title:</strong> {cfg?.title || 'Certificate of Course Completion'}</div>
-                        <div><strong>Template:</strong> {cfg?.templateId || 'standard'} &bull; <strong>Issuing Org:</strong> {cfg?.issuingOrganization || (user as any)?.organizationName || companyName || 'VeniLearn Academic Institution'}</div>
+                        <div><strong>{_ts('title_51ec9b')}</strong> {cfg?.title || 'Certificate of Course Completion'}</div>
+                        <div><strong>{_ts('template_18fd64')}</strong> {cfg?.templateId || 'standard'} {_ts('bull_8d0ebc')} <strong>{_ts('issuing_org_f66581')}</strong> {cfg?.issuingOrganization || (user as any)?.organizationName || companyName || 'VeniLearn Academic Institution'}</div>
                         <div style={{ color: 'var(--text-secondary)' }}>
-                          Requirements: {cfg?.requireAllLessons ?? true ? 'All lessons required' : 'Lessons optional'} &bull; Min Exam Score: {cfg?.minimumAssessmentScore || 70}%
+                          {_ts('requirements_3b31c3')} {cfg?.requireAllLessons ?? true ? _ts('all_lessons_required_fa3952') : _ts('lessons_optional_4fbe99')} {_ts('bull_min_exam_score_3d3c11')} {cfg?.minimumAssessmentScore || 70}%
                         </div>
                       </div>
                     </div>
 
                     <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
                       <Link to={`/course-builder?id=${course.id}`} className="btn btn-secondary btn-sm" style={{ flex: 1, justifyContent: 'center' }}>
-                        Edit Rules in Builder
+                        {_ts('edit_rules_in_builder_4bde5e')}
                       </Link>
                     </div>
                   </div>
@@ -655,64 +657,64 @@ export const CertificatesPage: React.FC = () => {
             <div className="grid-3">
               <div className="card" style={{ borderTop: '4px solid #d97706' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span className="badge badge-primary">Default Template</span>
+                  <span className="badge badge-primary">{_ts('default_template_7fef9d')}</span>
                   <Award size={18} color="#d97706" />
                 </div>
-                <h3 style={{ fontSize: '1.1rem', marginBottom: '6px' }}>Standard Executive Gold</h3>
+                <h3 style={{ fontSize: '1.1rem', marginBottom: '6px' }}>{_ts('standard_executive_gold_d548a3')}</h3>
                 <p className="text-secondary text-xs" style={{ marginBottom: '16px' }}>
-                  Double gold filigree border with official golden seal, serif calligraphy typography, and dual academic signers.
+                  {_ts('double_gold_filigree_border_with_768da9')}
                 </p>
                 <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: '4px', fontSize: '0.78rem', marginBottom: '14px' }}>
-                  Ideal for: Corporate training, executive leadership tracks, and general certifications.
+                  {_ts('ideal_for_corporate_training_exe_c01bf0')}
                 </div>
                 <button
                   className="btn btn-secondary btn-sm"
                   style={{ width: '100%', justifyContent: 'center' }}
                   onClick={() => setSelectedCert(certificates[0])}
                 >
-                  <Eye size={14} /> Preview Template
+                  <Eye size={14} /> {_ts('preview_template_ef51c2')}
                 </button>
               </div>
 
               <div className="card" style={{ borderTop: '4px solid #dc2626' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span className="badge badge-secondary">Honors Template</span>
+                  <span className="badge badge-secondary">{_ts('honors_template_852393')}</span>
                   <Award size={18} color="#dc2626" />
                 </div>
-                <h3 style={{ fontSize: '1.1rem', marginBottom: '6px' }}>Academic Distinction</h3>
+                <h3 style={{ fontSize: '1.1rem', marginBottom: '6px' }}>{_ts('academic_distinction_c95c24')}</h3>
                 <p className="text-secondary text-xs" style={{ marginBottom: '16px' }}>
-                  Crimson seal ribbon with ornate corner rosettes, high-resolution institution logo, and academic honors citation.
+                  {_ts('crimson_seal_ribbon_with_ornate__103dd2')}
                 </p>
                 <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: '4px', fontSize: '0.78rem', marginBottom: '14px' }}>
-                  Ideal for: University degree programs, postgraduate diplomas, and academic honors.
+                  {_ts('ideal_for_university_degree_prog_ab0390')}
                 </div>
                 <button
                   className="btn btn-secondary btn-sm"
                   style={{ width: '100%', justifyContent: 'center' }}
                   onClick={() => setSelectedCert(certificates[3] || certificates[0])}
                 >
-                  <Eye size={14} /> Preview Template
+                  <Eye size={14} /> {_ts('preview_template_ef51c2')}
                 </button>
               </div>
 
               <div className="card" style={{ borderTop: '4px solid #06b6d4' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span className="badge badge-secondary">Technical Track</span>
+                  <span className="badge badge-secondary">{_ts('technical_track_b34aef')}</span>
                   <Award size={18} color="#06b6d4" />
                 </div>
-                <h3 style={{ fontSize: '1.1rem', marginBottom: '6px' }}>Technical Mastery</h3>
+                <h3 style={{ fontSize: '1.1rem', marginBottom: '6px' }}>{_ts('technical_mastery_1bfcaf')}</h3>
                 <p className="text-secondary text-xs" style={{ marginBottom: '16px' }}>
-                  Deep midnight blue frame with cyan highlights, SHA-256 cryptographic verification ledger, and lab competencies badge.
+                  {_ts('deep_midnight_blue_frame_with_cy_181104')}
                 </p>
                 <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: '4px', fontSize: '0.78rem', marginBottom: '14px' }}>
-                  Ideal for: Full-stack bootcamps, DevOps certifications, cybersecurity, and coding tracks.
+                  {_ts('ideal_for_full_stack_bootcamps_d_77223b')}
                 </div>
                 <button
                   className="btn btn-secondary btn-sm"
                   style={{ width: '100%', justifyContent: 'center' }}
                   onClick={() => setSelectedCert(certificates[2] || certificates[0])}
                 >
-                  <Eye size={14} /> Preview Template
+                  <Eye size={14} /> {_ts('preview_template_ef51c2')}
                 </button>
               </div>
             </div>
@@ -731,7 +733,7 @@ export const CertificatesPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <BookOpen size={20} color="var(--primary)" />
                 <div>
-                  <span className="text-muted text-xs font-semibold uppercase">Authorized Instructor Course:</span>
+                  <span className="text-muted text-xs font-semibold uppercase">{_ts('authorized_instructor_course_7149d7')}</span>
                   <select
                     className="form-select"
                     value={selectedTrainerCourseId}
@@ -740,7 +742,7 @@ export const CertificatesPage: React.FC = () => {
                     style={{ fontWeight: 700, fontSize: '0.95rem', minWidth: '300px', marginTop: '2px' }}
                   >
                     {trainerCourses.length === 0 ? (
-                      <option value="">No authorized courses assigned yet</option>
+                      <option value="">{_ts('no_authorized_courses_assigned_y_eec753')}</option>
                     ) : (
                       trainerCourses.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -758,14 +760,14 @@ export const CertificatesPage: React.FC = () => {
                   onClick={() => setTrainerTab('eligibility')}
                   style={{ gap: '6px' }}
                 >
-                  <Users size={14} /> Learner Eligibility Monitor
+                  <Users size={14} /> {_ts('learner_eligibility_monitor_cb5f5f')}
                 </button>
                 <button
                   className={`btn ${trainerTab === 'issued' ? 'btn-primary' : 'btn-secondary'} btn-sm`}
                   onClick={() => setTrainerTab('issued')}
                   style={{ gap: '6px' }}
                 >
-                  <Award size={14} /> Issued Course Certificates ({trainerIssuedCertificates.length})
+                  <Award size={14} /> {_ts('issued_course_certificates_388d30')}{trainerIssuedCertificates.length})
                 </button>
               </div>
             </div>
@@ -777,41 +779,41 @@ export const CertificatesPage: React.FC = () => {
                 <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
                     <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>
-                      Enrolled Learners & Completion Requirements
+                      {_ts('enrolled_learners_completion_req_e8bff0')}
                     </h3>
                     <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                      Tracking lesson completion and examination scores for "{trainerSelectedCourse?.title}"
+                      {_ts('tracking_lesson_completion_and_e_23777c')}{trainerSelectedCourse?.title}"
                     </p>
                   </div>
                   <span className="badge badge-primary">
-                    Min Pass Score: {trainerSelectedCourse?.certificateConfig?.minimumAssessmentScore || 70}%
+                    {_ts('min_pass_score_688e98')} {trainerSelectedCourse?.certificateConfig?.minimumAssessmentScore || 70}%
                   </span>
                 </div>
 
                 <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-input)', borderBottom: '1px solid var(--border-subtle)', textAlign: 'left' }}>
-                      <th style={{ padding: '12px 16px' }}>Student</th>
-                      <th style={{ padding: '12px 16px' }}>Curriculum Progress</th>
-                      <th style={{ padding: '12px 16px' }}>Assessment Score</th>
-                      <th style={{ padding: '12px 16px' }}>Eligibility Status</th>
-                      <th style={{ padding: '12px 16px' }}>Certificate Record</th>
-                      <th style={{ padding: '12px 16px', textAlign: 'right' }}>Action</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('student_f5c0a1')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('curriculum_progress_a768f1')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('assessment_score_151c8e')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('eligibility_status_fe998d')}</th>
+                      <th style={{ padding: '12px 16px' }}>{_ts('certificate_record_72065a')}</th>
+                      <th style={{ padding: '12px 16px', textAlign: 'right' }}>{_ts('action_004bf6')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {isEligibilityLoading ? (
                       <tr>
                         <td colSpan={6} style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                          Loading enrolled learners and completion progress...
+                          {_ts('loading_enrolled_learners_and_co_7c480f')}
                         </td>
                       </tr>
                     ) : trainerLearnersEligibility.length === 0 ? (
                       <tr>
                         <td colSpan={6} style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-muted)' }}>
                           {trainerCourses.length === 0
-                            ? 'No courses are currently assigned to your instructor account.'
-                            : 'No learners are enrolled in this course yet.'}
+                            ? _ts('no_courses_are_currently_assigne_6fa5c3')
+                            : _ts('no_learners_are_enrolled_in_this_7f0b4c')}
                         </td>
                       </tr>
                     ) : (
@@ -819,7 +821,7 @@ export const CertificatesPage: React.FC = () => {
                         <tr key={item.student.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                           <td style={{ padding: '12px 16px' }}>
                             <div style={{ fontWeight: 600 }}>{item.student.displayName || item.student.firstName || item.student.email}</div>
-                            <div className="text-muted text-xs">{item.student.rollNo || item.student.id} &bull; {item.student.email}</div>
+                            <div className="text-muted text-xs">{item.student.rollNo || item.student.id} {_ts('bull_8d0ebc')} {item.student.email}</div>
                           </td>
                           <td style={{ padding: '12px 16px', minWidth: '160px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -829,7 +831,7 @@ export const CertificatesPage: React.FC = () => {
                               <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>{item.progressPercent}%</span>
                             </div>
                             <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                              {item.completedLessons} of {item.totalLessons} lessons done
+                              {item.completedLessons} {_ts('of_8bf885')} {item.totalLessons} {_ts('lessons_done_491715')}
                             </div>
                           </td>
                           <td style={{ padding: '12px 16px' }}>
@@ -838,16 +840,16 @@ export const CertificatesPage: React.FC = () => {
                                 {item.assessmentScore}%
                               </span>
                             ) : (
-                              <span className="text-muted text-xs">No attempt</span>
+                              <span className="text-muted text-xs">{_ts('no_attempt_a906ea')}</span>
                             )}
                           </td>
                         <td style={{ padding: '12px 16px' }}>
                           {item.issuedCertificate ? (
-                            <span className="badge badge-active">Issued & Active</span>
+                            <span className="badge badge-active">{_ts('issued_active_82c26c')}</span>
                           ) : item.isEligible ? (
-                            <span className="badge badge-primary">Requirements Met</span>
+                            <span className="badge badge-primary">{_ts('requirements_met_83bfc3')}</span>
                           ) : (
-                            <span className="badge badge-secondary">In Progress</span>
+                            <span className="badge badge-secondary">{_ts('in_progress_c9413d')}</span>
                           )}
                         </td>
                         <td style={{ padding: '12px 16px' }}>
@@ -856,7 +858,7 @@ export const CertificatesPage: React.FC = () => {
                               {item.issuedCertificate.id}
                             </code>
                           ) : (
-                            <span className="text-muted text-xs">Pending Completion</span>
+                            <span className="text-muted text-xs">{_ts('pending_completion_98e200')}</span>
                           )}
                         </td>
                         <td style={{ padding: '12px 16px', textAlign: 'right' }}>
@@ -867,14 +869,14 @@ export const CertificatesPage: React.FC = () => {
                                 onClick={() => setSelectedCert(item.issuedCertificate!)}
                                 style={{ gap: '4px', fontSize: '0.75rem' }}
                               >
-                                <Eye size={12} /> View
+                                <Eye size={12} /> {_ts('view_4351cf')}
                               </button>
                               <button
                                 className="btn btn-primary btn-sm"
                                 onClick={() => handleDownloadPdf(item.issuedCertificate!)}
                                 style={{ gap: '4px', fontSize: '0.75rem' }}
                               >
-                                <Download size={12} /> PDF
+                                <Download size={12} /> {_ts('pdf_bcd1b6')}
                               </button>
                             </div>
                           ) : item.isEligible ? (
@@ -883,10 +885,10 @@ export const CertificatesPage: React.FC = () => {
                               onClick={() => handleManualIssueForStudent(item)}
                               style={{ gap: '4px', fontSize: '0.75rem' }}
                             >
-                              <Award size={12} /> Issue Certificate
+                              <Award size={12} /> {_ts('issue_certificate_91d37b')}
                             </button>
                           ) : (
-                            <span className="text-muted text-xs">Needs completion</span>
+                            <span className="text-muted text-xs">{_ts('needs_completion_faa657')}</span>
                           )}
                         </td>
                       </tr>
@@ -902,7 +904,7 @@ export const CertificatesPage: React.FC = () => {
               {trainerIssuedCertificates.length === 0 ? (
                 <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '36px' }}>
                   <Award size={40} color="var(--text-muted)" style={{ margin: '0 auto 12px' }} />
-                  <p className="text-muted">No certificates have been issued yet for your authorized courses.</p>
+                  <p className="text-muted">{_ts('no_certificates_have_been_issued_371d33')}</p>
                 </div>
               ) : (
                 trainerIssuedCertificates.map((cert) => (
@@ -922,7 +924,7 @@ export const CertificatesPage: React.FC = () => {
                       }}>
                         <Award size={36} color="var(--primary)" />
                         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', marginTop: '4px' }}>
-                          Verified Certificate
+                          {_ts('verified_certificate_e8b4c4')}
                         </span>
                         <div style={{ position: 'absolute', top: '8px', right: '8px' }}>
                           <span className={`badge badge-${cert.status}`}>{cert.status}</span>
@@ -931,16 +933,16 @@ export const CertificatesPage: React.FC = () => {
 
                       <h3 style={{ fontSize: '1.1rem', marginBottom: '4px' }}>{cert.courseTitle || cert.courseName}</h3>
                       <p className="text-muted text-xs" style={{ marginBottom: '12px' }}>
-                        Recipient: <strong>{cert.learnerName}</strong>
+                        {_ts('recipient_384135')} <strong>{cert.learnerName}</strong>
                       </p>
 
                       <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: 'var(--radius-md)', fontSize: '0.78rem', display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
                         <div>
-                          <span className="text-muted text-xs">Issued:</span>
+                          <span className="text-muted text-xs">{_ts('issued_db6006')}</span>
                           <div style={{ fontWeight: 600 }}>{new Date(cert.issuedAt || cert.issueDate || '').toLocaleDateString()}</div>
                         </div>
                         <div>
-                          <span className="text-muted text-xs">ID:</span>
+                          <span className="text-muted text-xs">{_ts('id_e0f0b0')}</span>
                           <div><code>{cert.id}</code></div>
                         </div>
                       </div>
@@ -952,14 +954,14 @@ export const CertificatesPage: React.FC = () => {
                         style={{ flex: 1, justifyContent: 'center' }}
                         onClick={() => setSelectedCert(cert)}
                       >
-                        <Eye size={13} /> View
+                        <Eye size={13} /> {_ts('view_4351cf')}
                       </button>
                       <button
                         className="btn btn-primary btn-sm"
                         style={{ flex: 1, justifyContent: 'center' }}
                         onClick={() => handleDownloadPdf(cert)}
                       >
-                        <Download size={13} /> PDF
+                        <Download size={13} /> {_ts('pdf_bcd1b6')}
                       </button>
                     </div>
                   </div>
@@ -979,18 +981,18 @@ export const CertificatesPage: React.FC = () => {
           <div style={{ marginBottom: '36px' }}>
             <h2 style={{ fontSize: '1.25rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Award size={20} color="var(--success)" />
-              My Earned Certificates & Digital Diplomas ({studentCertificates.length})
+              {_ts('my_earned_certificates_digital_d_1cabc2')}{studentCertificates.length})
             </h2>
 
             {studentCertificates.length === 0 ? (
               <div className="card" style={{ padding: '40px 24px', textAlign: 'center' }}>
                 <Award size={44} color="var(--text-muted)" style={{ margin: '0 auto 12px' }} />
-                <h3 style={{ fontSize: '1.2rem', marginBottom: '6px' }}>No Certificates Earned Yet</h3>
+                <h3 style={{ fontSize: '1.2rem', marginBottom: '6px' }}>{_ts('no_certificates_earned_yet_f39366')}</h3>
                 <p className="text-secondary text-sm" style={{ maxWidth: '480px', margin: '0 auto 18px' }}>
-                  You haven't earned any course completion certificates yet. Complete your enrolled course curriculum lessons and pass required evaluations to unlock official verified credentials!
+                  {_ts('you_haven_t_earned_any_course_co_48c9b8')}
                 </p>
                 <Link to="/my-learning" className="btn btn-primary" style={{ gap: '8px' }}>
-                  <BookOpen size={16} /> Continue Learning in My Courses
+                  <BookOpen size={16} /> {_ts('continue_learning_in_my_courses_972e11')}
                 </Link>
               </div>
             ) : (
@@ -1042,7 +1044,7 @@ export const CertificatesPage: React.FC = () => {
                                   textTransform: 'uppercase',
                                 }}
                               >
-                                Revoked Credential
+                                {_ts('revoked_credential_2a9f1c')}
                               </span>
                             </>
                           ) : (
@@ -1057,7 +1059,7 @@ export const CertificatesPage: React.FC = () => {
                                   textTransform: 'uppercase',
                                 }}
                               >
-                                Verified Credential
+                                {_ts('verified_credential_9d4d36')}
                               </span>
                             </>
                           )}
@@ -1066,14 +1068,14 @@ export const CertificatesPage: React.FC = () => {
                               className={`badge ${isRevoked ? 'badge-failed' : `badge-${cert.status}`}`}
                               style={isRevoked ? { background: '#ef4444', color: '#fff', fontWeight: 700 } : {}}
                             >
-                              {isRevoked ? 'REVOKED' : cert.status}
+                              {isRevoked ? _ts('revoked_727e10') : cert.status}
                             </span>
                           </div>
                         </div>
 
                         <h3 style={{ fontSize: '1.15rem', marginBottom: '6px' }}>{cert.courseTitle || cert.courseName}</h3>
                         <p className="text-muted text-xs" style={{ marginBottom: '14px' }}>
-                          Issuing Organization: <strong>{cert.issuingOrganization || (user as any)?.organizationName || companyName || 'VeniLearn Academic Institution'}</strong>
+                          {_ts('issuing_organization_fc08eb')} <strong>{cert.issuingOrganization || (user as any)?.organizationName || companyName || 'VeniLearn Academic Institution'}</strong>
                         </p>
 
                         {/* Revocation Warning Box for Student */}
@@ -1091,14 +1093,14 @@ export const CertificatesPage: React.FC = () => {
                             }}
                           >
                             <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <AlertTriangle size={13} /> Certificate Revoked by Administration
+                              <AlertTriangle size={13} /> {_ts('certificate_revoked_by_administr_46872f')}
                             </div>
                             <div style={{ marginTop: '4px', fontSize: '0.76rem', color: 'var(--text-main)' }}>
-                              <strong>Reason:</strong> {cert.revocationReason || 'Administrative revocation'}
+                              <strong>{_ts('reason_ccb168')}</strong> {cert.revocationReason || 'Administrative revocation'}
                             </div>
                             {cert.revokedAt && (
                               <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                                Revoked on: {new Date(cert.revokedAt).toLocaleDateString()}
+                                {_ts('revoked_on_d2ffec')} {new Date(cert.revokedAt).toLocaleDateString()}
                               </div>
                             )}
                           </div>
@@ -1116,13 +1118,13 @@ export const CertificatesPage: React.FC = () => {
                           }}
                         >
                           <div>
-                            <span className="text-muted text-xs">Issued Date:</span>
+                            <span className="text-muted text-xs">{_ts('issued_date_d2b685')}</span>
                             <div style={{ fontWeight: 600 }}>
                               {new Date(cert.issuedAt || cert.issueDate || Date.now()).toLocaleDateString()}
                             </div>
                           </div>
                           <div>
-                            <span className="text-muted text-xs">Credential ID:</span>
+                            <span className="text-muted text-xs">{_ts('credential_id_6bd3f2')}</span>
                             <div style={{ fontWeight: 700 }}>
                               <code>{cert.id}</code>
                             </div>
@@ -1136,7 +1138,7 @@ export const CertificatesPage: React.FC = () => {
                           style={{ flex: 1, gap: '6px', justifyContent: 'center' }}
                           onClick={() => setSelectedCert(cert)}
                         >
-                          <Eye size={14} /> View Details
+                          <Eye size={14} /> {_ts('view_details_5d5cd2')}
                         </button>
 
                         <button
@@ -1150,9 +1152,9 @@ export const CertificatesPage: React.FC = () => {
                           }}
                           disabled={isRevoked}
                           onClick={() => !isRevoked && handleDownloadPdf(cert)}
-                          title={isRevoked ? 'Revoked credentials cannot be downloaded as authentic diplomas' : 'Download official PDF diploma'}
+                          title={isRevoked ? _ts('revoked_credentials_cannot_be_do_484a80') : _ts('download_official_pdf_diploma_f7d2a8')}
                         >
-                          <Download size={14} /> {isRevoked ? 'Invalid / Revoked' : 'Download PDF'}
+                          <Download size={14} /> {isRevoked ? _ts('invalid_revoked_d33030') : _ts('download_pdf_260729')}
                         </button>
 
                         <Link
@@ -1167,7 +1169,7 @@ export const CertificatesPage: React.FC = () => {
                           }}
                         >
                           {isRevoked ? <ShieldAlert size={14} /> : <ShieldCheck size={14} />}
-                          {isRevoked ? 'View Official Revocation Ledger' : 'Verify Credential Online'}
+                          {isRevoked ? _ts('view_official_revocation_ledger_780690') : _ts('verify_credential_online_f7ff33')}
                         </Link>
                       </div>
                     </div>
@@ -1181,18 +1183,18 @@ export const CertificatesPage: React.FC = () => {
           <div style={{ marginBottom: '24px' }}>
             <h2 style={{ fontSize: '1.2rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Lock size={18} color="var(--primary)" />
-              In-Progress Course Certifications & Unlocking Criteria
+              {_ts('in_progress_course_certification_215704')}
             </h2>
             {inProgressTrackCourses.length === 0 ? (
               <div className="card" style={{ padding: '32px 20px', textAlign: 'center', background: 'var(--bg-surface)' }}>
                 <p className="text-muted text-sm" style={{ margin: 0 }}>
                   {studentCertificates.length > 0
-                    ? 'All completed courses have their verified diplomas issued! Explore more courses below.'
-                    : 'You are not currently enrolled in any courses with certificate tracks.'}
+                    ? _ts('all_completed_courses_have_their_0c0a40')
+                    : _ts('you_are_not_currently_enrolled_i_436517')}
                 </p>
                 <div style={{ marginTop: '14px' }}>
                   <Link to="/courses" className="btn btn-secondary btn-sm">
-                    Explore Course Catalog
+                    {_ts('explore_course_catalog_d6cdcf')}
                   </Link>
                 </div>
               </div>
@@ -1229,7 +1231,7 @@ export const CertificatesPage: React.FC = () => {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
                         <div>
                           <span className={`badge ${isReadyToClaim ? 'badge-success' : isEligible ? 'badge-primary' : 'badge-secondary'}`}>
-                            {isReadyToClaim ? 'Ready to Claim 🎉' : `${progress}% Progress`}
+                            {isReadyToClaim ? _ts('ready_to_claim_ec6dee') : `${progress}% Progress`}
                           </span>
                           <h3 style={{ fontSize: '1.1rem', marginTop: '6px', marginBottom: '4px' }}>
                             {c.title}
@@ -1253,13 +1255,13 @@ export const CertificatesPage: React.FC = () => {
 
                       <div style={{ background: 'var(--bg-input)', padding: '12px', borderRadius: 'var(--radius-md)', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: (localCompletedIds.length > 0 || isReadyToClaim) ? 'var(--success)' : 'var(--text-muted)' }}>
-                          <CheckCircle2 size={13} /> Complete {c.modules?.length || 1} Curriculum Modules ({isReadyToClaim ? totalLessons : localCompletedIds.length}/{totalLessons} lessons completed)
+                          <CheckCircle2 size={13} /> {_ts('complete_ae94f8')} {c.modules?.length || 1} {_ts('curriculum_modules_20f699')}{isReadyToClaim ? totalLessons : localCompletedIds.length}/{totalLessons} {_ts('lessons_completed_7e0768')}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: isEligible ? 'var(--success)' : 'var(--warning)' }}>
-                          <CheckCircle2 size={13} /> Minimum Curriculum Progress ({progress}% / {reqPercent}% required)
+                          <CheckCircle2 size={13} /> {_ts('minimum_curriculum_progress_4670aa')}{progress}% / {reqPercent}{_ts('required_bb3bdd')}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: isReadyToClaim ? 'var(--success)' : 'var(--text-muted)' }}>
-                          {isReadyToClaim ? <CheckCircle2 size={13} /> : <Clock size={13} />} Final Course Assessment & Certification Criteria {isReadyToClaim ? 'Satisfied (Score: 95%)' : `(Required Passing Score: ${reqScore}%)`}
+                          {isReadyToClaim ? <CheckCircle2 size={13} /> : <Clock size={13} />} {_ts('final_course_assessment_certific_e6342d')} {isReadyToClaim ? _ts('satisfied_score_95_291648') : `(Required Passing Score: ${reqScore}%)`}
                         </div>
                       </div>
 
@@ -1271,11 +1273,11 @@ export const CertificatesPage: React.FC = () => {
                             disabled={claimingCourseId === c.id}
                             onClick={() => handleClaimCourseCertificate(c)}
                           >
-                            <Award size={14} /> {claimingCourseId === c.id ? 'Claiming Credential...' : 'Claim Verified Certificate & View Diploma \u2192'}
+                            <Award size={14} /> {claimingCourseId === c.id ? _ts('claiming_credential_dc5659') : _ts('claim_verified_certificate_view__68bf1d')}
                           </button>
                         ) : (
                           <Link to={`/course-player/${c.id}`} className="btn btn-secondary btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
-                            Continue Learning to Unlock &rarr;
+                            {_ts('continue_learning_to_unlock_rarr_2f3594')}
                           </Link>
                         )}
                       </div>
@@ -1297,7 +1299,7 @@ export const CertificatesPage: React.FC = () => {
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <ShieldCheck size={18} color="var(--success)" />
-                <h3 style={{ fontSize: '1rem', margin: 0 }}>Verified Credential #{selectedCert.id}</h3>
+                <h3 style={{ fontSize: '1rem', margin: 0 }}>{_ts('verified_credential_14358d')}{selectedCert.id}</h3>
               </div>
               <button onClick={() => setSelectedCert(null)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -1320,10 +1322,10 @@ export const CertificatesPage: React.FC = () => {
                   <ShieldAlert size={26} color="var(--danger)" style={{ flexShrink: 0 }} />
                   <div>
                     <div style={{ fontWeight: 800, color: 'var(--danger)', fontSize: '0.92rem' }}>
-                      OFFICIALLY REVOKED CREDENTIAL
+                      {_ts('officially_revoked_credential_9ae005')}
                     </div>
                     <div className="text-secondary text-xs" style={{ marginTop: '2px' }}>
-                      <strong>Administrative Reason:</strong> {selectedCert.revocationReason || 'Revoked by institution authority'}
+                      <strong>{_ts('administrative_reason_04c0e8')}</strong> {selectedCert.revocationReason || 'Revoked by institution authority'}
                       {selectedCert.revokedAt && ` • Revoked on: ${new Date(selectedCert.revokedAt).toLocaleString()}`}
                     </div>
                   </div>
@@ -1368,7 +1370,7 @@ export const CertificatesPage: React.FC = () => {
                       boxShadow: '0 8px 32px rgba(239, 68, 68, 0.3)',
                       textAlign: 'center'
                     }}>
-                      REVOKED &bull; VOID
+                      {_ts('revoked_bull_void_cf2f01')}
                     </div>
                   </div>
                 )}
@@ -1388,19 +1390,19 @@ export const CertificatesPage: React.FC = () => {
                 </div>
 
                 <div style={{ fontSize: '0.725rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '2px' }}>
-                  {selectedCert.issuingOrganization || (user as any)?.organizationName || companyName || 'VeniLearn Academic Institution'} &bull; Official Credentials Registry
+                  {selectedCert.issuingOrganization || (user as any)?.organizationName || companyName || 'VeniLearn Academic Institution'} {_ts('bull_official_credentials_regist_9c40cf')}
                 </div>
                 <div style={{ width: '90px', height: '2px', background: 'linear-gradient(90deg, transparent, #d97706, transparent)', margin: '0 auto 12px' }} />
 
                 <div style={{ fontSize: '1.45rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-main)', marginBottom: '2px' }}>
-                  Certificate of Achievement
+                  {_ts('certificate_of_achievement_0e8d5e')}
                 </div>
                 <div style={{ fontSize: '0.725rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#d97706', marginBottom: '12px' }}>
-                  Excellence in Professional & Technical Mastery
+                  {_ts('excellence_in_professional_techn_74372f')}
                 </div>
 
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' }}>
-                  This credential is officially conferred upon
+                  {_ts('this_credential_is_officially_co_39e920')}
                 </div>
                 <div style={{
                   fontSize: '2rem',
@@ -1416,14 +1418,14 @@ export const CertificatesPage: React.FC = () => {
                 <div style={{ width: '180px', height: '2px', background: 'linear-gradient(90deg, transparent, #d97706, transparent)', margin: '0 auto 12px' }} />
 
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', maxWidth: '520px', margin: '0 auto 12px', lineHeight: 1.5 }}>
-                  for successfully satisfying all rigorous academic coursework, proctored examinations, and applied evaluations required for the professional credential in
+                  {_ts('for_successfully_satisfying_all__1c5894')}
                 </div>
 
                 <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--accent-cyan, #06b6d4)', marginBottom: '4px' }}>
                   {selectedCert.courseTitle || selectedCert.courseName || 'Certified Program'}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: '22px' }}>
-                  Demonstrating advanced engineering rigor, technical competency, and verified professional excellence.
+                  {_ts('demonstrating_advanced_engineeri_079a13')}
                 </div>
 
                 {/* Signatures & Seal Row */}
@@ -1456,7 +1458,7 @@ export const CertificatesPage: React.FC = () => {
                   }}>
                     <Award size={20} color="#d97706" />
                     <span style={{ fontSize: '0.55rem', fontWeight: 800, color: '#d97706', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      OFFICIAL
+                      {_ts('official_27bb58')}
                     </span>
                   </div>
 
@@ -1485,9 +1487,9 @@ export const CertificatesPage: React.FC = () => {
                   fontSize: '0.72rem',
                   color: 'var(--text-muted)'
                 }}>
-                  <div><strong>Issued:</strong> {new Date(selectedCert.issuedAt || selectedCert.issueDate || Date.now()).toLocaleDateString()} &bull; <strong>ID:</strong> {selectedCert.id}</div>
-                  <div><strong>Proof:</strong> SHA256-{(selectedCert.verificationHash || selectedCert.id).slice(0, 10)}...</div>
-                  <div style={{ color: 'var(--success)', fontWeight: 600 }}>Cryptographically Verified</div>
+                  <div><strong>{_ts('issued_db6006')}</strong> {new Date(selectedCert.issuedAt || selectedCert.issueDate || Date.now()).toLocaleDateString()} {_ts('bull_8d0ebc')} <strong>{_ts('id_e0f0b0')}</strong> {selectedCert.id}</div>
+                  <div><strong>{_ts('proof_c77d37')}</strong> {_ts('sha256_59374c')}{(selectedCert.verificationHash || selectedCert.id).slice(0, 10)}...</div>
+                  <div style={{ color: 'var(--success)', fontWeight: 600 }}>{_ts('cryptographically_verified_c03b02')}</div>
                 </div>
               </div>
             </div>
@@ -1502,9 +1504,9 @@ export const CertificatesPage: React.FC = () => {
                   opacity: selectedCert.status === 'revoked' ? 0.5 : 1,
                   cursor: selectedCert.status === 'revoked' ? 'not-allowed' : 'pointer'
                 }}
-                title={selectedCert.status === 'revoked' ? 'Printing is disabled for revoked credentials' : 'Print certificate'}
+                title={selectedCert.status === 'revoked' ? _ts('printing_is_disabled_for_revoked_0bf30c') : _ts('print_certificate_5414bc')}
               >
-                <Printer size={14} /> {selectedCert.status === 'revoked' ? 'Print Disabled' : 'Print / Save as PDF'}
+                <Printer size={14} /> {selectedCert.status === 'revoked' ? _ts('print_disabled_7c62e2') : _ts('print_save_as_pdf_d6c61a')}
               </button>
               <button
                 className="btn btn-primary btn-sm"
@@ -1515,9 +1517,9 @@ export const CertificatesPage: React.FC = () => {
                   opacity: selectedCert.status === 'revoked' ? 0.5 : 1,
                   cursor: selectedCert.status === 'revoked' ? 'not-allowed' : 'pointer'
                 }}
-                title={selectedCert.status === 'revoked' ? 'Revoked credentials cannot be downloaded as authentic diplomas' : 'Download official PDF diploma'}
+                title={selectedCert.status === 'revoked' ? _ts('revoked_credentials_cannot_be_do_484a80') : _ts('download_official_pdf_diploma_f7d2a8')}
               >
-                <Download size={14} /> {selectedCert.status === 'revoked' ? 'Revoked Credential' : 'Download Verified PDF'}
+                <Download size={14} /> {selectedCert.status === 'revoked' ? _ts('revoked_credential_2a9f1c') : _ts('download_verified_pdf_debdf7')}
               </button>
               <Link
                 to={`/verify-certificate/${selectedCert.id}`}
@@ -1528,10 +1530,10 @@ export const CertificatesPage: React.FC = () => {
                   borderColor: selectedCert.status === 'revoked' ? 'rgba(239, 68, 68, 0.4)' : undefined
                 }}
               >
-                <ExternalLink size={14} /> {selectedCert.status === 'revoked' ? 'View Official Revocation Ledger' : 'Open Verification Link'}
+                <ExternalLink size={14} /> {selectedCert.status === 'revoked' ? _ts('view_official_revocation_ledger_780690') : _ts('open_verification_link_9ff67e')}
               </Link>
               <button className="btn btn-secondary btn-sm" onClick={() => setSelectedCert(null)}>
-                Close
+                {_ts('close_d3d2e6')}
               </button>
             </div>
           </div>
@@ -1547,7 +1549,7 @@ export const CertificatesPage: React.FC = () => {
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--danger)' }}>
                 <ShieldAlert size={20} />
-                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Revoke Certificate #{certToRevoke.id}</h3>
+                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('revoke_certificate_d5d46c')}{certToRevoke.id}</h3>
               </div>
               <button onClick={() => setCertToRevoke(null)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -1556,7 +1558,7 @@ export const CertificatesPage: React.FC = () => {
 
             <div className="modal-body" style={{ padding: '20px' }}>
               <p className="text-secondary text-sm" style={{ marginBottom: '14px' }}>
-                You are about to revoke the credential issued to <strong>{certToRevoke.learnerName}</strong> for <strong>{certToRevoke.courseTitle || certToRevoke.courseName}</strong>.
+                {_ts('you_are_about_to_revoke_the_cred_5fa735')} <strong>{certToRevoke.learnerName}</strong> {_ts('for_d55669')} <strong>{certToRevoke.courseTitle || certToRevoke.courseName}</strong>.
               </p>
 
               <div style={{
@@ -1573,7 +1575,7 @@ export const CertificatesPage: React.FC = () => {
               }}>
                 <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>
-                  This action is permanent and audited. The certificate verification status will immediately change to <strong>REVOKED</strong> on the public registry.
+                  {_ts('this_action_is_permanent_and_aud_6862b1')} <strong>{_ts('revoked_727e10')}</strong> {_ts('on_the_public_registry_61ee03')}
                 </span>
               </div>
 
@@ -1585,28 +1587,28 @@ export const CertificatesPage: React.FC = () => {
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontWeight: 600 }}>
-                  Administrative Revocation Reason <span style={{ color: 'var(--danger)' }}>*</span>
+                  {_ts('administrative_revocation_reason_f4c501')} <span style={{ color: 'var(--danger)' }}>*</span>
                 </label>
                 <textarea
                   className="form-input"
                   rows={3}
                   value={revocationReason}
                   onChange={(e) => setRevocationReason(e.target.value)}
-                  placeholder="e.g. Academic integrity violation confirmed in post-exam audit..."
+                  placeholder={_ts('e_g_academic_integrity_violation_19c118')}
                 />
               </div>
             </div>
 
             <div className="modal-footer" style={{ gap: '10px', justifyContent: 'flex-end' }}>
               <button className="btn btn-secondary" onClick={() => setCertToRevoke(null)}>
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 className="btn btn-primary"
                 onClick={handleConfirmRevoke}
                 style={{ background: 'var(--danger)', borderColor: 'var(--danger)' }}
               >
-                Confirm Revocation
+                {_ts('confirm_revocation_176a5f')}
               </button>
             </div>
           </div>

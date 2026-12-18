@@ -3,6 +3,7 @@ import { Sparkles, Trophy, ArrowRight, X, Crown, Check } from 'lucide-react';
 import { RANK_TIERS, RankTier, getRankForPoints, getNextRank, getRankProgress } from '../../lib/gamificationConfig';
 import { useGamificationStore } from '../../lib/gamificationStore';
 import { RankBadge } from './RankBadge';
+import { useTranslation } from 'react-i18next';
 
 interface RankUpModalProps {
   studentId: string;
@@ -10,6 +11,7 @@ interface RankUpModalProps {
 }
 
 export const RankUpModal: React.FC<RankUpModalProps> = ({ studentId, onDismiss }) => {
+  const { t: _ts } = useTranslation('screens');
   const { unacknowledgedRankUps, profiles, acknowledgeRankUp } = useGamificationStore();
   const pendingRankUp = unacknowledgedRankUps[studentId];
   const profile = profiles[studentId];
@@ -158,7 +160,7 @@ export const RankUpModal: React.FC<RankUpModalProps> = ({ studentId, onDismiss }
           }}
         >
           <Sparkles size={14} />
-          Rank Up Celebration!
+          {_ts('rank_up_celebration_9843a2')}
         </div>
 
         {/* Title */}
@@ -172,7 +174,7 @@ export const RankUpModal: React.FC<RankUpModalProps> = ({ studentId, onDismiss }
             textShadow: `0 0 20px ${newTier.color}50`,
           }}
         >
-          RANK PROMOTED!
+          {_ts('rank_promoted_edfe37')}
         </h2>
 
         {/* Previous Rank to New Rank Badge Row */}
@@ -235,8 +237,8 @@ export const RankUpModal: React.FC<RankUpModalProps> = ({ studentId, onDismiss }
             lineHeight: 1.5,
           }}
         >
-          Your consistent learning dedication is paying off. You have ascended to{' '}
-          <strong style={{ color: newTier.color }}>{newTier.name}</strong> rank!
+          {_ts('your_consistent_learning_dedicat_bdd9b5')}{' '}
+          <strong style={{ color: newTier.color }}>{newTier.name}</strong> {_ts('rank_e53d94')}
         </p>
 
         {/* Points & Next Target Card */}
@@ -254,10 +256,10 @@ export const RankUpModal: React.FC<RankUpModalProps> = ({ studentId, onDismiss }
         >
           <div>
             <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-              Current Points
+              {_ts('current_points_99548f')}
             </div>
             <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#ffd700' }}>
-              {profile.totalPoints.toLocaleString()} XP
+              {profile.totalPoints.toLocaleString()} {_ts('xp_9b57db')}
             </div>
           </div>
 
@@ -265,10 +267,10 @@ export const RankUpModal: React.FC<RankUpModalProps> = ({ studentId, onDismiss }
 
           <div>
             <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-              Next Target
+              {_ts('next_target_b33ca6')}
             </div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: nextTier ? nextTier.color : '#ffd700' }}>
-              {nextTier ? `${nextTier.name} (${progress.pointsToNextRank} pts)` : 'MAX RANK (Legend)'}
+              {nextTier ? `${nextTier.name} (${progress.pointsToNextRank} pts)` : _ts('max_rank_legend_310d30')}
             </div>
           </div>
         </div>
@@ -296,7 +298,7 @@ export const RankUpModal: React.FC<RankUpModalProps> = ({ studentId, onDismiss }
             border: 'none',
           }}
         >
-          <Check size={18} /> Continue Learning
+          <Check size={18} /> {_ts('continue_learning_23a4f1')}
         </button>
       </div>
     </div>

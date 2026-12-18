@@ -36,8 +36,10 @@ import { useGamificationStore, QuizRewardResult } from '../../lib/gamificationSt
 import { RankBadge } from '../../components/Gamification/RankBadge';
 import { getRankForPoints } from '../../lib/gamificationConfig';
 import { Zap, Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const ExamPlayerPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user, isAuthenticated } = useAuthStore();
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -235,8 +237,8 @@ export const ExamPlayerPage: React.FC = () => {
   const fullscreenExitArmedRef = useRef<boolean>(false);
   const handleSubmitExamRef = useRef<(reason?: any) => void>(() => {});
   const [pauseReason, setPauseReason] = useState<{ title: string; message: string }>({
-    title: 'Assessment Paused',
-    message: 'A required monitoring stream was interrupted.',
+    title: _ts('assessment_paused_e064c6'),
+    message: _ts('a_required_monitoring_stream_was_370dab'),
   });
 
   // Explainable Alert Toast state
@@ -344,9 +346,9 @@ export const ExamPlayerPage: React.FC = () => {
     } else if (isProctored && policy.requireFullscreen && !hasSubmittedRef.current) {
       setIsExamPaused(true);
       setPauseReason({
-        title: 'Full-Screen Exam Lock Required',
+        title: _ts('full_screen_exam_lock_required_52f98c'),
         message:
-          'This examination strictly requires Full-Screen mode. Click "Enter Full-Screen" below to unlock and continue your exam.',
+          _ts('this_examination_strictly_requir_c10aac'),
       });
     }
 
@@ -361,8 +363,8 @@ export const ExamPlayerPage: React.FC = () => {
           logEvent(currentSessionId, {
             category: 'tab_visibility',
             severity: 'critical',
-            title: 'Exam Window Focus Lost (Tab Switch)',
-            description: 'The assessment tab became hidden. Student switched to another tab or application.',
+            title: _ts('exam_window_focus_lost_tab_switc_88bfe4'),
+            description: _ts('the_assessment_tab_became_hidden_6db85f'),
             technicalMetadata: { event: 'visibilitychange', hidden: true },
           });
         }
@@ -376,8 +378,8 @@ export const ExamPlayerPage: React.FC = () => {
         if (isProctored) {
           setForcedSubmissionReason('TAB_SWITCH_VIOLATION');
           showAlert({
-            title: 'Tab Switch Detected — Auto-Submitting',
-            message: 'Switching browser tabs during a proctored exam is prohibited. Your exam is being submitted automatically.',
+            title: _ts('tab_switch_detected_auto_submitt_8d8e5d'),
+            message: _ts('switching_browser_tabs_during_a__b02214'),
             severity: 'critical',
             timestamp: new Date().toLocaleTimeString(),
             recordedForReview: true,
@@ -388,15 +390,15 @@ export const ExamPlayerPage: React.FC = () => {
 
         setIsExamPaused(true);
         setPauseReason({
-          title: 'Assessment Locked: Tab Switch Detected',
+          title: _ts('assessment_locked_tab_switch_det_d6bd08'),
           message:
-            'Navigating to other browser tabs or external applications during the examination is strictly prohibited. Your session is paused to prevent accessing other websites. Return to this window and verify full-screen to continue.',
+            _ts('navigating_to_other_browser_tabs_e722c9'),
         });
 
         showAlert({
-          title: 'Tab Switch Prohibited',
+          title: _ts('tab_switch_prohibited_5eca1b'),
           message:
-            'You switched away from the active examination tab. The assessment has been paused and recorded for academic review.',
+            _ts('you_switched_away_from_the_activ_040da3'),
           severity: 'critical',
           timestamp: new Date().toLocaleTimeString(),
           actionLabel: 'Return to Fullscreen',
@@ -430,8 +432,8 @@ export const ExamPlayerPage: React.FC = () => {
           logEvent(currentSessionId, {
             category: 'window_focus',
             severity: 'critical',
-            title: 'Assessment Window Focus Lost (Alt+Tab / Blur)',
-            description: 'The browser window lost primary OS focus. An external application or monitor was clicked.',
+            title: _ts('assessment_window_focus_lost_alt_752eb2'),
+            description: _ts('the_browser_window_lost_primary__5c5521'),
             technicalMetadata: { event: 'window_blur' },
           });
         }
@@ -445,8 +447,8 @@ export const ExamPlayerPage: React.FC = () => {
         if (isProctored) {
           setForcedSubmissionReason('WINDOW_FOCUS_LOST_VIOLATION');
           showAlert({
-            title: 'Window Focus Lost — Auto-Submitting',
-            message: 'Leaving the exam window is strictly prohibited. Your examination is being submitted automatically.',
+            title: _ts('window_focus_lost_auto_submittin_9db5d6'),
+            message: _ts('leaving_the_exam_window_is_stric_206596'),
             severity: 'critical',
             timestamp: new Date().toLocaleTimeString(),
             recordedForReview: true,
@@ -457,9 +459,9 @@ export const ExamPlayerPage: React.FC = () => {
 
         setIsExamPaused(true);
         setPauseReason({
-          title: 'Assessment Locked: Window Focus Lost / Alt+Tab Detected',
+          title: _ts('assessment_locked_window_focus_l_249189'),
           message:
-            'The examination window lost active focus (Alt+Tab, application switch, or external click detected). Operating or viewing external applications or browser tabs is strictly prohibited. Your session is paused to protect exam integrity.',
+            _ts('the_examination_window_lost_acti_617e7a'),
         });
       }, 250);
     };
@@ -489,8 +491,8 @@ export const ExamPlayerPage: React.FC = () => {
           logEvent(currentSessionId, {
             category: 'fullscreen_exit',
             severity: 'critical',
-            title: 'Full-Screen Mode Exited',
-            description: 'The student exited full-screen mode during the active assessment session.',
+            title: _ts('full_screen_mode_exited_070315'),
+            description: _ts('the_student_exited_full_screen_m_c837f9'),
             technicalMetadata: { event: 'fullscreenchange', isFullscreen: false },
           });
         }
@@ -504,8 +506,8 @@ export const ExamPlayerPage: React.FC = () => {
         if (isProctored && policy.requireFullscreen) {
           setForcedSubmissionReason('FULLSCREEN_EXIT_VIOLATION');
           showAlert({
-            title: 'Full-Screen Exited — Auto-Submitting',
-            message: 'Exiting Full-Screen mode is strictly prohibited. Your examination is being submitted automatically.',
+            title: _ts('full_screen_exited_auto_submitti_84ba06'),
+            message: _ts('exiting_full_screen_mode_is_stri_94244f'),
             severity: 'critical',
             timestamp: new Date().toLocaleTimeString(),
             recordedForReview: true,
@@ -517,15 +519,15 @@ export const ExamPlayerPage: React.FC = () => {
         // Immediately pause exam and lock questions behind overlay
         setIsExamPaused(true);
         setPauseReason({
-          title: 'Assessment Locked: Full-Screen Exited',
+          title: _ts('assessment_locked_full_screen_ex_dd3dd9'),
           message:
-            'To maintain academic integrity and prevent accessing other websites or unauthorized resources, this assessment is locked outside full-screen mode. Please click below to re-enter full-screen mode immediately.',
+            _ts('to_maintain_academic_integrity_a_a0213d'),
         });
 
         showAlert({
-          title: 'Full-Screen Mode Exited',
+          title: _ts('full_screen_mode_exited_070315'),
           message:
-            'You exited full-screen mode. You must remain in full-screen mode throughout the entire assessment.',
+            _ts('you_exited_full_screen_mode_you__808454'),
           severity: 'critical',
           timestamp: new Date().toLocaleTimeString(),
           actionLabel: 'Re-enter Fullscreen',
@@ -577,7 +579,7 @@ export const ExamPlayerPage: React.FC = () => {
         setPauseReason({
           title: isAltTab ? 'Alt+Tab Switched / Blocked' : 'Tab Switching Shortcut Blocked',
           message:
-            'Alt+Tab and tab switching shortcuts are strictly prohibited during the examination. Navigating away from the active examination window is a proctoring violation.',
+            _ts('alt_tab_and_tab_switching_shortc_c79a9f'),
         });
 
         if (currentSessionId) {
@@ -598,7 +600,7 @@ export const ExamPlayerPage: React.FC = () => {
 
         showAlert({
           title: isAltTab ? 'Alt+Tab Prohibited' : 'Tab Switching Prohibited',
-          message: 'Alt+Tab and tab switching are strictly blocked. Navigating outside this examination is a proctoring violation.',
+          message: _ts('alt_tab_and_tab_switching_are_st_1f98d1'),
           severity: 'critical',
           timestamp: new Date().toLocaleTimeString(),
           actionLabel: 'Return to Exam',
@@ -616,8 +618,8 @@ export const ExamPlayerPage: React.FC = () => {
         e.stopPropagation();
         e.stopImmediatePropagation();
         showAlert({
-          title: 'Action Disabled',
-          message: 'Copying, pasting, printing, or viewing page source is prohibited during the assessment.',
+          title: _ts('action_disabled_e7001c'),
+          message: _ts('copying_pasting_printing_or_view_2316b8'),
           severity: 'warning',
           timestamp: new Date().toLocaleTimeString(),
           recordedForReview: true,
@@ -632,8 +634,8 @@ export const ExamPlayerPage: React.FC = () => {
         e.stopImmediatePropagation();
         setIsExamPaused(true);
         setPauseReason({
-          title: 'Developer Tools Blocked',
-          message: 'Opening browser developer tools is strictly prohibited during the examination.',
+          title: _ts('developer_tools_blocked_7b5404'),
+          message: _ts('opening_browser_developer_tools__dc04b2'),
         });
         return false;
       }
@@ -653,8 +655,8 @@ export const ExamPlayerPage: React.FC = () => {
     const handleContextMenu = (e: MouseEvent) => {
       e.preventDefault();
       showAlert({
-        title: 'Right-Click Disabled',
-        message: 'The context menu is disabled during the assessment to preserve exam integrity.',
+        title: _ts('right_click_disabled_02bbb1'),
+        message: _ts('the_context_menu_is_disabled_dur_93dff4'),
         severity: 'warning',
         timestamp: new Date().toLocaleTimeString(),
         recordedForReview: true,
@@ -665,8 +667,8 @@ export const ExamPlayerPage: React.FC = () => {
     const handleClipboard = (e: ClipboardEvent) => {
       e.preventDefault();
       showAlert({
-        title: 'Clipboard Disabled',
-        message: 'Copying or pasting content is disabled during the assessment.',
+        title: _ts('clipboard_disabled_307501'),
+        message: _ts('copying_or_pasting_content_is_di_245954'),
         severity: 'warning',
         timestamp: new Date().toLocaleTimeString(),
         recordedForReview: true,
@@ -681,8 +683,8 @@ export const ExamPlayerPage: React.FC = () => {
         logEvent(currentSessionId, {
           category: 'network_interruption',
           severity: 'critical',
-          title: 'Internet Connection Interrupted',
-          description: 'Client network dropped offline. Smart pause activated to protect student answers.',
+          title: _ts('internet_connection_interrupted_b2e2fa'),
+          description: _ts('client_network_dropped_offline_s_1e81d6'),
           technicalMetadata: { event: 'offline' },
         });
       }
@@ -695,9 +697,9 @@ export const ExamPlayerPage: React.FC = () => {
 
       setIsExamPaused(true);
       setPauseReason({
-        title: 'Internet Connection Interrupted',
+        title: _ts('internet_connection_interrupted_b2e2fa'),
         message:
-          'Your connection was temporarily interrupted. Your answers are saved locally and will sync once connection is restored.',
+          _ts('your_connection_was_temporarily__45924e'),
       });
     };
 
@@ -708,8 +710,8 @@ export const ExamPlayerPage: React.FC = () => {
         logEvent(currentSessionId, {
           category: 'network_interruption',
           severity: 'informational',
-          title: 'Internet Connection Restored',
-          description: 'Network connectivity re-established successfully. Ready to resume.',
+          title: _ts('internet_connection_restored_6fa506'),
+          description: _ts('network_connectivity_re_establis_0ec029'),
           technicalMetadata: { event: 'online' },
         });
       }
@@ -721,8 +723,8 @@ export const ExamPlayerPage: React.FC = () => {
       );
 
       showAlert({
-        title: 'Connection Restored',
-        message: 'Your internet connection has been restored. All answers are synced.',
+        title: _ts('connection_restored_56a937'),
+        message: _ts('your_internet_connection_has_bee_853312'),
         severity: 'informational',
         timestamp: new Date().toLocaleTimeString(),
         recordedForReview: true,
@@ -782,8 +784,8 @@ export const ExamPlayerPage: React.FC = () => {
           logEvent(currentSessionId, {
             category: 'screen_share_interruption',
             severity: 'critical',
-            title: 'Screen Sharing Interrupted',
-            description: 'Screen capture track ended. The student may have clicked "Stop Sharing" or the capture window was closed.',
+            title: _ts('screen_sharing_interrupted_2b914f'),
+            description: _ts('screen_capture_track_ended_the_s_4d3902'),
             technicalMetadata: { trackState: 'ended' },
           });
         }
@@ -795,9 +797,9 @@ export const ExamPlayerPage: React.FC = () => {
         );
 
         showAlert({
-          title: 'Screen Sharing Interrupted',
+          title: _ts('screen_sharing_interrupted_2b914f'),
           message:
-            'Screen sharing stopped or became unavailable. Please restore screen sharing to resume your assessment.',
+            _ts('screen_sharing_stopped_or_became_68c0bb'),
           severity: 'critical',
           timestamp: new Date().toLocaleTimeString(),
           actionLabel: 'Restore Screen Sharing',
@@ -808,9 +810,9 @@ export const ExamPlayerPage: React.FC = () => {
         if (policy.pauseOnScreenShareLoss) {
           setIsExamPaused(true);
           setPauseReason({
-            title: 'Screen Sharing Interrupted',
+            title: _ts('screen_sharing_interrupted_2b914f'),
             message:
-              'Continuous screen sharing is required by your assessment policy. Re-enable screen sharing to resume the timer.',
+              _ts('continuous_screen_sharing_is_req_b2346d'),
           });
         }
       };
@@ -829,8 +831,8 @@ export const ExamPlayerPage: React.FC = () => {
         logEvent(currentSessionId, {
           category: 'screen_share_interruption',
           severity: 'informational',
-          title: 'Screen Sharing Restored',
-          description: 'Student successfully re-established the required screen capture stream.',
+          title: _ts('screen_sharing_restored_2db778'),
+          description: _ts('student_successfully_re_establis_6a13f2'),
         });
       }
       recordTelemetryEvent(
@@ -841,7 +843,7 @@ export const ExamPlayerPage: React.FC = () => {
       );
     } catch (err: any) {
       showAlert({
-        title: 'Screen Sharing Failed',
+        title: _ts('screen_sharing_failed_c623a6'),
         message: err.message || 'Could not restore screen sharing. Please grant permission in the browser dialog.',
         severity: 'critical',
         timestamp: new Date().toLocaleTimeString(),
@@ -857,8 +859,8 @@ export const ExamPlayerPage: React.FC = () => {
       setIsFullscreen(ok);
       if (!ok) {
         setPauseReason({
-          title: 'Full-Screen Re-entry Required',
-          message: 'You must grant full-screen access to resume the examination.',
+          title: _ts('full_screen_re_entry_required_d48297'),
+          message: _ts('you_must_grant_full_screen_acces_bb0287'),
         });
         return;
       }
@@ -873,8 +875,8 @@ export const ExamPlayerPage: React.FC = () => {
       logEvent(currentSessionId, {
         category: 'timing_event',
         severity: 'informational',
-        title: 'Assessment Resumed',
-        description: 'Exam was resumed after verifying required monitoring conditions.',
+        title: _ts('assessment_resumed_ec2fa8'),
+        description: _ts('exam_was_resumed_after_verifying_0d7784'),
       });
     }
   };
@@ -910,31 +912,31 @@ export const ExamPlayerPage: React.FC = () => {
             await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
               category: 'camera_monitoring',
               severity: 'informational',
-              title: 'Webcam Presence Verified',
-              description: 'Student granted camera access and presence confirmed.',
+              title: _ts('webcam_presence_verified_ea4d27'),
+              description: _ts('student_granted_camera_access_an_65438d'),
               clientTimestamp: Date.now(),
               relativeSeconds: 0,
             }).catch(() => {});
             await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
               category: 'screen_share_monitoring',
               severity: 'informational',
-              title: 'Screen Capture Stream Active',
-              description: 'Continuous screen sharing initiated and validated.',
+              title: _ts('screen_capture_stream_active_775113'),
+              description: _ts('continuous_screen_sharing_initia_cf5feb'),
               clientTimestamp: Date.now(),
               relativeSeconds: 0,
             }).catch(() => {});
             await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
               category: 'fullscreen_monitoring',
               severity: 'informational',
-              title: 'Fullscreen Lockdown Engaged',
-              description: 'Browser window entered fullscreen focus mode.',
+              title: _ts('fullscreen_lockdown_engaged_46e781'),
+              description: _ts('browser_window_entered_fullscree_a83eb0'),
               clientTimestamp: Date.now(),
               relativeSeconds: 0,
             }).catch(() => {});
             await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
               category: 'jitsi_conference',
               severity: 'informational',
-              title: 'Google Meet Conference Bridge Connected',
+              title: _ts('google_meet_conference_bridge_co_6183e3'),
               description: `Live video proctoring session joined via Google Meet: ${jitsiEndpoints.webUrl}. Audio and video streams are transmitting.`,
               clientTimestamp: Date.now(),
               relativeSeconds: 0,
@@ -942,7 +944,7 @@ export const ExamPlayerPage: React.FC = () => {
             await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
               category: 'timing_event',
               severity: 'informational',
-              title: 'Assessment Timer Started',
+              title: _ts('assessment_timer_started_6fe78d'),
               description: `Exam session launched with ${questions.length} questions under policy: ${policy.name}.`,
               clientTimestamp: Date.now(),
               relativeSeconds: 0,
@@ -1042,7 +1044,7 @@ export const ExamPlayerPage: React.FC = () => {
     logEvent(session.id, {
       category: 'jitsi_conference',
       severity: 'informational',
-      title: 'Google Meet Conference Bridge Connected',
+      title: _ts('google_meet_conference_bridge_co_6183e3'),
       description: `Live video proctoring session joined via Google Meet: ${jitsiEndpoints.webUrl}. Audio and video streams are transmitting.`,
       technicalMetadata: { roomName: jitsiEndpoints.roomName, provider: 'meet.google.com', role: 'Candidate' },
     });
@@ -1050,7 +1052,7 @@ export const ExamPlayerPage: React.FC = () => {
     logEvent(session.id, {
       category: 'timing_event',
       severity: 'informational',
-      title: 'Assessment Timer Started',
+      title: _ts('assessment_timer_started_6fe78d'),
       description: `Exam session launched with ${questions.length} questions under policy: ${policy.name}.`,
     });
 
@@ -1206,7 +1208,7 @@ export const ExamPlayerPage: React.FC = () => {
         logEvent(currentSessionId, {
           category: 'timing_event',
           severity: 'informational',
-          title: 'Assessment Submitted',
+          title: _ts('assessment_submitted_b0c419'),
           description: `Student finalized and submitted attempt (${answeredCount} answered of ${questions.length}).`,
         });
 
@@ -1444,9 +1446,9 @@ export const ExamPlayerPage: React.FC = () => {
         <div style={{ maxWidth: '680px', margin: '80px auto', padding: '0 16px', textAlign: 'center' }}>
           <div className="card" style={{ padding: '48px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
             <div className="spin-slow" style={{ width: '40px', height: '40px', border: '3px solid rgba(84, 71, 255, 0.2)', borderTopColor: '#5447FF', borderRadius: '50%' }} />
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>Loading Assessment Session...</h2>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>{_ts('loading_assessment_session_2ec407')}</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: 0 }}>
-              Connecting to secure environment and retrieving assessment parameters.
+              {_ts('connecting_to_secure_environment_07b636')}
             </p>
           </div>
         </div>
@@ -1456,12 +1458,12 @@ export const ExamPlayerPage: React.FC = () => {
     return (
       <div style={{ maxWidth: '680px', margin: '40px auto', padding: '0 16px', textAlign: 'center' }}>
         <div className="card" style={{ padding: '36px' }}>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '8px' }}>Assessment Not Found</h2>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '8px' }}>{_ts('assessment_not_found_6413d9')}</h2>
           <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>
-            The assessment you are trying to access does not exist or has not been published yet.
+            {_ts('the_assessment_you_are_trying_to_d30183')}
           </p>
           <button onClick={() => navigate('/assessments')} className="btn btn-primary">
-            Return to Assessments
+            {_ts('return_to_assessments_f27b17')}
           </button>
         </div>
       </div>
@@ -1489,7 +1491,7 @@ export const ExamPlayerPage: React.FC = () => {
             {startError ? <Lock size={30} /> : <CheckCircle2 size={32} />}
           </div>
           <span className={`badge ${startError ? 'badge-danger' : 'badge-success'}`} style={{ fontSize: '0.85rem', marginBottom: '10px' }}>
-            {startError ? 'Attempt Restricted' : 'Assessment Completed'}
+            {startError ? _ts('attempt_restricted_8aac9e') : _ts('assessment_completed_2b4630')}
           </span>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '8px' }}>
             {assessment.title}
@@ -1509,16 +1511,16 @@ export const ExamPlayerPage: React.FC = () => {
               display: 'grid',
               gap: '6px',
             }}>
-              <div><strong>Status:</strong> {completedAttemptForExam.passed ? 'Passed' : 'Submitted'}</div>
-              <div><strong>Recorded Score:</strong> {completedAttemptForExam.percentage ?? 0}% ({completedAttemptForExam.score ?? 0} / {assessment.totalMarks || 100})</div>
+              <div><strong>{_ts('status_24a23d')}</strong> {completedAttemptForExam.passed ? _ts('passed_a0d062') : _ts('submitted_5c835c')}</div>
+              <div><strong>{_ts('recorded_score_13b451')}</strong> {completedAttemptForExam.percentage ?? 0}% ({completedAttemptForExam.score ?? 0} / {assessment.totalMarks || 100})</div>
             </div>
           )}
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <Link to="/my-assessments" className="btn btn-primary">
-              <ArrowLeft size={16} /> Back to My Assessments
+              <ArrowLeft size={16} /> {_ts('back_to_my_assessments_990ca4')}
             </Link>
             <Link to="/my-certificates" className="btn btn-secondary">
-              <Award size={16} /> View My Certificates
+              <Award size={16} /> {_ts('view_my_certificates_594cb4')}
             </Link>
           </div>
         </div>
@@ -1547,13 +1549,13 @@ export const ExamPlayerPage: React.FC = () => {
             <Clock size={32} />
           </div>
           <span className="badge badge-warning" style={{ fontSize: '0.85rem', marginBottom: '10px' }}>
-            Scheduled Assessment
+            {_ts('scheduled_assessment_d8c92b')}
           </span>
           <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '8px' }}>
             {assessment.title}
           </h1>
           <p className="text-secondary" style={{ fontSize: '0.95rem', marginBottom: '20px' }}>
-            This assessment will be available from{' '}
+            {_ts('this_assessment_will_be_availabl_246373')}{' '}
             <strong style={{ color: 'var(--text-main)' }}>
               {startDate?.toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })}
             </strong>.
@@ -1567,15 +1569,15 @@ export const ExamPlayerPage: React.FC = () => {
             marginBottom: '24px',
             textAlign: 'left'
           }}>
-            <div style={{ fontWeight: 600, marginBottom: '6px' }}>Assessment Information:</div>
-            <div>&bull; Total Duration: {assessment.durationMinutes || 45} minutes</div>
-            <div>&bull; Total Marks: {assessment.totalMarks || 100} Marks (Pass: {assessment.passingMarks || 70} Marks)</div>
-            <div>&bull; Maximum Attempts Allowed: {assessment.maxAttempts || 2}</div>
-            <div>&bull; Institution Timezone: {user?.timezone || 'Institution Local Time'}</div>
+            <div style={{ fontWeight: 600, marginBottom: '6px' }}>{_ts('assessment_information_1f2262')}</div>
+            <div>{_ts('bull_total_duration_e299ce')} {assessment.durationMinutes || 45} {_ts('minutes_640fd0')}</div>
+            <div>{_ts('bull_total_marks_a2de31')} {assessment.totalMarks || 100} {_ts('marks_pass_05da8b')} {assessment.passingMarks || 70} {_ts('marks_28cc41')}</div>
+            <div>{_ts('bull_maximum_attempts_allowed_e6ef5f')} {assessment.maxAttempts || 2}</div>
+            <div>{_ts('bull_institution_timezone_fb90e7')} {user?.timezone || 'Institution Local Time'}</div>
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
             <Link to="/assessments" className="btn btn-primary">
-              <ArrowLeft size={16} /> Return to Assessments
+              <ArrowLeft size={16} /> {_ts('return_to_assessments_f27b17')}
             </Link>
           </div>
         </div>
@@ -1603,11 +1605,10 @@ export const ExamPlayerPage: React.FC = () => {
           }}>
             <Lock size={24} style={{ flexShrink: 0 }} />
             <div>
-              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Assessment closed &mdash; view only</div>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{_ts('assessment_closed_mdash_view_onl_8bd42e')}</div>
               <div style={{ fontSize: '0.82rem', opacity: 0.9 }}>
-                The access period for this assessment ended on{' '}
-                <strong>{endDate?.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</strong>.
-                New attempts and answer submissions are no longer accepted.
+                {_ts('the_access_period_for_this_asses_e9f71a')}{' '}
+                <strong>{endDate?.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</strong>{_ts('new_attempts_and_answer_submissi_ff223f')}
               </div>
             </div>
           </div>
@@ -1616,7 +1617,7 @@ export const ExamPlayerPage: React.FC = () => {
             {assessment.title}
           </h1>
           <p className="text-secondary text-xs" style={{ marginBottom: '20px' }}>
-            Course: {assessment.courseId || 'General Assessment'} &bull; {assessment.durationMinutes || 45} Minutes &bull; {assessment.totalMarks || 100} Total Marks
+            {_ts('course_a3ba97')} {assessment.courseId || 'General Assessment'} {_ts('bull_8d0ebc')} {assessment.durationMinutes || 45} {_ts('minutes_bull_1af425')} {assessment.totalMarks || 100} {_ts('total_marks_cda39a')}
           </p>
 
           <div style={{
@@ -1626,7 +1627,7 @@ export const ExamPlayerPage: React.FC = () => {
             marginBottom: '24px',
             fontSize: '0.875rem'
           }}>
-            <h4 style={{ margin: '0 0 10px 0', fontSize: '0.95rem' }}>Instructions & Rules</h4>
+            <h4 style={{ margin: '0 0 10px 0', fontSize: '0.95rem' }}>{_ts('instructions_rules_7fcfc2')}</h4>
             <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               {assessment.instructions || 'Read all instructions carefully. Answer all questions within the allocated timeframe.'}
             </p>
@@ -1634,7 +1635,7 @@ export const ExamPlayerPage: React.FC = () => {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <Link to="/assessments" className="btn btn-secondary">
-              <ArrowLeft size={16} /> All Assessments
+              <ArrowLeft size={16} /> {_ts('all_assessments_add5de')}
             </Link>
 
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -1653,12 +1654,12 @@ export const ExamPlayerPage: React.FC = () => {
                   URL.revokeObjectURL(url);
                 }}
               >
-                <Download size={14} /> Download Question Paper
+                <Download size={14} /> {_ts('download_question_paper_2c3898')}
               </button>
 
               {existingAssessmentCert && (
                 <Link to="/my-certificates" className="btn btn-primary" style={{ gap: '6px' }}>
-                  <Award size={14} /> View Earned Certificate
+                  <Award size={14} /> {_ts('view_earned_certificate_c58df5')}
                 </Link>
               )}
             </div>
@@ -1686,10 +1687,10 @@ export const ExamPlayerPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="badge badge-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', textTransform: 'uppercase', fontSize: '0.72rem', fontWeight: 700 }}>
-                  <FileText size={12} /> Paper Inspection Mode
+                  <FileText size={12} /> {_ts('paper_inspection_mode_918918')}
                 </span>
                 <span className="badge badge-secondary" style={{ fontSize: '0.72rem' }}>
-                  Admin / Trainer (No Student Attempt Recorded)
+                  {_ts('admin_trainer_no_student_attempt_91e5fc')}
                 </span>
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -1699,7 +1700,7 @@ export const ExamPlayerPage: React.FC = () => {
                   onClick={() => navigate('/assessments')}
                   style={{ gap: '6px' }}
                 >
-                  <ArrowLeft size={14} /> Back to Assessments
+                  <ArrowLeft size={14} /> {_ts('back_to_assessments_da2a44')}
                 </button>
                 <button
                   type="button"
@@ -1707,7 +1708,7 @@ export const ExamPlayerPage: React.FC = () => {
                   onClick={() => window.print()}
                   style={{ gap: '6px' }}
                 >
-                  <Printer size={14} /> Print Paper
+                  <Printer size={14} /> {_ts('print_paper_3be4a0')}
                 </button>
               </div>
             </div>
@@ -1716,9 +1717,9 @@ export const ExamPlayerPage: React.FC = () => {
               {assessment.title}
             </h1>
             <p className="text-secondary text-xs" style={{ margin: 0 }}>
-              Course: <strong style={{ color: 'var(--text-main)' }}>{assessment.courseId || 'General Assessment'}</strong> &bull;{' '}
-              {assessment.durationMinutes || 45} Minutes &bull; {assessment.totalMarks || 100} Total Marks &bull; Passing Score:{' '}
-              {assessment.passingMarks || Math.round((assessment.totalMarks || 100) * 0.7)} Points
+              {_ts('course_a3ba97')} <strong style={{ color: 'var(--text-main)' }}>{assessment.courseId || 'General Assessment'}</strong> {_ts('bull_8d0ebc')}{' '}
+              {assessment.durationMinutes || 45} {_ts('minutes_bull_1af425')} {assessment.totalMarks || 100} {_ts('total_marks_bull_passing_score_5c61d3')}{' '}
+              {assessment.passingMarks || Math.round((assessment.totalMarks || 100) * 0.7)} {_ts('points_75dd5f')}
             </p>
           </div>
 
@@ -1736,8 +1737,8 @@ export const ExamPlayerPage: React.FC = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.82rem' }}>
-              <span>Total Questions: <strong>{questions.length}</strong></span>
-              <span>Proctoring Mode: <strong>{assessment.proctoringMode === 'automated' ? 'AI Telemetry (Auto)' : assessment.proctoringMode === 'manual' ? 'Google Meet Live' : assessment.proctoringMode === 'combined' ? 'AI + Google Meet' : 'Standard'}</strong></span>
+              <span>{_ts('total_questions_91e3b7')} <strong>{questions.length}</strong></span>
+              <span>{_ts('proctoring_mode_61d726')} <strong>{assessment.proctoringMode === 'automated' ? _ts('ai_telemetry_auto_9404f8') : assessment.proctoringMode === 'manual' ? 'Google Meet Live' : assessment.proctoringMode === 'combined' ? 'AI + Google Meet' : 'Standard'}</strong></span>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1752,16 +1753,16 @@ export const ExamPlayerPage: React.FC = () => {
                 }}
               >
                 {showAdminAnswerKeys ? <Eye size={13} /> : <EyeOff size={13} />}
-                {showAdminAnswerKeys ? 'Answer Keys Visible' : 'Answer Keys Hidden'}
+                {showAdminAnswerKeys ? _ts('answer_keys_visible_1c3ee3') : _ts('answer_keys_hidden_780e21')}
               </button>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
                 onClick={() => setAdminSimulationMode(true)}
                 style={{ gap: '6px' }}
-                title="Simulate student test taking experience"
+                title={_ts('simulate_student_test_taking_exp_02c781')}
               >
-                <Play size={13} /> Run Learner Simulation
+                <Play size={13} /> {_ts('run_learner_simulation_a12b2b')}
               </button>
             </div>
           </div>
@@ -1778,14 +1779,14 @@ export const ExamPlayerPage: React.FC = () => {
                   fontSize: '0.85rem',
                 }}
               >
-                <strong>Candidate Examination Instructions:</strong>
+                <strong>{_ts('candidate_examination_instructio_4bfb11')}</strong>
                 <p style={{ margin: '4px 0 0 0', color: 'var(--text-muted)' }}>{assessment.instructions}</p>
               </div>
             )}
 
             {questions.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
-                No questions configured in this assessment paper.
+                {_ts('no_questions_configured_in_this__c9759c')}
               </div>
             ) : (
               questions.map((q: any, idx: number) => {
@@ -1803,13 +1804,13 @@ export const ExamPlayerPage: React.FC = () => {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>Question {qNum}</span>
+                      <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{_ts('question_a97ea5')} {qNum}</span>
                       <div style={{ display: 'flex', gap: '6px' }}>
                         <span className="badge badge-secondary text-xs" style={{ textTransform: 'capitalize' }}>
                           {q.type?.replace('_', ' ')}
                         </span>
                         <span className="badge badge-primary text-xs font-semibold">
-                          {q.points || 1} {Number(q.points) === 1 ? 'Point' : 'Points'}
+                          {q.points || 1} {Number(q.points) === 1 ? _ts('point_2a3cd5') : _ts('points_75dd5f')}
                         </span>
                       </div>
                     </div>
@@ -1868,7 +1869,7 @@ export const ExamPlayerPage: React.FC = () => {
                                     gap: '4px',
                                   }}
                                 >
-                                  <CheckCircle2 size={12} /> Correct Key
+                                  <CheckCircle2 size={12} /> {_ts('correct_key_4d653c')}
                                 </span>
                               )}
                             </div>
@@ -1889,7 +1890,7 @@ export const ExamPlayerPage: React.FC = () => {
                           color: 'var(--text-muted)',
                         }}
                       >
-                        <strong style={{ color: 'var(--primary)' }}>Grading Key / Note: </strong>
+                        <strong style={{ color: 'var(--primary)' }}>{_ts('grading_key_note_8d5617')} </strong>
                         {q.explanation || q.rubric}
                       </div>
                     )}
@@ -1951,9 +1952,8 @@ export const ExamPlayerPage: React.FC = () => {
           }}>
             <Eye size={18} />
             <span style={{ fontSize: '0.85rem' }}>
-              <strong>Admin / Creator Preview Mode:</strong> This assessment is scheduled to open on{' '}
-              {startDate?.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.
-              Unauthorized students cannot access it currently.
+              <strong>{_ts('admin_creator_preview_mode_1ae45b')}</strong> {_ts('this_assessment_is_scheduled_to__fa34db')}{' '}
+              {startDate?.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}{_ts('unauthorized_students_cannot_acc_28de96')}
             </span>
           </div>
         )}
@@ -1971,9 +1971,8 @@ export const ExamPlayerPage: React.FC = () => {
           }}>
             <Lock size={18} />
             <span style={{ fontSize: '0.85rem' }}>
-              <strong>Assessment closed &mdash; view only:</strong> The assessment deadline was{' '}
-              {endDate?.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.
-              All responses are read-only and new submissions are blocked.
+              <strong>{_ts('assessment_closed_mdash_view_onl_033922')}</strong> {_ts('the_assessment_deadline_was_7236a3')}{' '}
+              {endDate?.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}{_ts('all_responses_are_read_only_and__ac6bbc')}
             </span>
           </div>
         )}
@@ -1997,7 +1996,7 @@ export const ExamPlayerPage: React.FC = () => {
               {assessment.title}
             </div>
             <div className="text-muted text-xs">
-              Question {currentQIndex + 1} of {questions.length} &bull; {answeredCount} Answered ({unansweredCount} remaining)
+              {_ts('question_a97ea5')} {currentQIndex + 1} {_ts('of_8bf885')} {questions.length} {_ts('bull_8d0ebc')} {answeredCount} {_ts('answered_6fdb28')}{unansweredCount} {_ts('remaining_488efe')}
             </div>
           </div>
 
@@ -2041,7 +2040,7 @@ export const ExamPlayerPage: React.FC = () => {
               onClick={() => setIsSubmitModalOpen(true)}
               style={{ fontWeight: 700 }}
             >
-              Submit Exam
+              {_ts('submit_exam_3efd81')}
             </button>
           </div>
         </div>
@@ -2052,7 +2051,7 @@ export const ExamPlayerPage: React.FC = () => {
           <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '460px' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-                <span className="badge badge-primary">Question {currentQIndex + 1} &bull; {currentQ.points} Points</span>
+                <span className="badge badge-primary">{_ts('question_a97ea5')} {currentQIndex + 1} {_ts('bull_8d0ebc')} {currentQ.points} {_ts('points_75dd5f')}</span>
                 <button
                   className={`btn btn-secondary btn-sm ${flaggedQIds.includes(currentQ.id) ? 'btn-outline' : ''}`}
                   onClick={() => toggleFlag(currentQ.id)}
@@ -2060,10 +2059,10 @@ export const ExamPlayerPage: React.FC = () => {
                 >
                   <Flag
                     size={13}
-                    fill={flaggedQIds.includes(currentQ.id) ? 'var(--warning)' : 'none'}
-                    color={flaggedQIds.includes(currentQ.id) ? 'var(--warning)' : 'currentColor'}
+                    fill={flaggedQIds.includes(currentQ.id) ? _ts('var_warning_083e9b') : 'none'}
+                    color={flaggedQIds.includes(currentQ.id) ? _ts('var_warning_083e9b') : _ts('currentcolor_be92d0')}
                   />
-                  {flaggedQIds.includes(currentQ.id) ? 'Flagged for Review' : 'Flag Question'}
+                  {flaggedQIds.includes(currentQ.id) ? _ts('flagged_for_review_36e836') : _ts('flag_question_f35546')}
                 </button>
               </div>
 
@@ -2076,17 +2075,17 @@ export const ExamPlayerPage: React.FC = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                      Your Written Response / Case Study Solution:
+                      {_ts('your_written_response_case_study_5d15ec')}
                     </span>
                     <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      {(selectedAnswers[currentQ.id] || '').trim().length} characters &bull; {(selectedAnswers[currentQ.id] || '').trim().split(/\s+/).filter(Boolean).length} words
+                      {(selectedAnswers[currentQ.id] || '').trim().length} {_ts('characters_bull_9bda16')} {(selectedAnswers[currentQ.id] || '').trim().split(/\s+/).filter(Boolean).length} {_ts('words_89759e')}
                     </span>
                   </div>
                   <textarea
                     rows={8}
                     value={selectedAnswers[currentQ.id] || ''}
                     onChange={(e) => handleTextAnswerChange(e.target.value)}
-                    placeholder="Type your comprehensive answer, case study solution, or analysis here..."
+                    placeholder={_ts('type_your_comprehensive_answer_c_446611')}
                     disabled={isAfterEnd && isStudent}
                     style={{
                       width: '100%',
@@ -2107,13 +2106,13 @@ export const ExamPlayerPage: React.FC = () => {
                     onBlur={(e) => (e.target.style.borderColor = 'var(--border-subtle)')}
                   />
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    Your response is automatically saved as you type.
+                    {_ts('your_response_is_automatically_s_74637c')}
                   </span>
                 </div>
               ) : currentQ.type === 'multiple_choice' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <span style={{ fontSize: '0.82rem', color: 'var(--primary)', fontWeight: 700, marginBottom: '2px' }}>
-                    Select all options that apply:
+                    {_ts('select_all_options_that_apply_dfc2a1')}
                   </span>
                   {currentQ.options?.map((opt: any) => {
                     let isChecked = false;
@@ -2222,7 +2221,7 @@ export const ExamPlayerPage: React.FC = () => {
                 onClick={() => setCurrentQIndex(currentQIndex - 1)}
                 disabled={currentQIndex === 0}
               >
-                <ChevronLeft size={16} /> Previous
+                <ChevronLeft size={16} /> {_ts('previous_dd1f77')}
               </button>
 
               {currentQIndex === questions.length - 1 ? (
@@ -2238,14 +2237,14 @@ export const ExamPlayerPage: React.FC = () => {
                     boxShadow: '0 2px 10px rgba(37, 99, 235, 0.35)',
                   }}
                 >
-                  <Send size={16} /> Submit Exam
+                  <Send size={16} /> {_ts('submit_exam_3efd81')}
                 </button>
               ) : (
                 <button
                   className="btn btn-secondary"
                   onClick={() => setCurrentQIndex(currentQIndex + 1)}
                 >
-                  Next <ChevronRight size={16} />
+                  {_ts('next_10ac3d')} <ChevronRight size={16} />
                 </button>
               )}
             </div>
@@ -2253,7 +2252,7 @@ export const ExamPlayerPage: React.FC = () => {
 
           {/* Question Navigator Grid */}
           <div className="card" style={{ padding: '18px', height: 'fit-content' }}>
-            <h3 style={{ fontSize: '0.95rem', marginBottom: '14px', fontWeight: 700 }}>Question Navigator</h3>
+            <h3 style={{ fontSize: '0.95rem', marginBottom: '14px', fontWeight: 700 }}>{_ts('question_navigator_250b0c')}</h3>
 
             <div
               style={{
@@ -2314,15 +2313,15 @@ export const ExamPlayerPage: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ width: '10px', height: '10px', background: '#2563EB', borderRadius: '2px' }} />
-                <span>Current Question</span>
+                <span>{_ts('current_question_f4aea0')}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ width: '10px', height: '10px', background: 'var(--success)', borderRadius: '2px' }} />
-                <span>Answered ({answeredCount})</span>
+                <span>{_ts('answered_6fdb28')}{answeredCount})</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ width: '10px', height: '10px', background: 'var(--warning)', borderRadius: '2px' }} />
-                <span>Flagged ({flaggedQIds.length})</span>
+                <span>{_ts('flagged_d3aaf0')}{flaggedQIds.length})</span>
               </div>
             </div>
           </div>
@@ -2392,10 +2391,10 @@ export const ExamPlayerPage: React.FC = () => {
               }}
             />
             <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 8px', color: '#f8fafc' }}>
-              Finalizing & Submitting Assessment
+              {_ts('finalizing_submitting_assessment_4e31e8')}
             </h3>
             <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: 0, maxWidth: '420px', lineHeight: 1.5 }}>
-              Securing answers in PostgreSQL database, synchronizing biometric audit telemetry, and generating performance results...
+              {_ts('securing_answers_in_postgresql_d_2eda52')}
             </p>
           </div>
         )}
@@ -2405,7 +2404,7 @@ export const ExamPlayerPage: React.FC = () => {
           <div className="modal-overlay" onClick={() => setIsSubmitModalOpen(false)}>
             <div className="modal-card" style={{ maxWidth: '480px' }} onClick={(e) => e.stopPropagation()}>
               <div className="modal-header">
-                <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 800 }}>Confirm Exam Submission</h3>
+                <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 800 }}>{_ts('confirm_exam_submission_9ef296')}</h3>
                 <button onClick={() => setIsSubmitModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
                   <X size={20} />
                 </button>
@@ -2413,7 +2412,7 @@ export const ExamPlayerPage: React.FC = () => {
 
               <div className="modal-body">
                 <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-                  Are you ready to submit your attempt? Once submitted, your proctoring session will conclude and your responses will be locked.
+                  {_ts('are_you_ready_to_submit_your_att_86b284')}
                 </p>
 
                 <div
@@ -2429,19 +2428,19 @@ export const ExamPlayerPage: React.FC = () => {
                   }}
                 >
                   <div>
-                    <span className="text-muted text-xs">Answered:</span>
+                    <span className="text-muted text-xs">{_ts('answered_731c93')}</span>
                     <div style={{ fontWeight: 700, color: 'var(--success)' }}>
                       {answeredCount} / {questions.length}
                     </div>
                   </div>
                   <div>
-                    <span className="text-muted text-xs">Unanswered:</span>
+                    <span className="text-muted text-xs">{_ts('unanswered_c06d3f')}</span>
                     <div style={{ fontWeight: 700, color: unansweredCount > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                       {unansweredCount}
                     </div>
                   </div>
                   <div>
-                    <span className="text-muted text-xs">Flagged:</span>
+                    <span className="text-muted text-xs">{_ts('flagged_db095b')}</span>
                     <div style={{ fontWeight: 700, color: 'var(--warning)' }}>{flaggedQIds.length}</div>
                   </div>
                 </div>
@@ -2449,17 +2448,17 @@ export const ExamPlayerPage: React.FC = () => {
                 {unansweredCount > 0 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--warning)', fontSize: '0.8rem' }}>
                     <AlertTriangle size={16} />
-                    <span>You have {unansweredCount} unanswered questions remaining.</span>
+                    <span>{_ts('you_have_00db7a')} {unansweredCount} {_ts('unanswered_questions_remaining_b107af')}</span>
                   </div>
                 )}
               </div>
 
               <div className="modal-footer">
                 <button className="btn btn-secondary" onClick={() => setIsSubmitModalOpen(false)}>
-                  Return to Exam
+                  {_ts('return_to_exam_e25866')}
                 </button>
                 <button className="btn btn-primary" onClick={handleSubmitExam} style={{ fontWeight: 700 }}>
-                  Yes, Submit Final Answers
+                  {_ts('yes_submit_final_answers_48ba4f')}
                 </button>
               </div>
             </div>
@@ -2529,11 +2528,11 @@ export const ExamPlayerPage: React.FC = () => {
               <div>
                 <div style={{ fontWeight: 800, fontSize: '0.98rem' }}>
                   {forcedSubmissionReason.toLowerCase().includes('terminat') || forcedSubmissionReason.toLowerCase().includes('stopped')
-                    ? 'Examination Terminated by Administrator'
-                    : 'Automated Proctor Session Concluded'}
+                    ? _ts('examination_terminated_by_admini_3f702b')
+                    : _ts('automated_proctor_session_conclu_6347a7')}
                 </div>
                 <div style={{ fontSize: '0.84rem', opacity: 0.95, marginTop: '3px' }}>
-                  {forcedSubmissionReason} All completed responses up to the termination timestamp have been securely preserved in the database.
+                  {forcedSubmissionReason} {_ts('all_completed_responses_up_to_th_d12d50')}
                 </div>
               </div>
             </div>
@@ -2578,15 +2577,15 @@ export const ExamPlayerPage: React.FC = () => {
             style={{ fontSize: '0.82rem', padding: '4px 14px', marginBottom: '12px', fontWeight: 800 }}
           >
             {forcedSubmissionReason?.toLowerCase().includes('terminat') || forcedSubmissionReason?.toLowerCase().includes('stopped')
-              ? 'Examination Session Terminated'
-              : 'Examination Submitted Successfully'}
+              ? _ts('examination_session_terminated_6ad844')
+              : _ts('examination_submitted_successful_2c900e')}
           </div>
 
           <h1 style={{ fontSize: '1.8rem', marginBottom: '8px', fontWeight: 800, color: 'var(--text-main)' }}>
             {assessment.title}
           </h1>
           <p className="text-secondary text-xs" style={{ marginBottom: '28px' }}>
-            Attempt completed on {new Date().toLocaleDateString()} at {new Date().toLocaleTimeString()}
+            {_ts('attempt_completed_on_26d10d')} {new Date().toLocaleDateString()} {_ts('at_7d0db3')} {new Date().toLocaleTimeString()}
           </p>
 
           {/* Pending Trainer Review & Release Notice */}
@@ -2601,12 +2600,10 @@ export const ExamPlayerPage: React.FC = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', color: '#38bdf8', fontWeight: 800, fontSize: '0.94rem' }}>
-              <Lock size={18} /> Results Pending Instructor Evaluation & Release
+              <Lock size={18} /> {_ts('results_pending_instructor_evalu_bbcc08')}
             </div>
             <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              In accordance with academic evaluation regulations, examination scores, grades, and answer keys are not published immediately upon completion.
-              Your assigned instructor or administrator will review your assessment responses, AI evaluation suggestions, and verify your results before publishing.
-              You will receive an in-app notification as soon as your score is officially released.
+              {_ts('in_accordance_with_academic_eval_75bc92')}
             </p>
           </div>
 
@@ -2630,35 +2627,35 @@ export const ExamPlayerPage: React.FC = () => {
                   alt="Candidate Identity"
                   style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #10b981' }}
                 />
-                <span className="text-muted text-xs font-semibold">Verified Candidate</span>
+                <span className="text-muted text-xs font-semibold">{_ts('verified_candidate_877638')}</span>
               </div>
             )}
             <div>
-              <div className="text-muted text-xs font-semibold">Questions Attempted</div>
+              <div className="text-muted text-xs font-semibold">{_ts('questions_attempted_f14a18')}</div>
               <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
-                {answeredCount} of {questions.length}
+                {answeredCount} {_ts('of_8bf885')} {questions.length}
               </div>
             </div>
             <div>
-              <div className="text-muted text-xs font-semibold">Proctoring Telemetry</div>
+              <div className="text-muted text-xs font-semibold">{_ts('proctoring_telemetry_e49cea')}</div>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#10b981', marginTop: '6px' }}>
-                Attached & Encrypted
+                {_ts('attached_encrypted_bd8971')}
               </div>
             </div>
             <div>
-              <div className="text-muted text-xs font-semibold">Result Status</div>
+              <div className="text-muted text-xs font-semibold">{_ts('result_status_84f1b1')}</div>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f59e0b', marginTop: '6px' }}>
-                Under Evaluation
+                {_ts('under_evaluation_5a6f00')}
               </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
             <button className="btn btn-primary" onClick={() => navigate('/assessments')} style={{ fontWeight: 700, padding: '10px 22px' }}>
-              Return to Assessments
+              {_ts('return_to_assessments_f27b17')}
             </button>
             <button className="btn btn-secondary" onClick={() => navigate('/student-dashboard')} style={{ fontWeight: 600, padding: '10px 20px' }}>
-              Student Dashboard
+              {_ts('student_dashboard_c6cb71')}
             </button>
           </div>
         </div>
@@ -2684,9 +2681,9 @@ export const ExamPlayerPage: React.FC = () => {
           }}>
             <AlertTriangle size={22} style={{ flexShrink: 0 }} />
             <div>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Proctor Session Concluded</div>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{_ts('proctor_session_concluded_b45ee8')}</div>
               <div style={{ fontSize: '0.8rem', opacity: 0.9 }}>
-                {forcedSubmissionReason} All responses completed prior to session conclusion have been preserved and evaluated.
+                {forcedSubmissionReason} {_ts('all_responses_completed_prior_to_17e1c2')}
               </div>
             </div>
           </div>
@@ -2707,12 +2704,12 @@ export const ExamPlayerPage: React.FC = () => {
         </div>
 
         <span className={`badge ${passed ? 'badge-passed' : 'badge-failed'}`} style={{ fontSize: '0.85rem', marginBottom: '8px' }}>
-          {passed ? 'Passed Evaluation' : 'Score Below Pass Threshold'}
+          {passed ? _ts('passed_evaluation_2eca1b') : _ts('score_below_pass_threshold_3ee625')}
         </span>
 
         <h1 style={{ fontSize: '1.8rem', marginBottom: '8px', fontWeight: 800 }}>{assessment.title}</h1>
         <p className="text-secondary text-xs" style={{ marginBottom: '24px' }}>
-          Attempt completed on {new Date().toLocaleDateString()} at {new Date().toLocaleTimeString()}
+          {_ts('attempt_completed_on_26d10d')} {new Date().toLocaleDateString()} {_ts('at_7d0db3')} {new Date().toLocaleTimeString()}
         </p>
 
         {/* Score & Telemetry Display */}
@@ -2729,21 +2726,21 @@ export const ExamPlayerPage: React.FC = () => {
           }}
         >
           <div>
-            <div className="text-muted text-xs font-semibold">Your Score</div>
+            <div className="text-muted text-xs font-semibold">{_ts('your_score_1e8863')}</div>
             <div style={{ fontSize: '2rem', fontWeight: 800, color: passed ? 'var(--success)' : 'var(--danger)' }}>
               {finalScore}%
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">Pass Threshold</div>
+            <div className="text-muted text-xs font-semibold">{_ts('pass_threshold_f0c7ff')}</div>
             <div style={{ fontSize: '2rem', fontWeight: 800 }}>
               {assessment.passingMarks || 70}%
             </div>
           </div>
           <div>
-            <div className="text-muted text-xs font-semibold">VeniGuard Session Status</div>
+            <div className="text-muted text-xs font-semibold">{_ts('veniguard_session_status_396483')}</div>
             <div style={{ fontSize: '1rem', fontWeight: 700, color: '#3B82F6', marginTop: '6px' }}>
-              Recorded &bull; Pending Review
+              {_ts('recorded_bull_pending_review_ffade0')}
             </div>
           </div>
         </div>
@@ -2788,7 +2785,7 @@ export const ExamPlayerPage: React.FC = () => {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#fff' }}>
-                    Gamification Learning Points
+                    {_ts('gamification_learning_points_cf7ce8')}
                   </h4>
                   {quizReward.rankChanged && (
                     <span
@@ -2804,14 +2801,14 @@ export const ExamPlayerPage: React.FC = () => {
                         gap: '4px',
                       }}
                     >
-                      <Sparkles size={11} /> RANK PROMOTED!
+                      <Sparkles size={11} /> {_ts('rank_promoted_edfe37')}
                     </span>
                   )}
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
                   {quizReward.totalAwarded > 0 ? (
                     <>
-                      Earned <strong>+{quizReward.totalAwarded} XP</strong>
+                      {_ts('earned_0c194b')} <strong>+{quizReward.totalAwarded} {_ts('xp_9b57db')}</strong>
                       {quizReward.completionAwarded && ' (+15 completion)'}
                       {quizReward.scoreBonusAwarded && ` (+${finalScore >= 95 ? 15 : 10} score bonus)`}
                       {' for this assessment submission.'}
@@ -2826,10 +2823,10 @@ export const ExamPlayerPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                  Scholar Standing
+                  {_ts('scholar_standing_7ed208')}
                 </div>
                 <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#ffd700' }}>
-                  {quizReward.newPoints.toLocaleString()} XP
+                  {quizReward.newPoints.toLocaleString()} {_ts('xp_9b57db')}
                 </div>
               </div>
               <RankBadge tier={getRankForPoints(quizReward.newPoints)} size="sm" />
@@ -2853,8 +2850,8 @@ export const ExamPlayerPage: React.FC = () => {
         >
           <Shield size={20} color="#3B82F6" style={{ flexShrink: 0, marginTop: '2px' }} />
           <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
-            <strong style={{ color: 'var(--text-main)' }}>Explainable Proctoring Transparency: </strong>
-            Your session telemetry, timestamps, and recorded events have been logged securely. You can review your event timeline and submit explanations for any technical disruptions on your dedicated report page.
+            <strong style={{ color: 'var(--text-main)' }}>{_ts('explainable_proctoring_transpare_623d8c')} </strong>
+            {_ts('your_session_telemetry_timestamp_071a3c')}
           </div>
         </div>
 
@@ -2876,20 +2873,20 @@ export const ExamPlayerPage: React.FC = () => {
               <Award size={28} color="var(--success)" />
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--success)' }}>
-                  Assessment Certificate & Points Unlocked!
+                  {_ts('assessment_certificate_points_un_883e78')}
                 </div>
                 <div className="text-secondary text-xs">
-                  Your qualifying score ({finalScore}%) met all passing requirements.
+                  {_ts('your_qualifying_score_9a44e0')}{finalScore}{_ts('met_all_passing_requirements_9f8a1e')}
                   {(assessment.completionPoints || assessment.certificateConfig?.completionPoints) ? (
                     <strong style={{ color: 'var(--primary)', marginLeft: '6px' }}>
-                      +{assessment.completionPoints || assessment.certificateConfig?.completionPoints} Reward Points Awarded!
+                      +{assessment.completionPoints || assessment.certificateConfig?.completionPoints} {_ts('reward_points_awarded_3ad06a')}
                     </strong>
                   ) : null}
                 </div>
               </div>
             </div>
             <Link to="/my-certificates" className="btn btn-primary btn-sm" style={{ flexShrink: 0, gap: '6px' }}>
-              <Award size={14} /> View in My Certificates
+              <Award size={14} /> {_ts('view_in_my_certificates_47cc06')}
             </Link>
           </div>
         )}
@@ -2901,13 +2898,13 @@ export const ExamPlayerPage: React.FC = () => {
             className="btn btn-primary"
             style={{ gap: '8px', fontWeight: 700 }}
           >
-            <FileText size={16} /> View My Proctoring Report
+            <FileText size={16} /> {_ts('view_my_proctoring_report_a23723')}
           </Link>
           <Link to="/assessments" className="btn btn-secondary">
-            All Assessments
+            {_ts('all_assessments_add5de')}
           </Link>
           <Link to="/dashboard" className="btn btn-secondary">
-            Return to Dashboard
+            {_ts('return_to_dashboard_e76bd3')}
           </Link>
         </div>
       </div>

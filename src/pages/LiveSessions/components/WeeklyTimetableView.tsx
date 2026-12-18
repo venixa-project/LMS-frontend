@@ -9,6 +9,7 @@ import {
   CalendarDays, Layers, Sparkles, BookOpen, ExternalLink, Printer, Edit2
 } from 'lucide-react';
 import { GoogleMeetIcon, GoogleMeetJoinButton } from '../../../components/GoogleMeet';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   sessions: LiveSession[];
@@ -27,6 +28,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
   onOpenScheduleModal,
   showNotice = () => {},
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { cohorts } = useCohortStore();
 
@@ -308,40 +310,40 @@ export const WeeklyTimetableView: React.FC<Props> = ({
       <div className="grid-4" style={{ gap: '16px' }}>
         <div className="stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-secondary text-xs font-semibold">Classes This Week</span>
+            <span className="text-secondary text-xs font-semibold">{_ts('classes_this_week_cdb878')}</span>
             <Calendar size={18} color="var(--primary)" />
           </div>
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)' }}>
             {totalClassesThisWeek}
           </div>
-          <span className="text-xs text-secondary">Spread across {weekdaysList.length} weekdays</span>
+          <span className="text-xs text-secondary">{_ts('spread_across_5e2b77')} {weekdaysList.length} {_ts('weekdays_92b960')}</span>
         </div>
 
         <div className="stat-card" style={{ borderLeft: '4px solid var(--sky-blue)', padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-secondary text-xs font-semibold">Total Scheduled Time</span>
+            <span className="text-secondary text-xs font-semibold">{_ts('total_scheduled_time_af114d')}</span>
             <Clock size={18} color="var(--sky-blue)" />
           </div>
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--sky-blue)' }}>
             {totalHoursText}
           </div>
-          <span className="text-xs text-secondary">Weekly dedicated instructional time</span>
+          <span className="text-xs text-secondary">{_ts('weekly_dedicated_instructional_t_535b58')}</span>
         </div>
 
         <div className="stat-card" style={{ borderLeft: '4px solid var(--success)', padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-secondary text-xs font-semibold">Enrolled Cohort</span>
+            <span className="text-secondary text-xs font-semibold">{_ts('enrolled_cohort_02bfe8')}</span>
             <Users size={18} color="var(--success)" />
           </div>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
-            Spring 2026 Eng.
+            {_ts('spring_2026_eng_cb710b')}
           </div>
-          <span className="text-xs text-secondary">Batch 1 • Computer Science</span>
+          <span className="text-xs text-secondary">{_ts('batch_1_computer_science_20f181')}</span>
         </div>
 
         <div className="stat-card" style={{ borderLeft: '4px solid #F232A9', padding: '16px 18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-secondary text-xs font-semibold">Live Broadcasting</span>
+            <span className="text-secondary text-xs font-semibold">{_ts('live_broadcasting_cb8643')}</span>
             <span
               style={{
                 width: '8px',
@@ -355,7 +357,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
           <div style={{ fontSize: '1.85rem', fontWeight: 800, color: liveCount > 0 ? '#F232A9' : 'var(--text-main)' }}>
             {liveCount}
           </div>
-          <span className="text-xs text-secondary">{liveCount > 0 ? 'Class currently in session' : 'No active live stream'}</span>
+          <span className="text-xs text-secondary">{liveCount > 0 ? _ts('class_currently_in_session_32537b') : _ts('no_active_live_stream_bea807')}</span>
         </div>
       </div>
 
@@ -379,7 +381,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
               onClick={goToToday}
               style={{ fontWeight: 600, fontSize: '0.8rem', padding: '6px 14px' }}
             >
-              Current Week
+              {_ts('current_week_7a7b77')}
             </button>
             <div
               style={{
@@ -394,7 +396,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
               <button
                 className="btn btn-icon btn-sm"
                 onClick={goToPrevWeek}
-                title="Previous week"
+                title={_ts('previous_week_cb2c29')}
                 style={{ border: 'none', background: 'transparent', padding: '6px 10px', borderRadius: 0 }}
               >
                 <ChevronLeft size={16} />
@@ -402,7 +404,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
               <button
                 className="btn btn-icon btn-sm"
                 onClick={goToNextWeek}
-                title="Next week"
+                title={_ts('next_week_a6f718')}
                 style={{ border: 'none', background: 'transparent', padding: '6px 10px', borderRadius: 0 }}
               >
                 <ChevronRight size={16} />
@@ -439,7 +441,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                   onChange={(e) => setMyClassesOnly(e.target.checked)}
                   style={{ accentColor: 'var(--primary)', cursor: 'pointer' }}
                 />
-                <span>My Classes Only</span>
+                <span>{_ts('my_classes_only_4ad40e')}</span>
               </label>
             )}
 
@@ -463,7 +465,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                   color: timetableMode === 'week' ? '#ffffff' : 'var(--text-secondary)',
                 }}
               >
-                Week View
+                {_ts('week_view_d44552')}
               </button>
               <button
                 className={`btn btn-sm ${timetableMode === 'day' ? 'btn-primary' : 'btn-ghost'}`}
@@ -475,7 +477,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                   color: timetableMode === 'day' ? '#ffffff' : 'var(--text-secondary)',
                 }}
               >
-                Day
+                {_ts('day_03727a')}
               </button>
               <button
                 className={`btn btn-sm ${timetableMode === 'list' ? 'btn-primary' : 'btn-ghost'}`}
@@ -487,7 +489,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                   color: timetableMode === 'list' ? '#ffffff' : 'var(--text-secondary)',
                 }}
               >
-                Agenda List
+                {_ts('agenda_list_0c75a4')}
               </button>
             </div>
 
@@ -495,15 +497,15 @@ export const WeeklyTimetableView: React.FC<Props> = ({
             <button
               className="btn btn-secondary btn-sm"
               onClick={handleExportCalendar}
-              title="Export calendar file to sync with Google / Outlook"
+              title={_ts('export_calendar_file_to_sync_wit_16e9fc')}
               style={{ gap: '6px', fontSize: '0.8rem', color: 'var(--text-main)' }}
             >
-              <Download size={14} /> Export (.ics)
+              <Download size={14} /> {_ts('export_ics_b979a9')}
             </button>
             <button
               className="btn btn-secondary btn-sm"
               onClick={handlePrint}
-              title="Print timetable"
+              title={_ts('print_timetable_0c3f92')}
               style={{ padding: '6px 10px', color: 'var(--text-main)' }}
             >
               <Printer size={15} />
@@ -521,7 +523,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
             <input
               type="text"
               className="input"
-              placeholder="Search by class name, course or instructor..."
+              placeholder={_ts('search_by_class_name_course_or_i_0ead5b')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{ paddingLeft: '32px', height: '36px', fontSize: '0.82rem', width: '100%' }}
@@ -535,13 +537,13 @@ export const WeeklyTimetableView: React.FC<Props> = ({
               onChange={(e) => setSelectedCohort(e.target.value)}
               style={{ height: '36px', fontSize: '0.82rem', width: 'auto' }}
             >
-              <option value="all">All Cohorts / Batches</option>
+              <option value="all">{_ts('all_cohorts_batches_f2ea58')}</option>
               {cohorts.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
-              <option value="Spring 2026 Engineering">Spring 2026 Engineering</option>
-              <option value="Summer 2026 Cloud">Summer 2026 Cloud</option>
-              <option value="Fall 2026 Data Science">Fall 2026 Data Science</option>
+              <option value="Spring 2026 Engineering">{_ts('spring_2026_engineering_3bf29c')}</option>
+              <option value="Summer 2026 Cloud">{_ts('summer_2026_cloud_c3ad45')}</option>
+              <option value="Fall 2026 Data Science">{_ts('fall_2026_data_science_e6b8ec')}</option>
             </select>
 
             {(searchQuery.trim() !== '' || selectedCohort !== 'all' || !myClassesOnly) && (
@@ -554,7 +556,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                 }}
                 style={{ fontSize: '0.78rem' }}
               >
-                Reset Filters
+                {_ts('reset_filters_937d34')}
               </button>
             )}
           </div>
@@ -565,9 +567,9 @@ export const WeeklyTimetableView: React.FC<Props> = ({
       {uniqueSessions.length === 0 ? (
         <div className="card" style={{ padding: '48px 24px', textAlign: 'center', background: 'var(--bg-surface)' }}>
           <Calendar size={48} color="var(--text-muted)" style={{ margin: '0 auto 16px' }} />
-          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: 700 }}>No Timetable Classes Found</h3>
+          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: 700 }}>{_ts('no_timetable_classes_found_e5a70f')}</h3>
           <p className="text-secondary text-sm" style={{ maxWidth: '460px', margin: '0 auto 20px' }}>
-            No scheduled classes match your current search, cohort filter, or enrollments.
+            {_ts('no_scheduled_classes_match_your__4aaca6')}
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
             <button
@@ -578,11 +580,11 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                 setMyClassesOnly(false);
               }}
             >
-              Show All Cohort Classes
+              {_ts('show_all_cohort_classes_cfe700')}
             </button>
             {(isAdmin || isTrainer) && onOpenScheduleModal && (
               <button className="btn btn-primary btn-sm" onClick={onOpenScheduleModal}>
-                <Plus size={14} /> Schedule a Class
+                <Plus size={14} /> {_ts('schedule_a_class_65678d')}
               </button>
             )}
           </div>
@@ -652,7 +654,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 borderRadius: '10px',
                               }}
                             >
-                              TODAY
+                              {_ts('today_03219b')}
                             </span>
                           )}
                         </div>
@@ -684,7 +686,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                             background: 'var(--bg-card)',
                           }}
                         >
-                          No classes scheduled
+                          {_ts('no_classes_scheduled_fba357')}
                         </div>
                       ) : (
                         dayPlan.slots.map((slot) => {
@@ -738,14 +740,14 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                       className="badge badge-active"
                                       style={{ background: '#F232A9', color: '#fff', fontSize: '0.62rem', padding: '1px 5px', fontWeight: 800 }}
                                     >
-                                      LIVE NOW
+                                      {_ts('live_now_ef155c')}
                                     </span>
                                   )}
                                   {!isStudent && onEditSession && (
                                     <button
                                       type="button"
-                                      title="Edit / Reschedule period"
-                                      aria-label="Edit / Reschedule period"
+                                      title={_ts('edit_reschedule_period_a410af')}
+                                      aria-label={_ts('edit_reschedule_period_a410af')}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         onEditSession(slot.rawSession);
@@ -764,7 +766,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                         cursor: 'pointer',
                                       }}
                                     >
-                                      <Edit2 size={11} /> Edit
+                                      <Edit2 size={11} /> {_ts('edit_7dce12')}
                                     </button>
                                   )}
                                 </div>
@@ -821,7 +823,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                                   {slot.rawSession.meetingUrl ? (
                                     <span style={{ color: '#10b981', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                      <GoogleMeetIcon size={11} /> Google Meet
+                                      <GoogleMeetIcon size={11} /> {_ts('google_meet_8ecf06')}
                                     </span>
                                   ) : (
                                     <span>{slot.room}</span>
@@ -887,10 +889,10 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                     <div className="card" style={{ padding: '40px', textAlign: 'center', background: 'var(--bg-surface)' }}>
                       <Clock size={36} color="var(--text-muted)" style={{ margin: '0 auto 12px' }} />
                       <h4 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 700 }}>
-                        No classes scheduled for {activeDayName}
+                        {_ts('no_classes_scheduled_for_cad086')} {activeDayName}
                       </h4>
                       <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                        Take time to review recorded classes or prepare assignments for upcoming sessions.
+                        {_ts('take_time_to_review_recorded_cla_a0803e')}
                       </p>
                     </div>
                   );
@@ -930,7 +932,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 {s.startTime && s.endTime ? `${s.startTime} - ${s.endTime}` : s.startTime || 'TBA'}
                               </span>
                               <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
-                                {s.durationMinutes || s.duration || 60} mins lecture
+                                {s.durationMinutes || s.duration || 60} {_ts('mins_lecture_f308f8')}
                               </span>
                             </div>
 
@@ -941,7 +943,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                                 <span>
-                                  <strong>Course:</strong> {s.courseTitle || useCourseStore.getState().courses.find((c) => c.id === s.courseId)?.title || 'General Curriculum'}
+                                  <strong>{_ts('course_a3ba97')}</strong> {s.courseTitle || useCourseStore.getState().courses.find((c) => c.id === s.courseId)?.title || 'General Curriculum'}
                                 </span>
                                 <span>•</span>
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -969,7 +971,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 }}
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                               >
-                                <Edit2 size={12} /> Edit
+                                <Edit2 size={12} /> {_ts('edit_7dce12')}
                               </button>
                             )}
                             {s.meetingUrl ? (
@@ -977,7 +979,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 sessionId={s.id}
                                 meetingUrl={s.meetingUrl || s.joinLink}
                                 isHost={Boolean(user?.id) && s.createdBy === user?.id}
-                                label={user?.id && s.createdBy === user.id ? 'Join as Host' : isLive ? 'Join with Google Meet' : 'Open Google Meet'}
+                                label={user?.id && s.createdBy === user.id ? _ts('join_as_host_a5905b') : isLive ? 'Join with Google Meet' : 'Open Google Meet'}
                                 size="sm"
                               />
                             ) : (
@@ -988,7 +990,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                   onSelectSession(s);
                                 }}
                               >
-                                Class Details
+                                {_ts('class_details_530dcb')}
                               </button>
                             )}
                           </div>
@@ -1016,13 +1018,13 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-card)', borderBottom: '1px solid var(--border-subtle)' }}>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Day & Time</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Subject / Class Title</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Course</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Instructor</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Room / Virtual</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>Status</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)', textAlign: 'right' }}>Actions</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('day_time_7aa2bb')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('subject_class_title_4fb466')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('course_3730c9')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('instructor_07f8bc')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('room_virtual_297af4')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)' }}>{_ts('status_ec53a8')}</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--text-secondary)', textAlign: 'right' }}>{_ts('actions_06df33')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1060,7 +1062,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                           <td style={{ padding: '14px 16px' }}>
                             {s.meetingUrl ? (
                               <span style={{ color: '#10b981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <GoogleMeetIcon size={13} /> Google Meet
+                                <GoogleMeetIcon size={13} /> {_ts('google_meet_8ecf06')}
                               </span>
                             ) : (
                               <span>{s.room || 'Campus Hall'}</span>
@@ -1069,12 +1071,12 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                           <td style={{ padding: '14px 16px' }}>
                             {isLive ? (
                               <span className="badge badge-active" style={{ background: '#ef4444', color: '#fff', fontSize: '0.7rem' }}>
-                                ● LIVE NOW
+                                {_ts('live_now_e6f783')}
                               </span>
                             ) : s.status === 'ended' ? (
-                              <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>Completed</span>
+                              <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>{_ts('completed_07ca50')}</span>
                             ) : (
-                              <span className="badge badge-published" style={{ fontSize: '0.7rem' }}>Scheduled</span>
+                              <span className="badge badge-published" style={{ fontSize: '0.7rem' }}>{_ts('scheduled_2b7dab')}</span>
                             )}
                           </td>
                           <td style={{ padding: '14px 16px', textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
@@ -1089,7 +1091,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                   }}
                                   style={{ padding: '4px 9px', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                                 >
-                                  <Edit2 size={12} /> Edit
+                                  <Edit2 size={12} /> {_ts('edit_7dce12')}
                                 </button>
                               )}
                               {s.meetingUrl ? (
@@ -1097,7 +1099,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                   sessionId={s.id}
                                   meetingUrl={s.meetingUrl || s.joinLink}
                                   isHost={Boolean(user?.id) && s.createdBy === user?.id}
-                                  label={user?.id && s.createdBy === user.id ? 'Join as Host' : isLive ? 'Join' : 'Meet'}
+                                  label={user?.id && s.createdBy === user.id ? _ts('join_as_host_a5905b') : isLive ? 'Join' : 'Meet'}
                                   size="sm"
                                 />
                               ) : (
@@ -1109,7 +1111,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                   }}
                                   style={{ padding: '4px 10px', fontSize: '0.75rem' }}
                                 >
-                                  View
+                                  {_ts('view_4351cf')}
                                 </button>
                               )}
                             </div>

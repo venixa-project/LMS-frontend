@@ -6,6 +6,7 @@ import {
   ChevronLeft, ChevronRight, Clock, Video, Radio,
   Filter, BookOpen, ExternalLink, Play
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   currentDate: Date;
@@ -28,6 +29,7 @@ export const CalendarSidebar: React.FC<Props> = ({
   onSelectEvent,
   onSwitchTab
 }) => {
+  const { t: _ts } = useTranslation('screens');
   // Mini calendar state for month navigation
   const [miniYear, setMiniYear] = useState(currentDate.getFullYear());
   const [miniMonth, setMiniMonth] = useState(currentDate.getMonth());
@@ -82,10 +84,10 @@ export const CalendarSidebar: React.FC<Props> = ({
             {monthNames[miniMonth]} {miniYear}
           </span>
           <div style={{ display: 'flex', gap: '4px' }}>
-            <button className="cal-nav-btn" style={{ width: '26px', height: '26px' }} onClick={handlePrevMonth} aria-label="Previous month">
+            <button className="cal-nav-btn" style={{ width: '26px', height: '26px' }} onClick={handlePrevMonth} aria-label={_ts('previous_month_31092a')}>
               <ChevronLeft size={14} />
             </button>
-            <button className="cal-nav-btn" style={{ width: '26px', height: '26px' }} onClick={handleNextMonth} aria-label="Next month">
+            <button className="cal-nav-btn" style={{ width: '26px', height: '26px' }} onClick={handleNextMonth} aria-label={_ts('next_month_d0b3a5')}>
               <ChevronRight size={14} />
             </button>
           </div>
@@ -124,10 +126,10 @@ export const CalendarSidebar: React.FC<Props> = ({
         <div className="cal-next-up-card">
           <div className="cal-next-up-header">
             <span className="cal-pulse-live">
-              <span className="cal-pulse-dot" /> Next Academic Session
+              <span className="cal-pulse-dot" /> {_ts('next_academic_session_6525a1')}
             </span>
             <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>
-              {nextEvent.date === todayKey ? 'TODAY' : nextEvent.date}
+              {nextEvent.date === todayKey ? _ts('today_03219b') : nextEvent.date}
             </span>
           </div>
 
@@ -156,7 +158,7 @@ export const CalendarSidebar: React.FC<Props> = ({
             style={{ width: '100%', marginTop: '4px', fontSize: '0.775rem' }}
             onClick={() => onSelectEvent(nextEvent)}
           >
-            View Session Details
+            {_ts('view_session_details_6cc011')}
           </button>
         </div>
       )}
@@ -165,7 +167,7 @@ export const CalendarSidebar: React.FC<Props> = ({
       <div className="cal-sidebar-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px', fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)' }}>
           <Filter size={15} color="var(--primary)" />
-          <span>My Calendars & Tracks</span>
+          <span>{_ts('my_calendars_tracks_77b897')}</span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -229,13 +231,13 @@ export const CalendarSidebar: React.FC<Props> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Play size={16} color="var(--primary)" />
               <span style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                Recorded Lectures Archive
+                {_ts('recorded_lectures_archive_e2d263')}
               </span>
             </div>
             <ExternalLink size={14} color="var(--text-muted)" />
           </div>
           <p className="text-muted text-xs" style={{ margin: '6px 0 0 0' }}>
-            Missed a class? Access verified video archives and class notes.
+            {_ts('missed_a_class_access_verified_v_f6b8c8')}
           </p>
         </div>
       )}

@@ -7,6 +7,7 @@ import { QuestionBank, Question, QuizQuestionItem, QuizOption } from '../../../t
 
 import { exportQuestionsToCsv } from './csvTemplateUtils';
 import { getStoredQuestionBanks, getStoredQuestions } from '../../../lib/questionBankStorage';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   existingQuestions: QuizQuestionItem[];
@@ -19,6 +20,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
   onAddQuestions,
   courseTitle
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [banks] = useState<QuestionBank[]>(() => getStoredQuestionBanks());
   const [allQuestions] = useState<Question[]>(() => getStoredQuestions());
 
@@ -176,10 +178,10 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
           </div>
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-              Reusable Institution Question Bank
+              {_ts('reusable_institution_question_ba_f190af')}
             </div>
             <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
-              Browse verified questions across academic departments, subjects, and Bloom's taxonomy difficulty levels.
+              {_ts('browse_verified_questions_across_5c2d12')}
             </p>
           </div>
         </div>
@@ -190,7 +192,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
           onClick={handleExportFilteredToCsv}
           style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem' }}
         >
-          <Download size={13} /> Export Filtered to CSV
+          <Download size={13} /> {_ts('export_filtered_to_csv_b47527')}
         </button>
       </div>
 
@@ -221,7 +223,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
           <input
             type="text"
             className="form-input"
-            placeholder="Search questions by text or topic..."
+            placeholder={_ts('search_questions_by_text_or_topi_dc93ca')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{ paddingLeft: '32px', fontSize: '0.82rem', padding: '6px 32px' }}
@@ -254,7 +256,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
             onChange={(e) => setSelectedBankId(e.target.value)}
             style={{ fontSize: '0.82rem', padding: '6px 10px' }}
           >
-            <option value="all">All Repositories ({banks.length})</option>
+            <option value="all">{_ts('all_repositories_3b1de3')}{banks.length})</option>
             {banks.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name} ({b.subject})
@@ -271,11 +273,11 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
             onChange={(e) => setSelectedType(e.target.value)}
             style={{ fontSize: '0.82rem', padding: '6px 10px' }}
           >
-            <option value="all">All Question Types</option>
-            <option value="single_choice">Single Choice</option>
-            <option value="multiple_choice">Multiple Select</option>
-            <option value="true_false">True / False</option>
-            <option value="short_answer">Short Answer</option>
+            <option value="all">{_ts('all_question_types_1d145c')}</option>
+            <option value="single_choice">{_ts('single_choice_cb13b7')}</option>
+            <option value="multiple_choice">{_ts('multiple_select_dce99f')}</option>
+            <option value="true_false">{_ts('true_false_4b0a1c')}</option>
+            <option value="short_answer">{_ts('short_answer_15f539')}</option>
           </select>
         </div>
 
@@ -287,10 +289,10 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
             onChange={(e) => setSelectedDifficulty(e.target.value)}
             style={{ fontSize: '0.82rem', padding: '6px 10px' }}
           >
-            <option value="all">All Difficulties</option>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
+            <option value="all">{_ts('all_difficulties_1aca31')}</option>
+            <option value="easy">{_ts('easy_7f9439')}</option>
+            <option value="medium">{_ts('medium_87f8a6')}</option>
+            <option value="hard">{_ts('hard_365618')}</option>
           </select>
         </div>
       </div>
@@ -307,9 +309,9 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="text-muted">Showing {filteredQuestions.length} questions</span>
+          <span className="text-muted">{_ts('showing_b4e610')} {filteredQuestions.length} {_ts('questions_478669')}</span>
           <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
-            {selectedQuestionIds.size} Selected
+            {selectedQuestionIds.size} {_ts('selected_91b442')}
           </span>
         </div>
 
@@ -320,7 +322,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
             onClick={handleSelectAllFiltered}
             style={{ fontSize: '0.75rem', padding: '4px 8px' }}
           >
-            Select All Available
+            {_ts('select_all_available_43313c')}
           </button>
           <button
             type="button"
@@ -329,7 +331,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
             disabled={selectedQuestionIds.size === 0}
             style={{ fontSize: '0.75rem', padding: '4px 8px' }}
           >
-            Deselect
+            {_ts('deselect_941860')}
           </button>
         </div>
       </div>
@@ -395,18 +397,18 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
                       {q.difficulty}
                     </span>
                     <span className="badge badge-primary" style={{ fontSize: '0.68rem' }}>
-                      {q.points} Marks
+                      {q.points} {_ts('marks_b6e4b1')}
                     </span>
 
                     {isAlreadyInAssessment && (
                       <span className="badge badge-success" style={{ fontSize: '0.68rem' }}>
-                        <Check size={10} style={{ marginRight: '3px' }} /> Already in Assessment
+                        <Check size={10} style={{ marginRight: '3px' }} /> {_ts('already_in_assessment_0bef45')}
                       </span>
                     )}
 
                     {q.tags && q.tags.length > 0 && (
                       <span className="text-muted text-xs">
-                        Tags: {q.tags.join(', ')}
+                        {_ts('tags_32b502')} {q.tags.join(', ')}
                       </span>
                     )}
                   </div>
@@ -438,7 +440,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
 
                   {q.type === 'short_answer' && q.correctAnswer && (
                     <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                      Answer: <strong>{q.correctAnswer}</strong>
+                      {_ts('answer_6672d9')} <strong>{q.correctAnswer}</strong>
                     </div>
                   )}
                 </div>
@@ -449,7 +451,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
                   type="button"
                   onClick={() => setPreviewQuestion(previewQuestion?.id === q.id ? null : q)}
                   className="btn-icon"
-                  title="View full question details"
+                  title={_ts('view_full_question_details_74e3d5')}
                   style={{ color: previewQuestion?.id === q.id ? 'var(--primary)' : 'var(--text-secondary)' }}
                 >
                   <Eye size={14} />
@@ -462,9 +464,9 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
         {filteredQuestions.length === 0 && (
           <div style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)' }}>
             <HelpCircle size={24} style={{ margin: '0 auto 8px', opacity: 0.5 }} />
-            <div>No matching questions found in the Question Bank.</div>
+            <div>{_ts('no_matching_questions_found_in_t_2622d1')}</div>
             <p className="text-xs" style={{ marginTop: '4px' }}>
-              Try adjusting your search terms or clearing the subject/difficulty filters.
+              {_ts('try_adjusting_your_search_terms__c3e513')}
             </p>
           </div>
         )}
@@ -482,7 +484,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontWeight: 700 }}>Question Details & Scoring Rationale</span>
+            <span style={{ fontWeight: 700 }}>{_ts('question_details_scoring_rationa_67b4cf')}</span>
             <button
               type="button"
               onClick={() => setPreviewQuestion(null)}
@@ -518,7 +520,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
 
           {previewQuestion.explanation && (
             <div className="text-muted text-xs">
-              <strong>Explanation:</strong> {previewQuestion.explanation}
+              <strong>{_ts('explanation_0bf1d6')}</strong> {previewQuestion.explanation}
             </div>
           )}
         </div>
@@ -539,7 +541,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
         }}
       >
         <div className="text-xs text-secondary">
-          Selected questions will be added to the assessment without duplicating existing questions.
+          {_ts('selected_questions_will_be_added_bcf62a')}
         </div>
 
         <button
@@ -549,7 +551,7 @@ export const QuestionBankSelectorTab: React.FC<Props> = ({
           disabled={selectedQuestionIds.size === 0}
           style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}
         >
-          <Plus size={15} /> Add {selectedQuestionIds.size} Questions to Assessment
+          <Plus size={15} /> {_ts('add_ec211f')} {selectedQuestionIds.size} {_ts('questions_to_assessment_6d3d58')}
         </button>
       </div>
     </div>

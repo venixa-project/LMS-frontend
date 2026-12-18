@@ -20,6 +20,7 @@ import {
 import { Assessment, Question, QuestionOption } from '../../../types';
 import { useAssessmentStore } from '../../../lib/assessmentStore';
 import { getAssessmentApi } from '../../../api/assessment.api';
+import { useTranslation } from 'react-i18next';
 
 interface ExamPaperPreviewModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
   assessment,
   onEditAssessment,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { getQuestionsForAssessment } = useAssessmentStore();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -133,27 +135,27 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
   const getProctoringLabel = () => {
     if (assessment.proctoringMode === 'combined') {
       return {
-        label: 'AI + Google Meet Proctor',
+        label: _ts('ai_google_meet_proctor_f4bdb2'),
         detail: 'Automated AI telemetry plus live Google Meet/Jitsi invigilation',
         color: 'var(--primary)',
       };
     }
     if (assessment.proctoringMode === 'manual') {
       return {
-        label: 'Manual Google Meet Proctor',
+        label: _ts('manual_google_meet_proctor_25336d'),
         detail: 'Live invigilation room via Google Meet / Jitsi',
         color: '#3B82F6',
       };
     }
     if (assessment.proctoringMode === 'automated') {
       return {
-        label: 'AI Telemetry Proctor (Auto)',
+        label: _ts('ai_telemetry_proctor_auto_d9fb1a'),
         detail: 'Background AI monitoring (tab switch, face & audio telemetry) - No live human invigilator needed',
         color: '#10B981',
       };
     }
     return {
-      label: 'Standard (Unproctored)',
+      label: _ts('standard_unproctored_ea5c3e'),
       detail: 'No camera or screen monitoring required',
       color: 'var(--text-muted)',
     };
@@ -219,7 +221,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                   letterSpacing: '0.5px',
                 }}
               >
-                <FileText size={12} /> Question Paper Inspection
+                <FileText size={12} /> {_ts('question_paper_inspection_baf3a5')}
               </span>
               <span
                 style={{
@@ -231,15 +233,15 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                   border: '1px solid var(--border-subtle)',
                 }}
               >
-                Admin / Trainer Review Mode (No Attempt Recorded)
+                {_ts('admin_trainer_review_mode_no_att_3e68d5')}
               </span>
             </div>
             <h2 style={{ margin: '0 0 4px 0', fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-main)' }}>
               {assessment.title}
             </h2>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-              Course: <strong style={{ color: 'var(--text-main)' }}>{assessment.courseId || 'General Curriculum'}</strong>
-              {(assessment as any).topic && <span> &bull; Topic: {(assessment as any).topic}</span>}
+              {_ts('course_a3ba97')} <strong style={{ color: 'var(--text-main)' }}>{assessment.courseId || 'General Curriculum'}</strong>
+              {(assessment as any).topic && <span> {_ts('bull_topic_025ad8')} {(assessment as any).topic}</span>}
             </div>
           </div>
 
@@ -249,9 +251,9 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
               className="btn btn-secondary btn-sm"
               onClick={handlePrint}
               style={{ gap: '6px' }}
-              title="Print / Save Paper as PDF"
+              title={_ts('print_save_paper_as_pdf_acc1fb')}
             >
-              <Printer size={14} /> Print Paper
+              <Printer size={14} /> {_ts('print_paper_3be4a0')}
             </button>
             <button
               type="button"
@@ -267,7 +269,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
-              title="Close Preview"
+              title={_ts('close_preview_33321f')}
             >
               <X size={20} />
             </button>
@@ -289,10 +291,10 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
             <Clock size={16} color="var(--primary)" />
             <div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Time Allowed
+                {_ts('time_allowed_9eb598')}
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                {assessment.durationMinutes || 45} Minutes
+                {assessment.durationMinutes || 45} {_ts('minutes_f670ea')}
               </div>
             </div>
           </div>
@@ -301,10 +303,10 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
             <FileQuestion size={16} color="var(--primary)" />
             <div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Total Questions
+                {_ts('total_questions_473d2b')}
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                {questions.length > 0 ? questions.length : assessment.questions?.length || 0} Items
+                {questions.length > 0 ? questions.length : assessment.questions?.length || 0} {_ts('items_9dea40')}
               </div>
             </div>
           </div>
@@ -313,10 +315,10 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
             <Award size={16} color="var(--primary)" />
             <div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Total Marks
+                {_ts('total_marks_cda39a')}
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                {displayTotalMarks} Points
+                {displayTotalMarks} {_ts('points_75dd5f')}
               </div>
             </div>
           </div>
@@ -325,10 +327,10 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
             <CheckCircle2 size={16} color="var(--success)" />
             <div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Passing Score
+                {_ts('passing_score_9d5b3f')}
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--success)' }}>
-                {passingScore} pts ({Math.round(((assessment.passingMarks || passingScore) / (displayTotalMarks || 100)) * 100)}%)
+                {passingScore} {_ts('pts_180404')}{Math.round(((assessment.passingMarks || passingScore) / (displayTotalMarks || 100)) * 100)}%)
               </div>
             </div>
           </div>
@@ -337,7 +339,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
             <Shield size={16} color={procInfo.color} />
             <div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Proctoring Mode
+                {_ts('proctoring_mode_f40320')}
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.85rem', color: procInfo.color }}>
                 {procInfo.label}
@@ -372,29 +374,29 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
               }}
             >
               {showAnswerKeys ? <Eye size={14} /> : <EyeOff size={14} />}
-              {showAnswerKeys ? 'Answer Keys Visible (Trainer Mode)' : 'Answer Keys Hidden'}
+              {showAnswerKeys ? _ts('answer_keys_visible_trainer_mode_c9a569') : _ts('answer_keys_hidden_780e21')}
             </button>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               {showAnswerKeys
-                ? 'Correct answers are highlighted in green for trainer inspection'
-                : 'Showing paper as learner sees it'}
+                ? _ts('correct_answers_are_highlighted__371d42')
+                : _ts('showing_paper_as_learner_sees_it_f3f8bb')}
             </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Filter:</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('filter_f11173')}</span>
             <select
               className="form-input text-xs"
               style={{ padding: '4px 8px', borderRadius: '6px', width: 'auto' }}
               value={activeFilter}
               onChange={(e) => setActiveFilter(e.target.value)}
             >
-              <option value="all">All Questions ({questions.length})</option>
-              <option value="single_choice">Single Choice</option>
-              <option value="multiple_choice">Multiple Choice</option>
-              <option value="true_false">True / False</option>
-              <option value="short_answer">Short Answer</option>
-              <option value="essay">Essay</option>
+              <option value="all">{_ts('all_questions_b6f62a')}{questions.length})</option>
+              <option value="single_choice">{_ts('single_choice_cb13b7')}</option>
+              <option value="multiple_choice">{_ts('multiple_choice_480dab')}</option>
+              <option value="true_false">{_ts('true_false_4b0a1c')}</option>
+              <option value="short_answer">{_ts('short_answer_15f539')}</option>
+              <option value="essay">{_ts('essay_0e34ce')}</option>
             </select>
           </div>
         </div>
@@ -423,7 +425,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
               }}
             >
               <div style={{ fontWeight: 700, marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <AlertCircle size={15} color="var(--primary)" /> Candidate Examination Instructions:
+                <AlertCircle size={15} color="var(--primary)" /> {_ts('candidate_examination_instructio_4bfb11')}
               </div>
               <div style={{ lineHeight: 1.5, color: 'var(--text-muted)' }}>{assessment.instructions}</div>
             </div>
@@ -432,7 +434,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
           {isLoading ? (
             <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
               <div className="spinner" style={{ margin: '0 auto 12px auto' }} />
-              <div>Loading examination questions and answer keys...</div>
+              <div>{_ts('loading_examination_questions_an_cf9e91')}</div>
             </div>
           ) : questions.length === 0 ? (
             <div
@@ -446,10 +448,10 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
             >
               <FileQuestion size={36} color="var(--text-muted)" style={{ margin: '0 auto 12px auto' }} />
               <h4 style={{ margin: '0 0 6px 0', fontSize: '1rem', color: 'var(--text-main)' }}>
-                No questions configured in this assessment paper
+                {_ts('no_questions_configured_in_this__b85900')}
               </h4>
               <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                This assessment has not yet had question items added or they are linked via an external question bank.
+                {_ts('this_assessment_has_not_yet_had__29fd5f')}
               </p>
               {onEditAssessment && (
                 <button
@@ -461,7 +463,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                     onEditAssessment(assessment);
                   }}
                 >
-                  <Sparkles size={14} /> Add Questions via Quiz Builder
+                  <Sparkles size={14} /> {_ts('add_questions_via_quiz_builder_9df99a')}
                 </button>
               )}
             </div>
@@ -510,7 +512,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                         {questionNumber}
                       </span>
                       <span style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
-                        Question {questionNumber}
+                        {_ts('question_a97ea5')} {questionNumber}
                       </span>
                     </div>
 
@@ -539,7 +541,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                         className="badge badge-primary"
                         style={{ fontWeight: 700, fontSize: '0.75rem' }}
                       >
-                        {q.points || 1} {Number(q.points) === 1 ? 'Point' : 'Points'}
+                        {q.points || 1} {Number(q.points) === 1 ? _ts('point_2a3cd5') : _ts('points_75dd5f')}
                       </span>
                     </div>
                   </div>
@@ -624,7 +626,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                                   borderRadius: '6px',
                                 }}
                               >
-                                <CheckCircle2 size={12} /> Correct Answer Key
+                                <CheckCircle2 size={12} /> {_ts('correct_answer_key_b892ff')}
                               </span>
                             )}
                           </div>
@@ -645,15 +647,15 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                       }}
                     >
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                        {q.type === 'short_answer' ? 'Expected Text Response:' : 'Candidate Submission Type: Extended Essay'}
+                        {q.type === 'short_answer' ? _ts('expected_text_response_e41637') : _ts('candidate_submission_type_extend_53140b')}
                       </div>
                       {showAnswerKeys && (q.correctAnswer || q.rubric) ? (
                         <div style={{ fontSize: '0.85rem', color: '#10B981', fontWeight: 600 }}>
-                          <span style={{ fontWeight: 700 }}>Evaluator Rubric / Key:</span> {q.correctAnswer || q.rubric}
+                          <span style={{ fontWeight: 700 }}>{_ts('evaluator_rubric_key_4651b2')}</span> {q.correctAnswer || q.rubric}
                         </div>
                       ) : (
                         <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                          Learner types response into free-form editor during live session.
+                          {_ts('learner_types_response_into_free_4500a8')}
                         </div>
                       )}
                     </div>
@@ -672,7 +674,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                         color: 'var(--text-muted)',
                       }}
                     >
-                      <strong style={{ color: 'var(--primary)' }}>Explanation / Grading Note: </strong>
+                      <strong style={{ color: 'var(--primary)' }}>{_ts('explanation_grading_note_e8ed27')} </strong>
                       {q.explanation}
                     </div>
                   )}
@@ -696,13 +698,13 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
           }}
         >
           <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            Viewing <strong>{filteredQuestions.length}</strong> of <strong>{questions.length}</strong> questions &bull;{' '}
-            Total Score: <strong>{displayTotalMarks} Points</strong>
+            {_ts('viewing_994a2d')} <strong>{filteredQuestions.length}</strong> {_ts('of_8bf885')} <strong>{questions.length}</strong> {_ts('questions_bull_5395cb')}{' '}
+            {_ts('total_score_c75668')} <strong>{displayTotalMarks} {_ts('points_75dd5f')}</strong>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <button type="button" className="btn btn-secondary" onClick={onClose}>
-              Close Paper
+              {_ts('close_paper_b01ccc')}
             </button>
             {onEditAssessment && (
               <button
@@ -714,7 +716,7 @@ export const ExamPaperPreviewModal: React.FC<ExamPaperPreviewModalProps> = ({
                 }}
                 style={{ gap: '6px' }}
               >
-                Edit in Quiz Builder <ChevronRight size={14} />
+                {_ts('edit_in_quiz_builder_9126fa')} <ChevronRight size={14} />
               </button>
             )}
           </div>

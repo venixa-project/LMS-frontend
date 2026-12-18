@@ -49,6 +49,7 @@ import {
   ChevronDown,
   Sparkles,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface StudentNotification {
   id: string;
@@ -61,6 +62,7 @@ interface StudentNotification {
 }
 
 const StudentNotificationsInbox: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const [notifications, setNotifications] = useState<StudentNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -132,16 +134,16 @@ const StudentNotificationsInbox: React.FC = () => {
   const getCategoryTheme = (category?: string) => {
     const key = (category || 'system').toLowerCase();
     if (key.includes('course') || key.includes('lesson') || key.includes('enroll')) {
-      return { key: 'course', accent: '#3b82f6', bg: 'rgba(59, 130, 246, 0.14)', softBg: 'rgba(59, 130, 246, 0.06)', border: 'rgba(59, 130, 246, 0.35)', label: 'Course', icon: BookOpen };
+      return { key: 'course', accent: '#3b82f6', bg: 'rgba(59, 130, 246, 0.14)', softBg: 'rgba(59, 130, 246, 0.06)', border: 'rgba(59, 130, 246, 0.35)', label: _ts('course_3730c9'), icon: BookOpen };
     }
     if (key.includes('assess') || key.includes('exam') || key.includes('quiz') || key.includes('grad')) {
-      return { key: 'assessment', accent: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.14)', softBg: 'rgba(139, 92, 246, 0.06)', border: 'rgba(139, 92, 246, 0.35)', label: 'Assessment', icon: Award };
+      return { key: 'assessment', accent: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.14)', softBg: 'rgba(139, 92, 246, 0.06)', border: 'rgba(139, 92, 246, 0.35)', label: _ts('assessment_29a992'), icon: Award };
     }
     if (key.includes('live') || key.includes('session')) {
-      return { key: 'live', accent: '#10b981', bg: 'rgba(16, 185, 129, 0.14)', softBg: 'rgba(16, 185, 129, 0.06)', border: 'rgba(16, 185, 129, 0.35)', label: 'Live Session', icon: Sparkles };
+      return { key: 'live', accent: '#10b981', bg: 'rgba(16, 185, 129, 0.14)', softBg: 'rgba(16, 185, 129, 0.06)', border: 'rgba(16, 185, 129, 0.35)', label: _ts('live_session_f02670'), icon: Sparkles };
     }
     if (key.includes('announce') || key.includes('campus') || key.includes('general')) {
-      return { key: 'announcement', accent: '#ec4899', bg: 'rgba(236, 72, 153, 0.14)', softBg: 'rgba(236, 72, 153, 0.06)', border: 'rgba(236, 72, 153, 0.35)', label: 'Announcement', icon: Megaphone };
+      return { key: 'announcement', accent: '#ec4899', bg: 'rgba(236, 72, 153, 0.14)', softBg: 'rgba(236, 72, 153, 0.06)', border: 'rgba(236, 72, 153, 0.35)', label: _ts('announcement_feb4d2'), icon: Megaphone };
     }
     return { key: 'system', accent: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)', softBg: 'rgba(245, 158, 11, 0.06)', border: 'rgba(245, 158, 11, 0.35)', label: category || 'Update', icon: Bell };
   };
@@ -188,7 +190,7 @@ const StudentNotificationsInbox: React.FC = () => {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <h1 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800 }}>Campus Announcements &amp; Reminders</h1>
+              <h1 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800 }}>{_ts('campus_announcements_amp_reminde_8e4898')}</h1>
               {unreadCount > 0 ? (
                 <span
                   style={{
@@ -201,7 +203,7 @@ const StudentNotificationsInbox: React.FC = () => {
                     boxShadow: '0 4px 12px rgba(244, 63, 94, 0.35)',
                   }}
                 >
-                  {unreadCount} Unread
+                  {unreadCount} {_ts('unread_53770f')}
                 </span>
               ) : (
                 <span
@@ -215,12 +217,12 @@ const StudentNotificationsInbox: React.FC = () => {
                     color: '#10b981',
                   }}
                 >
-                  All Caught Up
+                  {_ts('all_caught_up_91c59c')}
                 </span>
               )}
             </div>
             <p className="text-secondary text-sm" style={{ margin: '4px 0 0' }}>
-              Your recent course invitations, live session alerts, and campus updates.
+              {_ts('your_recent_course_invitations_l_dcd20a')}
             </p>
           </div>
         </div>
@@ -232,7 +234,7 @@ const StudentNotificationsInbox: React.FC = () => {
             onClick={() => setReloadKey((k) => k + 1)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <RefreshCw size={14} /> Refresh
+            <RefreshCw size={14} /> {_ts('refresh_63a6a8')}
           </button>
           <button
             type="button"
@@ -242,7 +244,7 @@ const StudentNotificationsInbox: React.FC = () => {
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
             <CheckCheck size={15} />
-            {isMarkingAllRead ? 'Updating…' : 'Mark all read'}
+            {isMarkingAllRead ? _ts('updating_805a5e') : _ts('mark_all_read_2aa06b')}
           </button>
         </div>
       </header>
@@ -251,7 +253,7 @@ const StudentNotificationsInbox: React.FC = () => {
         <div role="alert" className="card kpi-card-animated" style={{ color: 'var(--danger)', border: '1px solid var(--danger-border)' }}>
           <p>{error}</p>
           <button type="button" className="btn btn-secondary" onClick={() => setReloadKey((key) => key + 1)}>
-            <RefreshCw size={15} /> Retry
+            <RefreshCw size={15} /> {_ts('retry_6327b4')}
           </button>
         </div>
       )}
@@ -267,12 +269,12 @@ const StudentNotificationsInbox: React.FC = () => {
           }}
         >
           {[
-            { id: 'all' as const, label: 'All Updates', color: '#4f46e5', count: notifications.length },
-            { id: 'unread' as const, label: 'Unread', color: '#f43f5e', count: unreadCount },
-            { id: 'course' as const, label: 'Courses', color: '#3b82f6', count: notifications.filter((n) => getCategoryTheme(n.category).key === 'course').length },
-            { id: 'assessment' as const, label: 'Assessments', color: '#8b5cf6', count: notifications.filter((n) => getCategoryTheme(n.category).key === 'assessment').length },
-            { id: 'live' as const, label: 'Live Sessions', color: '#10b981', count: notifications.filter((n) => getCategoryTheme(n.category).key === 'live').length },
-            { id: 'announcement' as const, label: 'Announcements', color: '#ec4899', count: notifications.filter((n) => getCategoryTheme(n.category).key === 'announcement').length },
+            { id: 'all' as const, label: _ts('all_updates_d561bd'), color: '#4f46e5', count: notifications.length },
+            { id: 'unread' as const, label: _ts('unread_53770f'), color: '#f43f5e', count: unreadCount },
+            { id: 'course' as const, label: _ts('courses_389433'), color: '#3b82f6', count: notifications.filter((n) => getCategoryTheme(n.category).key === 'course').length },
+            { id: 'assessment' as const, label: _ts('assessments_67a60b'), color: '#8b5cf6', count: notifications.filter((n) => getCategoryTheme(n.category).key === 'assessment').length },
+            { id: 'live' as const, label: _ts('live_sessions_998e6d'), color: '#10b981', count: notifications.filter((n) => getCategoryTheme(n.category).key === 'live').length },
+            { id: 'announcement' as const, label: _ts('announcements_2b59bb'), color: '#ec4899', count: notifications.filter((n) => getCategoryTheme(n.category).key === 'announcement').length },
           ].map((tab) => {
             const isSelected = activeFilter === tab.id;
             return (
@@ -317,7 +319,7 @@ const StudentNotificationsInbox: React.FC = () => {
 
       {isLoading ? (
         <div className="card" style={{ padding: '40px 24px', textAlign: 'center' }}>
-          <p role="status" className="text-secondary">Loading notifications…</p>
+          <p role="status" className="text-secondary">{_ts('loading_notifications_7ddcf2')}</p>
         </div>
       ) : filteredNotifications.length === 0 ? (
         <div
@@ -343,8 +345,8 @@ const StudentNotificationsInbox: React.FC = () => {
           >
             <CheckCircle2 size={28} />
           </div>
-          <h2 className="text-lg" style={{ margin: '0 0 6px', fontWeight: 700 }}>You’re all caught up</h2>
-          <p className="text-secondary text-sm" style={{ margin: 0 }}>New learning and account updates will appear here.</p>
+          <h2 className="text-lg" style={{ margin: '0 0 6px', fontWeight: 700 }}>{_ts('you_re_all_caught_up_b9a331')}</h2>
+          <p className="text-secondary text-sm" style={{ margin: 0 }}>{_ts('new_learning_and_account_updates_78e26e')}</p>
         </div>
       ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -406,7 +408,7 @@ const StudentNotificationsInbox: React.FC = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
                       {!notification.isRead && (
                         <span
-                          aria-label="Unread"
+                          aria-label={_ts('unread_53770f')}
                           style={{
                             width: '8px',
                             height: '8px',
@@ -453,7 +455,7 @@ const StudentNotificationsInbox: React.FC = () => {
                             textDecoration: 'none',
                           }}
                         >
-                          Open related item &rarr;
+                          {_ts('open_related_item_rarr_ebfde0')}
                         </a>
                       )}
                     </div>
@@ -471,7 +473,7 @@ const StudentNotificationsInbox: React.FC = () => {
                       fontWeight: 700,
                     }}
                   >
-                    Mark read
+                    {_ts('mark_read_d4bb15')}
                   </button>
                 )}
               </li>
@@ -484,6 +486,7 @@ const StudentNotificationsInbox: React.FC = () => {
 };
 
 const NotificationsManagementPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user, notifications, markNotificationRead, markAllNotificationsRead, fetchNotifications } = useAuthStore();
   const {
     announcements,
@@ -931,9 +934,9 @@ const NotificationsManagementPage: React.FC = () => {
       >
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span className="badge badge-primary">Campus Communications</span>
-            {isOrgAdmin && <span className="badge badge-draft">Admin Operations</span>}
-            {isFaculty && <span className="badge badge-success">Faculty Operations</span>}
+            <span className="badge badge-primary">{_ts('campus_communications_dfbf42')}</span>
+            {isOrgAdmin && <span className="badge badge-draft">{_ts('admin_operations_bbb455')}</span>}
+            {isFaculty && <span className="badge badge-success">{_ts('faculty_operations_b4bbc0')}</span>}
             {isLearner && <span className="badge badge-active">{user?.displayName || 'Student'}</span>}
             {totalUnreadCount > 0 && (
               <span
@@ -946,20 +949,20 @@ const NotificationsManagementPage: React.FC = () => {
                   borderRadius: 'var(--radius-full)',
                 }}
               >
-                {totalUnreadCount} Unread
+                {totalUnreadCount} {_ts('unread_53770f')}
               </span>
             )}
           </div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800, margin: '0 0 4px 0', color: 'var(--text-main)' }}>
             {isFaculty
-              ? 'Course Announcements & Teaching Alerts'
+              ? _ts('course_announcements_teaching_al_428030')
               : isLearner
                 ? 'Campus Announcements & Reminders'
                 : 'Institution Announcements & Notifications'}
           </h1>
           <p className="text-secondary text-sm" style={{ margin: 0 }}>
             {isFaculty
-              ? 'Publish course updates, assessment notices, and class reminders to your assigned learners.'
+              ? _ts('publish_course_updates_assessmen_f7a835')
               : isLearner
                 ? 'Campus bulletins from administration, instructor announcements, and academic deadlines.'
                 : 'Institution-wide broadcast bulletins, department targeting, automated delivery logs, and templates.'}
@@ -975,7 +978,7 @@ const NotificationsManagementPage: React.FC = () => {
               onClick={handleMarkAllRead}
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}
             >
-              <CheckCheck size={16} /> Mark All as Read
+              <CheckCheck size={16} /> {_ts('mark_all_as_read_104331')}
             </button>
           )}
 
@@ -987,7 +990,7 @@ const NotificationsManagementPage: React.FC = () => {
               style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
             >
               <Megaphone size={16} />
-              {isFaculty ? 'Create Course Announcement' : 'Create Announcement'}
+              {isFaculty ? _ts('create_course_announcement_2d202c') : _ts('create_announcement_49ef88')}
             </button>
           )}
         </div>
@@ -1025,14 +1028,14 @@ const NotificationsManagementPage: React.FC = () => {
               onClick={() => setActiveTab('all')}
             >
               <Layers size={16} />
-              All Notifications ({userAnnouncements.length + notifications.length})
+              {_ts('all_notifications_3a62cb')}{userAnnouncements.length + notifications.length})
             </button>
             <button
               className={`tab-btn ${activeTab === 'announcements' ? 'active' : ''}`}
               onClick={() => setActiveTab('announcements')}
             >
               <Megaphone size={16} />
-              Announcements ({userAnnouncements.length})
+              {_ts('announcements_99d365')}{userAnnouncements.length})
               {unreadAnnouncementsCount > 0 && (
                 <span className="badge badge-primary" style={{ fontSize: '0.7rem', padding: '1px 6px' }}>
                   {unreadAnnouncementsCount}
@@ -1044,7 +1047,7 @@ const NotificationsManagementPage: React.FC = () => {
               onClick={() => setActiveTab('alerts')}
             >
               <Bell size={16} />
-              Academic Reminders ({notifications.length})
+              {_ts('academic_reminders_9c4ab4')}{notifications.length})
               {unreadRemindersCount > 0 && (
                 <span className="badge badge-warning" style={{ fontSize: '0.7rem', padding: '1px 6px' }}>
                   {unreadRemindersCount}
@@ -1059,14 +1062,14 @@ const NotificationsManagementPage: React.FC = () => {
               onClick={() => setActiveTab('announcements')}
             >
               <Megaphone size={16} />
-              Course & Campus Announcements ({userAnnouncements.length})
+              {_ts('course_campus_announcements_72df54')}{userAnnouncements.length})
             </button>
             <button
               className={`tab-btn ${activeTab === 'alerts' ? 'active' : ''}`}
               onClick={() => setActiveTab('alerts')}
             >
               <Bell size={16} />
-              Class & Teaching Alerts (4)
+              {_ts('class_teaching_alerts_4_7dd686')}
             </button>
           </>
         ) : (
@@ -1076,28 +1079,28 @@ const NotificationsManagementPage: React.FC = () => {
               onClick={() => setActiveTab('announcements')}
             >
               <Megaphone size={16} />
-              Announcements ({userAnnouncements.length})
+              {_ts('announcements_99d365')}{userAnnouncements.length})
             </button>
             <button
               className={`tab-btn ${activeTab === 'logs' ? 'active' : ''}`}
               onClick={() => setActiveTab('logs')}
             >
               <Send size={16} />
-              Delivery & Channel Logs
+              {_ts('delivery_channel_logs_4b3f7f')}
             </button>
             <button
               className={`tab-btn ${activeTab === 'templates' ? 'active' : ''}`}
               onClick={() => setActiveTab('templates')}
             >
               <Mail size={16} />
-              Notification Templates ({templates.length})
+              {_ts('notification_templates_4ea21a')}{templates.length})
             </button>
             <button
               className={`tab-btn ${activeTab === 'channels' ? 'active' : ''}`}
               onClick={() => setActiveTab('channels')}
             >
               <Bell size={16} />
-              Channel Providers
+              {_ts('channel_providers_f36098')}
             </button>
           </>
         )}
@@ -1164,7 +1167,7 @@ const NotificationsManagementPage: React.FC = () => {
               />
               <input
                 type="text"
-                placeholder="Search announcements, topics, or authors..."
+                placeholder={_ts('search_announcements_topics_or_a_9bf4d4')}
                 className="form-input"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -1179,9 +1182,9 @@ const NotificationsManagementPage: React.FC = () => {
               onChange={(e) => setReadFilter(e.target.value as any)}
               style={{ width: 'auto', minWidth: '130px', height: '38px', fontSize: '0.875rem' }}
             >
-              <option value="all">All Read Status</option>
-              <option value="unread">Unread Only</option>
-              <option value="read">Read Only</option>
+              <option value="all">{_ts('all_read_status_77c5b4')}</option>
+              <option value="unread">{_ts('unread_only_d69b56')}</option>
+              <option value="read">{_ts('read_only_2c1a86')}</option>
             </select>
 
             {/* Category Filter */}
@@ -1191,16 +1194,16 @@ const NotificationsManagementPage: React.FC = () => {
               onChange={(e) => setSelectedCategory(e.target.value)}
               style={{ width: 'auto', minWidth: '160px', height: '38px', fontSize: '0.875rem' }}
             >
-              <option value="all">All Categories</option>
-              <option value="General">General</option>
-              <option value="Academic">Academic</option>
-              <option value="Examination">Examination</option>
-              <option value="Course Updates">Course Updates</option>
-              <option value="Quiz & Assessment Notices">Quiz & Assessment Notices</option>
-              <option value="Live Class Reminders">Live Class Reminders</option>
-              <option value="Assignment Deadlines">Assignment Deadlines</option>
-              <option value="Holiday">Holiday</option>
-              <option value="Maintenance">Maintenance</option>
+              <option value="all">{_ts('all_categories_a6a2a5')}</option>
+              <option value="General">{_ts('general_0db377')}</option>
+              <option value="Academic">{_ts('academic_9e1c63')}</option>
+              <option value="Examination">{_ts('examination_c576c6')}</option>
+              <option value="Course Updates">{_ts('course_updates_7f49d0')}</option>
+              <option value="Quiz & Assessment Notices">{_ts('quiz_assessment_notices_8391ff')}</option>
+              <option value="Live Class Reminders">{_ts('live_class_reminders_bb50c7')}</option>
+              <option value="Assignment Deadlines">{_ts('assignment_deadlines_c5aca5')}</option>
+              <option value="Holiday">{_ts('holiday_84b834')}</option>
+              <option value="Maintenance">{_ts('maintenance_10d0de')}</option>
             </select>
 
             {/* Course Filter (for student & faculty) */}
@@ -1211,7 +1214,7 @@ const NotificationsManagementPage: React.FC = () => {
                 onChange={(e) => setSelectedCourseFilter(e.target.value)}
                 style={{ width: 'auto', minWidth: '170px', height: '38px', fontSize: '0.875rem' }}
               >
-                <option value="all">All Courses</option>
+                <option value="all">{_ts('all_courses_96eb58')}</option>
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.title}
@@ -1227,10 +1230,10 @@ const NotificationsManagementPage: React.FC = () => {
               onChange={(e) => setSelectedPriority(e.target.value)}
               style={{ width: 'auto', minWidth: '130px', height: '38px', fontSize: '0.875rem' }}
             >
-              <option value="all">All Priorities</option>
-              <option value="urgent">Urgent</option>
-              <option value="important">Important</option>
-              <option value="normal">Normal</option>
+              <option value="all">{_ts('all_priorities_55fcc1')}</option>
+              <option value="urgent">{_ts('urgent_270856')}</option>
+              <option value="important">{_ts('important_0ab984')}</option>
+              <option value="normal">{_ts('normal_960b44')}</option>
             </select>
 
             {/* Clear Filters Button */}
@@ -1248,7 +1251,7 @@ const NotificationsManagementPage: React.FC = () => {
                 }}
                 style={{ fontSize: '0.825rem' }}
               >
-                Reset Filters
+                {_ts('reset_filters_937d34')}
               </button>
             )}
           </div>
@@ -1271,9 +1274,9 @@ const NotificationsManagementPage: React.FC = () => {
               }}
             >
               <CheckCircle2 size={40} color="var(--success)" style={{ marginBottom: '12px', opacity: 0.8 }} />
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 6px 0' }}>You're all caught up!</h3>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 6px 0' }}>{_ts('you_re_all_caught_up_bdf2d7')}</h3>
               <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                No active announcements or academic reminders matching your filters.
+                {_ts('no_active_announcements_or_acade_cf0e5b')}
               </p>
             </div>
           ) : (
@@ -1308,10 +1311,10 @@ const NotificationsManagementPage: React.FC = () => {
                         </div>
                         {!isRead ? (
                           <span className="badge badge-active" style={{ fontSize: '0.65rem', fontWeight: 700 }}>
-                            NEW
+                            {_ts('new_24d459')}
                           </span>
                         ) : (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Read</span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('read_7a1a5f')}</span>
                         )}
                       </div>
 
@@ -1326,19 +1329,19 @@ const NotificationsManagementPage: React.FC = () => {
                     {/* Bottom Metadata & Actions */}
                     <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                        <span>Target: <strong>{ann.targetAudience}</strong></span>
+                        <span>{_ts('target_f1a035')} <strong>{ann.targetAudience}</strong></span>
                         <span>{new Date(ann.publishedAt || ann.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                        <span className="text-muted text-xs">By {ann.authorName}</span>
+                        <span className="text-muted text-xs">{_ts('by_53e5aa')} {ann.authorName}</span>
                         <button
                           type="button"
                           className="btn btn-ghost btn-xs"
                           onClick={() => user && markAnnouncementRead(ann.id, user.id)}
                           style={{ fontSize: '0.75rem', color: isRead ? 'var(--text-muted)' : 'var(--primary)' }}
                         >
-                          {isRead ? 'Marked as read' : 'Mark as read'}
+                          {isRead ? _ts('marked_as_read_39fb48') : _ts('mark_as_read_581116')}
                         </button>
                       </div>
                     </div>
@@ -1368,7 +1371,7 @@ const NotificationsManagementPage: React.FC = () => {
                       </div>
                       {!rem.isRead && (
                         <span className="badge badge-active" style={{ fontSize: '0.65rem' }}>
-                          NEW
+                          {_ts('new_24d459')}
                         </span>
                       )}
                     </div>
@@ -1391,7 +1394,7 @@ const NotificationsManagementPage: React.FC = () => {
                         className="btn btn-secondary btn-xs"
                         style={{ fontSize: '0.75rem' }}
                       >
-                        Open Action &rarr;
+                        {_ts('open_action_rarr_0dca88')}
                       </a>
                     ) : (
                       <button
@@ -1399,7 +1402,7 @@ const NotificationsManagementPage: React.FC = () => {
                         className="btn btn-ghost btn-xs"
                         onClick={() => markNotificationRead(rem.id)}
                       >
-                        {rem.isRead ? 'Read' : 'Mark as read'}
+                        {rem.isRead ? _ts('read_7a1a5f') : _ts('mark_as_read_581116')}
                       </button>
                     )}
                   </div>
@@ -1433,15 +1436,15 @@ const NotificationsManagementPage: React.FC = () => {
             <div>
               {isOrgAdmin ? (
                 <span>
-                  <strong>Institution Communication Hub:</strong> Broadcast bulletins, examinations, and operational announcements directly to faculty and student rosters across Acme Learning Corp.
+                  <strong>{_ts('institution_communication_hub_6ff55c')}</strong> {_ts('broadcast_bulletins_examinations_c106e1')}
                 </span>
               ) : isFaculty ? (
                 <span>
-                  <strong>Faculty Course Bulletin:</strong> Create and publish announcements for your assigned courses, cohorts, and student rosters.
+                  <strong>{_ts('faculty_course_bulletin_9fe3b7')}</strong> {_ts('create_and_publish_announcements_5c3e68')}
                 </span>
               ) : (
                 <span>
-                  <strong>Campus & Course Bulletins:</strong> Verified notifications published by institution leadership and your course instructors.
+                  <strong>{_ts('campus_course_bulletins_953be6')}</strong> {_ts('verified_notifications_published_999bcb')}
                 </span>
               )}
             </div>
@@ -1459,11 +1462,11 @@ const NotificationsManagementPage: React.FC = () => {
               }}
             >
               <Megaphone size={40} color="var(--text-muted)" style={{ marginBottom: '12px', opacity: 0.4 }} />
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 6px 0' }}>No announcements found</h3>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 6px 0' }}>{_ts('no_announcements_found_f1b15d')}</h3>
               <p className="text-secondary text-sm" style={{ margin: 0 }}>
                 {searchQuery || selectedCategory !== 'all' || statusFilter !== 'all'
-                  ? 'Try adjusting your search criteria or resetting filters.'
-                  : 'No announcements have been published to this feed yet.'}
+                  ? _ts('try_adjusting_your_search_criter_517bc8')
+                  : _ts('no_announcements_have_been_publi_3f93b4')}
               </p>
             </div>
           ) : (
@@ -1539,7 +1542,7 @@ const NotificationsManagementPage: React.FC = () => {
                               type="button"
                               className="btn-icon"
                               onClick={() => handleOpenEditModal(ann)}
-                              title="Edit Announcement"
+                              title={_ts('edit_announcement_6a7fa9')}
                               style={{ padding: '4px', color: 'var(--text-secondary)' }}
                             >
                               <Edit2 size={15} />
@@ -1553,7 +1556,7 @@ const NotificationsManagementPage: React.FC = () => {
                                   publishDraft(ann.id);
                                   showToast('Draft announcement published!');
                                 }}
-                                title="Publish Draft Immediately"
+                                title={_ts('publish_draft_immediately_ea05ff')}
                                 style={{ padding: '4px', color: 'var(--success)' }}
                               >
                                 <Send size={15} />
@@ -1566,7 +1569,7 @@ const NotificationsManagementPage: React.FC = () => {
                                   unarchiveAnnouncement(ann.id);
                                   showToast('Announcement unarchived.');
                                 }}
-                                title="Restore / Unarchive"
+                                title={_ts('restore_unarchive_ae04b5')}
                                 style={{ padding: '4px', color: 'var(--primary)' }}
                               >
                                 <RefreshCw size={15} />
@@ -1579,7 +1582,7 @@ const NotificationsManagementPage: React.FC = () => {
                                   archiveAnnouncement(ann.id);
                                   showToast('Announcement archived.');
                                 }}
-                                title="Archive Announcement"
+                                title={_ts('archive_announcement_e0aa97')}
                                 style={{ padding: '4px', color: 'var(--text-muted)' }}
                               >
                                 <Archive size={15} />
@@ -1593,7 +1596,7 @@ const NotificationsManagementPage: React.FC = () => {
                                 setDeleteError(null);
                                 setAnnouncementToDelete(ann);
                               }}
-                              title="Delete Announcement"
+                              title={_ts('delete_announcement_49ae47')}
                               aria-label={`Delete announcement: ${ann.title}`}
                               style={{ padding: '4px', color: 'var(--danger)' }}
                             >
@@ -1640,13 +1643,13 @@ const NotificationsManagementPage: React.FC = () => {
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <ClipboardCheck size={16} color="var(--primary)" />
-                            <span>Linked Assessment: Midterm Practice Test</span>
+                            <span>{_ts('linked_assessment_midterm_practi_790ea0')}</span>
                           </div>
                           <a
                             href={isLearner ? '/my-assessments' : '/assessments'}
                             className="btn btn-secondary btn-xs"
                           >
-                            Open Quiz &rarr;
+                            {_ts('open_quiz_rarr_bacd78')}
                           </a>
                         </div>
                       )}
@@ -1667,13 +1670,13 @@ const NotificationsManagementPage: React.FC = () => {
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <Video size={16} color="var(--primary)" />
-                            <span>Linked Lecture: Live Interactive Session</span>
+                            <span>{_ts('linked_lecture_live_interactive__301e22')}</span>
                           </div>
                           <a
                             href={isLearner ? '/my-sessions' : '/live-sessions'}
                             className="btn btn-secondary btn-xs"
                           >
-                            View Timetable &rarr;
+                            {_ts('view_timetable_rarr_183b2f')}
                           </a>
                         </div>
                       )}
@@ -1692,7 +1695,7 @@ const NotificationsManagementPage: React.FC = () => {
                         }}
                       >
                         <span>
-                          Target: <strong>{ann.targetAudience}</strong>
+                          {_ts('target_f1a035')} <strong>{ann.targetAudience}</strong>
                         </span>
                         <span>
                           {ann.status === 'scheduled' && ann.scheduledAt
@@ -1705,18 +1708,18 @@ const NotificationsManagementPage: React.FC = () => {
                         <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                           {ann.channels.map((ch) => (
                             <span key={ch} className="badge badge-draft" style={{ fontSize: '0.7rem' }}>
-                              {ch === 'in_app' ? 'In-App Banner' : 'Email Broadcast'}
+                              {ch === 'in_app' ? _ts('in_app_banner_ee7099') : _ts('email_broadcast_998af8')}
                             </span>
                           ))}
                           {!isLearner && ann.deliveryStatus && (
                             <span className="text-muted text-xs" style={{ marginLeft: '4px' }}>
-                              &bull; {ann.readByUserIds.length}/{ann.deliveryStatus.totalTargetRecipients} read
+                              {_ts('bull_8d0ebc')} {ann.readByUserIds.length}/{ann.deliveryStatus.totalTargetRecipients} {_ts('read_ecae13')}
                             </span>
                           )}
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span className="text-muted text-xs">By {ann.authorName}</span>
+                          <span className="text-muted text-xs">{_ts('by_53e5aa')} {ann.authorName}</span>
                           {isLearner && (
                             <button
                               type="button"
@@ -1724,7 +1727,7 @@ const NotificationsManagementPage: React.FC = () => {
                               onClick={() => user && markAnnouncementRead(ann.id, user.id)}
                               style={{ fontSize: '0.75rem', color: isRead ? 'var(--text-muted)' : 'var(--primary)' }}
                             >
-                              {isRead ? 'Marked read' : 'Mark as read'}
+                              {isRead ? _ts('marked_read_952084') : _ts('mark_as_read_581116')}
                             </button>
                           )}
                         </div>
@@ -1748,7 +1751,7 @@ const NotificationsManagementPage: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
               <div className="card" style={{ borderLeft: '4px solid var(--warning)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                  <span className="badge badge-warning">Grading SLA</span>
+                  <span className="badge badge-warning">{_ts('grading_sla_cfc5d1')}</span>
                   <span className="text-muted text-xs" style={{ marginLeft: 'auto' }}>
                     48h remaining
                   </span>
@@ -1757,64 +1760,64 @@ const NotificationsManagementPage: React.FC = () => {
                   3 Submissions Awaiting Evaluation
                 </h4>
                 <p className="text-secondary text-sm" style={{ marginBottom: '14px', lineHeight: 1.5 }}>
-                  Advanced React Capstone submissions submitted by Alex Thompson and 2 others are ready for scoring against the course rubric.
+                  {_ts('advanced_react_capstone_submissi_842d99')}
                 </p>
                 <a href="/grading" className="btn btn-secondary btn-sm" style={{ width: 'fit-content' }}>
-                  Open Grading Queue &rarr;
+                  {_ts('open_grading_queue_rarr_5110a6')}
                 </a>
               </div>
 
               <div className="card" style={{ borderLeft: '4px solid var(--primary)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                  <span className="badge badge-primary">Lecture Schedule</span>
+                  <span className="badge badge-primary">{_ts('lecture_schedule_79c2fe')}</span>
                   <span className="text-muted text-xs" style={{ marginLeft: 'auto' }}>
-                    Tomorrow 10:00 AM
+                    {_ts('tomorrow_10_00_am_b94efa')}
                   </span>
                 </div>
                 <h4 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '6px' }}>
-                  Live Class: State Machines & Async Hooks
+                  {_ts('live_class_state_machines_async__cf0c9b')}
                 </h4>
                 <p className="text-secondary text-sm" style={{ marginBottom: '14px', lineHeight: 1.5 }}>
-                  Scheduled session for Spring 2026 Engineering cohort. Zoom room is verified and attendee roster contains 28 registered learners.
+                  {_ts('scheduled_session_for_spring_202_7dcbbd')}
                 </p>
                 <a href="/live-sessions" className="btn btn-secondary btn-sm" style={{ width: 'fit-content' }}>
-                  View Timetable & Link &rarr;
+                  {_ts('view_timetable_link_rarr_1f2c96')}
                 </a>
               </div>
 
               <div className="card" style={{ borderLeft: '4px solid var(--danger)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                  <span className="badge badge-danger">Attendance Check</span>
+                  <span className="badge badge-danger">{_ts('attendance_check_d0437c')}</span>
                   <span className="text-muted text-xs" style={{ marginLeft: 'auto' }}>
-                    Action Needed
+                    {_ts('action_needed_5945f0')}
                   </span>
                 </div>
                 <h4 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '6px' }}>
-                  Attendance Warning: Summer 2026 Batch
+                  {_ts('attendance_warning_summer_2026_b_4bc1d4')}
                 </h4>
                 <p className="text-secondary text-sm" style={{ marginBottom: '14px', lineHeight: 1.5 }}>
                   2 learners have attendance rates below the institution 75% threshold in Cloud Infrastructure Engineering.
                 </p>
                 <a href="/attendance-ledger" className="btn btn-secondary btn-sm" style={{ width: 'fit-content' }}>
-                  Review Batch Attendance &rarr;
+                  {_ts('review_batch_attendance_rarr_5fa4fe')}
                 </a>
               </div>
 
               <div className="card" style={{ borderLeft: '4px solid var(--success)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                  <span className="badge badge-success">Milestone</span>
+                  <span className="badge badge-success">{_ts('milestone_e9c626')}</span>
                   <span className="text-muted text-xs" style={{ marginLeft: 'auto' }}>
-                    Completed
+                    {_ts('completed_07ca50')}
                   </span>
                 </div>
                 <h4 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '6px' }}>
-                  Module 3 Quiz Completion Rate &gt;90%
+                  {_ts('module_3_quiz_completion_rate_gt_03aae3')}
                 </h4>
                 <p className="text-secondary text-sm" style={{ marginBottom: '14px', lineHeight: 1.5 }}>
                   24 of 26 students in Spring 2026 Engineering have completed the TypeScript Architecture Quiz with an average score of 89.4%.
                 </p>
                 <a href="/assessments" className="btn btn-secondary btn-sm" style={{ width: 'fit-content' }}>
-                  View Assessment Results &rarr;
+                  {_ts('view_assessment_results_rarr_989f78')}
                 </a>
               </div>
             </div>
@@ -1834,10 +1837,10 @@ const NotificationsManagementPage: React.FC = () => {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                      <span className="badge badge-primary">Course Invitation</span>
+                      <span className="badge badge-primary">{_ts('course_invitation_6c1b5d')}</span>
                       {!inv.isRead && (
                         <span className="badge badge-active" style={{ fontSize: '0.65rem' }}>
-                          NEW
+                          {_ts('new_24d459')}
                         </span>
                       )}
                       <span className="text-muted text-xs" style={{ marginLeft: 'auto' }}>
@@ -1855,7 +1858,7 @@ const NotificationsManagementPage: React.FC = () => {
                         className="btn btn-primary btn-sm"
                         style={{ width: 'fit-content' }}
                       >
-                        View Course Details & Join &rarr;
+                        {_ts('view_course_details_join_rarr_3cfba6')}
                       </a>
                     )}
                   </div>
@@ -1864,7 +1867,7 @@ const NotificationsManagementPage: React.FC = () => {
               {notifications.filter((n) => n.category === 'course').length === 0 && (
                 <div className="card" style={{ padding: '32px 20px', textAlign: 'center', gridColumn: '1 / -1', background: 'var(--bg-surface)' }}>
                   <p className="text-muted text-sm" style={{ margin: 0 }}>
-                    No pending course invitations or academic notices at this time.
+                    {_ts('no_pending_course_invitations_or_3fd199')}
                   </p>
                 </div>
               )}
@@ -1893,24 +1896,24 @@ const NotificationsManagementPage: React.FC = () => {
           >
             <AlertCircle size={20} color="var(--warning)" style={{ flexShrink: 0 }} />
             <div>
-              <strong>Delivery Gateway Status:</strong> In-App Web Push is operating live with 100% dispatch success. Transactional Email (SendGrid / SMTP) provider is currently <code>Not Configured</code> in Integrations. Email notifications are queued locally until gateway API credentials are provided.
+              <strong>{_ts('delivery_gateway_status_17910e')}</strong> {_ts('in_app_web_push_is_operating_liv_a55b28')} <code>{_ts('not_configured_ac1086')}</code> {_ts('in_integrations_email_notificati_2a80d8')}
             </div>
           </div>
 
           <div className="card">
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '14px' }}>
-              Broadcast Delivery & Recipient Dispatch Logs
+              {_ts('broadcast_delivery_recipient_dis_85b76f')}
             </h3>
             <div className="table-container">
               <table className="table" style={{ fontSize: '0.875rem' }}>
                 <thead>
                   <tr>
-                    <th>Timestamp</th>
-                    <th>Announcement / Event</th>
-                    <th>Target Audience</th>
-                    <th>Channel</th>
-                    <th>Status</th>
-                    <th>Delivery Details</th>
+                    <th>{_ts('timestamp_a3d5de')}</th>
+                    <th>{_ts('announcement_event_aefbdc')}</th>
+                    <th>{_ts('target_audience_3190a8')}</th>
+                    <th>{_ts('channel_781dc9')}</th>
+                    <th>{_ts('status_ec53a8')}</th>
+                    <th>{_ts('delivery_details_7207d4')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1926,7 +1929,7 @@ const NotificationsManagementPage: React.FC = () => {
                       </td>
                       <td>
                         <div style={{ fontWeight: 600 }}>{ann.title}</div>
-                        <div className="text-muted text-xs">ID: {ann.id} &bull; {ann.category}</div>
+                        <div className="text-muted text-xs">{_ts('id_e0f0b0')} {ann.id} {_ts('bull_8d0ebc')} {ann.category}</div>
                       </td>
                       <td>
                         <span className="badge badge-secondary">{ann.targetAudience}</span>
@@ -1935,7 +1938,7 @@ const NotificationsManagementPage: React.FC = () => {
                         <div style={{ display: 'flex', gap: '4px' }}>
                           {ann.channels.map((ch) => (
                             <span key={ch} className="badge badge-primary" style={{ textTransform: 'capitalize' }}>
-                              {ch === 'in_app' ? 'In-App' : 'Email'}
+                              {ch === 'in_app' ? 'In-App' : _ts('email_ce8ae9')}
                             </span>
                           ))}
                         </div>
@@ -1943,11 +1946,11 @@ const NotificationsManagementPage: React.FC = () => {
                       <td>
                         {ann.status === 'published' ? (
                           <span className="badge badge-active" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                            <CheckCircle2 size={12} /> Delivered
+                            <CheckCircle2 size={12} /> {_ts('delivered_67edd3')}
                           </span>
                         ) : ann.status === 'scheduled' ? (
                           <span className="badge badge-info" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                            <Clock size={12} /> Scheduled
+                            <Clock size={12} /> {_ts('scheduled_2b7dab')}
                           </span>
                         ) : (
                           <span className="badge badge-draft">{ann.status}</span>
@@ -1976,26 +1979,26 @@ const NotificationsManagementPage: React.FC = () => {
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>
-              Automated Event Trigger Templates ({templates.length})
+              {_ts('automated_event_trigger_template_9dd94a')}{templates.length})
             </h3>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => alert('New trigger rule wizard (Demo mode).')}
             >
-              <Plus size={14} /> Add Template
+              <Plus size={14} /> {_ts('add_template_e37f4f')}
             </button>
           </div>
           <div className="table-container">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Template Name</th>
-                  <th>Event Trigger</th>
-                  <th>Default Channels</th>
-                  <th>Subject Line / Heading</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{_ts('template_name_0c1ec8')}</th>
+                  <th>{_ts('event_trigger_ca9a17')}</th>
+                  <th>{_ts('default_channels_fa4634')}</th>
+                  <th>{_ts('subject_line_heading_fdccc4')}</th>
+                  <th>{_ts('status_ec53a8')}</th>
+                  <th>{_ts('actions_06df33')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2003,7 +2006,7 @@ const NotificationsManagementPage: React.FC = () => {
                   <tr key={tpl.id}>
                     <td>
                       <div style={{ fontWeight: 600 }}>{tpl.name}</div>
-                      <div className="text-muted text-xs">ID: {tpl.id} &bull; v{tpl.version}</div>
+                      <div className="text-muted text-xs">{_ts('id_e0f0b0')} {tpl.id} {_ts('bull_v_deaed7')}{tpl.version}</div>
                     </td>
                     <td>
                       <code style={{ fontSize: '0.8rem', background: 'var(--bg-input)', padding: '2px 6px', borderRadius: '4px' }}>
@@ -2022,7 +2025,7 @@ const NotificationsManagementPage: React.FC = () => {
                     <td>{tpl.subject}</td>
                     <td>
                       <span className={`badge badge-${tpl.enabled ?? tpl.isEnabled ?? true ? 'active' : 'draft'}`}>
-                        {tpl.enabled ?? tpl.isEnabled ?? true ? 'Enabled' : 'Disabled'}
+                        {tpl.enabled ?? tpl.isEnabled ?? true ? _ts('enabled_00d23a') : _ts('disabled_b9f5c7')}
                       </span>
                     </td>
                     <td>
@@ -2031,7 +2034,7 @@ const NotificationsManagementPage: React.FC = () => {
                         onClick={() => setPreviewTemplate(tpl)}
                         style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                       >
-                        <Eye size={14} /> Preview
+                        <Eye size={14} /> {_ts('preview_31fde7')}
                       </button>
                     </td>
                   </tr>
@@ -2050,46 +2053,46 @@ const NotificationsManagementPage: React.FC = () => {
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
               <Bell size={24} color="var(--primary)" />
-              <span className="badge badge-active">Active</span>
+              <span className="badge badge-active">{_ts('active_4d3d76')}</span>
             </div>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '6px' }}>
-              In-App Notification Banners & Drawer
+              {_ts('in_app_notification_banners_draw_bd471c')}
             </h3>
             <p className="text-secondary text-sm" style={{ marginBottom: '16px', lineHeight: 1.5 }}>
-              Instant reactive in-app broadcast alerts delivered in real-time across browser tabs to enrolled students and faculty.
+              {_ts('instant_reactive_in_app_broadcas_7d06d6')}
             </p>
-            <span className="badge badge-primary">Default Delivery Provider</span>
+            <span className="badge badge-primary">{_ts('default_delivery_provider_63f3d0')}</span>
           </div>
 
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
               <Mail size={24} color="var(--warning)" />
-              <span className="badge badge-warning">Not Configured</span>
+              <span className="badge badge-warning">{_ts('not_configured_ac1086')}</span>
             </div>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '6px' }}>
-              Transactional Email (SendGrid / SMTP)
+              {_ts('transactional_email_sendgrid_smt_57fd4c')}
             </h3>
             <p className="text-secondary text-sm" style={{ marginBottom: '16px', lineHeight: 1.5 }}>
-              Campus mail gateway for batch rosters. SendGrid API key and SMTP host are not configured in Settings &gt; Integrations.
+              {_ts('campus_mail_gateway_for_batch_ro_e21adb')}
             </p>
             <a href="/settings" className="btn btn-secondary btn-sm" style={{ width: 'fit-content' }}>
-              Configure SMTP &rarr;
+              {_ts('configure_smtp_rarr_5df4a4')}
             </a>
           </div>
 
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
               <MessageSquare size={24} color="var(--text-muted)" />
-              <span className="badge badge-draft">Disabled</span>
+              <span className="badge badge-draft">{_ts('disabled_b9f5c7')}</span>
             </div>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '6px' }}>
-              SMS & WhatsApp Alerts (Twilio)
+              {_ts('sms_whatsapp_alerts_twilio_8c765b')}
             </h3>
             <p className="text-secondary text-sm" style={{ marginBottom: '16px', lineHeight: 1.5 }}>
-              Emergency campus closures and proctoring OTP security codes delivered via SMS.
+              {_ts('emergency_campus_closures_and_pr_94019d')}
             </p>
             <button className="btn btn-secondary btn-sm" onClick={() => alert('Connect in Integrations directory.')}>
-              Connect Twilio
+              {_ts('connect_twilio_0eba34')}
             </button>
           </div>
         </div>
@@ -2131,22 +2134,22 @@ const NotificationsManagementPage: React.FC = () => {
                 <div>
                   <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
                     {editingAnnouncementId
-                      ? 'Edit Announcement'
+                      ? _ts('edit_announcement_6a7fa9')
                       : isFaculty
                         ? 'Publish Course Announcement'
                         : 'Broadcast Institution Announcement'}
                   </h3>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     {isFaculty
-                      ? 'Targeting authorized courses and assigned student cohorts'
-                      : 'Institution-wide communication studio'}
+                      ? _ts('targeting_authorized_courses_and_52b083')
+                      : _ts('institution_wide_communication_s_c2e16e')}
                   </div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsFormModalOpen(false)}
-                aria-label="Close modal"
+                aria-label={_ts('close_modal_a20715')}
                 style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px' }}
               >
                 <X size={20} />
@@ -2171,14 +2174,14 @@ const NotificationsManagementPage: React.FC = () => {
                     }}
                   >
                     <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--primary)' }}>
-                      Live Preview Mode: How learners will view this announcement
+                      {_ts('live_preview_mode_how_learners_w_16f2d6')}
                     </span>
                     <button
                       type="button"
                       className="btn btn-secondary btn-xs"
                       onClick={() => setIsPreviewActive(false)}
                     >
-                      Return to Editing
+                      {_ts('return_to_editing_cde2f3')}
                     </button>
                   </div>
 
@@ -2197,7 +2200,7 @@ const NotificationsManagementPage: React.FC = () => {
                       </span>
                       <span className="badge badge-secondary">{formCategory}</span>
                       <span className="badge badge-active" style={{ fontSize: '0.65rem' }}>
-                        NEW
+                        {_ts('new_24d459')}
                       </span>
                     </div>
 
@@ -2212,13 +2215,13 @@ const NotificationsManagementPage: React.FC = () => {
                     <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '12px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                         <span>
-                          Target: <strong>{formAudienceType === 'all' ? 'All Students & Faculty' : formAudienceType}</strong>
+                          {_ts('target_f1a035')} <strong>{formAudienceType === 'all' ? _ts('all_students_faculty_b4e902') : formAudienceType}</strong>
                         </span>
                         <span>{new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>By {user?.displayName || 'Faculty Instructor'}</span>
-                        <span>Channels: In-App Banner</span>
+                        <span>{_ts('by_53e5aa')} {user?.displayName || 'Faculty Instructor'}</span>
+                        <span>{_ts('channels_in_app_banner_24bea2')}</span>
                       </div>
                     </div>
                   </div>
@@ -2243,12 +2246,12 @@ const NotificationsManagementPage: React.FC = () => {
                       }}
                     >
                       <h4 style={{ fontSize: '0.95rem', fontWeight: 700, margin: '0 0 10px 0', color: 'var(--primary)' }}>
-                        Trainer Authorized Course & Cohort Scope
+                        {_ts('trainer_authorized_course_cohort_d3b1cf')}
                       </h4>
                       <div className="grid-2" style={{ gap: '14px' }}>
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: 700 }}>
-                            Select Assigned Course *
+                            {_ts('select_assigned_course_af161a')}
                           </label>
                           <select
                             className="form-input"
@@ -2269,7 +2272,7 @@ const NotificationsManagementPage: React.FC = () => {
 
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontSize: '0.85rem', fontWeight: 700 }}>
-                            Select Assigned Cohort (Optional)
+                            {_ts('select_assigned_cohort_optional_873462')}
                           </label>
                           <select
                             className="form-input"
@@ -2280,7 +2283,7 @@ const NotificationsManagementPage: React.FC = () => {
                             }}
                             style={{ fontSize: '0.875rem' }}
                           >
-                            <option value="">All Cohorts in this Course</option>
+                            <option value="">{_ts('all_cohorts_in_this_course_04ef4a')}</option>
                             {trainerAssignedCohorts.map((coh) => (
                               <option key={coh.id} value={coh.id}>
                                 {coh.name} ({coh.code})
@@ -2294,7 +2297,7 @@ const NotificationsManagementPage: React.FC = () => {
                       <div className="grid-2" style={{ gap: '14px', marginTop: '12px' }}>
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
-                            Link to Assessment (Optional autofill)
+                            {_ts('link_to_assessment_optional_auto_f00e83')}
                           </label>
                           <select
                             className="form-input"
@@ -2302,10 +2305,10 @@ const NotificationsManagementPage: React.FC = () => {
                             onChange={(e) => handleSelectAssociatedAssessment(e.target.value)}
                             style={{ fontSize: '0.825rem', height: '34px' }}
                           >
-                            <option value="">None (Custom Notice)</option>
+                            <option value="">{_ts('none_custom_notice_e712d9')}</option>
                             {useAssessmentStore.getState().assessments.map((a) => (
                               <option key={a.id} value={a.id}>
-                                {a.title} ({a.duration || 45} mins)
+                                {a.title} ({a.duration || 45} {_ts('mins_70d276')}
                               </option>
                             ))}
                           </select>
@@ -2313,7 +2316,7 @@ const NotificationsManagementPage: React.FC = () => {
 
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
-                            Link to Timetable Session (Optional)
+                            {_ts('link_to_timetable_session_option_eb81ad')}
                           </label>
                           <select
                             className="form-input"
@@ -2321,7 +2324,7 @@ const NotificationsManagementPage: React.FC = () => {
                             onChange={(e) => handleSelectAssociatedSession(e.target.value)}
                             style={{ fontSize: '0.825rem', height: '34px' }}
                           >
-                            <option value="">None (Custom Notice)</option>
+                            <option value="">{_ts('none_custom_notice_e712d9')}</option>
                             {useLiveSessionStore.getState().sessions.map((s) => (
                               <option key={s.id} value={s.id}>
                                 {s.title} ({s.date || 'Upcoming'})
@@ -2336,7 +2339,7 @@ const NotificationsManagementPage: React.FC = () => {
                   {/* Announcement Title */}
                   <div className="form-group">
                     <label className="form-label" style={{ fontSize: '0.925rem', fontWeight: 700, marginBottom: '6px' }}>
-                      Announcement Title / Headline <span style={{ color: 'var(--danger)' }}>*</span>
+                      {_ts('announcement_title_headline_6c8538')} <span style={{ color: 'var(--danger)' }}>*</span>
                     </label>
                     <input
                       type="text"
@@ -2344,8 +2347,8 @@ const NotificationsManagementPage: React.FC = () => {
                       className="form-input"
                       placeholder={
                         isFaculty
-                          ? 'e.g. Lab Session 4 Extension: Async Promises & Fetch API'
-                          : 'e.g. Fall Semester 2026 Midterm Exam Schedule & Proctoring Protocols'
+                          ? _ts('e_g_lab_session_4_extension_asyn_2981f3')
+                          : _ts('e_g_fall_semester_2026_midterm_e_3fde9d')
                       }
                       value={formTitle}
                       onChange={(e) => setFormTitle(e.target.value)}
@@ -2357,7 +2360,7 @@ const NotificationsManagementPage: React.FC = () => {
                   <div className="grid-2" style={{ gap: '16px' }}>
                     <div className="form-group">
                       <label className="form-label" style={{ fontSize: '0.925rem', fontWeight: 700, marginBottom: '6px' }}>
-                        Announcement Category <span style={{ color: 'var(--danger)' }}>*</span>
+                        {_ts('announcement_category_941322')} <span style={{ color: 'var(--danger)' }}>*</span>
                       </label>
                       <select
                         className="form-input"
@@ -2367,21 +2370,21 @@ const NotificationsManagementPage: React.FC = () => {
                       >
                         {isFaculty ? (
                           <>
-                            <option value="Course Updates">Course Updates</option>
-                            <option value="Quiz & Assessment Notices">Quiz & Assessment Notices</option>
-                            <option value="Assignment Deadlines">Assignment Deadlines</option>
-                            <option value="Live Class Reminders">Live Class Reminders</option>
-                            <option value="Learning Material Updates">Learning Material Updates</option>
-                            <option value="Schedule Changes">Schedule Changes</option>
+                            <option value="Course Updates">{_ts('course_updates_7f49d0')}</option>
+                            <option value="Quiz & Assessment Notices">{_ts('quiz_assessment_notices_8391ff')}</option>
+                            <option value="Assignment Deadlines">{_ts('assignment_deadlines_c5aca5')}</option>
+                            <option value="Live Class Reminders">{_ts('live_class_reminders_bb50c7')}</option>
+                            <option value="Learning Material Updates">{_ts('learning_material_updates_7b88d5')}</option>
+                            <option value="Schedule Changes">{_ts('schedule_changes_f975e1')}</option>
                           </>
                         ) : (
                           <>
-                            <option value="General">General</option>
-                            <option value="Academic">Academic</option>
-                            <option value="Examination">Examination</option>
-                            <option value="Holiday">Holiday</option>
-                            <option value="Urgent">Urgent</option>
-                            <option value="Maintenance">Maintenance</option>
+                            <option value="General">{_ts('general_0db377')}</option>
+                            <option value="Academic">{_ts('academic_9e1c63')}</option>
+                            <option value="Examination">{_ts('examination_c576c6')}</option>
+                            <option value="Holiday">{_ts('holiday_84b834')}</option>
+                            <option value="Urgent">{_ts('urgent_270856')}</option>
+                            <option value="Maintenance">{_ts('maintenance_10d0de')}</option>
                           </>
                         )}
                       </select>
@@ -2389,7 +2392,7 @@ const NotificationsManagementPage: React.FC = () => {
 
                     <div className="form-group">
                       <label className="form-label" style={{ fontSize: '0.925rem', fontWeight: 700, marginBottom: '6px' }}>
-                        Priority Level <span style={{ color: 'var(--danger)' }}>*</span>
+                        {_ts('priority_level_abb3b3')} <span style={{ color: 'var(--danger)' }}>*</span>
                       </label>
                       <select
                         className="form-input"
@@ -2397,9 +2400,9 @@ const NotificationsManagementPage: React.FC = () => {
                         onChange={(e) => setFormPriority(e.target.value as any)}
                         style={{ fontSize: '0.925rem', padding: '10px 14px' }}
                       >
-                        <option value="normal">Normal (Informational)</option>
-                        <option value="important">Important (Action Recommended)</option>
-                        <option value="urgent">Urgent (Immediate Attention Required)</option>
+                        <option value="normal">{_ts('normal_informational_fa3a84')}</option>
+                        <option value="important">{_ts('important_action_recommended_4fbb73')}</option>
+                        <option value="urgent">{_ts('urgent_immediate_attention_requi_b5a495')}</option>
                       </select>
                     </div>
                   </div>
@@ -2415,7 +2418,7 @@ const NotificationsManagementPage: React.FC = () => {
                       }}
                     >
                       <label className="form-label" style={{ fontSize: '0.925rem', fontWeight: 700, marginBottom: '8px' }}>
-                        Target Audience & Reach <span style={{ color: 'var(--danger)' }}>*</span>
+                        {_ts('target_audience_reach_895f75')} <span style={{ color: 'var(--danger)' }}>*</span>
                       </label>
                       <div className="grid-2" style={{ gap: '14px' }}>
                         <select
@@ -2424,12 +2427,12 @@ const NotificationsManagementPage: React.FC = () => {
                           onChange={(e) => setFormAudienceType(e.target.value as any)}
                           style={{ fontSize: '0.9rem' }}
                         >
-                          <option value="all">All Students & Faculty (Institution-wide)</option>
-                          <option value="students">All Enrolled Students Only</option>
-                          <option value="faculty">All Faculty & Staff Only</option>
-                          <option value="department">Target Specific Department</option>
-                          <option value="course">Target Specific Course</option>
-                          <option value="cohort">Target Specific Cohort Batch</option>
+                          <option value="all">{_ts('all_students_faculty_institution_f4e80f')}</option>
+                          <option value="students">{_ts('all_enrolled_students_only_aeefc6')}</option>
+                          <option value="faculty">{_ts('all_faculty_staff_only_ebf490')}</option>
+                          <option value="department">{_ts('target_specific_department_1dca70')}</option>
+                          <option value="course">{_ts('target_specific_course_e05c4a')}</option>
+                          <option value="cohort">{_ts('target_specific_cohort_batch_414c51')}</option>
                         </select>
 
                         {/* Department Selector */}
@@ -2486,13 +2489,13 @@ const NotificationsManagementPage: React.FC = () => {
                   {/* Message Content Textarea */}
                   <div className="form-group">
                     <label className="form-label" style={{ fontSize: '0.925rem', fontWeight: 700, marginBottom: '6px' }}>
-                      Announcement Message Content <span style={{ color: 'var(--danger)' }}>*</span>
+                      {_ts('announcement_message_content_cb129b')} <span style={{ color: 'var(--danger)' }}>*</span>
                     </label>
                     <textarea
                       rows={4}
                       required
                       className="form-textarea"
-                      placeholder="Enter detailed announcements, schedule details, required actions, and guidance for recipients..."
+                      placeholder={_ts('enter_detailed_announcements_sch_20e2bf')}
                       value={formContent}
                       onChange={(e) => setFormContent(e.target.value)}
                       style={{ fontSize: '0.925rem', padding: '10px 14px', lineHeight: 1.55 }}
@@ -2517,7 +2520,7 @@ const NotificationsManagementPage: React.FC = () => {
                           onChange={() => setFormTimingType('now')}
                           style={{ accentColor: 'var(--primary)' }}
                         />
-                        Publish Immediately
+                        {_ts('publish_immediately_6fa7c0')}
                       </label>
 
                       <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}>
@@ -2528,7 +2531,7 @@ const NotificationsManagementPage: React.FC = () => {
                           onChange={() => setFormTimingType('scheduled')}
                           style={{ accentColor: 'var(--primary)' }}
                         />
-                        Schedule for Future Date
+                        {_ts('schedule_for_future_date_77dda4')}
                       </label>
                     </div>
 
@@ -2536,7 +2539,7 @@ const NotificationsManagementPage: React.FC = () => {
                       {formTimingType === 'scheduled' && (
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontSize: '0.85rem' }}>
-                            Scheduled Publication Time <span style={{ color: 'var(--danger)' }}>*</span>
+                            {_ts('scheduled_publication_time_976eac')} <span style={{ color: 'var(--danger)' }}>*</span>
                           </label>
                           <input
                             type="datetime-local"
@@ -2550,7 +2553,7 @@ const NotificationsManagementPage: React.FC = () => {
 
                       <div className="form-group" style={{ margin: 0 }}>
                         <label className="form-label" style={{ fontSize: '0.85rem' }}>
-                          Optional Expiry Date
+                          {_ts('optional_expiry_date_e91eaf')}
                         </label>
                         <input
                           type="date"
@@ -2566,7 +2569,7 @@ const NotificationsManagementPage: React.FC = () => {
                   {/* Delivery Channels Checklist */}
                   <div className="form-group">
                     <label className="form-label" style={{ fontSize: '0.925rem', fontWeight: 700, marginBottom: '6px' }}>
-                      Delivery Channels
+                      {_ts('delivery_channels_13563c')}
                     </label>
                     <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.875rem' }}>
@@ -2576,7 +2579,7 @@ const NotificationsManagementPage: React.FC = () => {
                           onChange={(e) => setFormInApp(e.target.checked)}
                           style={{ width: '18px', height: '18px', accentColor: 'var(--primary)' }}
                         />
-                        <span>In-App Notification Banner & Drawer (Instant)</span>
+                        <span>{_ts('in_app_notification_banner_drawe_148d1f')}</span>
                       </label>
 
                       <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.875rem' }}>
@@ -2586,12 +2589,12 @@ const NotificationsManagementPage: React.FC = () => {
                           onChange={(e) => setFormEmail(e.target.checked)}
                           style={{ width: '18px', height: '18px', accentColor: 'var(--primary)' }}
                         />
-                        <span>Email Broadcast (SendGrid Queue)</span>
+                        <span>{_ts('email_broadcast_sendgrid_queue_9ff92a')}</span>
                       </label>
                     </div>
                     {formEmail && (
                       <span style={{ fontSize: '0.78rem', color: 'var(--warning)', marginTop: '4px', display: 'block' }}>
-                        * Note: SendGrid/SMTP Mail Gateway is currently in queue mode. In-app notifications will deliver immediately.
+                        {_ts('note_sendgrid_smtp_mail_gateway__2655e2')}
                       </span>
                     )}
                   </div>
@@ -2619,7 +2622,7 @@ const NotificationsManagementPage: React.FC = () => {
                   onClick={() => setIsPreviewActive(!isPreviewActive)}
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  <Eye size={15} /> {isPreviewActive ? 'Exit Preview' : 'Preview'}
+                  <Eye size={15} /> {isPreviewActive ? _ts('exit_preview_f935b6') : _ts('preview_31fde7')}
                 </button>
               </div>
 
@@ -2629,7 +2632,7 @@ const NotificationsManagementPage: React.FC = () => {
                   className="btn btn-ghost btn-sm"
                   onClick={() => setIsFormModalOpen(false)}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
 
                 <button
@@ -2637,7 +2640,7 @@ const NotificationsManagementPage: React.FC = () => {
                   className="btn btn-secondary btn-sm"
                   onClick={() => handleSaveAnnouncement('draft')}
                 >
-                  Save as Draft
+                  {_ts('save_as_draft_ca87ba')}
                 </button>
 
                 <button
@@ -2647,7 +2650,7 @@ const NotificationsManagementPage: React.FC = () => {
                   style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
                 >
                   <Send size={15} />
-                  {formTimingType === 'scheduled' ? 'Schedule Announcement' : 'Publish Announcement'}
+                  {formTimingType === 'scheduled' ? _ts('schedule_announcement_816840') : _ts('publish_announcement_80b360')}
                 </button>
               </div>
             </div>
@@ -2661,7 +2664,7 @@ const NotificationsManagementPage: React.FC = () => {
           <div className="modal-card" style={{ maxWidth: '600px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 style={{ fontSize: '1rem', margin: 0, fontWeight: 700 }}>
-                Template Preview: {previewTemplate.name}
+                {_ts('template_preview_d1f827')} {previewTemplate.name}
               </h3>
               <button onClick={() => setPreviewTemplate(null)} style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>
                 <X size={20} />
@@ -2669,11 +2672,11 @@ const NotificationsManagementPage: React.FC = () => {
             </div>
             <div className="modal-body">
               <div style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: 'var(--radius-md)', marginBottom: '16px' }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Subject Preview:</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '4px' }}>{_ts('subject_preview_7d136a')}</div>
                 <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>{previewTemplate.subject}</div>
               </div>
               <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', padding: '20px', borderRadius: 'var(--radius-md)' }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px' }}>Rendered Body Content:</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px' }}>{_ts('rendered_body_content_d01bac')}</div>
                 <p style={{ fontSize: '0.875rem', lineHeight: 1.6, margin: 0 }}>
                   {(previewTemplate.bodyTemplate || previewTemplate.body || '')
                     .replace('{{userName}}', user?.displayName || 'Alex Thompson')
@@ -2683,7 +2686,7 @@ const NotificationsManagementPage: React.FC = () => {
             </div>
             <div className="modal-footer">
               <button className="btn btn-secondary btn-sm" onClick={() => setPreviewTemplate(null)}>
-                Close Preview
+                {_ts('close_preview_33321f')}
               </button>
             </div>
           </div>
@@ -2756,10 +2759,10 @@ const NotificationsManagementPage: React.FC = () => {
                       letterSpacing: '-0.01em',
                     }}
                   >
-                    Delete Announcement?
+                    {_ts('delete_announcement_61f41e')}
                   </h3>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    Permanent removal confirmation
+                    {_ts('permanent_removal_confirmation_b0ce7d')}
                   </div>
                 </div>
               </div>
@@ -2774,7 +2777,7 @@ const NotificationsManagementPage: React.FC = () => {
                   }
                 }}
                 disabled={isDeleting}
-                aria-label="Close dialog"
+                aria-label={_ts('close_dialog_3c62b9')}
                 style={{
                   color: 'var(--text-muted)',
                   cursor: isDeleting ? 'not-allowed' : 'pointer',
@@ -2806,11 +2809,11 @@ const NotificationsManagementPage: React.FC = () => {
                   color: 'var(--text-main)',
                 }}
               >
-                Are you sure you want to delete{' '}
+                {_ts('are_you_sure_you_want_to_delete_05fd7d')}{' '}
                 <strong style={{ color: 'var(--text-main)', wordBreak: 'break-word' }}>
                   "{announcementToDelete.title}"
                 </strong>
-                ? This action cannot be undone.
+                {_ts('this_action_cannot_be_undone_784db3')}
               </p>
 
               {/* Subtle Warning Indicator */}
@@ -2830,7 +2833,7 @@ const NotificationsManagementPage: React.FC = () => {
               >
                 <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>
-                  This will permanently remove this bulletin for all assigned students and faculty members across the LMS.
+                  {_ts('this_will_permanently_remove_thi_0db1fa')}
                 </span>
               </div>
 
@@ -2889,7 +2892,7 @@ const NotificationsManagementPage: React.FC = () => {
                   opacity: isDeleting ? 0.6 : 1,
                 }}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
 
               <button
@@ -2921,7 +2924,7 @@ const NotificationsManagementPage: React.FC = () => {
                 ) : (
                   <>
                     <Trash2 size={15} />
-                    <span>Delete Announcement</span>
+                    <span>{_ts('delete_announcement_49ae47')}</span>
                   </>
                 )}
               </button>

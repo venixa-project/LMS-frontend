@@ -18,6 +18,7 @@ import {
   ChevronRight, ChevronLeft, RotateCcw, Award, CheckSquare,
   Square, Radio, Flag, ArrowRight, Sparkles, BookOpen
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export interface LearnerQuizRunnerProps {
   quizConfig?: QuizAssessmentConfig;
@@ -63,6 +64,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
   onNextLesson,
   readOnly = false,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   // Resolved config and questions
   const [activeConfig, setActiveConfig] = useState<QuizAssessmentConfig | null>(quizConfig || null);
   const [questions, setQuestions] = useState<QuizQuestionItem[]>(quizConfig?.questions || []);
@@ -508,7 +510,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
               style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
             >
               {activeConfig?.scope === 'lesson_quiz'
-                ? 'Lesson Knowledge Check'
+                ? _ts('lesson_knowledge_check_73624a')
                 : activeConfig?.scope === 'module_assessment'
                 ? 'Module Assessment Checkpoint'
                 : 'Course Assessment'}
@@ -540,7 +542,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
         >
           <div>
             <div className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase' }}>
-              Total Questions
+              {_ts('total_questions_473d2b')}
             </div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
               {questions.length}
@@ -549,16 +551,16 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
 
           <div>
             <div className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase' }}>
-              Time Limit
+              {_ts('time_limit_396f75')}
             </div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
-              {activeConfig?.timeLimitMinutes ? `${activeConfig.timeLimitMinutes} Mins` : 'Untimed'}
+              {activeConfig?.timeLimitMinutes ? `${activeConfig.timeLimitMinutes} Mins` : _ts('untimed_c8114c')}
             </div>
           </div>
 
           <div>
             <div className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase' }}>
-              Passing Score
+              {_ts('passing_score_9d5b3f')}
             </div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--success)', marginTop: '4px' }}>
               {activeConfig?.passingPercentage || 70}%
@@ -567,11 +569,11 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
 
           <div>
             <div className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase' }}>
-              Allowed Attempts
+              {_ts('allowed_attempts_c95a44')}
             </div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
               {!activeConfig?.allowedAttempts || activeConfig.allowedAttempts === 0
-                ? 'Unlimited'
+                ? _ts('unlimited_545f6c')
                 : activeConfig.allowedAttempts}
             </div>
           </div>
@@ -596,19 +598,19 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
             <div>
               <div style={{ fontWeight: 700, fontSize: '0.95rem', color: hasPassedExisting ? 'var(--success)' : 'var(--danger)' }}>
                 {isTerminated
-                  ? 'Attempt Terminated by Administrator'
+                  ? _ts('attempt_terminated_by_administra_e2bc43')
                   : hasPassedExisting
                   ? 'Assessment Completed & Passed'
                   : `Maximum Attempts Reached (${attemptsCount} / ${allowedAttempts})`}
               </div>
               {latestCompletedAttempt && (
                 <div className="text-secondary text-xs" style={{ marginTop: '4px' }}>
-                  Last Score: <strong>{Number(latestCompletedAttempt.score ?? 0)} / {latestCompletedAttempt.totalMarks ?? activeConfig?.totalMarks ?? 0}</strong> ({Number(latestCompletedAttempt.percentage ?? 0)}%) &bull; Status: <strong>{latestCompletedAttempt.passed ? 'Passed' : 'Not Passed'}</strong>
+                  {_ts('last_score_3b17df')} <strong>{Number(latestCompletedAttempt.score ?? 0)} / {latestCompletedAttempt.totalMarks ?? activeConfig?.totalMarks ?? 0}</strong> ({Number(latestCompletedAttempt.percentage ?? 0)}{_ts('bull_status_c3fe60')} <strong>{latestCompletedAttempt.passed ? _ts('passed_a0d062') : _ts('not_passed_452889')}</strong>
                 </div>
               )}
             </div>
             <span className={`badge ${hasPassedExisting ? 'badge-success' : 'badge-danger'}`}>
-              {hasPassedExisting ? 'Completed' : 'No Attempts Left'}
+              {hasPassedExisting ? _ts('completed_07ca50') : _ts('no_attempts_left_b0f891')}
             </span>
           </div>
         )}
@@ -634,7 +636,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
           <div className="text-muted text-xs">
             {allowedAttempts > 0
               ? `Attempts used: ${attemptsCount} of ${allowedAttempts}. Answers are auto-evaluated and saved.`
-              : 'Answers are auto-evaluated and saved to PostgreSQL. You can review your solutions upon completion.'}
+              : _ts('answers_are_auto_evaluated_and_s_f482a4')}
           </div>
           {!isLockedByAttempts && (
             <button
@@ -645,7 +647,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
               style={{ padding: '12px 28px', fontSize: '1rem', fontWeight: 600, gap: '8px' }}
             >
               {isLoading
-                ? 'Starting Assessment...'
+                ? _ts('starting_assessment_79648f')
                 : hasInProgressAttempt
                 ? 'Resume Assessment'
                 : 'Start Assessment'}
@@ -689,9 +691,9 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
         >
           <Sparkles size={32} />
         </div>
-        <h3 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '8px' }}>Evaluating Your Quiz...</h3>
+        <h3 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '8px' }}>{_ts('evaluating_your_quiz_d85c6c')}</h3>
         <p className="text-muted" style={{ fontSize: '0.95rem' }}>
-          Validating submissions against PostgreSQL database and computing marks.
+          {_ts('validating_submissions_against_p_f97f4d')}
         </p>
       </div>
     );
@@ -735,11 +737,11 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
             className={`badge ${isPassed ? 'badge-success' : 'badge-danger'}`}
             style={{ fontSize: '0.85rem', marginBottom: '8px' }}
           >
-            {isPassed ? 'Assessment Passed' : 'Assessment Not Passed'}
+            {isPassed ? _ts('assessment_passed_ef6e3c') : _ts('assessment_not_passed_d665b9')}
           </span>
 
           <h2 style={{ fontSize: '1.8rem', fontWeight: 800, margin: '8px 0 6px' }}>
-            {isPassed ? 'Outstanding Work!' : 'Keep Practicing!'}
+            {isPassed ? _ts('outstanding_work_641166') : _ts('keep_practicing_b0f117')}
           </h2>
 
           <p className="text-muted" style={{ fontSize: '0.95rem', maxWidth: '540px', margin: '0 auto 24px' }}>
@@ -759,23 +761,23 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
             }}
           >
             <div style={{ background: 'var(--bg-input)', padding: '12px 24px', borderRadius: 'var(--radius-md)' }}>
-              <div className="text-muted text-xs">Total Score</div>
+              <div className="text-muted text-xs">{_ts('total_score_7470dc')}</div>
               <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>
                 {resultData.score} / {resultData.totalMarks}
               </div>
             </div>
 
             <div style={{ background: 'var(--bg-input)', padding: '12px 24px', borderRadius: 'var(--radius-md)' }}>
-              <div className="text-muted text-xs">Grade</div>
+              <div className="text-muted text-xs">{_ts('grade_4b3b9d')}</div>
               <div style={{ fontSize: '1.4rem', fontWeight: 800, color: isPassed ? 'var(--success)' : 'var(--danger)' }}>
                 {resultData.percentage}%
               </div>
             </div>
 
             <div style={{ background: 'var(--bg-input)', padding: '12px 24px', borderRadius: 'var(--radius-md)' }}>
-              <div className="text-muted text-xs">Requirement</div>
+              <div className="text-muted text-xs">{_ts('requirement_9b97b7')}</div>
               <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>
-                {activeConfig?.passingPercentage || 70}% Required
+                {activeConfig?.passingPercentage || 70}{_ts('required_c63a9b')}
               </div>
             </div>
           </div>
@@ -789,7 +791,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
                 onClick={handleRetake}
                 style={{ gap: '8px', padding: '10px 22px' }}
               >
-                <RotateCcw size={16} /> Retake Assessment
+                <RotateCcw size={16} /> {_ts('retake_assessment_5a5fca')}
               </button>
             )}
 
@@ -800,7 +802,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
                 onClick={onNextLesson}
                 style={{ gap: '8px', padding: '10px 24px', fontWeight: 600 }}
               >
-                Proceed to Next Lesson <ChevronRight size={18} />
+                {_ts('proceed_to_next_lesson_a15d2f')} <ChevronRight size={18} />
               </button>
             )}
           </div>
@@ -810,7 +812,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
         {isPassed && resultData.questionResults && resultData.questionResults.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '8px 0 0' }}>
-              Curriculum Review & Verified Solutions
+              {_ts('curriculum_review_verified_solut_6ab42c')}
             </h3>
 
             {resultData.questionResults.map((qRes, idx) => (
@@ -829,13 +831,13 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
                     ) : (
                       <XCircle size={18} color="var(--danger)" />
                     )}
-                    <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Question {idx + 1}</span>
+                    <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{_ts('question_a97ea5')} {idx + 1}</span>
                     <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>
                       {qRes.type.replace('_', ' ')}
                     </span>
                   </div>
                   <span className="text-muted text-xs font-semibold">
-                    {qRes.earnedPoints ?? (qRes.isCorrect ? qRes.points : 0)} / {qRes.points} Pts
+                    {qRes.earnedPoints ?? (qRes.isCorrect ? qRes.points : 0)} / {qRes.points} {_ts('pts_eadfe6')}
                   </span>
                 </div>
 
@@ -883,12 +885,12 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             {isStudentChoice && (
                               <span className="badge badge-secondary" style={{ fontSize: '0.65rem' }}>
-                                Your Answer
+                                {_ts('your_answer_72fe99')}
                               </span>
                             )}
                             {isOptionCorrect && (
                               <span className="badge badge-success" style={{ fontSize: '0.65rem' }}>
-                                Correct Answer
+                                {_ts('correct_answer_e0c843')}
                               </span>
                             )}
                           </div>
@@ -899,11 +901,11 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
                 ) : (
                   <div style={{ marginBottom: '14px', fontSize: '0.85rem' }}>
                     <div style={{ color: 'var(--text-muted)' }}>
-                      Your Answer: <strong>{qRes.studentAnswer || '(No answer provided)'}</strong>
+                      {_ts('your_answer_bad432')} <strong>{qRes.studentAnswer || '(No answer provided)'}</strong>
                     </div>
                     {qRes.correctAnswerText && (
                       <div style={{ color: 'var(--success)', marginTop: '4px' }}>
-                        Model Answer: <strong>{qRes.correctAnswerText}</strong>
+                        {_ts('model_answer_d39e01')} <strong>{qRes.correctAnswerText}</strong>
                       </div>
                     )}
                   </div>
@@ -922,7 +924,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
                       lineHeight: 1.5,
                     }}
                   >
-                    <strong>Explanation:</strong> {qRes.explanation}
+                    <strong>{_ts('explanation_0bf1d6')}</strong> {qRes.explanation}
                   </div>
                 )}
               </div>
@@ -939,9 +941,9 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
   if (!currentQ) {
     return (
       <div className="card" style={{ padding: '36px', textAlign: 'center' }}>
-        <p className="text-muted">No questions available in this assessment.</p>
+        <p className="text-muted">{_ts('no_questions_available_in_this_a_b9ef61')}</p>
         <button type="button" className="btn btn-secondary" onClick={() => setQuizState('intro')}>
-          Return to Intro
+          {_ts('return_to_intro_478071')}
         </button>
       </div>
     );
@@ -967,10 +969,10 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
-            Question {activeQuestionIndex + 1} of {questions.length}
+            {_ts('question_a97ea5')} {activeQuestionIndex + 1} {_ts('of_8bf885')} {questions.length}
           </span>
           <span className="text-muted text-xs">
-            {answeredCount} of {questions.length} answered
+            {answeredCount} {_ts('of_8bf885')} {questions.length} {_ts('answered_bef43a')}
           </span>
         </div>
 
@@ -1001,7 +1003,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
             style={{ gap: '6px', fontSize: '0.78rem' }}
           >
             <Flag size={14} />
-            {isFlagged ? 'Flagged' : 'Flag'}
+            {isFlagged ? _ts('flagged_72d68a') : _ts('flag_c58360')}
           </button>
         </div>
       </div>
@@ -1035,9 +1037,9 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
               style={{ fontSize: '0.72rem', textTransform: 'capitalize' }}
             >
               {currentQ.type.replace('_', ' ')}
-              {isMultiSelect ? ' (Select all that apply)' : ''}
+              {isMultiSelect ? _ts('select_all_that_apply_f546c5') : ''}
             </span>
-            <span className="text-muted text-xs font-semibold">{currentQ.points || 1} Points</span>
+            <span className="text-muted text-xs font-semibold">{currentQ.points || 1} {_ts('points_75dd5f')}</span>
           </div>
 
           {/* Question Prompt */}
@@ -1057,13 +1059,13 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
           {currentQ.type === 'short_answer' ? (
             <div>
               <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px', display: 'block' }}>
-                Your Answer:
+                {_ts('your_answer_bad432')}
               </label>
               <textarea
                 rows={4}
                 className="form-textarea"
                 style={{ width: '100%', fontSize: '0.95rem' }}
-                placeholder="Type your response here..."
+                placeholder={_ts('type_your_response_here_bb6d10')}
                 value={typeof currentAnswer === 'string' ? currentAnswer : ''}
                 onChange={(e) => handleAnswerSelect(currentQ.id, e.target.value)}
               />
@@ -1178,7 +1180,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
             onClick={() => setActiveQuestionIndex((i) => Math.max(0, i - 1))}
             style={{ gap: '6px' }}
           >
-            <ChevronLeft size={16} /> Previous
+            <ChevronLeft size={16} /> {_ts('previous_dd1f77')}
           </button>
 
           {/* Question Indicator Pills */}
@@ -1241,7 +1243,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
               onClick={() => setActiveQuestionIndex((i) => Math.min(questions.length - 1, i + 1))}
               style={{ gap: '6px' }}
             >
-              Next <ChevronRight size={16} />
+              {_ts('next_10ac3d')} <ChevronRight size={16} />
             </button>
           ) : (
             <button
@@ -1258,7 +1260,7 @@ export const LearnerQuizRunner: React.FC<LearnerQuizRunnerProps> = ({
                 padding: '10px 20px',
               }}
             >
-              Submit Assessment <CheckCircle2 size={16} />
+              {_ts('submit_assessment_7188f3')} <CheckCircle2 size={16} />
             </button>
           )}
         </div>

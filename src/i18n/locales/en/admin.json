@@ -1,0 +1,18 @@
+{
+  "title": "Institution Dashboard",
+  "totalStudents": "Total Students",
+  "enrolledStudents": "Enrolled Students",
+  "totalFaculty": "Total Faculty",
+  "activeCourses": "Active Courses",
+  "learningVelocity": "Learning Velocity",
+  "retentionRate": "Retention Rate",
+  "peopleDirectory": "People & Faculty",
+  "onboardPerson": "Onboard Person",
+  "enrollStudent": "Enroll Student",
+  "createCourse": "Add New Course",
+  "createCohort": "Create Cohort",
+  "scheduleLive": "Schedule Live Session",
+  "publishAnnouncement": "Publish Announcement",
+  "reportsAnalytics": "Institution Reports & Analytics",
+  "companyProfile": "Company Profile"
+}

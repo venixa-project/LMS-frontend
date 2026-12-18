@@ -11,6 +11,7 @@ import {
   Download, Users, Clock, Search, Calendar as CalendarIcon,
   Video, CheckCircle2, X, RefreshCw, UserCheck, ShieldCheck, AlertCircle
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface ParticipantParticipationRow {
   studentId: string;
@@ -33,6 +34,7 @@ interface ParticipantParticipationRow {
 }
 
 export const AttendanceLedgerPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const { sessions, fetchSessions } = useLiveSessionStore();
@@ -528,14 +530,14 @@ export const AttendanceLedgerPage: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <span className="badge badge-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <Video size={13} /> Live Attendance Ledger
+              <Video size={13} /> {_ts('live_attendance_ledger_be7678')}
             </span>
           </div>
           <h1 style={{ fontSize: '1.85rem', margin: '0 0 4px 0', fontWeight: 800 }}>
-            Live Session Attendance
+            {_ts('live_session_attendance_aaf3f6')}
           </h1>
           <p className="text-secondary text-sm" style={{ margin: 0, maxWidth: '780px' }}>
-            Real-time participation tracking and attendance compliance for scheduled live sessions.
+            {_ts('real_time_participation_tracking_80e397')}
           </p>
         </div>
 
@@ -547,9 +549,9 @@ export const AttendanceLedgerPage: React.FC = () => {
               disabled={isUpdating || activeRosterData.length === 0}
               className="btn btn-primary btn-sm"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
-              title="Mark all registered scholars as Present for this class"
+              title={_ts('mark_all_registered_scholars_as__7946ef')}
             >
-              <CheckCircle2 size={14} /> Mark All Present
+              <CheckCircle2 size={14} /> {_ts('mark_all_present_f0b185')}
             </button>
           )}
 
@@ -566,9 +568,9 @@ export const AttendanceLedgerPage: React.FC = () => {
                 background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                 borderColor: '#10b981',
               }}
-              title="Mark your attendance check-in for this live session"
+              title={_ts('mark_your_attendance_check_in_fo_0cdb39')}
             >
-              <CheckCircle2 size={14} /> Check-In (Mark Present)
+              <CheckCircle2 size={14} /> {_ts('check_in_mark_present_61e195')}
             </button>
           )}
 
@@ -576,18 +578,18 @@ export const AttendanceLedgerPage: React.FC = () => {
             onClick={loadAttendanceRoster}
             className="btn btn-secondary btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}
-            title="Refresh attendance records"
+            title={_ts('refresh_attendance_records_bee68d')}
           >
-            <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} /> Refresh
+            <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} /> {_ts('refresh_63a6a8')}
           </button>
 
           <button
             onClick={handleExportCSV}
             className="btn btn-secondary btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}
-            title="Download CSV export of live session attendance"
+            title={_ts('download_csv_export_of_live_sess_db6a8f')}
           >
-            <Download size={14} /> Export CSV
+            <Download size={14} /> {_ts('export_csv_c04f1e')}
           </button>
 
           <Link
@@ -595,7 +597,7 @@ export const AttendanceLedgerPage: React.FC = () => {
             className="btn btn-primary btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}
           >
-            <Video size={14} /> Live Sessions &rarr;
+            <Video size={14} /> {_ts('live_sessions_rarr_1c4d62')}
           </Link>
         </div>
       </div>
@@ -604,49 +606,49 @@ export const AttendanceLedgerPage: React.FC = () => {
       <div className="grid-4" style={{ gap: '16px' }}>
         <div className="card" style={{ padding: '16px 20px', borderLeft: '4px solid var(--primary)', margin: 0 }}>
           <div className="text-muted text-xs font-semibold" style={{ marginBottom: '4px', textTransform: 'uppercase' }}>
-            Tracked Sessions
+            {_ts('tracked_sessions_361c33')}
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-main)' }}>
             {overallStats.totalSessions}
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            Scheduled & conducted
+            {_ts('scheduled_conducted_c092d9')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '16px 20px', borderLeft: '4px solid #6366f1', margin: 0 }}>
           <div className="text-muted text-xs font-semibold" style={{ marginBottom: '4px', textTransform: 'uppercase' }}>
-            Cohort Scholars
+            {_ts('cohort_scholars_69a432')}
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-main)' }}>
             {sessionStats.totalRegistered}
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            Target audience for session
+            {_ts('target_audience_for_session_e62a40')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '16px 20px', borderLeft: '4px solid var(--success)', margin: 0 }}>
           <div className="text-muted text-xs font-semibold" style={{ marginBottom: '4px', textTransform: 'uppercase' }}>
-            Joined Live Session
+            {_ts('joined_live_session_44c256')}
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--success)' }}>
             {sessionStats.joinedCount} / {sessionStats.totalRegistered}
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            {sessionStats.presentCount} on-time{sessionStats.lateCount > 0 ? ` • ${sessionStats.lateCount} late` : ''}
+            {sessionStats.presentCount} {_ts('on_time_09dcc0')}{sessionStats.lateCount > 0 ? ` • ${sessionStats.lateCount} late` : ''}
           </div>
         </div>
 
         <div className="card" style={{ padding: '16px 20px', borderLeft: '4px solid #ec4899', margin: 0 }}>
           <div className="text-muted text-xs font-semibold" style={{ marginBottom: '4px', textTransform: 'uppercase' }}>
-            Participation Rate
+            {_ts('participation_rate_ee52e6')}
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#ec4899' }}>
             {sessionStats.participationRate}%
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            {sessionStats.avgMinutes > 0 ? `Avg ${sessionStats.avgMinutes} mins in room` : 'Session attendance compliance'}
+            {sessionStats.avgMinutes > 0 ? `Avg ${sessionStats.avgMinutes} mins in room` : _ts('session_attendance_compliance_d80007')}
           </div>
         </div>
       </div>
@@ -669,11 +671,11 @@ export const AttendanceLedgerPage: React.FC = () => {
                   activeSession.status === 'live' ? 'badge-danger' :
                   activeSession.status === 'ended' ? 'badge-success' : 'badge-primary'
                 }`} style={{ fontWeight: 800, fontSize: '0.72rem' }}>
-                  {activeSession.status === 'live' ? '● LIVE NOW' :
+                  {activeSession.status === 'live' ? _ts('live_now_e6f783') :
                    activeSession.status === 'ended' ? '✓ CONCLUDED' : 'UPCOMING'}
                 </span>
                 <span className="badge badge-secondary">{activeSession.provider || 'Google Meet'}</span>
-                <span className="text-muted text-xs font-mono">ID: {activeSession.id.slice(0, 8)}...</span>
+                <span className="text-muted text-xs font-mono">{_ts('id_e0f0b0')} {activeSession.id.slice(0, 8)}...</span>
               </div>
 
               <h2 style={{ fontSize: '1.35rem', fontWeight: 800, margin: '0 0 6px 0' }}>
@@ -683,19 +685,19 @@ export const AttendanceLedgerPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: 'var(--text-secondary)', fontSize: '0.85rem', flexWrap: 'wrap' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <CalendarIcon size={14} color="var(--primary)" />
-                  <strong>Date:</strong> {activeSession.date} ({activeSession.startTime} – {activeSession.endTime})
+                  <strong>{_ts('date_0d8d58')}</strong> {activeSession.date} ({activeSession.startTime} – {activeSession.endTime})
                 </span>
-                <span>&bull;</span>
+                <span>{_ts('bull_8d0ebc')}</span>
                 <span>
-                  <strong>Course:</strong> {activeSession.courseTitle || 'Enrolled Course'}
+                  <strong>{_ts('course_a3ba97')}</strong> {activeSession.courseTitle || 'Enrolled Course'}
                 </span>
-                <span>&bull;</span>
+                <span>{_ts('bull_8d0ebc')}</span>
                 <span>
-                  <strong>Cohort:</strong> {activeSession.cohortName || 'Cohort Alpha'}
+                  <strong>{_ts('cohort_742993')}</strong> {activeSession.cohortName || 'Cohort Alpha'}
                 </span>
-                <span>&bull;</span>
+                <span>{_ts('bull_8d0ebc')}</span>
                 <span>
-                  <strong>Instructor:</strong> {activeSession.instructorName || 'Faculty'}
+                  <strong>{_ts('instructor_0fe086')}</strong> {activeSession.instructorName || 'Faculty'}
                 </span>
               </div>
             </div>
@@ -703,7 +705,7 @@ export const AttendanceLedgerPage: React.FC = () => {
             {/* Attendance Compliance Meter */}
             <div style={{ minWidth: '220px', background: 'var(--bg-input)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <span className="text-muted text-xs font-semibold">ATTENDANCE COMPLIANCE</span>
+                <span className="text-muted text-xs font-semibold">{_ts('attendance_compliance_6445e2')}</span>
                 <span style={{ fontWeight: 800, color: 'var(--primary)', fontSize: '0.9rem' }}>
                   {sessionStats.participationRate}%
                 </span>
@@ -718,8 +720,8 @@ export const AttendanceLedgerPage: React.FC = () => {
                 />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <span>{sessionStats.joinedCount} Joined</span>
-                <span>{sessionStats.absentCount} Absent</span>
+                <span>{sessionStats.joinedCount} {_ts('joined_7d50c0')}</span>
+                <span>{sessionStats.absentCount} {_ts('absent_e384f0')}</span>
               </div>
             </div>
           </div>
@@ -743,7 +745,7 @@ export const AttendanceLedgerPage: React.FC = () => {
           {/* Select Live Session Dropdown */}
           <div style={{ minWidth: '280px', flex: '1 1 280px' }}>
             <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 700 }}>
-              SELECT LIVE SESSION
+              {_ts('select_live_session_85c488')}
             </label>
             <select
               className="input"
@@ -765,14 +767,14 @@ export const AttendanceLedgerPage: React.FC = () => {
           {/* Search Input */}
           <div style={{ width: '240px' }}>
             <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 700 }}>
-              SEARCH SCHOLAR
+              {_ts('search_scholar_6d0683')}
             </label>
             <div style={{ position: 'relative' }}>
               <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 type="text"
                 className="input"
-                placeholder="Name, roll number, email..."
+                placeholder={_ts('name_roll_number_email_ace39f')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{ paddingLeft: '32px', height: '38px', fontSize: '0.82rem', width: '100%' }}
@@ -783,7 +785,7 @@ export const AttendanceLedgerPage: React.FC = () => {
           {/* Status Filter Tabs */}
           <div>
             <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 700 }}>
-              PARTICIPATION STATUS
+              {_ts('participation_status_8fcea7')}
             </label>
             <div
               style={{
@@ -835,14 +837,14 @@ export const AttendanceLedgerPage: React.FC = () => {
         >
           <div>
             <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700 }}>
-              {activeSession?.title || 'Live Classroom Session'} — Attendance Roster
+              {activeSession?.title || 'Live Classroom Session'} {_ts('attendance_roster_5a192e')}
             </h3>
             <span className="text-secondary text-xs">
-              Showing {filteredRoster.length} of {activeRosterData.length} registered students
+              {_ts('showing_b4e610')} {filteredRoster.length} {_ts('of_8bf885')} {activeRosterData.length} {_ts('registered_students_a99e6c')}
             </span>
           </div>
           <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
-            Live Attendance
+            {_ts('live_attendance_6e6a9f')}
           </span>
         </div>
 
@@ -850,20 +852,20 @@ export const AttendanceLedgerPage: React.FC = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
             <thead>
               <tr style={{ background: 'var(--bg-card)', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
-                <th style={{ padding: '12px 18px', fontWeight: 700 }}>Scholar</th>
-                <th style={{ padding: '12px 18px', fontWeight: 700 }}>Roll Number</th>
-                <th style={{ padding: '12px 18px', fontWeight: 700 }}>Course & Cohort</th>
-                <th style={{ padding: '12px 18px', fontWeight: 700 }}>Join Time</th>
-                <th style={{ padding: '12px 18px', fontWeight: 700 }}>Leave Time</th>
-                <th style={{ padding: '12px 18px', fontWeight: 700 }}>Time Attended</th>
-                <th style={{ padding: '12px 18px', fontWeight: 700, textAlign: 'right' }}>Participation Status</th>
+                <th style={{ padding: '12px 18px', fontWeight: 700 }}>{_ts('scholar_25f6d4')}</th>
+                <th style={{ padding: '12px 18px', fontWeight: 700 }}>{_ts('roll_number_aeba82')}</th>
+                <th style={{ padding: '12px 18px', fontWeight: 700 }}>{_ts('course_cohort_7d45c3')}</th>
+                <th style={{ padding: '12px 18px', fontWeight: 700 }}>{_ts('join_time_e8514e')}</th>
+                <th style={{ padding: '12px 18px', fontWeight: 700 }}>{_ts('leave_time_ea3275')}</th>
+                <th style={{ padding: '12px 18px', fontWeight: 700 }}>{_ts('time_attended_ac1ac8')}</th>
+                <th style={{ padding: '12px 18px', fontWeight: 700, textAlign: 'right' }}>{_ts('participation_status_9c6757')}</th>
               </tr>
             </thead>
             <tbody>
               {filteredRoster.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    No participant records match the active search or status filter.
+                    {_ts('no_participant_records_match_the_7007b7')}
                   </td>
                 </tr>
               ) : (
@@ -920,7 +922,7 @@ export const AttendanceLedgerPage: React.FC = () => {
                       {row.durationMinutes > 0 ? (
                         <div>
                           <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
-                            {row.durationMinutes} mins
+                            {row.durationMinutes} {_ts('mins_1442a7')}
                           </span>
                           <span className="text-muted text-xs"> / {row.totalSessionDuration}m</span>
                           <div className="progress-bar-bg" style={{ height: '4px', width: '90px', marginTop: '4px' }}>
@@ -945,19 +947,19 @@ export const AttendanceLedgerPage: React.FC = () => {
                         <div>
                           {row.participationStatus === 'present' ? (
                             <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <CheckCircle2 size={12} /> Present
+                              <CheckCircle2 size={12} /> {_ts('present_dd058d')}
                             </span>
                           ) : row.participationStatus === 'late' ? (
                             <span className="badge badge-warning" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <Clock size={12} /> Joined Late
+                              <Clock size={12} /> {_ts('joined_late_86f56b')}
                             </span>
                           ) : row.participationStatus === 'left_early' ? (
                             <span className="badge badge-info" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              Left Early
+                              {_ts('left_early_110b17')}
                             </span>
                           ) : (
                             <span className="badge badge-danger" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              Absent
+                              {_ts('absent_e384f0')}
                             </span>
                           )}
                         </div>
@@ -979,9 +981,9 @@ export const AttendanceLedgerPage: React.FC = () => {
                               disabled={isUpdating}
                               className={`btn btn-xs ${row.participationStatus === 'present' ? 'btn-primary' : 'btn-ghost'}`}
                               style={{ padding: '2px 6px', fontSize: '0.68rem', borderRadius: '4px' }}
-                              title="Mark Present"
+                              title={_ts('mark_present_0d5922')}
                             >
-                              Present
+                              {_ts('present_dd058d')}
                             </button>
                             <button
                               type="button"
@@ -989,9 +991,9 @@ export const AttendanceLedgerPage: React.FC = () => {
                               disabled={isUpdating}
                               className={`btn btn-xs ${row.participationStatus === 'late' ? 'btn-primary' : 'btn-ghost'}`}
                               style={{ padding: '2px 6px', fontSize: '0.68rem', borderRadius: '4px' }}
-                              title="Mark Late"
+                              title={_ts('mark_late_b4d416')}
                             >
-                              Late
+                              {_ts('late_d93597')}
                             </button>
                             <button
                               type="button"
@@ -999,9 +1001,9 @@ export const AttendanceLedgerPage: React.FC = () => {
                               disabled={isUpdating}
                               className={`btn btn-xs ${row.participationStatus === 'absent' ? 'btn-danger' : 'btn-ghost'}`}
                               style={{ padding: '2px 6px', fontSize: '0.68rem', borderRadius: '4px' }}
-                              title="Mark Absent"
+                              title={_ts('mark_absent_b95cf4')}
                             >
-                              Absent
+                              {_ts('absent_e384f0')}
                             </button>
                           </div>
                         )}

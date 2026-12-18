@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { apiClient, buildFullUrl } from '../../lib/apiClient';
 import { LiveProctoringWall } from './components/LiveProctoringWall';
+import { useTranslation } from 'react-i18next';
 
 export interface ProctoringRecording {
   id: string;
@@ -37,6 +38,7 @@ export interface ProctoringRecording {
 }
 
 export const ProctoringVideosPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const [recordings, setRecordings] = useState<ProctoringRecording[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -200,14 +202,14 @@ export const ProctoringVideosPage: React.FC = () => {
       {/* Page Header */}
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-          <span className="badge badge-primary">Assessments & Evaluation</span>
-          <span className="badge badge-info">{pagination.total} Total Recordings</span>
+          <span className="badge badge-primary">{_ts('assessments_evaluation_76c849')}</span>
+          <span className="badge badge-info">{pagination.total} {_ts('total_recordings_206f92')}</span>
         </div>
         <h1 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
-          Proctoring Videos
+          {_ts('proctoring_videos_6e2f14')}
         </h1>
         <p className="text-secondary text-sm" style={{ margin: '4px 0 0 0' }}>
-          All exam and quiz proctoring recordings grouped by assessment and listed one by one in date and time order.
+          {_ts('all_exam_and_quiz_proctoring_rec_40a413')}
         </p>
       </div>
 
@@ -220,7 +222,7 @@ export const ProctoringVideosPage: React.FC = () => {
           style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
         >
           <ClipboardCheck size={14} />
-          Assessment ({recordings.filter((r) => r.recordingType !== 'proctoring_wall').length})
+          {_ts('assessment_83f04b')}{recordings.filter((r) => r.recordingType !== 'proctoring_wall').length})
         </button>
         <button
           type="button"
@@ -229,7 +231,7 @@ export const ProctoringVideosPage: React.FC = () => {
           style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
         >
           <Video size={14} />
-          Proctoring Wall ({recordings.filter((r) => r.recordingType === 'proctoring_wall').length})
+          {_ts('proctoring_wall_8b654f')}{recordings.filter((r) => r.recordingType === 'proctoring_wall').length})
         </button>
       </div>
 
@@ -241,20 +243,20 @@ export const ProctoringVideosPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                  Saved Proctoring Wall Recordings
+                  {_ts('saved_proctoring_wall_recordings_d4451a')}
                 </h3>
                 <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                  Automatically recorded whenever students are live on the Manual Proctoring Wall.
+                  {_ts('automatically_recorded_whenever__efe841')}
                 </p>
               </div>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.location.reload()}>
-                <RefreshCw size={13} /> Refresh
+                <RefreshCw size={13} /> {_ts('refresh_63a6a8')}
               </button>
             </div>
 
             {recordings.filter((r) => r.recordingType === 'proctoring_wall').length === 0 ? (
               <div style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                No Proctoring Wall recordings saved yet. Recording starts automatically when a student starts an exam.
+                {_ts('no_proctoring_wall_recordings_sa_402e75')}
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -296,7 +298,7 @@ export const ProctoringVideosPage: React.FC = () => {
                         </span>
                       </div>
                       <span className="badge badge-info">
-                        {folder.items.length} {folder.items.length === 1 ? 'Recording' : 'Recordings'}
+                        {folder.items.length} {folder.items.length === 1 ? _ts('recording_c5564d') : _ts('recordings_14ecf0')}
                       </span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px' }}>
@@ -317,10 +319,10 @@ export const ProctoringVideosPage: React.FC = () => {
                         >
                           <div>
                             <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-main)' }}>
-                              Proctoring Wall Recording
+                              {_ts('proctoring_wall_recording_bc835c')}
                             </div>
                             <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                              {formatDateTime(rec.recordedAt)} • {rec.durationSeconds ? `${rec.durationSeconds}s` : 'Recorded'}
+                              {formatDateTime(rec.recordedAt)} • {rec.durationSeconds ? `${rec.durationSeconds}s` : _ts('recorded_5b6352')}
                             </div>
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -329,7 +331,7 @@ export const ProctoringVideosPage: React.FC = () => {
                               className="btn btn-primary btn-sm"
                               onClick={() => setSelectedVideo(rec)}
                             >
-                              <Play size={13} /> Watch Recording
+                              <Play size={13} /> {_ts('watch_recording_c7ffd5')}
                             </button>
                             <a
                               href={buildFullUrl(rec.videoUrl)}
@@ -337,7 +339,7 @@ export const ProctoringVideosPage: React.FC = () => {
                               target="_blank"
                               rel="noreferrer"
                               className="btn btn-secondary btn-sm"
-                              title="Download Recording"
+                              title={_ts('download_recording_d25366')}
                             >
                               <Download size={13} />
                             </a>
@@ -345,7 +347,7 @@ export const ProctoringVideosPage: React.FC = () => {
                               type="button"
                               className="btn btn-secondary btn-sm"
                               onClick={() => setDeletingId(rec.id)}
-                              title="Delete Recording"
+                              title={_ts('delete_recording_7633e9')}
                             >
                               <Trash2 size={13} color="var(--danger)" />
                             </button>
@@ -365,7 +367,7 @@ export const ProctoringVideosPage: React.FC = () => {
       {assessmentGroups.length > 0 && (
         <div style={{ marginBottom: '24px' }}>
           <div style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '10px', letterSpacing: '0.05em' }}>
-            Select Assessment / Quiz:
+            {_ts('select_assessment_quiz_6dbbc0')}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -376,7 +378,7 @@ export const ProctoringVideosPage: React.FC = () => {
               style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: 'var(--radius-full)' }}
             >
               <ClipboardCheck size={14} />
-              All Assessments ({pagination.total})
+              {_ts('all_assessments_6456de')}{pagination.total})
             </button>
 
             {/* Individual Assessment Buttons */}
@@ -411,13 +413,13 @@ export const ProctoringVideosPage: React.FC = () => {
       {loading ? (
         <div className="card" style={{ padding: '60px 20px', textAlign: 'center' }}>
           <RefreshCw size={28} className="animate-spin" style={{ color: 'var(--primary)', margin: '0 auto 12px' }} />
-          <div className="text-secondary text-sm">Loading proctoring recordings...</div>
+          <div className="text-secondary text-sm">{_ts('loading_proctoring_recordings_725cf1')}</div>
         </div>
       ) : loadError ? (
         <div className="card" role="alert" style={{ padding: '40px 24px', textAlign: 'center' }}>
           <div className="text-secondary text-sm" style={{ marginBottom: '12px' }}>{loadError}</div>
           <button className="btn btn-secondary btn-sm" onClick={() => fetchData(page)}>
-            <RefreshCw size={14} /> Retry
+            <RefreshCw size={14} /> {_ts('retry_6327b4')}
           </button>
         </div>
       ) : pagination.total === 0 ? (
@@ -426,15 +428,15 @@ export const ProctoringVideosPage: React.FC = () => {
             <Video size={28} />
           </div>
           <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 6px', color: 'var(--text-main)' }}>
-            No Proctoring Recordings Yet
+            {_ts('no_proctoring_recordings_yet_40733a')}
           </h3>
           <p className="text-secondary text-sm" style={{ maxWidth: '440px', margin: '0 auto', lineHeight: 1.5 }}>
-            When students take exams and warning strikes or session videos are recorded, they will appear here under each assessment in chronological date and time order.
+            {_ts('when_students_take_exams_and_war_b31379')}
           </p>
         </div>
       ) : recordings.length === 0 ? (
         <div className="card" style={{ padding: '40px 24px', textAlign: 'center' }}>
-          <div className="text-secondary text-sm">No recordings on this page.</div>
+          <div className="text-secondary text-sm">{_ts('no_recordings_on_this_page_c80218')}</div>
         </div>
       ) : (
         /* Grouped Assessments & Quizzes */
@@ -490,7 +492,7 @@ export const ProctoringVideosPage: React.FC = () => {
                         <span>•</span>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <Clock size={13} />
-                          Latest: {formatDateTime(group.latestDate)}
+                          {_ts('latest_244f9d')} {formatDateTime(group.latestDate)}
                         </span>
                       </div>
                     </div>
@@ -498,7 +500,7 @@ export const ProctoringVideosPage: React.FC = () => {
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <span className="badge badge-primary">
-                      {group.recordings.length} {group.recordings.length === 1 ? 'Recording' : 'Recordings'}
+                      {group.recordings.length} {group.recordings.length === 1 ? _ts('recording_c5564d') : _ts('recordings_14ecf0')}
                     </span>
                     <div style={{ color: 'var(--text-muted)' }}>
                       {isExpanded ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
@@ -596,7 +598,7 @@ export const ProctoringVideosPage: React.FC = () => {
 
                               <div className="text-secondary text-xs" style={{ marginBottom: '6px' }}>
                                 {isWall
-                                  ? 'Composite live-session recording'
+                                  ? _ts('composite_live_session_recording_d5051e')
                                   : recording.studentRollNo
                                   ? `Roll: ${recording.studentRollNo}`
                                   : recording.studentEmail || 'Registered Student'}
@@ -606,17 +608,17 @@ export const ProctoringVideosPage: React.FC = () => {
                                 {isStrike ? (
                                   <span className={`badge ${strikeNum >= 3 ? 'badge-danger' : 'badge-warning'}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                     <AlertTriangle size={12} />
-                                    Warning Strike {strikeNum} of 3 {strikeNum >= 3 ? '(Auto-Submit)' : ''}
+                                    {_ts('warning_strike_b85884')} {strikeNum} {_ts('of_3_3f11f2')} {strikeNum >= 3 ? _ts('auto_submit_e79b33') : ''}
                                   </span>
                                 ) : isWall ? (
                                   <span className="badge badge-info" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                     <Video size={12} />
-                                    Proctoring Wall Recording
+                                    {_ts('proctoring_wall_recording_bc835c')}
                                   </span>
                                 ) : (
                                   <span className="badge badge-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                     <Video size={12} />
-                                    Full Exam Session Video
+                                    {_ts('full_exam_session_video_3e3672')}
                                   </span>
                                 )}
                               </div>
@@ -626,14 +628,14 @@ export const ProctoringVideosPage: React.FC = () => {
                           {/* Middle: Date and Time One by One */}
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '180px' }}>
                             <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700, color: 'var(--text-muted)' }}>
-                              Date & Time Recorded
+                              {_ts('date_time_recorded_acbee4')}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-main)' }}>
                               <Calendar size={14} style={{ color: 'var(--primary)' }} />
                               {formatDateTime(recording.recordedAt)}
                             </div>
                             <div className="text-secondary text-xs">
-                              {recording.durationSeconds > 0 ? `${recording.durationSeconds}s duration` : 'Video proof'} • {formatBytes(recording.fileSizeBytes)}
+                              {recording.durationSeconds > 0 ? `${recording.durationSeconds}s duration` : _ts('video_proof_92e0f7')} • {formatBytes(recording.fileSizeBytes)}
                             </div>
                           </div>
 
@@ -645,7 +647,7 @@ export const ProctoringVideosPage: React.FC = () => {
                               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                             >
                               <Play size={14} style={{ fill: 'currentColor' }} />
-                              Watch Recording
+                              {_ts('watch_recording_c7ffd5')}
                             </button>
 
                             <a
@@ -654,7 +656,7 @@ export const ProctoringVideosPage: React.FC = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               className="btn btn-secondary btn-sm"
-                              title="Download Video File"
+                              title={_ts('download_video_file_506875')}
                               style={{ padding: '6px 10px' }}
                             >
                               <Download size={14} />
@@ -663,7 +665,7 @@ export const ProctoringVideosPage: React.FC = () => {
                             <button
                               onClick={() => setDeletingId(recording.id)}
                               className="btn btn-ghost btn-sm"
-                              title="Delete Recording"
+                              title={_ts('delete_recording_7633e9')}
                               style={{ padding: '6px 10px', color: 'var(--danger)' }}
                             >
                               <Trash2 size={14} />
@@ -690,17 +692,17 @@ export const ProctoringVideosPage: React.FC = () => {
             disabled={page <= 1 || loading}
             onClick={() => setPage((current) => Math.max(1, current - 1))}
           >
-            Previous
+            {_ts('previous_dd1f77')}
           </button>
           <span className="text-secondary text-sm">
-            Page {pagination.page} of {pagination.totalPages} · {pagination.total} recordings
+            {_ts('page_193cfc')} {pagination.page} {_ts('of_8bf885')} {pagination.totalPages} · {pagination.total} {_ts('recordings_22f994')}
           </span>
           <button
             className="btn btn-secondary btn-sm"
             disabled={page >= pagination.totalPages || loading}
             onClick={() => setPage((current) => Math.min(pagination.totalPages, current + 1))}
           >
-            Next
+            {_ts('next_10ac3d')}
           </button>
         </div>
       )}
@@ -731,7 +733,7 @@ export const ProctoringVideosPage: React.FC = () => {
                   {selectedVideo.assessmentTitle || 'Assessment Recording'}
                 </h3>
                 <p>
-                  Candidate: <strong>{selectedVideo.studentName || (selectedVideo.recordingType === 'proctoring_wall' ? 'Proctoring Wall' : 'Candidate')}</strong>
+                  {_ts('candidate_b710fd')} <strong>{selectedVideo.studentName || (selectedVideo.recordingType === 'proctoring_wall' ? 'Proctoring Wall' : 'Candidate')}</strong>
                   {selectedVideo.recordingType !== 'proctoring_wall' && (
                     <> ({selectedVideo.studentRollNo || selectedVideo.studentEmail || `ID: ${selectedVideo.studentId || 'unknown'}`})</>
                   )}
@@ -762,7 +764,7 @@ export const ProctoringVideosPage: React.FC = () => {
                 preload="metadata"
                 style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
               >
-                Your browser does not support HTML5 video playback.
+                {_ts('your_browser_does_not_support_ht_139b21')}
               </video>
             </div>
 
@@ -770,28 +772,28 @@ export const ProctoringVideosPage: React.FC = () => {
             <div className="modal-body" style={{ padding: '20px 24px', overflowY: 'auto' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '16px', fontSize: '0.8rem' }}>
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Assessment / Quiz</span>
+                  <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{_ts('assessment_quiz_39b9b0')}</span>
                   <div style={{ fontWeight: 600, color: 'var(--text-main)', marginTop: '2px' }}>
                     {selectedVideo.assessmentTitle || 'Assessment Exam'}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Course</span>
+                  <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{_ts('course_3730c9')}</span>
                   <div style={{ fontWeight: 600, color: 'var(--text-main)', marginTop: '2px' }}>
                     {selectedVideo.courseTitle || 'Curriculum Course'}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Date & Time Recorded</span>
+                  <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{_ts('date_time_recorded_acbee4')}</span>
                   <div style={{ fontWeight: 600, color: 'var(--text-main)', marginTop: '2px' }}>
                     {formatDateTime(selectedVideo.recordedAt)}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Type & Duration</span>
+                  <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{_ts('type_duration_d481d2')}</span>
                   <div style={{ fontWeight: 600, color: 'var(--text-main)', marginTop: '2px' }}>
                     {selectedVideo.recordingType === 'strike_video'
                       ? `Strike ${selectedVideo.strikeNumber || 1} Warning (15s)`
@@ -824,7 +826,7 @@ export const ProctoringVideosPage: React.FC = () => {
                   style={{ padding: '4px 10px', fontSize: '0.75rem' }}
                 >
                   {copiedKey === 'modal' ? <Check size={14} style={{ color: 'var(--success)' }} /> : <Copy size={14} />}
-                  {copiedKey === 'modal' ? 'Copied' : 'Copy URI'}
+                  {copiedKey === 'modal' ? _ts('copied_a588b1') : _ts('copy_uri_dac08a')}
                 </button>
               </div>
             </div>
@@ -837,7 +839,7 @@ export const ProctoringVideosPage: React.FC = () => {
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
                 <Trash2 size={14} />
-                Delete from S3
+                {_ts('delete_from_s3_b56532')}
               </button>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -848,10 +850,10 @@ export const ProctoringVideosPage: React.FC = () => {
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <Download size={14} />
-                  Download WebM
+                  {_ts('download_webm_849d74')}
                 </a>
                 <button onClick={() => setSelectedVideo(null)} className="btn btn-secondary btn-sm">
-                  Close
+                  {_ts('close_d3d2e6')}
                 </button>
               </div>
             </div>
@@ -870,7 +872,7 @@ export const ProctoringVideosPage: React.FC = () => {
             <div className="modal-header" style={{ background: 'linear-gradient(135deg, #e11d48 0%, #db2777 100%)' }}>
               <h3 className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Trash2 size={18} />
-                Confirm Video Deletion
+                {_ts('confirm_video_deletion_1c1405')}
               </h3>
               <button onClick={() => setDeletingId(null)} className="close-btn">
                 <X size={18} />
@@ -878,7 +880,7 @@ export const ProctoringVideosPage: React.FC = () => {
             </div>
             <div className="modal-body" style={{ padding: '20px 24px' }}>
               <p className="text-secondary text-sm" style={{ margin: 0, lineHeight: 1.6 }}>
-                Are you sure you want to permanently delete this video recording from the AWS S3 bucket and database? This action cannot be undone.
+                {_ts('are_you_sure_you_want_to_permane_6366a4')}
               </p>
             </div>
             <div className="modal-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '10px' }}>
@@ -887,7 +889,7 @@ export const ProctoringVideosPage: React.FC = () => {
                 disabled={isDeleting}
                 className="btn btn-secondary btn-sm"
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 onClick={handleDeleteVideo}
@@ -896,7 +898,7 @@ export const ProctoringVideosPage: React.FC = () => {
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
                 {isDeleting ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                {isDeleting ? 'Deleting...' : 'Delete Permanently'}
+                {isDeleting ? 'Deleting...' : _ts('delete_permanently_aa47bb')}
               </button>
             </div>
           </div>

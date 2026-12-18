@@ -12,6 +12,7 @@ import {
   ChevronRight, Play, Lock, UserX, Maximize2, Minimize2, Grid, Layout, Users, MessageSquare, Radio, Search,
   Award, ShieldCheck, Square
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface LiveProctoringWallProps {
   assessmentId: string;
@@ -30,6 +31,7 @@ const CandidateLiveVideoTile: React.FC<{
   status?: string;
   cameraActive?: boolean;
 }> = ({ stream, snapshotFallback, videoUrl, name, status, cameraActive = true }) => {
+  const { t: _ts } = useTranslation('screens');
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlayingWebRtc, setIsPlayingWebRtc] = useState(false);
 
@@ -118,10 +120,10 @@ const CandidateLiveVideoTile: React.FC<{
       >
         <Lock size={32} />
         <span style={{ fontSize: '0.85rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-          Exam Terminated
+          {_ts('exam_terminated_2ca8b8')}
         </span>
         <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
-          Candidate examination concluded and submitted
+          {_ts('candidate_examination_concluded__e490da')}
         </span>
       </div>
     );
@@ -145,7 +147,7 @@ const CandidateLiveVideoTile: React.FC<{
       >
         <AlertCircle size={28} />
         <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>
-          {status === 'reconnecting' ? 'Reconnecting Camera...' : 'Camera Disabled'}
+          {status === 'reconnecting' ? _ts('reconnecting_camera_4db0c8') : _ts('camera_disabled_71872d')}
         </span>
       </div>
     );
@@ -211,10 +213,10 @@ const CandidateLiveVideoTile: React.FC<{
         >
           <RefreshCw size={26} className="animate-spin" color="#38bdf8" />
           <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0' }}>
-            Connecting Live Stream...
+            {_ts('connecting_live_stream_8a359b')}
           </span>
           <span style={{ fontSize: '0.68rem', color: '#64748b' }}>
-            Waiting for candidate camera feed
+            {_ts('waiting_for_candidate_camera_fee_45ea80')}
           </span>
         </div>
       )}
@@ -227,6 +229,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
   assessmentTitle = 'Proctored Examination',
   onClose,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const rawAuth = typeof localStorage !== 'undefined' ? localStorage.getItem('venilearn_auth_session') : null;
   let token = '';
@@ -1193,7 +1196,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <h2 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                Live Admin Proctoring Wall
+                {_ts('live_admin_proctoring_wall_1bf7e8')}
               </h2>
               <span
                 style={{
@@ -1220,11 +1223,11 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                     display: 'inline-block',
                   }}
                 />
-                Live WebRTC Wall
+                {_ts('live_webrtc_wall_ecf869')}
               </span>
             </div>
             <p className="text-secondary text-xs" style={{ margin: '2px 0 0 0' }}>
-              Monitoring candidate video streams for <strong style={{ color: 'var(--text-main)' }}>{assessmentTitle}</strong>
+              {_ts('monitoring_candidate_video_strea_ab9b53')} <strong style={{ color: 'var(--text-main)' }}>{assessmentTitle}</strong>
             </p>
           </div>
         </div>
@@ -1248,8 +1251,8 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             {isSupervisedAssessment ? <Shield size={13} color="var(--primary)" /> : <AlertTriangle size={13} />}
             <span>
               {isSupervisedAssessment
-                ? 'Supervised: Real-Time Telemetry (Proctor Warnings & Control)'
-                : 'Policy: 3 Strikes (Auto-Submit)'}
+                ? _ts('supervised_real_time_telemetry_p_bc5b99')
+                : _ts('policy_3_strikes_auto_submit_c5414b')}
             </span>
           </div>
 
@@ -1269,7 +1272,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             }}
           >
             <Users size={14} color="#3b82f6" />
-            <span>Connected Candidates: <strong>{filteredCandidates.length}</strong></span>
+            <span>{_ts('connected_candidates_8f533a')} <strong>{filteredCandidates.length}</strong></span>
           </div>
 
           {/* Density Toggles */}
@@ -1278,28 +1281,28 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
               type="button"
               className={`btn btn-xs ${gridDensity === 'compact' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setGridDensity('compact')}
-              title="Compact View"
+              title={_ts('compact_view_e1dcdc')}
               style={{ fontSize: '0.72rem', padding: '4px 8px' }}
             >
-              Compact
+              {_ts('compact_b1fe2c')}
             </button>
             <button
               type="button"
               className={`btn btn-xs ${gridDensity === 'standard' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setGridDensity('standard')}
-              title="Standard View"
+              title={_ts('standard_view_94a59c')}
               style={{ fontSize: '0.72rem', padding: '4px 8px' }}
             >
-              Standard
+              {_ts('standard_eb6d8a')}
             </button>
             <button
               type="button"
               className={`btn btn-xs ${gridDensity === 'large' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setGridDensity('large')}
-              title="Large View"
+              title={_ts('large_view_ca8848')}
               style={{ fontSize: '0.72rem', padding: '4px 8px' }}
             >
-              Large
+              {_ts('large_3a69b3')}
             </button>
           </div>
 
@@ -1308,11 +1311,11 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={() => fetchActiveCandidates(assessmentId)}
-            title="Refresh Candidate Feeds"
+            title={_ts('refresh_candidate_feeds_ceecf3')}
             style={{ fontSize: '0.78rem', gap: '6px' }}
           >
             <RefreshCw size={13} />
-            Refresh
+            {_ts('refresh_63a6a8')}
           </button>
 
           {onClose && (
@@ -1320,7 +1323,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={onClose}
-              title="Close Proctor Wall"
+              title={_ts('close_proctor_wall_233207')}
             >
               <X size={18} />
             </button>
@@ -1349,7 +1352,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
           <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input
             type="text"
-            placeholder="Search candidate name or ID..."
+            placeholder={_ts('search_candidate_name_or_id_b71ea9')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
@@ -1374,7 +1377,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             onClick={() => setFilterMode('all')}
             style={{ fontSize: '0.75rem', fontWeight: 600 }}
           >
-            All Candidates ({allExamCandidates.length})
+            {_ts('all_candidates_dbc335')}{allExamCandidates.length})
           </button>
           <button
             type="button"
@@ -1382,7 +1385,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             onClick={() => setFilterMode('live')}
             style={{ fontSize: '0.75rem', fontWeight: 600 }}
           >
-            Live Video ({allExamCandidates.filter((c) => c.status === 'connected' && c.cameraActive).length})
+            {_ts('live_video_f448cd')}{allExamCandidates.filter((c) => c.status === 'connected' && c.cameraActive).length})
           </button>
           <button
             type="button"
@@ -1390,7 +1393,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             onClick={() => setFilterMode('warnings')}
             style={{ fontSize: '0.75rem', fontWeight: 600, color: filterMode !== 'warnings' ? '#f59e0b' : undefined }}
           >
-            Active Warnings ({allExamCandidates.filter((c) => c.activeWarningCount > 0).length})
+            {_ts('active_warnings_0479a1')}{allExamCandidates.filter((c) => c.activeWarningCount > 0).length})
           </button>
           <button
             type="button"
@@ -1398,7 +1401,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             onClick={() => setFilterMode('critical')}
             style={{ fontSize: '0.75rem', fontWeight: 600, color: filterMode !== 'critical' ? '#ef4444' : undefined }}
           >
-            Critical Flags ({allExamCandidates.filter((c) => c.activeWarningCount >= 3 || c.latestEvent?.severity === 'critical').length})
+            {_ts('critical_flags_d8f61a')}{allExamCandidates.filter((c) => c.activeWarningCount >= 3 || c.latestEvent?.severity === 'critical').length})
           </button>
           <button
             type="button"
@@ -1406,7 +1409,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             onClick={() => setFilterMode('manual')}
             style={{ fontSize: '0.75rem', fontWeight: 600 }}
           >
-            Manual Flags ({allExamCandidates.filter((c) => c.latestEvent?.source === 'manual').length})
+            {_ts('manual_flags_1268b5')}{allExamCandidates.filter((c) => c.latestEvent?.source === 'manual').length})
           </button>
           <button
             type="button"
@@ -1414,7 +1417,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             onClick={() => setFilterMode('automated')}
             style={{ fontSize: '0.75rem', fontWeight: 600 }}
           >
-            Automated Events ({allExamCandidates.filter((c) => c.latestEvent?.source === 'automated').length})
+            {_ts('automated_events_0d5c95')}{allExamCandidates.filter((c) => c.latestEvent?.source === 'automated').length})
           </button>
           <button
             type="button"
@@ -1422,7 +1425,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             onClick={() => setFilterMode('terminated')}
             style={{ fontSize: '0.75rem', fontWeight: 600, color: filterMode !== 'terminated' ? '#94a3b8' : undefined }}
           >
-            Terminated ({allExamCandidates.filter((c) => c.status === 'terminated').length})
+            {_ts('terminated_798ae8')}{allExamCandidates.filter((c) => c.status === 'terminated').length})
           </button>
         </div>
       </div>
@@ -1442,10 +1445,10 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
         >
           <Camera size={44} color="#64748b" style={{ margin: '0 auto 14px', opacity: 0.7 }} />
           <h3 style={{ fontSize: '1.1rem', fontWeight: 800, margin: '0 0 6px 0', color: '#f8fafc' }}>
-            No Students Currently Writing Exam
+            {_ts('no_students_currently_writing_ex_beffa6')}
           </h3>
           <p className="text-secondary text-xs" style={{ maxWidth: '460px', margin: '0 auto', lineHeight: 1.5 }}>
-            Candidates will automatically reflect on this live video wall the moment they click <strong>"Start Assessment"</strong>, and will disappear immediately upon completing or submitting their exam.
+            {_ts('candidates_will_automatically_re_13c791')} <strong>{_ts('start_assessment_a61255')}</strong>{_ts('and_will_disappear_immediately_u_8ebddc')}
           </p>
         </div>
       ) : (
@@ -1533,10 +1536,10 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                       >
                         <Monitor size={28} color="#38bdf8" />
                         <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0' }}>
-                          {candidate.screenShareActive ? 'Syncing Live Screen...' : 'Screen Share Offline'}
+                          {candidate.screenShareActive ? _ts('syncing_live_screen_923cb6') : _ts('screen_share_offline_687944')}
                         </span>
                         <span style={{ fontSize: '0.68rem', color: '#64748b' }}>
-                          Continuous screen capture active
+                          {_ts('continuous_screen_capture_active_97f98f')}
                         </span>
                       </div>
                     )
@@ -1611,7 +1614,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                           }}
                         />
                         {isTerminated
-                          ? 'Terminated'
+                          ? _ts('terminated_fba9c4')
                           : cardViewModes[candidate.id] === 'screen'
                           ? candidate.screenShareActive ? 'Live Screen' : 'Screen Paused'
                           : candidate.remoteStream && candidate.remoteStream.getVideoTracks().some((t) => t.readyState === 'live')
@@ -1703,9 +1706,9 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                               gap: '3px',
                               cursor: 'pointer',
                             }}
-                            title="Switch to Camera view"
+                            title={_ts('switch_to_camera_view_4a6936')}
                           >
-                            <Camera size={10} /> Cam
+                            <Camera size={10} /> {_ts('cam_7c4fbc')}
                           </button>
                           <button
                             type="button"
@@ -1726,9 +1729,9 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                               gap: '3px',
                               cursor: 'pointer',
                             }}
-                            title="Switch to Screen Share view"
+                            title={_ts('switch_to_screen_share_view_f41afe')}
                           >
-                            <Monitor size={10} /> Screen
+                            <Monitor size={10} /> {_ts('screen_2fc335')}
                           </button>
                         </div>
                       )}
@@ -1756,7 +1759,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                         }}
                       >
                         <Maximize2 size={11} />
-                        Enlarge
+                        {_ts('enlarge_fe0475')}
                       </button>
                     </div>
                   </div>
@@ -1873,7 +1876,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                         {candidate.name}
                       </div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                        ID: {getShortNumericId(candidate.rollNo || candidate.id)} • {assessmentTitle}
+                        {_ts('id_e0f0b0')} {getShortNumericId(candidate.rollNo || candidate.id)} • {assessmentTitle}
                       </div>
                     </div>
 
@@ -1906,10 +1909,10 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                         }`,
                         flexShrink: 0,
                       }}
-                      title="Proctoring Warning Strikes (Investigation Signals)"
+                      title={_ts('proctoring_warning_strikes_inves_c1596f')}
                     >
                       <AlertTriangle size={11} />
-                      {warningCount} {warningCount === 1 ? 'Warning' : 'Warnings'}
+                      {warningCount} {warningCount === 1 ? _ts('warning_0eaadb') : _ts('warnings_e17fdb')}
                     </div>
                   </div>
 
@@ -1952,7 +1955,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                             fontSize: '0.62rem',
                           }}
                         >
-                          {candidate.latestEvent.source === 'manual' ? 'Admin Manual Warning' : 'Automated AI Event'}
+                          {candidate.latestEvent.source === 'manual' ? _ts('admin_manual_warning_fdca6c') : _ts('automated_ai_event_d7064d')}
                         </span>
                         <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
                           {new Date(candidate.latestEvent.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
@@ -1976,7 +1979,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                       }}
                     >
                       <ShieldCheck size={13} color="#10b981" />
-                      Candidate activity normal. Zero active violations.
+                      {_ts('candidate_activity_normal_zero_a_9c6a60')}
                     </div>
                   )}
 
@@ -2005,7 +2008,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                       }}
                     >
                       <Send size={12} />
-                      Send Warning Popup
+                      {_ts('send_warning_popup_dd70dc')}
                     </button>
 
                     <button
@@ -2023,7 +2026,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                       }}
                     >
                       <UserX size={12} />
-                      {isTerminated ? 'Exam Submitted' : 'STOP & SUBMIT EXAM'}
+                      {isTerminated ? _ts('exam_submitted_5abd19') : _ts('stop_submit_exam_f47de1')}
                     </button>
                   </div>
                 </div>
@@ -2047,7 +2050,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Video size={20} color="#3b82f6" />
                 <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 800 }}>
-                  Candidate Live Stream Inspector: {enlargedCandidate.name} (ID: {getShortNumericId(enlargedCandidate.rollNo || enlargedCandidate.id)})
+                  {_ts('candidate_live_stream_inspector_561d31')} {enlargedCandidate.name} {_ts('id_816c02')} {getShortNumericId(enlargedCandidate.rollNo || enlargedCandidate.id)})
                 </h3>
               </div>
               <button
@@ -2068,7 +2071,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   onClick={() => setEnlargedViewTab('camera')}
                   style={{ gap: '6px' }}
                 >
-                  <Camera size={14} /> Live Camera Feed
+                  <Camera size={14} /> {_ts('live_camera_feed_8adcbd')}
                 </button>
                 <button
                   type="button"
@@ -2076,7 +2079,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   onClick={() => setEnlargedViewTab('screen')}
                   style={{ gap: '6px' }}
                 >
-                  <Monitor size={14} /> Live Screen Share
+                  <Monitor size={14} /> {_ts('live_screen_share_74c97e')}
                   <span
                     style={{
                       width: '8px',
@@ -2128,12 +2131,12 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                     >
                       <Monitor size={44} color="#38bdf8" />
                       <div style={{ fontSize: '1rem', fontWeight: 700, color: '#e2e8f0' }}>
-                        {enlargedCandidate.screenShareActive ? 'Establishing Live Screen Capture Stream...' : 'Screen Sharing Is Currently Inactive'}
+                        {enlargedCandidate.screenShareActive ? _ts('establishing_live_screen_capture_361e63') : _ts('screen_sharing_is_currently_inac_4c408b')}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: '#64748b', maxWidth: '380px', textAlign: 'center' }}>
                         {enlargedCandidate.screenShareActive
-                          ? 'Waiting for display media frames from candidate device.'
-                          : 'Student has not enabled screen sharing or screen sharing was stopped.'}
+                          ? _ts('waiting_for_display_media_frames_00eaf4')
+                          : _ts('student_has_not_enabled_screen_s_00d841')}
                       </div>
                     </div>
                   )
@@ -2165,11 +2168,11 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                 >
                   <span style={{ color: '#10b981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
-                    {enlargedViewTab === 'screen' ? 'Live Screen Stream' : 'Live Camera Stream'}
+                    {enlargedViewTab === 'screen' ? _ts('live_screen_stream_27c5f6') : _ts('live_camera_stream_ae7960')}
                   </span>
-                  <span>Face Status: <strong>{enlargedCandidate.faceVerificationStatus || 'SCANNING'}</strong></span>
-                  <span>Audio Level: <strong>{Math.round((enlargedCandidate.audioLevel || 0.1) * 100)}%</strong></span>
-                  <span>Screen Sharing: <strong style={{ color: enlargedCandidate.screenShareActive ? '#10b981' : '#f59e0b' }}>{enlargedCandidate.screenShareActive ? 'Active' : 'Offline'}</strong></span>
+                  <span>{_ts('face_status_e71d79')} <strong>{enlargedCandidate.faceVerificationStatus || 'SCANNING'}</strong></span>
+                  <span>{_ts('audio_level_80853c')} <strong>{Math.round((enlargedCandidate.audioLevel || 0.1) * 100)}%</strong></span>
+                  <span>{_ts('screen_sharing_555c77')} <strong style={{ color: enlargedCandidate.screenShareActive ? '#10b981' : '#f59e0b' }}>{enlargedCandidate.screenShareActive ? _ts('active_4d3d76') : _ts('offline_8d9da4')}</strong></span>
                 </div>
               </div>
 
@@ -2186,21 +2189,21 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                 }}
               >
                 <div>
-                  <div className="text-muted text-xs font-semibold">Student ID</div>
+                  <div className="text-muted text-xs font-semibold">{_ts('student_id_d40041')}</div>
                   <div style={{ fontWeight: 700, marginTop: '2px' }}>{getShortNumericId(enlargedCandidate.rollNo || enlargedCandidate.id)}</div>
                 </div>
                 <div>
-                  <div className="text-muted text-xs font-semibold">Examination Duration</div>
+                  <div className="text-muted text-xs font-semibold">{_ts('examination_duration_1514fe')}</div>
                   <div style={{ fontWeight: 700, marginTop: '2px' }}>{getExamDuration(enlargedCandidate.joinedAt)}</div>
                 </div>
                 <div>
-                  <div className="text-muted text-xs font-semibold">Warning Strikes</div>
+                  <div className="text-muted text-xs font-semibold">{_ts('warning_strikes_cec7ba')}</div>
                   <div style={{ fontWeight: 700, marginTop: '2px', color: (enlargedCandidate.activeWarningCount || 0) >= 3 ? '#ef4444' : '#f59e0b' }}>
-                    {enlargedCandidate.activeWarningCount || 0} Strikes
+                    {enlargedCandidate.activeWarningCount || 0} {_ts('strikes_f2c192')}
                   </div>
                 </div>
                 <div>
-                  <div className="text-muted text-xs font-semibold">Connection Status</div>
+                  <div className="text-muted text-xs font-semibold">{_ts('connection_status_f3ea22')}</div>
                   <div style={{ fontWeight: 700, marginTop: '2px', color: enlargedCandidate.status === 'connected' ? '#10b981' : '#ef4444' }}>
                     {enlargedCandidate.status.toUpperCase()}
                   </div>
@@ -2217,7 +2220,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   style={{ gap: '6px' }}
                 >
                   <Send size={14} />
-                  Issue Manual Warning
+                  {_ts('issue_manual_warning_6bb1eb')}
                 </button>
                 <button
                   type="button"
@@ -2227,7 +2230,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   style={{ gap: '6px' }}
                 >
                   <UserX size={14} />
-                  {enlargedCandidate.status === 'terminated' ? 'Exam Submitted' : 'STOP & SUBMIT EXAMINATION'}
+                  {enlargedCandidate.status === 'terminated' ? _ts('exam_submitted_5abd19') : _ts('stop_submit_examination_cacdff')}
                 </button>
               </div>
             </div>
@@ -2248,7 +2251,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             <div className="modal-header">
               <h3 style={{ fontSize: '1.15rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <AlertTriangle size={20} color="#f59e0b" />
-                Issue Manual Warning
+                {_ts('issue_manual_warning_6bb1eb')}
               </h3>
               <button
                 type="button"
@@ -2261,12 +2264,12 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
 
             <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <p className="text-secondary text-xs" style={{ margin: 0, lineHeight: 1.5 }}>
-                Issue an immediate proctor warning to <strong>{warningModalTarget.name}</strong> (ID: {getShortNumericId(warningModalTarget.rollNo || warningModalTarget.id)}). The student will receive a real-time warning popup on their exam screen.
+                {_ts('issue_an_immediate_proctor_warni_50b475')} <strong>{warningModalTarget.name}</strong> {_ts('id_816c02')} {getShortNumericId(warningModalTarget.rollNo || warningModalTarget.id)}{_ts('the_student_will_receive_a_real__a70f25')}
               </p>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px' }}>
-                  Select Preset or Type Custom Warning Reason:
+                  {_ts('select_preset_or_type_custom_war_0e2564')}
                 </label>
                 <select
                   value={customWarningReason}
@@ -2283,28 +2286,28 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   }}
                 >
                   <option value="Suspicious eye gaze or movement detected. Please face the screen directly.">
-                    Suspicious eye gaze / turning head away
+                    {_ts('suspicious_eye_gaze_turning_head_1e0e76')}
                   </option>
                   <option value="Unauthorized person detected nearby. Please ensure you are alone.">
-                    Unauthorized person in room
+                    {_ts('unauthorized_person_in_room_883dde')}
                   </option>
                   <option value="Excessive background noise or speaking detected.">
-                    Excessive noise or speaking
+                    {_ts('excessive_noise_or_speaking_67842f')}
                   </option>
                   <option value="Please adjust your lighting to ensure your face is clearly visible.">
-                    Face unclear / inadequate lighting
+                    {_ts('face_unclear_inadequate_lighting_a413dc')}
                   </option>
                   <option value="Unauthorized devices or materials detected on your desk.">
-                    Unauthorized materials on desk
+                    {_ts('unauthorized_materials_on_desk_09ec26')}
                   </option>
-                  <option value="Custom">Type custom reason below...</option>
+                  <option value="Custom">{_ts('type_custom_reason_below_0a49c4')}</option>
                 </select>
 
                 <textarea
                   rows={3}
                   value={customWarningReason}
                   onChange={(e) => setCustomWarningReason(e.target.value)}
-                  placeholder="Enter exact warning reason displayed to candidate..."
+                  placeholder={_ts('enter_exact_warning_reason_displ_657def')}
                   style={{
                     width: '100%',
                     padding: '10px',
@@ -2324,7 +2327,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   className="btn btn-secondary"
                   onClick={() => setWarningModalTarget(null)}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button
                   type="button"
@@ -2334,7 +2337,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   style={{ gap: '6px', fontWeight: 700 }}
                 >
                   <Send size={14} />
-                  {isSubmittingWarning ? 'Sending...' : 'Dispatch Warning'}
+                  {isSubmittingWarning ? 'Sending...' : _ts('dispatch_warning_5155e7')}
                 </button>
               </div>
             </div>
@@ -2355,7 +2358,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
             <div className="modal-header">
               <h3 style={{ fontSize: '1.15rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--danger)' }}>
                 <ShieldAlert size={20} color="var(--danger)" />
-                Confirm Force Stop & Submit Examination
+                {_ts('confirm_force_stop_submit_examin_5020f9')}
               </h3>
               <button
                 type="button"
@@ -2378,24 +2381,24 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   color: 'var(--text-main)',
                 }}
               >
-                <strong>Warning:</strong> You are about to permanently terminate the examination session for{' '}
-                <strong>{stopModalTarget.name}</strong> (ID: {getShortNumericId(stopModalTarget.rollNo || stopModalTarget.id)}).
+                <strong>{_ts('warning_3f3e33')}</strong> {_ts('you_are_about_to_permanently_ter_de6680')}{' '}
+                <strong>{stopModalTarget.name}</strong> {_ts('id_816c02')} {getShortNumericId(stopModalTarget.rollNo || stopModalTarget.id)}).
                 <p style={{ margin: '6px 0 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                  • The student will receive an immediate exam termination popup.<br />
-                  • All answers completed prior to this stop will be preserved in the database.<br />
-                  • Other candidates writing this examination will continue normally.
+                  {_ts('the_student_will_receive_an_imme_cb5ce7')}<br />
+                  {_ts('all_answers_completed_prior_to_t_931ed0')}<br />
+                  {_ts('other_candidates_writing_this_ex_dfd653')}
                 </p>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px' }}>
-                  Mandatory Termination Reason:
+                  {_ts('mandatory_termination_reason_931ca4')}
                 </label>
                 <textarea
                   rows={3}
                   value={stopReason}
                   onChange={(e) => setStopReason(e.target.value)}
-                  placeholder="Specify violation reason (e.g. Unauthorized mobile phone usage during examination)..."
+                  placeholder={_ts('specify_violation_reason_e_g_una_2456f2')}
                   style={{
                     width: '100%',
                     padding: '10px',
@@ -2416,7 +2419,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   onClick={() => setStopModalTarget(null)}
                   disabled={isSubmittingStop}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button
                   type="button"
@@ -2426,7 +2429,7 @@ export const LiveProctoringWall: React.FC<LiveProctoringWallProps> = ({
                   style={{ gap: '6px', fontWeight: 800 }}
                 >
                   <UserX size={15} />
-                  {isSubmittingStop ? 'Stopping Exam...' : 'Confirm Force Stop Exam'}
+                  {isSubmittingStop ? _ts('stopping_exam_a314f9') : _ts('confirm_force_stop_exam_5b763c')}
                 </button>
               </div>
             </div>

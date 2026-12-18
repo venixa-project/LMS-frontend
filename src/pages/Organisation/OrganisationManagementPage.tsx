@@ -9,6 +9,7 @@ import { CategoriesDomainsView } from './components/CategoriesDomainsView';
 import { TeamsHierarchyView } from './components/TeamsHierarchyView';
 import { ToastContainer } from './components/ToastContainer';
 import { useOrganisationBranding } from '../../lib/useOrganisationBranding';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   subNav?: 'ca-company-profile' | 'ca-branches-locations' | 'ca-departments-designations' | 'ca-categories-domains';
@@ -56,6 +57,7 @@ const subNavItems: NavOption[] = [
 ];
 
 const OrganisationContent: React.FC<Props> = ({ subNav }) => {
+  const { t: _ts } = useTranslation('screens');
   const location = useLocation();
   const navigate = useNavigate();
   const { companyName, companyCode } = useOrganisationBranding();
@@ -102,10 +104,10 @@ const OrganisationContent: React.FC<Props> = ({ subNav }) => {
                 border: '1px solid rgba(129, 140, 248, 0.25)',
               }}
             >
-              Organisation Management
+              {_ts('organisation_management_c4f008')}
             </span>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
-              {companyName} &bull; {companyCode || 'org-001'}
+              {companyName} {_ts('bull_8d0ebc')} {companyCode || 'org-001'}
             </span>
           </div>
           <h1 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 800, color: 'var(--text-main)' }}>
@@ -160,7 +162,7 @@ const OrganisationContent: React.FC<Props> = ({ subNav }) => {
                 whiteSpace: 'nowrap',
               }}
             >
-              <Icon size={16} color={isActive ? '#ffffff' : 'currentColor'} />
+              <Icon size={16} color={isActive ? '#ffffff' : _ts('currentcolor_be92d0')} />
               <span>{item.label}</span>
             </button>
           );

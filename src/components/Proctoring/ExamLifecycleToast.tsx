@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Play, CheckCircle2, X, Clock, Award, ShieldCheck, User, LogOut, AlertTriangle, Send, UserX, Eye } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export interface ExamLifecycleToastData {
   id: string;
@@ -30,6 +31,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
   onDismiss,
   autoDismissMs = 5000,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   useEffect(() => {
     if (toasts.length === 0) return;
     const latestToast = toasts[toasts.length - 1];
@@ -47,7 +49,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
 
   return (
     <aside
-      aria-label="Exam Notifications"
+      aria-label={_ts('exam_notifications_7a19b3')}
       style={{
         position: 'fixed',
         bottom: '16px',
@@ -149,7 +151,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
                         color: isViolation ? '#f87171' : isStart ? '#34d399' : '#a5b4fc',
                       }}
                     >
-                      {isViolation ? 'AI Proctoring Detection Alert' : isStart ? 'Candidate Started Exam' : 'Candidate Ended Exam'}
+                      {isViolation ? _ts('ai_proctoring_detection_alert_24da3a') : isStart ? 'Candidate Started Exam' : 'Candidate Ended Exam'}
                     </span>
                     <span
                       style={{
@@ -164,7 +166,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
                     />
                   </div>
                   <div style={{ fontSize: '0.72rem', color: isViolation ? '#fca5a5' : '#94a3b8' }}>
-                    {isViolation ? 'Integrity violation flagged by AI telemetry' : isStart ? 'Writing proctored examination' : 'Removed from live wall grid'}
+                    {isViolation ? _ts('integrity_violation_flagged_by_a_cd7856') : isStart ? 'Writing proctored examination' : 'Removed from live wall grid'}
                   </div>
                 </div>
               </div>
@@ -172,7 +174,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
               <button
                 type="button"
                 onClick={() => onDismiss(toast.id)}
-                aria-label="Dismiss notification"
+                aria-label={_ts('dismiss_notification_f60fdb')}
                 style={{
                   background: 'rgba(255, 255, 255, 0.08)',
                   border: 'none',
@@ -242,7 +244,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
                     {toast.studentName}
                   </div>
                   <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontFamily: 'monospace' }}>
-                    ID: {toast.rollNo || toast.studentId}
+                    {_ts('id_e0f0b0')} {toast.rollNo || toast.studentId}
                   </div>
                 </div>
               </div>
@@ -259,7 +261,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
                   whiteSpace: 'nowrap',
                 }}
               >
-                {isViolation ? '⚠️ Flagged Violation' : isStart ? '● Writing Exam' : '✓ Finalized'}
+                {isViolation ? _ts('flagged_violation_e1be5f') : isStart ? '● Writing Exam' : '✓ Finalized'}
               </span>
             </div>
 
@@ -315,7 +317,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
                       boxShadow: '0 2px 8px rgba(59, 130, 246, 0.35)',
                     }}
                   >
-                    <Send size={13} /> Send Warning Popup
+                    <Send size={13} /> {_ts('send_warning_popup_dd70dc')}
                   </button>
                 )}
 
@@ -342,7 +344,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
                       boxShadow: '0 2px 8px rgba(220, 38, 38, 0.35)',
                     }}
                   >
-                    <UserX size={13} /> Stop & Submit Exam
+                    <UserX size={13} /> {_ts('stop_submit_exam_6f7886')}
                   </button>
                 )}
 
@@ -368,7 +370,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
                       cursor: 'pointer',
                     }}
                   >
-                    <Eye size={13} /> View
+                    <Eye size={13} /> {_ts('view_4351cf')}
                   </button>
                 )}
               </div>
@@ -377,7 +379,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
             {/* Reason / Subtitle if ending */}
             {!isStart && !isViolation && toast.reason && (
               <div style={{ fontSize: '0.74rem', color: '#cbd5e1', lineHeight: 1.4, paddingLeft: '4px' }}>
-                <span style={{ color: '#94a3b8' }}>Status:</span> {toast.reason}
+                <span style={{ color: '#94a3b8' }}>{_ts('status_24a23d')}</span> {toast.reason}
               </div>
             )}
 
@@ -396,7 +398,7 @@ export const ExamLifecycleToast: React.FC<ExamLifecycleToastProps> = ({
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <Clock size={12} /> {formattedTime}
               </span>
-              <span>{toast.assessmentTitle ? toast.assessmentTitle.slice(0, 24) : 'Live Proctored Exam'}</span>
+              <span>{toast.assessmentTitle ? toast.assessmentTitle.slice(0, 24) : _ts('live_proctored_exam_0a5d98')}</span>
             </div>
           </div>
         );

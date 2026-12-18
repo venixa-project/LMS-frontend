@@ -5,6 +5,7 @@ import {
 } from './calendarData';
 import { timeToMinutes } from './dateHelpers';
 import { X, Calendar, Clock, MapPin, BookOpen, User, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export const AddEventModal: React.FC<Props> = ({
   onClose,
   onSave
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [formData, setFormData] = useState<EventFormData>({
     title: '',
     category: 'live',
@@ -142,13 +144,13 @@ export const AddEventModal: React.FC<Props> = ({
         <div className="cal-modal-header">
           <div>
             <div className="badge badge-primary" style={{ marginBottom: '4px', fontSize: '0.7rem' }}>
-              Academic Timetable &bull; Local State
+              {_ts('academic_timetable_bull_local_st_458b76')}
             </div>
             <h2 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-              Add Academic Event
+              {_ts('add_academic_event_c78dd7')}
             </h2>
           </div>
-          <button className="cal-nav-btn" onClick={onClose} aria-label="Close modal">
+          <button className="cal-nav-btn" onClick={onClose} aria-label={_ts('close_modal_a20715')}>
             <X size={18} />
           </button>
         </div>
@@ -159,12 +161,12 @@ export const AddEventModal: React.FC<Props> = ({
             {/* Event Title */}
             <div>
               <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '6px' }}>
-                Event Title *
+                {_ts('event_title_2a316d')}
               </label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="e.g. Distributed Database Sharding Workshop"
+                placeholder={_ts('e_g_distributed_database_shardin_23c998')}
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 style={{ borderColor: errors.title ? 'var(--danger)' : undefined }}
@@ -176,7 +178,7 @@ export const AddEventModal: React.FC<Props> = ({
             {/* Event Category Chips */}
             <div>
               <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '8px' }}>
-                Category & Type *
+                {_ts('category_type_190c8b')}
               </label>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {categories.map((catKey) => {
@@ -221,7 +223,7 @@ export const AddEventModal: React.FC<Props> = ({
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
               <div>
                 <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '6px' }}>
-                  Date *
+                  {_ts('date_3c56df')}
                 </label>
                 <div style={{ position: 'relative' }}>
                   <input
@@ -237,7 +239,7 @@ export const AddEventModal: React.FC<Props> = ({
 
               <div>
                 <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '6px' }}>
-                  Start Time *
+                  {_ts('start_time_11e7e2')}
                 </label>
                 <input
                   type="time"
@@ -251,7 +253,7 @@ export const AddEventModal: React.FC<Props> = ({
 
               <div>
                 <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '6px' }}>
-                  End Time *
+                  {_ts('end_time_d18b3a')}
                 </label>
                 <input
                   type="time"
@@ -267,7 +269,7 @@ export const AddEventModal: React.FC<Props> = ({
             {/* Course Selector */}
             <div>
               <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '6px' }}>
-                Course Name *
+                {_ts('course_name_6e792d')}
               </label>
               <select
                 className="form-select"
@@ -284,7 +286,7 @@ export const AddEventModal: React.FC<Props> = ({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '6px' }}>
-                  Instructor / Host
+                  {_ts('instructor_host_453161')}
                 </label>
                 <select
                   className="form-select"
@@ -299,7 +301,7 @@ export const AddEventModal: React.FC<Props> = ({
 
               <div>
                 <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '6px' }}>
-                  Location / Room
+                  {_ts('location_room_ce547a')}
                 </label>
                 <select
                   className="form-select"
@@ -316,12 +318,12 @@ export const AddEventModal: React.FC<Props> = ({
             {/* Description */}
             <div>
               <label className="text-secondary text-xs font-semibold" style={{ display: 'block', marginBottom: '6px' }}>
-                Description / Objectives (Optional)
+                {_ts('description_objectives_optional_52e106')}
               </label>
               <textarea
                 className="form-input"
                 rows={3}
-                placeholder="Topics covered, syllabus reference, preparation instructions..."
+                placeholder={_ts('topics_covered_syllabus_referenc_59404b')}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               />
@@ -331,10 +333,10 @@ export const AddEventModal: React.FC<Props> = ({
           {/* Footer */}
           <div className="cal-modal-footer">
             <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
-              Cancel
+              {_ts('cancel_ea4788')}
             </button>
             <button type="submit" className="cal-btn-add">
-              <Plus size={16} /> Save Event
+              <Plus size={16} /> {_ts('save_event_e0212a')}
             </button>
           </div>
         </form>

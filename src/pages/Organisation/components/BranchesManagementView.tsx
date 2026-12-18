@@ -28,8 +28,10 @@ import {
   AlertTriangle,
   Building,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const BranchesManagementView: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { currentCompany, branches, setBranches, setHeadquartersBranch, showToast } = useHRMS();
   const { user } = useAuthStore();
   const isAdmin = true; // Authorized Admin scope
@@ -197,17 +199,17 @@ export const BranchesManagementView: React.FC = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
         <div style={{ background: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-subtle)', padding: '1.25rem', boxShadow: 'var(--shadow-sm)' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '0.25rem' }}>
-            TOTAL BRANCHES
+            {_ts('total_branches_5e53b2')}
           </span>
-          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)' }}>{branches.length} Locations</div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--brand-blue)', fontWeight: 600 }}>Active Enterprise Footprint</span>
+          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)' }}>{branches.length} {_ts('locations_eebd33')}</div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--brand-blue)', fontWeight: 600 }}>{_ts('active_enterprise_footprint_91e096')}</span>
         </div>
 
         {/* HEADQUARTERS KPI CARD */}
         <div style={{ background: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-subtle)', padding: '1.25rem', position: 'relative', boxShadow: 'var(--shadow-sm)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
             <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-              HEADQUARTERS
+              {_ts('headquarters_1e081a')}
             </span>
             {hqBranch && (
               <span
@@ -221,16 +223,16 @@ export const BranchesManagementView: React.FC = () => {
                   border: '1px solid rgba(217, 119, 6, 0.25)',
                 }}
               >
-                HQ
+                {_ts('hq_8fe49a')}
               </span>
             )}
           </div>
 
           <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>
-            {hqBranch ? hqBranch.city : 'Not Designated'}
+            {hqBranch ? hqBranch.city : _ts('not_designated_05625e')}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {hqBranch ? `${hqBranch.name} (${hqBranch.code})` : 'Designate a location below'}
+            {hqBranch ? `${hqBranch.name} (${hqBranch.code})` : _ts('designate_a_location_below_dc454f')}
           </div>
 
           {isAdmin && (
@@ -252,17 +254,17 @@ export const BranchesManagementView: React.FC = () => {
                 gap: '0.3rem',
               }}
             >
-              <Building2 size={11} color="#d97706" /> Change Headquarters
+              <Building2 size={11} color="#d97706" /> {_ts('change_headquarters_9a7584')}
             </button>
           )}
         </div>
 
         <div style={{ background: 'var(--bg-card)', borderRadius: '14px', border: '1px solid var(--border-subtle)', padding: '1.25rem', boxShadow: 'var(--shadow-sm)' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '0.25rem' }}>
-            SEATING CAPACITY
+            {_ts('seating_capacity_9f4758')}
           </span>
-          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--brand-blue)' }}>{totalCapacity.toLocaleString()} Desks</div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Across all operating facilities</span>
+          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--brand-blue)' }}>{totalCapacity.toLocaleString()} {_ts('desks_8e151e')}</div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('across_all_operating_facilities_21a1f0')}</span>
         </div>
       </div>
 
@@ -274,7 +276,7 @@ export const BranchesManagementView: React.FC = () => {
               <Search size={15} style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--text-placeholder)' }} />
               <input
                 type="text"
-                placeholder="Search branches by name, city, code, address..."
+                placeholder={_ts('search_branches_by_name_city_cod_eec0a7')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="lms-form-input"
@@ -295,10 +297,10 @@ export const BranchesManagementView: React.FC = () => {
                 color: 'var(--text-main)',
               }}
             >
-              <option value="All">All Statuses</option>
-              <option value="Operational">Operational</option>
-              <option value="Planned">Planned</option>
-              <option value="Inactive">Inactive</option>
+              <option value="All">{_ts('all_statuses_a775fc')}</option>
+              <option value="Operational">{_ts('operational_431acc')}</option>
+              <option value="Planned">{_ts('planned_4dc96e')}</option>
+              <option value="Inactive">{_ts('inactive_3cab03')}</option>
             </select>
           </div>
 
@@ -320,7 +322,7 @@ export const BranchesManagementView: React.FC = () => {
               boxShadow: '0 2px 4px rgba(37, 99, 235, 0.25)',
             }}
           >
-            <PlusCircle size={15} /> Add Office Branch
+            <PlusCircle size={15} /> {_ts('add_office_branch_3828d1')}
           </button>
         </div>
 
@@ -328,13 +330,13 @@ export const BranchesManagementView: React.FC = () => {
           <table className="dept-table">
             <thead>
               <tr>
-                <th style={{ padding: '0.75rem 1rem' }}>BRANCH & CODE</th>
-                <th style={{ padding: '0.75rem 1rem' }}>LOCATION</th>
-                <th style={{ padding: '0.75rem 1rem' }}>ADDRESS</th>
-                <th style={{ padding: '0.75rem 1rem' }}>TIMEZONE</th>
-                <th style={{ padding: '0.75rem 1rem' }}>CAPACITY</th>
-                <th style={{ padding: '0.75rem 1rem' }}>STATUS</th>
-                <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>ACTIONS</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('branch_code_23f442')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('location_71233d')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('address_2664f0')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('timezone_e86598')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('capacity_5b3bc9')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('status_5f241c')}</th>
+                <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>{_ts('actions_ff5222')}</th>
               </tr>
             </thead>
             <tbody>
@@ -346,7 +348,7 @@ export const BranchesManagementView: React.FC = () => {
                   <tr key={branch.id} className="dept-row-main" style={{ background: isHq ? 'rgba(217, 119, 6, 0.08)' : undefined }}>
                     <td style={{ padding: '0.85rem 1rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <Building2 size={16} color={isHq ? '#d97706' : 'var(--brand-blue, #2563EB)'} />
+                        <Building2 size={16} color={isHq ? '#d97706' : _ts('var_brand_blue_2563eb_89bec3')} />
                         <div>
                           <div style={{ fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                             <span>{branch.name}</span>
@@ -365,7 +367,7 @@ export const BranchesManagementView: React.FC = () => {
                                   gap: '2px',
                                 }}
                               >
-                                HQ
+                                {_ts('hq_8fe49a')}
                               </span>
                             )}
                           </div>
@@ -391,7 +393,7 @@ export const BranchesManagementView: React.FC = () => {
                     <td style={{ padding: '0.85rem 1rem' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontWeight: 600, color: 'var(--text-main)' }}>
                         <Users size={13} color="var(--text-muted)" />
-                        {branch.capacity || 100} Desks
+                        {branch.capacity || 100} {_ts('desks_8e151e')}
                       </span>
                     </td>
                     <td style={{ padding: '0.85rem 1rem' }}>
@@ -436,10 +438,10 @@ export const BranchesManagementView: React.FC = () => {
                               gap: '3px',
                             }}
                           >
-                            <CheckCircle2 size={12} /> Current HQ
+                            <CheckCircle2 size={12} /> {_ts('current_hq_7d8455')}
                           </span>
                         ) : isInactive ? (
-                          <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Inactive (Ineligible)</span>
+                          <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>{_ts('inactive_ineligible_68a38e')}</span>
                         ) : (
                           isAdmin && (
                             <button
@@ -461,7 +463,7 @@ export const BranchesManagementView: React.FC = () => {
                               }}
                               title={`Set ${branch.name} as primary company Headquarters`}
                             >
-                              <Building2 size={12} /> Set as HQ
+                              <Building2 size={12} /> {_ts('set_as_hq_51c897')}
                             </button>
                           )
                         )}
@@ -483,7 +485,7 @@ export const BranchesManagementView: React.FC = () => {
                             gap: '0.3rem',
                           }}
                         >
-                          <Edit size={12} /> Edit
+                          <Edit size={12} /> {_ts('edit_7dce12')}
                         </button>
                       </div>
                     </td>
@@ -496,12 +498,12 @@ export const BranchesManagementView: React.FC = () => {
                   <td colSpan={7} style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-muted)' }}>
                     <Building size={28} style={{ margin: '0 auto 0.5rem', opacity: 0.4 }} />
                     <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                      {branches.length === 0 ? 'No office branch locations created yet.' : 'No matching locations found.'}
+                      {branches.length === 0 ? _ts('no_office_branch_locations_creat_79d6dc') : _ts('no_matching_locations_found_eadf72')}
                     </div>
                     <p style={{ margin: '0.25rem 0 0.8rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                       {branches.length === 0
-                        ? 'Click "Add Office Branch" above to onboard your enterprise offices and designate a Headquarters.'
-                        : 'Try searching by a different name, city, or branch code.'}
+                        ? _ts('click_add_office_branch_above_to_9cffd9')
+                        : _ts('try_searching_by_a_different_nam_3d4c2a')}
                     </p>
                     {branches.length === 0 && (
                       <button
@@ -518,7 +520,7 @@ export const BranchesManagementView: React.FC = () => {
                           cursor: 'pointer',
                         }}
                       >
-                        + Add First Location
+                        {_ts('add_first_location_48bfa7')}
                       </button>
                     )}
                   </td>
@@ -572,10 +574,10 @@ export const BranchesManagementView: React.FC = () => {
               </div>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                  Confirm Headquarters Designation
+                  {_ts('confirm_headquarters_designation_202e4d')}
                 </h3>
                 <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Update primary operating office across company profile and branches
+                  {_ts('update_primary_operating_office__66e797')}
                 </p>
               </div>
             </div>
@@ -592,7 +594,7 @@ export const BranchesManagementView: React.FC = () => {
             >
               <div style={{ marginBottom: '0.4rem' }}>
                 <span className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700, color: 'var(--text-muted)' }}>
-                  New Headquarters Location:
+                  {_ts('new_headquarters_location_1282ed')}
                 </span>
                 <div style={{ fontWeight: 800, color: 'var(--text-main)', fontSize: '0.95rem' }}>
                   {confirmHqBranch.name} ({confirmHqBranch.code})
@@ -604,13 +606,13 @@ export const BranchesManagementView: React.FC = () => {
 
               {hqBranch && (
                 <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '0.4rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Previous HQ ({hqBranch.name}) will remain an active operational branch.
+                  {_ts('previous_hq_895a86')}{hqBranch.name}{_ts('will_remain_an_active_operationa_facbb9')}
                 </div>
               )}
             </div>
 
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.4, margin: '0 0 1.25rem' }}>
-              * This will designate this branch as the company's official Headquarters. Note that this change does not alter the company's legal Registered Office address.
+              {_ts('this_will_designate_this_branch__fb497b')}
             </p>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
@@ -628,7 +630,7 @@ export const BranchesManagementView: React.FC = () => {
                   cursor: 'pointer',
                 }}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -644,7 +646,7 @@ export const BranchesManagementView: React.FC = () => {
                   cursor: 'pointer',
                 }}
               >
-                Confirm & Designate HQ
+                {_ts('confirm_designate_hq_c11de7')}
               </button>
             </div>
           </div>
@@ -693,7 +695,7 @@ export const BranchesManagementView: React.FC = () => {
               }}
             >
               <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                {editingBranch ? 'Edit Office Branch' : 'Add New Office Branch'}
+                {editingBranch ? _ts('edit_office_branch_666690') : _ts('add_new_office_branch_b384f3')}
               </h3>
               <button
                 type="button"
@@ -707,12 +709,12 @@ export const BranchesManagementView: React.FC = () => {
             <form onSubmit={handleSaveBranch} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                  Branch Name *
+                  {_ts('branch_name_ade0fc')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Bangalore Tech Center"
+                  placeholder={_ts('e_g_bangalore_tech_center_2eeeff')}
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   className="lms-form-input"
@@ -723,12 +725,12 @@ export const BranchesManagementView: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                    Branch Code *
+                    {_ts('branch_code_02d6bf')}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. BLR-01"
+                    placeholder={_ts('e_g_blr_01_77a5ab')}
                     value={formCode}
                     onChange={(e) => setFormCode(sanitizeUpperCode(e.target.value, true))}
                     className="lms-form-input"
@@ -738,7 +740,7 @@ export const BranchesManagementView: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                    Status
+                    {_ts('status_ec53a8')}
                   </label>
                   <select
                     value={formStatus}
@@ -746,9 +748,9 @@ export const BranchesManagementView: React.FC = () => {
                     className="form-select"
                     style={{ width: '100%', padding: '0.55rem 0.75rem', borderRadius: '8px', border: '1px solid var(--border-subtle)', fontSize: '0.85rem', background: 'var(--bg-input)', color: 'var(--text-main)' }}
                   >
-                    <option value="Operational">Operational</option>
-                    <option value="Planned">Planned</option>
-                    <option value="Inactive">Inactive</option>
+                    <option value="Operational">{_ts('operational_431acc')}</option>
+                    <option value="Planned">{_ts('planned_4dc96e')}</option>
+                    <option value="Inactive">{_ts('inactive_3cab03')}</option>
                   </select>
                 </div>
               </div>
@@ -756,12 +758,12 @@ export const BranchesManagementView: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                    City *
+                    {_ts('city_c05439')}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Bengaluru"
+                    placeholder={_ts('e_g_bengaluru_613295')}
                     value={formCity}
                     onChange={(e) => setFormCity(e.target.value)}
                     className="lms-form-input"
@@ -771,11 +773,11 @@ export const BranchesManagementView: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                    State / Region
+                    {_ts('state_region_169a6f')}
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Karnataka"
+                    placeholder={_ts('e_g_karnataka_6c92e9')}
                     value={formState}
                     onChange={(e) => setFormState(e.target.value)}
                     className="lms-form-input"
@@ -786,11 +788,11 @@ export const BranchesManagementView: React.FC = () => {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                  Street Address
+                  {_ts('street_address_aaff97')}
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Outer Ring Road, Bellandur"
+                  placeholder={_ts('e_g_outer_ring_road_bellandur_4defb4')}
                   value={formAddress}
                   onChange={(e) => setFormAddress(e.target.value)}
                   className="lms-form-input"
@@ -801,7 +803,7 @@ export const BranchesManagementView: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                    Country
+                    {_ts('country_59716c')}
                   </label>
                   <input
                     type="text"
@@ -814,7 +816,7 @@ export const BranchesManagementView: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                    Postal Code
+                    {_ts('postal_code_25f754')}
                   </label>
                   <input
                     type="text"
@@ -830,7 +832,7 @@ export const BranchesManagementView: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                    Seating Capacity
+                    {_ts('seating_capacity_621d98')}
                   </label>
                   <input
                     type="number"
@@ -844,7 +846,7 @@ export const BranchesManagementView: React.FC = () => {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                    Timezone
+                    {_ts('timezone_236df5')}
                   </label>
                   <input
                     type="text"
@@ -865,10 +867,10 @@ export const BranchesManagementView: React.FC = () => {
                     onChange={(e) => setFormIsHQ(e.target.checked)}
                     style={{ accentColor: 'var(--brand-blue, #2563EB)', width: '16px', height: '16px' }}
                   />
-                  <span>Designate as Company Headquarters</span>
+                  <span>{_ts('designate_as_company_headquarter_9f9bfa')}</span>
                 </label>
                 <p style={{ margin: '0.25rem 0 0 1.5rem', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                  Setting this location as Headquarters will update the company's primary operating office and remove HQ designation from any previously designated location.
+                  {_ts('setting_this_location_as_headqua_4e3676')}
                 </p>
               </div>
 
@@ -887,7 +889,7 @@ export const BranchesManagementView: React.FC = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button
                   type="submit"
@@ -903,7 +905,7 @@ export const BranchesManagementView: React.FC = () => {
                     boxShadow: '0 2px 4px rgba(37, 99, 235, 0.25)',
                   }}
                 >
-                  {editingBranch ? 'Update Branch' : 'Add Branch'}
+                  {editingBranch ? _ts('update_branch_1875a2') : _ts('add_branch_dbfca7')}
                 </button>
               </div>
             </form>
