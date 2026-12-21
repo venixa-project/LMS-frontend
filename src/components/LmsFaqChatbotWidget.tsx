@@ -1,9 +1,50 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Send, Trash2, X, ShieldCheck, Sparkles, User as UserIcon } from 'lucide-react';
+import { Send, Trash2, X, ShieldCheck, Sparkles, User as UserIcon } from 'lucide-react';
 import { apiClient, hasBackendAccessToken } from '../lib/apiClient';
 import { useAuthStore } from '../lib/store';
 import { normalizeLanguageCode, AppLanguageCode } from '../i18n/config';
+
+const LmsAiBotIcon: React.FC<{ size?: number; color?: string; strokeWidth?: number }> = ({
+  size = 24,
+  color = '#FFFFFF',
+  strokeWidth = 2,
+}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M12 4.5C10.5 3.6 8.3 4.2 7.6 5.8C5.9 6.1 4.8 7.7 5.2 9.4C4.2 10.6 4.4 12.6 5.6 13.6C5.1 15.2 6.1 16.9 7.8 17.3C8.5 19.1 10.6 19.8 12 19V4.5Z"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8.6 8.2C9.5 8.2 10.1 8.8 10.1 9.6C10.1 10.4 9.3 11 8.4 11M7.9 13.6C8.8 13.6 9.6 14.2 9.6 15.1"
+      stroke={color}
+      strokeWidth={strokeWidth * 0.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12 8.2H15.2L17.2 6.2"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M12 12H16.2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    <path
+      d="M12 15.8H15.2L17.2 17.8"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <circle cx="18.2" cy="5.5" r="1.25" fill={color} />
+    <circle cx="17.5" cy="12" r="1.25" fill={color} />
+    <circle cx="18.2" cy="18.5" r="1.25" fill={color} />
+  </svg>
+);
 
 interface ChatMsg {
   id: string;
@@ -72,7 +113,7 @@ export const LmsFaqChatbotWidget: React.FC = () => {
     } catch {
       setMessages([{ id: 'welcome-msg', sender: 'bot', text: t('welcome'), inScope: true }]);
     }
-  }, [lang, t]);
+  }, [lang, t, user?.activeRole]);
 
   useEffect(() => {
     if (open) loadData();
@@ -117,14 +158,18 @@ export const LmsFaqChatbotWidget: React.FC = () => {
     if (/^(hi+|hello+|hey+|hlo|namaste|namaskaram|vanakkam|good\s*(morning|afternoon|evening)|help|start)[\s!?.]*$/i.test(lower)) {
       setMessages((prev) => [
         ...prev,
-        { id: `b-hi-${Date.now()}`, sender: 'bot', text: (() => { const r = String(user?.activeRole || 'student').toLowerCase(); return r.includes('admin')
-    ? 'Welcome to VeniLearn LMS! Step-by-Step Admin Guide:\n\nStep 1 — Organisation Setup: Organisation Management -> Company Profile, Departments, Cohorts & Onboard Faculty/Students.\nStep 2 — Courses & Enrollments: Curriculum & Teaching -> Course Catalogue ("+" for 4-Step Course Builder) & Enrollments Roster.\nStep 3 — Live Sessions: Schedule & Attendance -> Live Sessions (Google Meet), approve Student Ask-to-Join & Recorded Classes.\nStep 4 — Assessments & Reports: AI Quiz Generator (PDF/Video), Proctoring Center, Certificates & Reports.\nStep 5 — Language & Alerts: Switch 8 languages in the header & broadcast Announcements.'
-    : r.includes('trainer') || r.includes('faculty') || r.includes('instructor')
-    ? 'Welcome to VeniLearn LMS! Step-by-Step Faculty Guide:\n\nStep 1 — Courses & Materials: Teaching & Curriculum -> My Courses & Course Builder (Modules, Lessons, PDF/Video).\nStep 2 — Live Sessions: Schedule & Attendance -> Live Sessions, join as host, approve Student Ask-to-Join & Recorded Classes.\nStep 3 — Quizzes & Assignments: Assessments & Evaluation -> AI Quiz Generator (PDF/Video), Question Banks & Student Assignments.\nStep 4 — Grade & Monitor: Review submissions in AI Evaluation Queue, Proctoring Center & Student Progress.'
-    : 'Welcome to VeniLearn LMS! Step-by-Step Student Guide:\n\nStep 1 — Explore & Enroll: Academics & Learning -> Course Catalog to browse and enroll.\nStep 2 — Study & Track: My Enrolled Courses, Learning Paths, Momentum & Leaderboard.\nStep 3 — Live & Recorded Classes: Live Sessions ("Ask to Join" for host approval) & Recorded Classes.\nStep 4 — Assignments & Exams: Submit My Assignments (File / GitHub URL), Quizzes & Exams, and view Results & Certificates.\nStep 5 — Language & Password: Switch 8 languages in the header or reset password via Access Code (OTP).'; })(), inScope: true },
+        { id: `b-hi-${Date.now()}`, sender: 'bot', text: t('welcome', { defaultValue: 'Welcome to VeniLearn LMS! How can I help you with your LMS modules today?' }), inScope: true },
       ]);
       return;
     }
+    if (/(what is lms|about lms|tell me about lms|why we use lms|why use lms|purpose of lms|what is venilearn|about venilearn|explain lms|benefits of lms|features of lms|lms features|advantages of lms|how lms works|how does lms work|what can lms do|what does lms do|overview of lms|lms overview|venilearn features|modules in lms|lms modules|roles in lms|who can use lms)/i.test(lower)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `b-about-${Date.now()}`, sender: 'bot', text: "• What is VeniLearn LMS?\nVeniLearn LMS is a complete Learning Management System connecting Organisation Admins, Faculty, and Students on Web and Mobile.\n\n• Why we use VeniLearn LMS:\n1. Centralized Courses & Materials: Manage courses, learning paths, PDFs, and recorded classes in one place.\n2. Live Classes & Attendance: Host Google Meet live sessions with Ask-to-Join approval and automated attendance.\n3. AI Quizzes & Proctored Exams: Generate quizzes from PDFs/Videos, submit File or GitHub assignments, and run secure exams.\n4. Reports, Certificates & 8 Languages: Track real-time progress, issue verified certificates, and switch across 8 Indian languages.", inScope: true },
+      ]);
+      return;
+    }
+
     const isLms = LMS_KEYWORDS.some((kw) => lower.includes(kw));
     if (!isLms) {
       setMessages((prev) => [
@@ -139,7 +184,13 @@ export const LmsFaqChatbotWidget: React.FC = () => {
     const isFaculty = role.includes('trainer') || role.includes('faculty') || role.includes('instructor');
     let fallbackReply = '';
 
-    if (lower.includes('organis') || lower.includes('department') || lower.includes('cohort') || lower.includes('onboard') || lower.includes('faculty')) {
+    if (lower.includes('course') || lower.includes('enroll') || lower.includes('catalog')) {
+      fallbackReply = isAdmin
+        ? `1. ${t('common:nav.mod_curriculum', { defaultValue: 'Curriculum & Teaching' })} -> ${t('common:nav.admin_courses', { defaultValue: 'Course Catalogue' })} (Course Builder)\n2. ${t('common:nav.admin_enrollments', { defaultValue: 'Enrollments Roster' })} -> Enroll Student`
+        : isFaculty
+        ? `1. ${t('common:nav.mod_teaching', { defaultValue: 'Teaching & Curriculum' })} -> ${t('common:nav.trainer_courses', { defaultValue: 'My Courses' })}\n2. Use Course Builder to add modules, lessons, and PDF/video materials.`
+        : `1. ${t('common:nav.mod_academics', { defaultValue: 'Academics & Learning' })} -> ${t('common:nav.student_courses', { defaultValue: 'My Enrolled Courses' })}\n2. Browse ${t('common:nav.student_catalog', { defaultValue: 'Course Catalog' })} & ${t('common:nav.student_learning_paths', { defaultValue: 'Learning Paths' })}`;
+    } else if (lower.includes('organis') || lower.includes('department') || lower.includes('cohort') || lower.includes('onboard') || lower.includes('faculty')) {
       fallbackReply = isAdmin || isFaculty
         ? `1. ${t('common:nav.mod_organisation', { defaultValue: 'Organisation Management' })} -> ${t('common:nav.company_profile', { defaultValue: 'Company Profile' })}\n2. ${t('common:nav.people_directory', { defaultValue: 'People & Faculty' })} -> ${t('admin:onboardPerson', { defaultValue: 'Onboard Person' })}`
         : t('restrictedRole', {
@@ -199,7 +250,7 @@ export const LmsFaqChatbotWidget: React.FC = () => {
             zIndex: 9990,
           }}
         >
-          <Bot size={24} />
+          <LmsAiBotIcon size={26} color="#FFFFFF" strokeWidth={2} />
         </button>
       )}
 
@@ -245,7 +296,7 @@ export const LmsFaqChatbotWidget: React.FC = () => {
                   flexShrink: 0,
                 }}
               >
-                <Bot size={18} />
+                <LmsAiBotIcon size={20} color="#FFFFFF" strokeWidth={2} />
               </div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 800, fontSize: '0.92rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -304,7 +355,7 @@ export const LmsFaqChatbotWidget: React.FC = () => {
                 >
                   {!isUser && (
                     <div style={{ width: '24px', height: '24px', borderRadius: '8px', background: '#EDE9FE', color: '#6D28D9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <Bot size={13} />
+                      <LmsAiBotIcon size={15} color="#6D28D9" strokeWidth={2} />
                     </div>
                   )}
                   <div
