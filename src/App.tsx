@@ -5,118 +5,54 @@ import { AppShell } from './components/AppShell';
 import { RoleGuard } from './components/RoleGuard';
 import { GlobalFileUploadAnimation } from './components/GlobalFileUploadAnimation';
 
-const lazyPage = <T extends Record<string, any>>(loader: () => Promise<T>, exportName: keyof T) =>
-  React.lazy(() => loader().then((module) => ({ default: module[exportName] })));
+import { LoginPage } from './pages/Auth/LoginPage';
+import { RegisterPage } from './pages/Auth/RegisterPage';
+import { ForgotPasswordPage } from './pages/Auth/ForgotPasswordPage';
+import { AcceptInvitePage } from './pages/Auth/AcceptInvitePage';
+import { ChangePasswordPage } from './pages/Auth/ChangePasswordPage';
+import { ProfilePage } from './pages/Auth/ProfilePage';
+import { DashboardPage } from './pages/Dashboard/DashboardPage';
+import { OrganizationsPage } from './pages/Administration/OrganizationsPage';
+import { DepartmentsPage } from './pages/Administration/DepartmentsPage';
+import { PeoplePage } from './pages/Administration/PeoplePage';
+import { CohortsPage } from './pages/Administration/CohortsPage';
+import { CohortCreatePage } from './pages/Administration/CohortCreatePage';
+import { PersonCreatePage } from './pages/Administration/PersonCreatePage';
+import { PersonEditPage } from './pages/Administration/PersonEditPage';
+import { AdminPlannerPage } from './pages/Administration/AdminPlannerPage';
+import { RolesPage } from './pages/Administration/RolesPage';
+import { OrganisationManagementPage } from './pages/Organisation/OrganisationManagementPage';
+import { CoursesPage } from './pages/Courses/CoursesPage';
+import { CourseBuilderPage } from './pages/Courses/CourseBuilderPage';
+import { LearningPathsPage } from './pages/Courses/LearningPathsPage';
+import { LearnerCoursePlayerPage } from './pages/Courses/LearnerCoursePlayerPage';
+import { EnrollmentsPage } from './pages/Academics/EnrollmentsPage';
+import { PublicCourseDetailsPage } from './pages/Courses/PublicCourseDetailsPage';
+import { JoinCourseWithLinkPage } from './pages/Courses/JoinCourseWithLinkPage';
+import { ShareCoursePage } from './pages/Courses/ShareCoursePage';
+import { AssignStudentsPage } from './pages/Courses/AssignStudentsPage';
+import { MomentumPage } from './pages/Momentum/MomentumPage';
+import { LeaderboardPage } from './pages/Academics/LeaderboardPage';
+import { LiveSessionsPage } from './pages/LiveSessions/LiveSessionsPage';
+import { AttendanceLedgerPage } from './pages/LiveSessions/AttendanceLedgerPage';
+import { QuestionBanksPage } from './pages/Assessments/QuestionBanksPage';
+import { AssessmentsPage } from './pages/Assessments/AssessmentsPage';
+import { ExamPlayerPage } from './pages/Assessments/ExamPlayerPage';
+import { MyProctoringReportPage } from './pages/Assessments/MyProctoringReportPage';
+import { GradingPage } from './pages/Grading/GradingPage';
+import { ProctoringPage } from './pages/Proctoring/ProctoringPage';
+import { ProctoringVideosPage } from './pages/Proctoring/ProctoringVideosPage';
+import { CertificatesPage } from './pages/Certificates/CertificatesPage';
+import { VerifyCertificatePage } from './pages/Certificates/VerifyCertificatePage';
+import { ReportsPage } from './pages/Reports/ReportsPage';
+import { NotificationsCenterPage } from './pages/Notifications/NotificationsCenterPage';
+import { IntegrationsPage } from './pages/System/IntegrationsPage';
+import { PlatformSettingsPage } from './pages/System/PlatformSettingsPage';
+import { AdminSupportPage } from './admin/pages/AdminSupportPage';
+import { NotFoundPage } from './pages/ErrorPages/NotFoundPage';
+import { UnauthorizedPage } from './pages/ErrorPages/UnauthorizedPage';
 
-// Smooth, instant route loading fallback without Cumulative Layout Shift (CLS)
-const RouteLoadingFallback: React.FC = () => (
-  <div
-    style={{
-      padding: '48px 24px',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: '14px',
-      width: '100%',
-      minHeight: '320px',
-    }}
-  >
-    <div
-      style={{
-        height: '3px',
-        width: '100%',
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        zIndex: 99999,
-        background: 'linear-gradient(90deg, #6366f1, #a855f7, #ec4899)',
-      }}
-    />
-    <div
-      style={{
-        width: '36px',
-        height: '36px',
-        borderRadius: '50%',
-        border: '3px solid rgba(109, 40, 217, 0.2)',
-        borderTopColor: '#6D28D9',
-        animation: 'spin 0.8s linear infinite',
-      }}
-    />
-    <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#64748B' }}>
-      VeniLearn LMS...
-    </span>
-    <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-  </div>
-);
-
-// Lazy Loaded Routes for Instant Initial Bundle
-const LoginPage = lazyPage(() => import('./pages/Auth/LoginPage'), 'LoginPage');
-const RegisterPage = lazyPage(() => import('./pages/Auth/RegisterPage'), 'RegisterPage');
-const ForgotPasswordPage = lazyPage(() => import('./pages/Auth/ForgotPasswordPage'), 'ForgotPasswordPage');
-const AcceptInvitePage = lazyPage(() => import('./pages/Auth/AcceptInvitePage'), 'AcceptInvitePage');
-const ChangePasswordPage = lazyPage(() => import('./pages/Auth/ChangePasswordPage'), 'ChangePasswordPage');
-const ProfilePage = lazyPage(() => import('./pages/Auth/ProfilePage'), 'ProfilePage');
-
-// Main Dashboard
-const DashboardPage = lazyPage(() => import('./pages/Dashboard/DashboardPage'), 'DashboardPage');
-
-// Administration
-const OrganizationsPage = lazyPage(() => import('./pages/Administration/OrganizationsPage'), 'OrganizationsPage');
-const DepartmentsPage = lazyPage(() => import('./pages/Administration/DepartmentsPage'), 'DepartmentsPage');
-const PeoplePage = lazyPage(() => import('./pages/Administration/PeoplePage'), 'PeoplePage');
-const CohortsPage = lazyPage(() => import('./pages/Administration/CohortsPage'), 'CohortsPage');
-const CohortCreatePage = lazyPage(() => import('./pages/Administration/CohortCreatePage'), 'CohortCreatePage');
-const PersonCreatePage = lazyPage(() => import('./pages/Administration/PersonCreatePage'), 'PersonCreatePage');
-const PersonEditPage = lazyPage(() => import('./pages/Administration/PersonEditPage'), 'PersonEditPage');
-const AdminPlannerPage = lazyPage(() => import('./pages/Administration/AdminPlannerPage'), 'AdminPlannerPage');
-const RolesPage = lazyPage(() => import('./pages/Administration/RolesPage'), 'RolesPage');
-const OrganisationManagementPage = lazyPage(() => import('./pages/Organisation/OrganisationManagementPage'), 'OrganisationManagementPage');
-
-// Courses & Learning
-const CoursesPage = lazyPage(() => import('./pages/Courses/CoursesPage'), 'CoursesPage');
-const CourseBuilderPage = lazyPage(() => import('./pages/Courses/CourseBuilderPage'), 'CourseBuilderPage');
-const LearningPathsPage = lazyPage(() => import('./pages/Courses/LearningPathsPage'), 'LearningPathsPage');
-const LearnerCoursePlayerPage = lazyPage(() => import('./pages/Courses/LearnerCoursePlayerPage'), 'LearnerCoursePlayerPage');
-const EnrollmentsPage = lazyPage(() => import('./pages/Academics/EnrollmentsPage'), 'EnrollmentsPage');
-const PublicCourseDetailsPage = lazyPage(() => import('./pages/Courses/PublicCourseDetailsPage'), 'PublicCourseDetailsPage');
-const JoinCourseWithLinkPage = lazyPage(() => import('./pages/Courses/JoinCourseWithLinkPage'), 'JoinCourseWithLinkPage');
-const ShareCoursePage = lazyPage(() => import('./pages/Courses/ShareCoursePage'), 'ShareCoursePage');
-const AssignStudentsPage = lazyPage(() => import('./pages/Courses/AssignStudentsPage'), 'AssignStudentsPage');
-const MomentumPage = lazyPage(() => import('./pages/Momentum/MomentumPage'), 'MomentumPage');
-const LeaderboardPage = lazyPage(() => import('./pages/Academics/LeaderboardPage'), 'LeaderboardPage');
-
-// Live Classes & Attendance
-const LiveSessionsPage = lazyPage(() => import('./pages/LiveSessions/LiveSessionsPage'), 'LiveSessionsPage');
-const AttendanceLedgerPage = lazyPage(() => import('./pages/LiveSessions/AttendanceLedgerPage'), 'AttendanceLedgerPage');
-
-// Assessments
-const QuestionBanksPage = lazyPage(() => import('./pages/Assessments/QuestionBanksPage'), 'QuestionBanksPage');
-const AssessmentsPage = lazyPage(() => import('./pages/Assessments/AssessmentsPage'), 'AssessmentsPage');
-const ExamPlayerPage = lazyPage(() => import('./pages/Assessments/ExamPlayerPage'), 'ExamPlayerPage');
-const MyProctoringReportPage = lazyPage(() => import('./pages/Assessments/MyProctoringReportPage'), 'MyProctoringReportPage');
-
-// Grading & Moderation
-const GradingPage = lazyPage(() => import('./pages/Grading/GradingPage'), 'GradingPage');
-
-// Proctoring
-const ProctoringPage = lazyPage(() => import('./pages/Proctoring/ProctoringPage'), 'ProctoringPage');
-const ProctoringVideosPage = lazyPage(() => import('./pages/Proctoring/ProctoringVideosPage'), 'ProctoringVideosPage');
-
-// Certificates & Reports
-const CertificatesPage = lazyPage(() => import('./pages/Certificates/CertificatesPage'), 'CertificatesPage');
-const VerifyCertificatePage = lazyPage(() => import('./pages/Certificates/VerifyCertificatePage'), 'VerifyCertificatePage');
-const ReportsPage = lazyPage(() => import('./pages/Reports/ReportsPage'), 'ReportsPage');
-
-// System & Notifications
-const NotificationsCenterPage = lazyPage(() => import('./pages/Notifications/NotificationsCenterPage'), 'NotificationsCenterPage');
-const IntegrationsPage = lazyPage(() => import('./pages/System/IntegrationsPage'), 'IntegrationsPage');
-const PlatformSettingsPage = lazyPage(() => import('./pages/System/PlatformSettingsPage'), 'PlatformSettingsPage');
-const AdminSupportPage = lazyPage(() => import('./admin/pages/AdminSupportPage'), 'AdminSupportPage');
-
-// Errors
-const NotFoundPage = lazyPage(() => import('./pages/ErrorPages/NotFoundPage'), 'NotFoundPage');
-const UnauthorizedPage = lazyPage(() => import('./pages/ErrorPages/UnauthorizedPage'), 'UnauthorizedPage');
+const RouteLoadingFallback: React.FC = () => null;
 import { useAuthStore } from './lib/store';
 
 const IndexRouteRedirect: React.FC = () => {

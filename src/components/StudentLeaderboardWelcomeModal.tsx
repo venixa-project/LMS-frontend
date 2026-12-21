@@ -338,11 +338,9 @@ export const StudentLeaderboardWelcomeModal: React.FC<StudentLeaderboardWelcomeM
       }}
     >
       <div
-        className="card"
         style={{
-          width: '100%',
-          maxWidth: '620px',
-          maxHeight: '92vh',
+          width: 'min(520px, 94vw)',
+          maxHeight: '86vh',
           overflowY: 'auto',
           background: 'linear-gradient(150deg, #131b2e 0%, #0d121f 100%)',
           border: '1.5px solid rgba(255, 215, 0, 0.35)',

@@ -113,7 +113,18 @@ export const LmsFaqChatbotWidget: React.FC = () => {
       setSending(false);
     }
 
-    const lower = text.toLowerCase();
+    const lower = text.toLowerCase().trim().replace(/organization/g, 'organisation');
+    if (/^(hi+|hello+|hey+|hlo|namaste|namaskaram|vanakkam|good\s*(morning|afternoon|evening)|help|start)[\s!?.]*$/i.test(lower)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `b-hi-${Date.now()}`, sender: 'bot', text: (() => { const r = String(user?.activeRole || 'student').toLowerCase(); return r.includes('admin')
+    ? 'Welcome to VeniLearn LMS! Step-by-Step Admin Guide:\n\nStep 1 — Organisation Setup: Organisation Management -> Company Profile, Departments, Cohorts & Onboard Faculty/Students.\nStep 2 — Courses & Enrollments: Curriculum & Teaching -> Course Catalogue ("+" for 4-Step Course Builder) & Enrollments Roster.\nStep 3 — Live Sessions: Schedule & Attendance -> Live Sessions (Google Meet), approve Student Ask-to-Join & Recorded Classes.\nStep 4 — Assessments & Reports: AI Quiz Generator (PDF/Video), Proctoring Center, Certificates & Reports.\nStep 5 — Language & Alerts: Switch 8 languages in the header & broadcast Announcements.'
+    : r.includes('trainer') || r.includes('faculty') || r.includes('instructor')
+    ? 'Welcome to VeniLearn LMS! Step-by-Step Faculty Guide:\n\nStep 1 — Courses & Materials: Teaching & Curriculum -> My Courses & Course Builder (Modules, Lessons, PDF/Video).\nStep 2 — Live Sessions: Schedule & Attendance -> Live Sessions, join as host, approve Student Ask-to-Join & Recorded Classes.\nStep 3 — Quizzes & Assignments: Assessments & Evaluation -> AI Quiz Generator (PDF/Video), Question Banks & Student Assignments.\nStep 4 — Grade & Monitor: Review submissions in AI Evaluation Queue, Proctoring Center & Student Progress.'
+    : 'Welcome to VeniLearn LMS! Step-by-Step Student Guide:\n\nStep 1 — Explore & Enroll: Academics & Learning -> Course Catalog to browse and enroll.\nStep 2 — Study & Track: My Enrolled Courses, Learning Paths, Momentum & Leaderboard.\nStep 3 — Live & Recorded Classes: Live Sessions ("Ask to Join" for host approval) & Recorded Classes.\nStep 4 — Assignments & Exams: Submit My Assignments (File / GitHub URL), Quizzes & Exams, and view Results & Certificates.\nStep 5 — Language & Password: Switch 8 languages in the header or reset password via Access Code (OTP).'; })(), inScope: true },
+      ]);
+      return;
+    }
     const isLms = LMS_KEYWORDS.some((kw) => lower.includes(kw));
     if (!isLms) {
       setMessages((prev) => [
@@ -124,15 +135,37 @@ export const LmsFaqChatbotWidget: React.FC = () => {
     }
 
     const role = String(user?.activeRole || 'student').toLowerCase();
-    const hint = role.includes('admin')
-      ? `${t('common:nav.mod_organisation', { defaultValue: 'Organisation Management' })} • ${t('common:nav.mod_curriculum', { defaultValue: 'Curriculum & Teaching' })} • ${t('common:nav.mod_schedule', { defaultValue: 'Schedule & Attendance' })}`
-      : role.includes('trainer') || role.includes('faculty') || role.includes('instructor')
-      ? `${t('common:nav.mod_teaching', { defaultValue: 'Teaching & Curriculum' })} • ${t('common:nav.mod_trainer_assessments', { defaultValue: 'Assessments & Evaluation' })}`
-      : `${t('common:nav.mod_academics', { defaultValue: 'Academics & Learning' })} • ${t('common:nav.mod_student_assessments', { defaultValue: 'Assessments & Quizzes' })}`;
+    const isAdmin = role.includes('admin');
+    const isFaculty = role.includes('trainer') || role.includes('faculty') || role.includes('instructor');
+    let fallbackReply = '';
+
+    if (lower.includes('organis') || lower.includes('department') || lower.includes('cohort') || lower.includes('onboard') || lower.includes('faculty')) {
+      fallbackReply = isAdmin || isFaculty
+        ? `1. ${t('common:nav.mod_organisation', { defaultValue: 'Organisation Management' })} -> ${t('common:nav.company_profile', { defaultValue: 'Company Profile' })}\n2. ${t('common:nav.people_directory', { defaultValue: 'People & Faculty' })} -> ${t('admin:onboardPerson', { defaultValue: 'Onboard Person' })}`
+        : t('restrictedRole', {
+            defaultValue:
+              'This feature is restricted to Organisation Admin or Faculty accounts. Please contact your administrator.',
+          });
+    } else if (lower.includes('assignment') || lower.includes('submit') || lower.includes('upload')) {
+      fallbackReply = isFaculty
+        ? `1. ${t('common:nav.mod_trainer_assessments', { defaultValue: 'Assessments & Evaluation' })} -> ${t('common:nav.trainer_assignments', { defaultValue: 'Student Assignments' })}\n2. ${t('common:nav.grading_queue', { defaultValue: 'AI Evaluation / Grading' })}`
+        : `1. ${t('common:nav.mod_student_assessments', { defaultValue: 'Assessments & Quizzes' })} -> ${t('common:nav.student_assignments', { defaultValue: 'My Assignments' })}\n2. ${t('student:submitAssignment', { defaultValue: 'Submit Assignment' })} (File Upload or GitHub URL)`;
+    } else if (lower.includes('live') || lower.includes('attendance') || lower.includes('record')) {
+      fallbackReply = isAdmin || isFaculty
+        ? `1. ${t('common:nav.mod_schedule', { defaultValue: 'Schedule & Attendance' })} -> ${t('common:nav.admin_live_sessions', { defaultValue: 'Live Sessions' })}\n2. Approve Student "Ask to Join" requests and manage Attendance.`
+        : `1. ${t('common:nav.mod_student_schedule', { defaultValue: 'Schedule & Attendance' })} -> ${t('common:nav.student_live', { defaultValue: 'Live Sessions' })} (Ask to Join)\n2. ${t('common:nav.recordings_archive', { defaultValue: 'Recorded Classes' })}`;
+    } else {
+      const hint = isAdmin
+        ? `${t('common:nav.mod_organisation', { defaultValue: 'Organisation Management' })} • ${t('common:nav.mod_curriculum', { defaultValue: 'Curriculum & Teaching' })} • ${t('common:nav.mod_schedule', { defaultValue: 'Schedule & Attendance' })}`
+        : isFaculty
+        ? `${t('common:nav.mod_teaching', { defaultValue: 'Teaching & Curriculum' })} • ${t('common:nav.mod_trainer_assessments', { defaultValue: 'Assessments & Evaluation' })}`
+        : `${t('common:nav.mod_academics', { defaultValue: 'Academics & Learning' })} • ${t('common:nav.mod_student_assessments', { defaultValue: 'Assessments & Quizzes' })}`;
+      fallbackReply = `${t('welcome')}\n\n• ${hint}`;
+    }
 
     setMessages((prev) => [
       ...prev,
-      { id: `b-loc-${Date.now()}`, sender: 'bot', text: `${t('welcome')}\n\n• ${hint}`, inScope: true },
+      { id: `b-loc-${Date.now()}`, sender: 'bot', text: fallbackReply, inScope: true },
     ]);
   };
 

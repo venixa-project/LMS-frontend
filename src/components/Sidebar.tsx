@@ -399,6 +399,18 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
   };
 
   const translateItem = (item: NavItem) => {
+    if (item.id === 'dashboard') {
+      const dashKey =
+        user?.activeRole === 'trainer' ||
+        user?.activeRole === 'instructor' ||
+        user?.activeRole === 'assessment_author' ||
+        user?.activeRole === 'grader'
+          ? 'nav.trainer_dashboard'
+          : isStudentUser
+            ? 'nav.student_dashboard'
+            : 'nav.admin_dashboard';
+      return t(dashKey, { defaultValue: item.label });
+    }
     const key = WEB_ITEM_KEY_MAP[item.id];
     return key ? t(key, { defaultValue: item.label }) : item.label;
   };
@@ -408,7 +420,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
     : isPlatformAdmin
       ? t('portals.superAdmin', { defaultValue: 'PLATFORM PORTAL' })
       : user.activeRole === 'trainer' || user.activeRole === 'instructor' || user.activeRole === 'assessment_author' || user.activeRole === 'grader'
-        ? t('portals.faculty', { defaultValue: 'TRAINER PORTAL' })
+        ? t('portals.trainer', { defaultValue: 'TRAINER PORTAL' })
         : isStudentUser
           ? t('portals.student', { defaultValue: 'STUDENT PORTAL' })
           : t('portals.admin', { defaultValue: 'ADMIN PORTAL' });

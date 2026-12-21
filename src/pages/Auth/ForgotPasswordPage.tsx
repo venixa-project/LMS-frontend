@@ -32,14 +32,17 @@ export const ForgotPasswordPage: React.FC = () => {
 
     try {
       const normalizedEmail = email.trim().toLowerCase();
-      const response = await apiClient.post<{ challengeId?: string; message?: string }>('/auth/forgot-password', {
+      const response = await apiClient.post<{ challengeId?: string; devOtp?: string; message?: string }>('/auth/forgot-password', {
         email: normalizedEmail,
       });
       setEmail(normalizedEmail);
       setChallengeId(response.data?.challengeId || '');
-      setOtp('');
+      const devOtp = response.data?.devOtp || '';
+      setOtp(devOtp);
       setStatusMessage(
-        response.data?.message || response.message || 'If that email exists in our records, a 6-digit verification OTP has been sent.'
+        devOtp
+          ? `Access Code (Dev Mode): ${devOtp}`
+          : response.data?.message || response.message || 'If that email exists in our records, a 6-digit verification OTP has been sent.'
       );
       setStep('otp');
     } catch (error) {
