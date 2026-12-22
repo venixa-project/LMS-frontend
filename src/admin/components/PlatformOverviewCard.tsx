@@ -32,10 +32,14 @@ export const PlatformOverviewCard: React.FC = () => {
     setError(null);
 
     try {
-      // Fetch genuine tenant members from backend
-      const res = await peopleApi.list({ limit: 1000 });
-      const fetchedUsers = res.users || [];
-      setUsers(fetchedUsers);
+      // Reuse users already loaded in usePeopleStore to avoid duplicate /people requests
+      const storeUsers = usePeopleStore.getState().users;
+      if (storeUsers && storeUsers.length > 0) {
+        setUsers(storeUsers);
+      } else {
+        const res = await peopleApi.list({ limit: 1000 });
+        setUsers(res.users || []);
+      }
     } catch (err: any) {
       console.warn('Failed to fetch people for platform overview:', err);
       // Fall back to users already in peopleStore if available

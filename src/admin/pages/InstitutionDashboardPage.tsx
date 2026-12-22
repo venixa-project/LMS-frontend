@@ -12,8 +12,10 @@ import { CourseCategoriesCard } from '../components/CourseCategoriesCard';
 import { PlatformOverviewCard } from '../components/PlatformOverviewCard';
 import { InstitutionActivitiesFeed } from '../components/InstitutionActivitiesFeed';
 import { Building2, Calendar, ShieldCheck, Sparkles, BookOpen } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const InstitutionDashboardPage: React.FC = () => {
+  const { t } = useTranslation('admin');
   const { user } = useAuthStore();
   const adminName = user?.displayName || (user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Marcus Johnson');
 
@@ -53,7 +55,7 @@ export const InstitutionDashboardPage: React.FC = () => {
 
           <div style={{ position: 'relative', zIndex: 1 }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', borderRadius: '9999px', background: 'rgba(255, 255, 255, 0.2)', border: '1px solid rgba(255, 255, 255, 0.35)', fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#FFFFFF', marginBottom: '6px', backdropFilter: 'blur(6px)' }}>
-              Dashboard
+              {t('dashboardBadge', { defaultValue: 'Dashboard' })}
             </div>
             <h1
               style={{
@@ -64,7 +66,7 @@ export const InstitutionDashboardPage: React.FC = () => {
                 color: '#FFFFFF'
               }}
             >
-              Welcome, {adminName}
+              {t('welcomeUser', { name: adminName, defaultValue: `Welcome, ${adminName}` })}
             </h1>
             <p
               style={{
@@ -74,7 +76,7 @@ export const InstitutionDashboardPage: React.FC = () => {
                 fontWeight: 500
               }}
             >
-              Real-time learning analytics, course enrollments, and academic performance overview
+              {t('heroSubtitle', { defaultValue: 'Real-time learning analytics, course enrollments, and academic performance overview' })}
             </p>
           </div>
 
@@ -104,7 +106,7 @@ export const InstitutionDashboardPage: React.FC = () => {
                 e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)';
               }}
             >
-              + New Assessment
+              {t('newAssessment', { defaultValue: '+ New Assessment' })}
             </Link>
 
             <Link
@@ -132,7 +134,7 @@ export const InstitutionDashboardPage: React.FC = () => {
                 e.currentTarget.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.15)';
               }}
             >
-              <BookOpen size={14} color="#1D4ED8" /> Course Catalog
+              <BookOpen size={14} color="#1D4ED8" /> {t('courseCatalog', { defaultValue: 'Course Catalog' })}
             </Link>
           </div>
         </div>

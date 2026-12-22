@@ -11,12 +11,14 @@ import { useTranslation } from 'react-i18next';
 interface SubmissionEvaluationModalProps {
   attempt: AssessmentAttempt;
   onClose: () => void;
+  onCompleted?: (message: string) => void;
   isFaculty?: boolean;
 }
 
 export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps> = ({
   attempt,
   onClose,
+  onCompleted,
   isFaculty = true,
 }) => {
   const { t: _ts } = useTranslation('screens');
@@ -108,10 +110,8 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
     setIsSubmitting(true);
     try {
       await acceptAiScore(taskId, feedback);
-      showNotification('AI score recommendation approved and saved to PostgreSQL!');
-      setTimeout(() => {
-        onClose();
-      }, 1200);
+      onClose();
+      onCompleted?.(`Review & AI score approved for ${attempt.learnerName}.`);
     } catch (err: any) {
       showNotification(`Failed to approve AI score: ${err?.message || 'Server error'}`);
     } finally {
@@ -165,10 +165,8 @@ export const SubmissionEvaluationModal: React.FC<SubmissionEvaluationModalProps>
         rubricScores,
         privateNotes,
       });
-      showNotification('Final grade confirmed, approved, and released in PostgreSQL!');
-      setTimeout(() => {
-        onClose();
-      }, 1200);
+      onClose();
+      onCompleted?.(`Review & final grade approved for ${attempt.learnerName}.`);
     } catch (err: any) {
       showNotification(`Submission error: ${err?.message || 'Server error'}`);
     } finally {

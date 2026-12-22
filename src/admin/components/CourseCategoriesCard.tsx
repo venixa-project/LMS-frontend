@@ -16,6 +16,7 @@ import { apiClient } from '../../lib/apiClient';
 import { useAuthStore } from '../../lib/store';
 import { useCourseStore } from '../../lib/courseStore';
 import { useDashboardFilters } from '../context/DashboardFilterContext';
+import { useTranslation } from 'react-i18next';
 
 interface CategoryItem {
   id: string;
@@ -59,6 +60,7 @@ function getCategoryPalette(categoryName: string, index: number) {
 
 export const CourseCategoriesCard: React.FC = () => {
   const { user } = useAuthStore();
+  const { t } = useTranslation('admin');
   const { refreshTick } = useDashboardFilters();
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -78,20 +80,14 @@ export const CourseCategoriesCard: React.FC = () => {
     setError(null);
 
     try {
-      // Fetch genuine courses from backend
-      const res = await apiClient.get<any[]>('/courses?limit=100');
-      let rawCourses: any[] = [];
-      if (Array.isArray(res.data)) {
-        rawCourses = res.data;
-      } else if (res.data && Array.isArray((res.data as any).items)) {
-        rawCourses = (res.data as any).items;
-      }
-
-      // Fall back to useCourseStore if backend returned empty
+      // Reuse courses already loaded in useCourseStore to avoid duplicate /courses requests
+      let rawCourses: any[] = useCourseStore.getState().courses || [];
       if (rawCourses.length === 0) {
-        const storeCourses = useCourseStore.getState().courses;
-        if (storeCourses && storeCourses.length > 0) {
-          rawCourses = storeCourses;
+        const res = await apiClient.get<any[]>('/courses?limit=100');
+        if (Array.isArray(res.data)) {
+          rawCourses = res.data;
+        } else if (res.data && Array.isArray((res.data as any).items)) {
+          rawCourses = (res.data as any).items;
         }
       }
 
@@ -239,7 +235,7 @@ export const CourseCategoriesCard: React.FC = () => {
       {/* Header */}
       <div className="dashboard-card-header">
         <div>
-          <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 700 }}>Course Categories</h3>
+          <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 700 }}>{t('courseCategories', { defaultValue: 'Course Categories' })}</h3>
         </div>
 
         <Link

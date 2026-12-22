@@ -10,8 +10,10 @@ import {
   CalendarRange,
 } from 'lucide-react';
 import { useDashboardFilters, DashboardDateRange, MonthlyGrowthPoint } from '../context/DashboardFilterContext';
+import { useTranslation } from 'react-i18next';
 
 export const LearnerActivityGrowthChart: React.FC = () => {
+  const { t } = useTranslation('admin');
   const {
     monthlyGrowthData,
     analyticsError,
@@ -104,7 +106,7 @@ export const LearnerActivityGrowthChart: React.FC = () => {
       <div className="dashboard-card-header" style={{ marginBottom: '12px' }}>
         <div>
           <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-            Learner Activity & Growth
+            {t('learnerActivityGrowth', { defaultValue: 'Learner Activity & Growth' })}
           </h3>
         </div>
         <span className="text-muted text-xs">

@@ -1,8 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { BookOpen, CheckCircle2, TrendingUp, BarChart2, Calendar, Activity, Info } from 'lucide-react';
 import { useDashboardFilters, DashboardDateRange, CourseStatBarItem } from '../context/DashboardFilterContext';
+import { useTranslation } from 'react-i18next';
 
 export const CourseEnrollmentStatsChart: React.FC = () => {
+  const { t } = useTranslation('admin');
   const {
     enrollmentStatsData,
     analyticsError,
@@ -70,7 +72,7 @@ export const CourseEnrollmentStatsChart: React.FC = () => {
       <div className="dashboard-card-header" style={{ marginBottom: '12px' }}>
         <div>
           <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-            Course Enrollment Statistics
+            {t('courseEnrollmentStats', { defaultValue: 'Course Enrollment Statistics' })}
           </h3>
         </div>
 

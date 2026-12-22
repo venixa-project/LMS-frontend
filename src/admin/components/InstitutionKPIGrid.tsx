@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, GraduationCap, BookOpen, CheckCircle2, UserCheck, Award } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useDashboardFilters } from '../context/DashboardFilterContext';
 
 interface Props {
@@ -18,7 +19,7 @@ const AnimatedCounter: React.FC<{ value: number | string; suffix?: string }> = (
   useEffect(() => {
     const startVal = prevTargetRef.current;
     prevTargetRef.current = numericTarget;
-    const duration = 750;
+    const duration = 300;
     let startTime: number | null = null;
     let rafId = 0;
 
@@ -54,7 +55,8 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
   studentCount,
   facultyCount,
 }) => {
-  const { kpiSummary, availableCourses } = useDashboardFilters();
+  const { t } = useTranslation('admin');
+  const { kpiSummary, availableCourses, isLoading } = useDashboardFilters();
 
   const students = studentCount ?? kpiSummary.totalStudents;
   const enrolledStudents = kpiSummary.totalEnrolledStudents;
@@ -67,10 +69,10 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
     {
       key: 'students',
       to: '/students',
-      label: 'Total Students',
+      label: t('totalStudents', { defaultValue: 'Total Students' }),
       value: students,
       suffix: '',
-      subtitle: 'Active accounts',
+      subtitle: t('activeAccounts', { defaultValue: 'Active accounts' }),
       color: '#2563EB',
       bgTint: 'linear-gradient(145deg, rgba(37, 99, 235, 0.08) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(37, 99, 235, 0.14)',
@@ -80,10 +82,10 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
     {
       key: 'enrolled',
       to: '/enrollments',
-      label: 'Enrolled Students',
+      label: t('enrolledStudents', { defaultValue: 'Enrolled Students' }),
       value: enrolledStudents,
       suffix: '',
-      subtitle: 'Course enrollments',
+      subtitle: t('courseEnrollments', { defaultValue: 'Course enrollments' }),
       color: '#10B981',
       bgTint: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(16, 185, 129, 0.14)',
@@ -93,10 +95,10 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
     {
       key: 'faculty',
       to: '/faculty',
-      label: 'Total Faculty',
+      label: t('totalFaculty', { defaultValue: 'Total Faculty' }),
       value: faculty,
       suffix: '',
-      subtitle: 'Certified instructors',
+      subtitle: t('certifiedInstructors', { defaultValue: 'Certified instructors' }),
       color: '#EC4899',
       bgTint: 'linear-gradient(145deg, rgba(236, 72, 153, 0.08) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(236, 72, 153, 0.14)',
@@ -106,10 +108,10 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
     {
       key: 'courses',
       to: '/courses',
-      label: 'Active Courses',
+      label: t('activeCourses', { defaultValue: 'Active Courses' }),
       value: coursesCount,
       suffix: '',
-      subtitle: 'Published curriculum',
+      subtitle: t('publishedCurriculum', { defaultValue: 'Published curriculum' }),
       color: '#5447FF',
       bgTint: 'linear-gradient(145deg, rgba(84, 71, 255, 0.08) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(84, 71, 255, 0.14)',
@@ -119,10 +121,10 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
     {
       key: 'completion',
       to: '/reports',
-      label: 'Course Completion Rate',
+      label: t('courseCompletionRate', { defaultValue: 'Course Completion Rate' }),
       value: completionRate,
       suffix: '%',
-      subtitle: 'Completed enrollments',
+      subtitle: t('completedEnrollments', { defaultValue: 'Completed enrollments' }),
       color: '#F59E0B',
       bgTint: 'linear-gradient(145deg, rgba(245, 158, 11, 0.09) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(245, 158, 11, 0.15)',
@@ -132,10 +134,10 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
     {
       key: 'assessmentScore',
       to: '/assessments',
-      label: 'Avg Assessment Score',
+      label: t('avgAssessmentScore', { defaultValue: 'Avg Assessment Score' }),
       value: avgAssessmentScore,
       suffix: '%',
-      subtitle: 'Across graded attempts',
+      subtitle: t('acrossGradedAttempts', { defaultValue: 'Across graded attempts' }),
       color: '#8B5CF6',
       bgTint: 'linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(139, 92, 246, 0.15)',
@@ -213,7 +215,21 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              <AnimatedCounter value={c.value} suffix={c.suffix} />
+              {isLoading ? (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    display: 'inline-block',
+                    width: '64px',
+                    height: '28px',
+                    borderRadius: '8px',
+                    background: 'var(--border-subtle)',
+                    opacity: 0.45,
+                  }}
+                />
+              ) : (
+                <AnimatedCounter value={c.value} suffix={c.suffix} />
+              )}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-muted)' }}>
               <span

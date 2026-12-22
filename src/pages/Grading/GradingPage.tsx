@@ -6,7 +6,7 @@ import { AiScoreSuggestionsDashboard } from './components/AiScoreSuggestionsDash
 import { StudentAssessmentDrawer } from './components/StudentAssessmentDrawer';
 import { SubmissionEvaluationModal } from './components/SubmissionEvaluationModal';
 import { ReleaseResultsDashboard } from './components/ReleaseResultsDashboard';
-import { PenTool, Sparkles, CheckCircle2, Check, RefreshCw, AlertCircle, RotateCcw, Send } from 'lucide-react';
+import { PenTool, Sparkles, CheckCircle2, Check, RefreshCw, AlertCircle, RotateCcw, Send, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export const GradingPage: React.FC = () => {
@@ -77,7 +77,6 @@ export const GradingPage: React.FC = () => {
         fetchStatistics(authorizedCourseIds ? { eligibleCourseIds: authorizedCourseIds } : {}),
         fetchReleaseQueue(authorizedCourseIds ? { eligibleCourseIds: authorizedCourseIds } : {}),
       ]);
-      showNotice('Grading queue & release records refreshed from PostgreSQL.');
     } finally {
       setIsRefreshing(false);
     }
@@ -192,20 +191,47 @@ export const GradingPage: React.FC = () => {
       </div>
 
       {notice && (
-        <div style={{
-          background: 'var(--success-bg)',
-          border: '1px solid var(--success-border)',
-          color: 'var(--success)',
-          padding: '10px 16px',
-          borderRadius: 'var(--radius-md)',
-          marginBottom: '20px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          fontSize: '0.85rem'
-        }}>
-          <CheckCircle2 size={16} />
-          <span>{notice}</span>
+        <div
+          role="status"
+          style={{
+            position: 'fixed',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 9999,
+            background: 'var(--bg-card, #ffffff)',
+            border: '1px solid var(--success-border, rgba(16, 185, 129, 0.35))',
+            borderLeft: '4px solid var(--success, #10b981)',
+            color: 'var(--text-main, #0f172a)',
+            padding: '12px 14px',
+            borderRadius: '12px',
+            boxShadow: '0 12px 30px -6px rgba(15, 23, 42, 0.22)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            fontSize: '0.84rem',
+            fontWeight: 600,
+            maxWidth: '360px',
+          }}
+        >
+          <CheckCircle2 size={18} color="var(--success, #10b981)" style={{ flexShrink: 0 }} />
+          <span style={{ flex: 1 }}>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            aria-label="Dismiss"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: 'var(--text-muted)',
+              cursor: 'pointer',
+              padding: '2px',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
 
@@ -466,6 +492,7 @@ export const GradingPage: React.FC = () => {
         <SubmissionEvaluationModal
           attempt={activeSubmissionModalAttempt}
           onClose={closeSubmissionModal}
+          onCompleted={(msg) => showNotice(msg)}
           isFaculty={isFaculty}
         />
       )}

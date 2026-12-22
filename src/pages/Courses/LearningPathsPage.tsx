@@ -1158,131 +1158,106 @@ export const LearningPathsPage: React.FC = () => {
                     }}
                   >
                     <div>
-                      {/* Top Badges */}
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', gap: '8px', flexWrap: 'wrap' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                          {renderInstitutionBadge(p.institutionType)}
-                          {p.category && <span className="badge badge-secondary">{p.category}</span>}
-                        </div>
+                      {/* Top Row: Category + Status */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '8px' }}>
+                        <span
+                          className="badge badge-secondary"
+                          style={{
+                            maxWidth: '65%',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {p.category || 'Learning Path'}
+                        </span>
                         {renderStatusBadge(p.status)}
                       </div>
 
                       {/* Path Title */}
                       <h3
                         style={{
-                          fontSize: '1.1rem',
+                          fontSize: '1.05rem',
                           fontWeight: 700,
-                          marginBottom: '8px',
+                          marginBottom: '6px',
                           color: isSelected ? 'var(--primary)' : 'var(--text-main)',
                           lineHeight: 1.3,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
                         }}
+                        title={p.title}
                       >
                         {p.title}
                       </h3>
 
-                      {/* Description */}
+                      {/* Concise 1-line Description (only if authored, no boilerplate fallback) */}
                       <p
                         className="text-secondary text-xs"
                         style={{
                           marginBottom: '14px',
-                          lineHeight: 1.5,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
+                          lineHeight: 1.45,
+                          minHeight: '1.45em',
                           overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          opacity: p.description || p.objective ? 0.9 : 0.45,
                         }}
                       >
-                        {p.description || p.objective || 'Structured sequence of courses organized into a focused learning journey.'}
+                        {p.description || p.objective || '—'}
                       </p>
 
-                      {/* Course Sequence Metrics */}
-                      <div
-                        style={{
-                          background: 'var(--bg-input)',
-                          padding: '10px 12px',
-                          borderRadius: 'var(--radius-md)',
-                          marginBottom: '14px',
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(3, 1fr)',
-                          gap: '8px',
-                          textAlign: 'center',
-                          border: '1px solid var(--border-subtle)',
-                        }}
-                      >
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
-                            {p.courses.length}
-                          </div>
-                          <div className="text-muted text-xs" style={{ fontSize: '0.7rem' }}>
-                            {_ts('courses_389433')}
-                          </div>
-                        </div>
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
-                            {totalHrs && totalHrs > 0 ? `${totalHrs} hrs` : 'Self-paced'}
-                          </div>
-                          <div className="text-muted text-xs" style={{ fontSize: '0.7rem' }}>
-                            {_ts('duration_e02d2a')}
-                          </div>
-                        </div>
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
-                            {p.difficulty || 'All Levels'}
-                          </div>
-                          <div className="text-muted text-xs" style={{ fontSize: '0.7rem' }}>
-                            {_ts('level_a0db49')}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Bottom Metadata & Actions */}
-                    <div>
+                      {/* Compact Inline Metrics */}
                       <div
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          paddingTop: '12px',
-                          borderTop: '1px solid var(--border-subtle)',
-                          fontSize: '0.75rem',
-                          color: 'var(--text-muted)',
+                          gap: '8px',
+                          padding: '8px 12px',
+                          borderRadius: 'var(--radius-md)',
+                          background: 'var(--bg-input)',
+                          border: '1px solid var(--border-subtle)',
+                          fontSize: '0.76rem',
+                          fontWeight: 600,
+                          color: 'var(--text-main)',
+                          marginBottom: '14px',
+                          flexWrap: 'wrap',
                         }}
                       >
-                        <div>
-                          <span>{_ts('by_53e5aa')} </span>
-                          <strong style={{ color: 'var(--text-secondary)' }}>{p.creatorName || 'Faculty Lead'}</strong>
-                          {p.creatorRole && (
-                            <span style={{ display: 'block', fontSize: '0.7rem', opacity: 0.8 }}>
-                              {p.creatorRole}
-                            </span>
-                          )}
-                        </div>
-
-                        {p.learnerCount !== undefined && p.learnerCount > 0 ? (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-main)' }}>
-                            <Users size={12} color="var(--primary)" />
-                            <span>{p.learnerCount} {_ts('learners_3ae41b')}</span>
-                          </div>
-                        ) : (
-                          <span className="text-muted" style={{ fontSize: '0.7rem' }}>{_ts('open_enrollment_6c0b6d')}</span>
-                        )}
+                        <span>{p.courses.length} {_ts('courses_389433')}</span>
+                        <span style={{ color: 'var(--border-subtle)' }}>•</span>
+                        <span>{totalHrs && totalHrs > 0 ? `${totalHrs} hrs` : 'Self-paced'}</span>
+                        <span style={{ color: 'var(--border-subtle)' }}>•</span>
+                        <span style={{ color: 'var(--primary)' }}>{p.difficulty || 'All Levels'}</span>
                       </div>
+                    </div>
 
-                      {/* Action buttons */}
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px', marginTop: '12px' }}>
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-xs"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedPath(p);
-                            setIsDetailDrawerOpen(true);
-                          }}
-                          style={{ gap: '4px' }}
-                        >
-                          <Eye size={12} /> {_ts('inspect_35a9db')}
-                        </button>
+                    {/* Footer Actions */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        paddingTop: '12px',
+                        borderTop: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedPath(p);
+                          setIsDetailDrawerOpen(true);
+                        }}
+                        style={{ gap: '4px' }}
+                      >
+                        <Eye size={12} /> {_ts('inspect_35a9db')}
+                      </button>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
 
                         {canManage && (
                           <>

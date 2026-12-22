@@ -52,7 +52,12 @@ import { AdminSupportPage } from './admin/pages/AdminSupportPage';
 import { NotFoundPage } from './pages/ErrorPages/NotFoundPage';
 import { UnauthorizedPage } from './pages/ErrorPages/UnauthorizedPage';
 
-const RouteLoadingFallback: React.FC = () => null;
+const RouteLoadingFallback: React.FC = () => (
+  <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div style={{ height: '32px', width: '220px', borderRadius: '10px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }} />
+    <div style={{ height: '120px', width: '100%', borderRadius: '14px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }} />
+  </div>
+);
 import { useAuthStore } from './lib/store';
 
 const IndexRouteRedirect: React.FC = () => {

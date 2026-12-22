@@ -442,8 +442,45 @@ export const useGradingStore = create<GradingStoreState>()((set, get) => ({
       notes: reviewerNotes,
     });
 
-    // Refresh queue, suggestions, and statistics directly from PostgreSQL
-    await Promise.all([get().fetchQueue(), get().fetchSuggestions(), get().fetchStatistics()]);
+    // Optimistic immediate UI update so approval feels instant
+    set((prev) => ({
+      tasks: prev.tasks.map((t) =>
+        t.id === targetTaskId || t.attemptId === taskIdOrAttemptId
+          ? {
+              ...t,
+              status: 'completed' as const,
+              evaluationStatus: 'graded' as const,
+              score: targetScore !== undefined ? targetScore : t.score,
+              feedback: reviewerNotes || t.feedback,
+              aiSuggestion: t.aiSuggestion
+                ? { ...t.aiSuggestion, status: 'accepted' as any, reviewerAction: 'accepted' as const }
+                : t.aiSuggestion,
+            }
+          : t
+      ),
+      attempts: prev.attempts.map((a) =>
+        a.id === taskIdOrAttemptId || a.id === task?.attemptId
+          ? {
+              ...a,
+              status: 'results_released' as const,
+              evaluationStatus: 'graded' as const,
+              score: targetScore !== undefined ? targetScore : a.score,
+              feedback: reviewerNotes || a.feedback,
+              aiSuggestion: a.aiSuggestion
+                ? { ...a.aiSuggestion, status: 'accepted' as any, reviewerAction: 'accepted' as const }
+                : a.aiSuggestion,
+            }
+          : a
+      ),
+    }));
+
+    // Background sync without blocking the user
+    void Promise.all([
+      get().fetchQueue(),
+      get().fetchSuggestions(),
+      get().fetchStatistics(),
+      get().fetchReleaseQueue(),
+    ]);
   },
 
   rejectAiScore: async (taskIdOrAttemptId, reason, reviewerName = 'Authorized Reviewer') => {
@@ -455,7 +492,7 @@ export const useGradingStore = create<GradingStoreState>()((set, get) => ({
       reason,
     });
 
-    await Promise.all([get().fetchQueue(), get().fetchSuggestions(), get().fetchStatistics()]);
+    void Promise.all([get().fetchQueue(), get().fetchSuggestions(), get().fetchStatistics()]);
   },
 
   overrideScore: async (taskIdOrAttemptId, params) => {
@@ -470,7 +507,7 @@ export const useGradingStore = create<GradingStoreState>()((set, get) => ({
       privateNotes: params.privateNotes,
     });
 
-    await Promise.all([get().fetchQueue(), get().fetchSuggestions(), get().fetchStatistics()]);
+    void Promise.all([get().fetchQueue(), get().fetchSuggestions(), get().fetchStatistics()]);
   },
 
   saveDraftGrade: async (taskIdOrAttemptId, params) => {
@@ -485,7 +522,7 @@ export const useGradingStore = create<GradingStoreState>()((set, get) => ({
       privateNotes: params.privateNotes,
     });
 
-    await Promise.all([get().fetchQueue(), get().fetchSuggestions(), get().fetchStatistics()]);
+    void Promise.all([get().fetchQueue(), get().fetchSuggestions(), get().fetchStatistics()]);
   },
 
   triggerEvaluation: async (taskId: string) => {
@@ -528,7 +565,7 @@ export const useGradingStore = create<GradingStoreState>()((set, get) => ({
           : task
       ),
     }));
-    await Promise.all([get().fetchQueue(), get().fetchStatistics()]);
+    void Promise.all([get().fetchQueue(), get().fetchStatistics()]);
     return res.data;
   },
 
@@ -554,7 +591,7 @@ export const useGradingStore = create<GradingStoreState>()((set, get) => ({
         return { ...task, evaluationStatus: 'published' };
       }),
     }));
-    await Promise.all([get().fetchQueue(), get().fetchStatistics()]);
+    void Promise.all([get().fetchQueue(), get().fetchStatistics()]);
     return res.data;
   },
 

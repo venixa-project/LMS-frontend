@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { RotateCcw, Calendar, Building2, BookOpen, Download } from 'lucide-react';
 import { useDashboardFilters } from '../context/DashboardFilterContext';
+import { useTranslation } from 'react-i18next';
 import { apiClient, buildFullUrl } from '../../lib/apiClient';
 import { AUTH_SESSION_KEY } from '../../lib/authConstants';
 
@@ -11,6 +12,7 @@ interface DepartmentItem {
 }
 
 export const GlobalDashboardFilters: React.FC = () => {
+  const { t } = useTranslation('admin');
   const {
     departmentId,
     courseId,
@@ -139,7 +141,7 @@ export const GlobalDashboardFilters: React.FC = () => {
             gap: '4px',
           }}
         >
-          FILTERS
+          {t('filters', { defaultValue: 'Filters' })}
         </span>
 
         {/* Date Range: From ... To ... Pill */}
@@ -340,7 +342,7 @@ export const GlobalDashboardFilters: React.FC = () => {
         }}
       >
         <Download size={14} />
-        <span>{isExporting ? 'Exporting Excel...' : 'Export Filtered Data'}</span>
+        <span>{isExporting ? 'Exporting Excel...' : t('exportFilteredData', { defaultValue: 'Export Filtered Data' })}</span>
       </button>
     </div>
   );

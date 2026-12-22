@@ -5,6 +5,7 @@ import { apiClient } from '../../lib/apiClient';
 import { useAuthStore } from '../../lib/store';
 import { useCourseStore, getDefaultCourseCover, resolveCourseCoverUrl } from '../../lib/courseStore';
 import { useDashboardFilters } from '../context/DashboardFilterContext';
+import { useTranslation } from 'react-i18next';
 import { Course } from '../../types';
 
 interface DisplayCourse {
@@ -49,6 +50,7 @@ function getGlyph(title: string): string {
 
 export const TopPerformingCourses: React.FC = () => {
   const { user } = useAuthStore();
+  const { t } = useTranslation('admin');
   const { refreshTick } = useDashboardFilters();
   const [courses, setCourses] = useState<DisplayCourse[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -68,20 +70,14 @@ export const TopPerformingCourses: React.FC = () => {
     setError(null);
 
     try {
-      // Fetch genuine courses from backend
-      const res = await apiClient.get<any[]>('/courses?limit=200');
-      let rawCourses: any[] = [];
-      if (Array.isArray(res.data)) {
-        rawCourses = res.data;
-      } else if (res.data && Array.isArray((res.data as any).items)) {
-        rawCourses = (res.data as any).items;
-      }
-
-      // If backend returns empty or unavailable, check useCourseStore
+      // Reuse courses already loaded in useCourseStore to avoid duplicate /courses requests
+      let rawCourses: any[] = useCourseStore.getState().courses || [];
       if (rawCourses.length === 0) {
-        const storeCourses = useCourseStore.getState().courses;
-        if (storeCourses && storeCourses.length > 0) {
-          rawCourses = storeCourses;
+        const res = await apiClient.get<any[]>('/courses?limit=200');
+        if (Array.isArray(res.data)) {
+          rawCourses = res.data;
+        } else if (res.data && Array.isArray((res.data as any).items)) {
+          rawCourses = (res.data as any).items;
         }
       }
 
@@ -197,7 +193,7 @@ export const TopPerformingCourses: React.FC = () => {
       {/* Header */}
       <div className="dashboard-card-header">
         <div>
-          <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 700 }}>Top Performing Courses</h3>
+          <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 700 }}>{t('topPerformingCourses', { defaultValue: 'Top Performing Courses' })}</h3>
         </div>
 
         <Link

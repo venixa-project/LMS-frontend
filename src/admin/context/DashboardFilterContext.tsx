@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useMemo, useEffect, ReactNo
 import { useCourseStore } from '../../lib/courseStore';
 import { usePeopleStore } from '../../lib/peopleStore';
 import { apiClient } from '../../lib/apiClient';
+import i18n from '../../i18n';
 import type { Course } from '../../types';
 
 export type DashboardDateRange = '30d' | '6m' | '1y' | 'custom';
@@ -108,11 +109,23 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
     setRefreshTick((t) => t + 1);
   }, []);
 
-  // Fetch fresh course catalog and user directory on mount and whenever refreshTick increments
+  // Fetch course catalog and user directory on mount and whenever refreshTick increments
   useEffect(() => {
-    fetchCourses(true).catch(() => {});
+    fetchCourses(false).catch(() => {});
     fetchPeople().catch(() => {});
   }, [fetchCourses, fetchPeople, refreshTick]);
+
+  // Re-fetch dynamic backend data (via IndicTrans2 / Groq) whenever user switches app language
+  useEffect(() => {
+    const onLangChanged = () => {
+      fetchCourses(true).catch(() => {});
+      refreshDashboard();
+    };
+    i18n.on('languageChanged', onLangChanged);
+    return () => {
+      i18n.off('languageChanged', onLangChanged);
+    };
+  }, [fetchCourses, refreshDashboard]);
 
   // Auto-refresh all dashboard widgets on focus/visibility return and every 30s while visible
   useEffect(() => {
@@ -126,7 +139,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
       if (typeof document === 'undefined' || !document.hidden) {
         refreshDashboard();
       }
-    }, 30000);
+    }, 120000);
     return () => {
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
