@@ -55,6 +55,7 @@ interface SignatureStoreState {
   
   // Actions
   getUserSignature: (userId: string) => UserSignatureSettings | undefined;
+  fetchUserSignature: (userId: string) => Promise<UserSignatureSettings | undefined>;
   saveUserSignature: (userId: string, settings: UserSignatureSettings) => void;
   getApprovedSignatories: () => ApprovedSignatory[];
   addApprovedSignatory: (signatory: ApprovedSignatory) => void;
@@ -102,6 +103,37 @@ export const useSignatureStore = create<SignatureStoreState>((set, get) => ({
     return get().userSignatures[userId];
   },
 
+  fetchUserSignature: async (userId: string) => {
+    try {
+      const res = await apiClient.get<any>('/auth/signature', undefined, 0);
+      if (res?.success && res.data) {
+        const mapped: UserSignatureSettings = {
+          signatoryName: res.data.signatoryName || '',
+          designationTitle: res.data.designationTitle || '',
+          signatureImage: res.data.signatureImageUrl || res.data.signatureImage || undefined,
+          isConfigured: Boolean(
+            res.data.isConfigured &&
+              res.data.signatoryName &&
+              (res.data.signatureImageUrl || res.data.signatureImage)
+          ),
+          configuredAt: res.data.updatedAt || new Date().toISOString(),
+        };
+        const updated = {
+          ...get().userSignatures,
+          [userId]: mapped,
+        };
+        set({ userSignatures: updated });
+        try {
+          localStorage.setItem(STORAGE_KEY_SIGNATURES, JSON.stringify(updated));
+        } catch {}
+        return mapped;
+      }
+    } catch (err) {
+      console.warn('Failed to fetch user signature from backend:', err);
+    }
+    return get().userSignatures[userId];
+  },
+
   saveUserSignature: (userId: string, settings: UserSignatureSettings) => {
     const updated = {
       ...get().userSignatures,
@@ -120,12 +152,14 @@ export const useSignatureStore = create<SignatureStoreState>((set, get) => ({
 
     if (settings.signatoryName && settings.designationTitle) {
       apiClient
-        .post('/auth/signature', {
+        .put('/auth/signature', {
           signatoryName: settings.signatoryName,
           designationTitle: settings.designationTitle,
           signatureImageUrl: settings.signatureImage,
         })
-        .catch(() => {});
+        .catch((err) => {
+          console.warn('Failed to persist signature to PostgreSQL:', err);
+        });
     }
   },
 

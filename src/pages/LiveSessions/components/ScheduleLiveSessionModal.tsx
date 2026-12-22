@@ -10,7 +10,7 @@ import {
   Video, Calendar, Clock, Users, X, Check, AlertCircle,
   Sparkles, CheckCircle2, Search, ArrowRight, ArrowLeft,
   Copy, BookOpen, GraduationCap, Building2, UserCheck,
-  Layers, AlertTriangle, Shield, CheckCheck, Briefcase
+  Layers, AlertTriangle, Shield, CheckCheck, Briefcase, Loader2
 } from 'lucide-react';
 
 import { GoogleMeetIcon } from '../../../components/GoogleMeet';
@@ -88,10 +88,10 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
 
   useEffect(() => {
     if (isOpen) {
-      fetchCourses();
-      fetchDepartments();
-      fetchCohorts();
-      fetchPeople();
+      if (courses.length === 0) fetchCourses();
+      if (departments.length === 0) fetchDepartments();
+      if (cohorts.length === 0) fetchCohorts();
+      if (peopleUsers.length === 0) fetchPeople();
     }
   }, [isOpen]);
 
@@ -104,6 +104,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
   const [createdSessionData, setCreatedSessionData] = useState<LiveSession | null>(null);
   const [isCopied, setIsCopied] = useState<boolean>(false);
   const [isDirty, setIsDirty] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   // --------------------------------------------------------------------------
   // STEP 1 — Session Details
@@ -557,7 +558,21 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     const errs: Record<string, string> = {};
 
     if (step === 1) {
-      if (!title.trim()) errs.title = 'Session title is required.';
+      const trimmedTitle = title.trim();
+      if (!trimmedTitle) {
+        errs.title = 'Session title is required.';
+      } else {
+        const existingSessions = useLiveSessionStore.getState().sessions || [];
+        const duplicateSession = existingSessions.find(
+          (s) =>
+            s.id !== sessionToEdit?.id &&
+            s.status !== 'cancelled' &&
+            (s.title || '').trim().toLowerCase() === trimmedTitle.toLowerCase()
+        );
+        if (duplicateSession) {
+          errs.title = `A live session named "${duplicateSession.title}" already exists. Please choose a unique session name.`;
+        }
+      }
       if (selectedCohortIds.length === 0) {
         errs.cohorts = 'Please select at least one batch / cohort.';
       }
@@ -647,9 +662,11 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
   // Final Submission (Schedule or Save as Draft)
   // --------------------------------------------------------------------------
   const handleFinalSubmit = async (asDraft: boolean = false) => {
+    if (isSubmitting) return;
     if (!validateStep(1) || !validateStep(2)) {
       return;
     }
+    setIsSubmitting(true);
 
     const hostTrainer = allTrainers.find((t) => t.id === instructorId) || user;
 
@@ -761,9 +778,11 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     } catch (err: any) {
       const msg = err?.message || 'Schedule conflict: Unable to assign trainer at this time.';
       setErrors((prev) => ({ ...prev, endTime: msg }));
+      setIsSubmitting(false);
       return;
     }
 
+    setIsSubmitting(false);
     setCreatedSessionData(result.session);
     setIsSuccessState(true);
 
@@ -2322,6 +2341,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                 <button
                   type="button"
                   className="btn btn-secondary"
+                  disabled={isSubmitting}
                   onClick={handlePrevStep}
                   style={{ gap: '6px', fontSize: '0.85rem' }}
                 >
@@ -2355,14 +2375,16 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   <button
                     type="button"
                     className="btn btn-secondary"
+                    disabled={isSubmitting}
                     onClick={() => handleFinalSubmit(true)}
                     style={{ fontSize: '0.85rem' }}
                   >
-                    Save as Draft
+                    {isSubmitting ? 'Saving...' : 'Save as Draft'}
                   </button>
                   <button
                     type="button"
                     className="btn btn-primary"
+                    disabled={isSubmitting}
                     onClick={() => handleFinalSubmit(false)}
                     style={{
                       gap: '8px',
@@ -2373,9 +2395,12 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       borderColor: '#059669',
                       color: '#ffffff',
                       boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
+                      opacity: isSubmitting ? 0.75 : 1,
+                      cursor: isSubmitting ? 'not-allowed' : 'pointer',
                     }}
                   >
-                    <CheckCircle2 size={17} /> Schedule Live Session
+                    {isSubmitting ? <Loader2 size={17} className="animate-spin" /> : <CheckCircle2 size={17} />}
+                    {isSubmitting ? 'Scheduling Session...' : 'Schedule Live Session'}
                   </button>
                 </>
               )}

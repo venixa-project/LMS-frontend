@@ -24,7 +24,7 @@ export const ProfilePage: React.FC = () => {
   const { user, updateUserProfile } = useAuthStore();
   const { preference, resolvedTheme, setTheme } = useThemeStore();
   const { avatarId, setAvatar, avatarMeta, allArchetypes } = useUserAvatar();
-  const { getUserSignature, getDefaultSignatoryForUser, saveUserSignature } = useSignatureStore();
+  const { getUserSignature, fetchUserSignature, getDefaultSignatoryForUser, saveUserSignature } = useSignatureStore();
   const [searchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') === 'security' ? 'security' : 'general';
   const [activeTab, setActiveTab] = useState<'general' | 'security' | 'preferences' | 'signature'>(initialTab);
@@ -259,7 +259,18 @@ export const ProfilePage: React.FC = () => {
   const [typedSigFont, setTypedSigFont] = useState<'cursive' | 'serif' | 'formal'>('cursive');
   const [sigSavedSuccess, setSigSavedSuccess] = useState(false);
   const [isDrawing, setIsDrawing] = useState(false);
+  const [penColor, setPenColor] = useState<'#0f172a' | '#1e3a8a'>('#0f172a');
+  const [penSize, setPenSize] = useState<2 | 3 | 4.5>(3);
+  const [strokeCount, setStrokeCount] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const strokesRef = useRef<
+    Array<{ color: string; width: number; points: Array<{ x: number; y: number; t: number }> }>
+  >([]);
+  const activeStrokeRef = useRef<{
+    color: string;
+    width: number;
+    points: Array<{ x: number; y: number; t: number }>;
+  } | null>(null);
 
   // Notification Preferences
   const initialNotifPrefs = getNotificationPreferences(user?.id);
@@ -363,47 +374,189 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
-  // Drawing canvas logic
-  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  // Drawing canvas logic (HiDPI + Quadratic Bezier smoothing)
+  const redrawSignatureCanvas = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const rect = canvas.getBoundingClientRect();
-    ctx.beginPath();
-    ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#0f172a';
-    setIsDrawing(true);
-  };
 
-  const draw = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!isDrawing) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const rect = canvas.getBoundingClientRect();
-    ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
-    ctx.stroke();
-  };
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const cssWidth = canvas.width / dpr;
+    const cssHeight = canvas.height / dpr;
+    ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-  const stopDrawing = () => {
-    if (!isDrawing) return;
-    setIsDrawing(false);
-    const canvas = canvasRef.current;
-    if (canvas) {
-      setSignatureImage(canvas.toDataURL('image/png'));
+    const allStrokes = activeStrokeRef.current
+      ? [...strokesRef.current, activeStrokeRef.current]
+      : strokesRef.current;
+
+    for (const stroke of allStrokes) {
+      const pts = stroke.points;
+      if (pts.length === 0) continue;
+
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].x, pts[0].y, stroke.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
+
+      ctx.lineWidth = stroke.width;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length - 1; i += 1) {
+        const midX = (pts[i].x + pts[i + 1].x) / 2;
+        const midY = (pts[i].y + pts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x, last.y);
+      ctx.stroke();
     }
   };
 
-  const clearCanvas = () => {
+  const syncCanvasResolution = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 3) : 1;
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    redrawSignatureCanvas();
+  };
+
+  useEffect(() => {
+    if (sigMode !== 'draw') return;
+    const rafId = requestAnimationFrame(() => syncCanvasResolution());
+    const handleResize = () => syncCanvasResolution();
+    window.addEventListener('resize', handleResize);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [sigMode, activeTab]);
+
+  const exportTrimmedSignaturePng = (): string | undefined => {
+    const canvas = canvasRef.current;
+    if (!canvas || strokesRef.current.length === 0) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas.toDataURL('image/png');
+
+    const { width, height } = canvas;
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    let minX = width;
+    let minY = height;
+    let maxX = -1;
+    let maxY = -1;
+
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        if (pixels[(y * width + x) * 4 + 3] > 0) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+
+    if (maxX < minX || maxY < minY) return undefined;
+
+    const pad = 16;
+    const sx = Math.max(0, minX - pad);
+    const sy = Math.max(0, minY - pad);
+    const sw = Math.min(width - sx, maxX - minX + 1 + pad * 2);
+    const sh = Math.min(height - sy, maxY - minY + 1 + pad * 2);
+
+    const out = document.createElement('canvas');
+    out.width = sw;
+    out.height = sh;
+    const outCtx = out.getContext('2d');
+    if (!outCtx) return canvas.toDataURL('image/png');
+    outCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+    return out.toDataURL('image/png');
+  };
+
+  const getPointerPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current!;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      t: Date.now(),
+    };
+  };
+
+  const startDrawing = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    syncCanvasResolution();
+    canvas.setPointerCapture?.(e.pointerId);
+    const pt = getPointerPoint(e);
+    activeStrokeRef.current = {
+      color: penColor,
+      width: penSize,
+      points: [pt],
+    };
+    setIsDrawing(true);
+    redrawSignatureCanvas();
+  };
+
+  const draw = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawing || !activeStrokeRef.current) return;
+    const pt = getPointerPoint(e);
+    const pts = activeStrokeRef.current.points;
+    const prev = pts[pts.length - 1];
+    if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 1.5) return;
+    pts.push(pt);
+    redrawSignatureCanvas();
+  };
+
+  const stopDrawing = (e?: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawing) return;
+    if (e && canvasRef.current?.hasPointerCapture?.(e.pointerId)) {
+      canvasRef.current.releasePointerCapture(e.pointerId);
+    }
+    setIsDrawing(false);
+    if (activeStrokeRef.current && activeStrokeRef.current.points.length > 0) {
+      strokesRef.current.push(activeStrokeRef.current);
+      setStrokeCount(strokesRef.current.length);
+    }
+    activeStrokeRef.current = null;
+    redrawSignatureCanvas();
+    const exported = exportTrimmedSignaturePng();
+    if (exported) {
+      setSignatureImage(exported);
+    }
+  };
+
+  const undoStroke = () => {
+    if (strokesRef.current.length === 0) return;
+    strokesRef.current.pop();
+    setStrokeCount(strokesRef.current.length);
+    redrawSignatureCanvas();
+    setSignatureImage(exportTrimmedSignaturePng());
+  };
+
+  const clearCanvas = () => {
+    strokesRef.current = [];
+    activeStrokeRef.current = null;
+    setStrokeCount(0);
+    redrawSignatureCanvas();
     setSignatureImage(undefined);
   };
 
@@ -419,27 +572,41 @@ export const ProfilePage: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const generateTypedSignature = () => {
-    if (!typedSigText.trim()) return;
+  useEffect(() => {
+    if (!user?.id) return;
+    fetchUserSignature(user.id).then((sig) => {
+      if (sig) {
+        if (sig.signatoryName) {
+          setSignatoryName(sig.signatoryName);
+          setTypedSigText(sig.signatoryName);
+        }
+        if (sig.designationTitle) setDesignationTitle(sig.designationTitle);
+        if (sig.signatureImage) setSignatureImage(sig.signatureImage);
+      }
+    });
+  }, [user?.id]);
+
+  const generateTypedSignature = (): string | undefined => {
+    if (!typedSigText.trim()) return undefined;
     // Generate clean SVG signature
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="70" viewBox="0 0 240 70">
       <text x="50%" y="65%" text-anchor="middle" font-family="${typedSigFont === 'cursive' ? 'Brush Script MT, cursive' : typedSigFont === 'serif' ? 'Playfair Display, Georgia, serif' : 'Great Vibes, cursive'}" font-size="32" font-style="italic" fill="#0f172a">${typedSigText.trim()}</text>
     </svg>`;
     const encoded = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
     setSignatureImage(encoded);
+    return encoded;
   };
 
   const handleSaveSignature = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    if (!signatureImage && sigMode === 'type' && typedSigText.trim()) {
-      generateTypedSignature();
-    }
+    const resolvedSignatureImage =
+      signatureImage || (sigMode === 'type' && typedSigText.trim() ? generateTypedSignature() : undefined);
     saveUserSignature(user.id, {
       signatoryName: signatoryName.trim() || `${user.firstName} ${user.lastName}`,
       designationTitle: designationTitle.trim() || (user.activeRole === 'trainer' ? 'Lead Faculty' : 'Course Creator'),
-      signatureImage: signatureImage || undefined,
-      isConfigured: Boolean((signatoryName.trim() || user.displayName) && (signatureImage || typedSigText.trim())),
+      signatureImage: resolvedSignatureImage || undefined,
+      isConfigured: Boolean((signatoryName.trim() || user.displayName) && resolvedSignatureImage),
     });
     setSigSavedSuccess(true);
     setTimeout(() => setSigSavedSuccess(false), 3500);
@@ -1432,30 +1599,116 @@ export const ProfilePage: React.FC = () => {
                     flexDirection: 'column',
                     gap: '10px'
                   }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span className="text-xs text-muted">Use mouse or touch pad to sign inside the box</span>
-                      <button type="button" onClick={clearCanvas} className="btn btn-xs btn-outline" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <RotateCcw size={12} /> Clear Pad
-                      </button>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        {/* Ink Color */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          {([
+                            { color: '#0f172a' as const, label: 'Obsidian' },
+                            { color: '#1e3a8a' as const, label: 'Royal Navy' },
+                          ]).map((ink) => (
+                            <button
+                              key={ink.color}
+                              type="button"
+                              onClick={() => setPenColor(ink.color)}
+                              title={`${ink.label} ink`}
+                              style={{
+                                width: '20px',
+                                height: '20px',
+                                borderRadius: '50%',
+                                background: ink.color,
+                                border: penColor === ink.color ? '2px solid var(--primary)' : '2px solid transparent',
+                                outline: penColor === ink.color ? '2px solid rgba(99,102,241,0.35)' : 'none',
+                                cursor: 'pointer',
+                                padding: 0,
+                              }}
+                            />
+                          ))}
+                        </div>
+                        {/* Pen Thickness */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          {([
+                            { size: 2 as const, label: 'Fine' },
+                            { size: 3 as const, label: 'Med' },
+                            { size: 4.5 as const, label: 'Bold' },
+                          ]).map((p) => (
+                            <button
+                              key={p.label}
+                              type="button"
+                              onClick={() => setPenSize(p.size)}
+                              className={`btn btn-xs ${penSize === p.size ? 'btn-primary' : 'btn-outline'}`}
+                              style={{ fontSize: '0.7rem', padding: '2px 7px' }}
+                            >
+                              {p.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <button
+                          type="button"
+                          onClick={undoStroke}
+                          disabled={strokeCount === 0}
+                          className="btn btn-xs btn-outline"
+                          style={{ display: 'flex', alignItems: 'center', gap: '4px', opacity: strokeCount === 0 ? 0.5 : 1 }}
+                        >
+                          Undo
+                        </button>
+                        <button
+                          type="button"
+                          onClick={clearCanvas}
+                          className="btn btn-xs btn-outline"
+                          style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <RotateCcw size={12} /> Clear Pad
+                        </button>
+                      </div>
                     </div>
-                    <canvas
-                      ref={canvasRef}
-                      width={400}
-                      height={140}
-                      onMouseDown={startDrawing}
-                      onMouseMove={draw}
-                      onMouseUp={stopDrawing}
-                      onMouseLeave={stopDrawing}
-                      style={{
-                        width: '100%',
-                        height: '140px',
-                        background: '#ffffff',
-                        border: '2px dashed var(--border-subtle)',
-                        borderRadius: 'var(--radius-sm)',
-                        cursor: 'crosshair',
-                        touchAction: 'none'
-                      }}
-                    />
+
+                    <div style={{ position: 'relative', width: '100%', height: '165px', background: '#ffffff', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border-subtle)', overflow: 'hidden' }}>
+                      {/* Subtle signing baseline (excluded from exported PNG) */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: '24px',
+                          right: '24px',
+                          bottom: '34px',
+                          borderBottom: '1px dashed rgba(148, 163, 184, 0.55)',
+                          pointerEvents: 'none',
+                        }}
+                      />
+                      {strokeCount === 0 && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#94a3b8',
+                            fontSize: '0.82rem',
+                            pointerEvents: 'none',
+                          }}
+                        >
+                          Sign smoothly above the line (mouse, touch, or stylus)
+                        </div>
+                      )}
+                      <canvas
+                        ref={canvasRef}
+                        onPointerDown={startDrawing}
+                        onPointerMove={draw}
+                        onPointerUp={stopDrawing}
+                        onPointerCancel={stopDrawing}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          display: 'block',
+                          cursor: 'crosshair',
+                          touchAction: 'none',
+                        }}
+                      />
+                    </div>
                   </div>
                 )}
 

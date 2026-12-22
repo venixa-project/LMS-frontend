@@ -118,9 +118,10 @@ function buildSvgCourseBanner(params: {
   iconType: 'code' | 'ai' | 'data' | 'cloud' | 'security' | 'web' | 'academic';
 }): string {
   const { title, category, gradStart, gradEnd, accent, iconType } = params;
-  const safeTitle = escapeXml(title || 'Academic Course');
+  const rawTitle = (title || 'Academic Course').trim();
+  const truncatedTitle = rawTitle.length > 28 ? rawTitle.slice(0, 26) + '...' : rawTitle;
+  const displayTitle = escapeXml(truncatedTitle);
   const safeCat = escapeXml((category || 'Curriculum').toUpperCase());
-  const displayTitle = safeTitle.length > 28 ? safeTitle.slice(0, 26) + '...' : safeTitle;
 
   let iconGraphic = '';
   if (iconType === 'code') {

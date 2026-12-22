@@ -158,6 +158,7 @@ async function refreshAccessToken(): Promise<string | null> {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
+        body: JSON.stringify(session.refreshToken ? { refreshToken: session.refreshToken } : {}),
       });
       if (!refreshRes.ok) {
         console.warn(`Access-token refresh failed with HTTP ${refreshRes.status}`);
@@ -174,9 +175,28 @@ async function refreshAccessToken(): Promise<string | null> {
         return null;
       }
 
+      // Guard against cross-tab cookie collisions: verify the refreshed JWT matches this tab's user & role
+      try {
+        const parts = accessToken.split('.');
+        if (parts.length === 3) {
+          const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+          const payload = JSON.parse(atob(base64));
+          if (session.userId && payload.userId && payload.userId !== session.userId) {
+            console.warn('Refreshed token userId does not match active tab session; ignoring cross-tab token.');
+            return null;
+          }
+        }
+      } catch {
+        // Ignore decode failure if opaque
+      }
+
+      const nextRefreshToken =
+        typeof body?.data?.refreshToken === 'string' ? body.data.refreshToken : session.refreshToken;
+
       storage.setItem(AUTH_SESSION_KEY, JSON.stringify({
         ...session,
         token: accessToken,
+        ...(nextRefreshToken ? { refreshToken: nextRefreshToken } : {}),
         expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
       }));
       return accessToken;
@@ -420,7 +440,7 @@ function invalidateCacheForEndpoint(endpoint: string): void {
 }
 
 export const apiClient = {
-  get: <T = any>(endpoint: string, headers?: Record<string, string>, cacheTtlMs = 3000): Promise<ApiResponse<T>> => {
+  get: <T = any>(endpoint: string, headers?: Record<string, string>, cacheTtlMs = 15000): Promise<ApiResponse<T>> => {
     const cacheKey = `GET:${endpoint}:${getStoredToken() || ''}:${getStoredTenantId() || ''}`;
 
     if (cacheTtlMs > 0) {

@@ -3,6 +3,7 @@ export interface StoredAuthSession {
   email?: string;
   activeRole?: string;
   token?: string;
+  refreshToken?: string;
   tenantId?: string;
   user?: { tenantId?: string };
 }

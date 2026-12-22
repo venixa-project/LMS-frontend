@@ -298,13 +298,32 @@
   color: #CBD5E1;
   background: transparent;
   text-decoration: none;
-  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   outline: none;
+}
+
+.sidebar-nav-link svg,
+.sidebar-group-btn svg,
+.sidebar-sublink svg {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sidebar-nav-link:hover {
   background: rgba(37, 99, 235, 0.16);
   color: #ffffff;
+  transform: translateX(4px);
+}
+
+.sidebar-nav-link:hover svg,
+.sidebar-group-btn:hover svg:first-child,
+.sidebar-sublink:hover svg {
+  transform: scale(1.1);
+}
+
+.sidebar-nav-link:active,
+.sidebar-group-btn:active,
+.sidebar-sublink:active {
+  transform: scale(0.985);
 }
 
 .sidebar-nav-link.active {
@@ -329,7 +348,7 @@
   width: 100%;
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   box-sizing: border-box;
   outline: none;
 }
@@ -337,6 +356,7 @@
 .sidebar-group-btn:hover {
   background: rgba(37, 99, 235, 0.14);
   color: #ffffff;
+  transform: translateX(3px);
 }
 
 .sidebar-group-btn.expanded {
@@ -368,13 +388,14 @@
   color: #94A3B8;
   background: transparent;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
   outline: none;
 }
 
 .sidebar-sublink:hover {
   background: rgba(37, 99, 235, 0.14);
   color: #ffffff;
+  transform: translateX(4px);
 }
 
 .sidebar-submenu-inner a.active {
@@ -620,7 +641,7 @@ h6 {
 .sidebar-submenu-wrapper {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+  transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
   opacity: 0;
   visibility: hidden;
 }
@@ -629,6 +650,20 @@ h6 {
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
+}
+
+.sidebar-submenu-wrapper .sidebar-sublink {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.sidebar-submenu-wrapper.expanded .sidebar-sublink {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.sidebar-submenu-wrapper.expanded .sidebar-sublink:hover {
+  transform: translateX(4px);
 }
 
 .sidebar-submenu-inner {
@@ -3678,4 +3713,40 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .trophy-float {
   animation: trophyFloat 2.4s ease-in-out infinite;
+}
+
+.dashboard-section-animated {
+  animation: kpiFadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dashboard-row-animated {
+  animation: leaderboardRowIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease !important;
+}
+
+.dashboard-row-animated:hover {
+  transform: translateY(-2px) translateX(2px);
+  border-color: rgba(99, 102, 241, 0.4) !important;
+  box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.16);
+}
+
+.dashboard-row-thumb img {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dashboard-row-animated:hover .dashboard-row-thumb img {
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-card-animated,
+  .dashboard-section-animated,
+  .dashboard-row-animated,
+  .leaderboard-row-animated,
+  .progress-bar-fill,
+  .donut-svg-animated,
+  .trophy-float {
+    animation: none !important;
+    transition: none !important;
+  }
 }

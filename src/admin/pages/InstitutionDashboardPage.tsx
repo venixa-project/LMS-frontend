@@ -155,22 +155,24 @@ export const InstitutionDashboardPage: React.FC = () => {
         <InstitutionKPIGrid />
 
         {/* 4. Analytics & Growth Velocity */}
-        <div className="dashboard-2col-grid">
+        <div className="dashboard-2col-grid dashboard-section-animated" style={{ animationDelay: '90ms' }}>
           <LearnerActivityGrowthChart />
           <CourseEnrollmentStatsChart />
         </div>
 
         {/* 5. Gamification & Leaderboard Section */}
-        <GamificationLeaderboard />
+        <div className="dashboard-section-animated" style={{ animationDelay: '150ms' }}>
+          <GamificationLeaderboard />
+        </div>
 
         {/* 6. Visual Focus: Top Performing Courses (with 16:9 thumbnails) & Course Categories */}
-        <div className="dashboard-split-grid">
+        <div className="dashboard-split-grid dashboard-section-animated" style={{ animationDelay: '210ms' }}>
           <TopPerformingCourses />
           <CourseCategoriesCard />
         </div>
 
         {/* 7. Visual Focus: Platform Overview (with Donut chart) & Recent Activities (Vertical Timeline) */}
-        <div className="dashboard-split-grid">
+        <div className="dashboard-split-grid dashboard-section-animated" style={{ animationDelay: '270ms' }}>
           <PlatformOverviewCard />
           <InstitutionActivitiesFeed />
         </div>

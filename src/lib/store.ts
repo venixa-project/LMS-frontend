@@ -18,6 +18,7 @@ interface StoredSession {
   email: string;
   activeRole: RoleName;
   token?: string;
+  refreshToken?: string;
   expiresAt?: number;
   userSnapshot?: User;
 }
@@ -114,9 +115,11 @@ function getPersistedAccessToken(): string | undefined {
 /**
  * Persists verified session to localStorage
  */
-function persistSession(user: User, role: RoleName, accessToken?: string) {
+function persistSession(user: User, role: RoleName, accessToken?: string, refreshToken?: string) {
   try {
-    const existingToken = accessToken || getPersistedAccessToken();
+    const existingSession = readStoredAuthSession(AUTH_SESSION_KEY)?.session;
+    const existingToken = accessToken || existingSession?.token;
+    const resolvedRefreshToken = refreshToken || existingSession?.refreshToken;
     const isProductionBuild = Boolean((import.meta as any)?.env?.PROD);
     const token = existingToken || (isProductionBuild ? undefined : `venilearn-token-${user.id}-${Date.now()}`);
     if (!token) {
@@ -128,6 +131,7 @@ function persistSession(user: User, role: RoleName, accessToken?: string) {
       email: user.email,
       activeRole: role,
       token,
+      ...(resolvedRefreshToken ? { refreshToken: resolvedRefreshToken } : {}),
       expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days full session validity
       userSnapshot: user,
     };
@@ -483,7 +487,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (typeof response.data?.accessToken !== 'string' || response.data.accessToken.split('.').length !== 3) {
         throw new Error('Backend sign-in did not return a valid access token.');
       }
-      persistSession(authenticatedUser, activeRole, response.data.accessToken);
+      persistSession(authenticatedUser, activeRole, response.data.accessToken, (response.data as any)?.refreshToken);
       const notifications = getUserNotifications(authenticatedUser);
       set({
         user: authenticatedUser,
@@ -562,7 +566,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             ...user,
             activeRole: targetRole,
           };
-          persistSession(updatedUser, targetRole, res.data.accessToken);
+          persistSession(updatedUser, targetRole, res.data.accessToken, (res.data as any)?.refreshToken);
           const permissions = getPermissionsForRole(targetRole);
           const navigation = getNavigationForRole(targetRole);
           const notifications = getUserNotifications(updatedUser);

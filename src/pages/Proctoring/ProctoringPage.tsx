@@ -18,6 +18,25 @@ import { generateJitsiRoomName } from '../../lib/jitsiProctoring';
 import { GoogleMeetIcon } from '../../components/GoogleMeet';
 import { proctoringSuites, PROCTORING_MODEL_SUITES, ProctoringSuiteType } from '../../lib/proctoringSuites';
 import { apiClient, buildFullUrl } from '../../lib/apiClient';
+import { isValidGoogleMeetUrl } from '../../lib/googleMeet';
+
+const resolveRealMeetUrl = (session: any): string | null => {
+  const candidates = [
+    session?.googleMeetUrl,
+    session?.meetingUrl,
+    session?.jitsiRoomName && /^https?:\/\//i.test(session.jitsiRoomName)
+      ? session.jitsiRoomName
+      : session?.jitsiRoomName && /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(session.jitsiRoomName.trim())
+      ? `https://meet.google.com/${session.jitsiRoomName.trim().toLowerCase()}`
+      : null,
+  ];
+  for (const c of candidates) {
+    if (c && isValidGoogleMeetUrl(c)) {
+      return c;
+    }
+  }
+  return null;
+};
 
 const resolveProctoringMediaUrl = (rawUrl?: string | null): string => {
   if (!rawUrl) return '';
@@ -402,7 +421,7 @@ export const ProctoringPage: React.FC = () => {
     };
   };
 
-  const renderCompactSignalEvents = (events: ProctoringEvent[]) => {
+  const renderCompactSignalEvents = (events: ProctoringEvent[], onInspect?: () => void) => {
     const nonTiming = events.filter((e) => e.category !== 'timing_event');
     if (nonTiming.length === 0) {
       return (
@@ -454,10 +473,6 @@ export const ProctoringPage: React.FC = () => {
     const visible = sorted.slice(0, displayLimit);
     const remainingCount = sorted.slice(displayLimit).reduce((sum, g) => sum + g.count, 0);
 
-    const fullSummary = nonTiming
-      .map((e) => `• ${e.title || e.category.replace(/_/g, ' ')} (${e.severity || 'warning'})`)
-      .join('\n');
-
     return (
       <div
         style={{
@@ -467,7 +482,6 @@ export const ProctoringPage: React.FC = () => {
           flexWrap: 'wrap',
           maxWidth: '240px',
         }}
-        title={fullSummary}
       >
         {visible.map((group, idx) => {
           const isCritical = group.maxSeverity === 'critical';
@@ -528,7 +542,9 @@ export const ProctoringPage: React.FC = () => {
         })}
 
         {remainingCount > 0 && (
-          <span
+          <button
+            type="button"
+            onClick={onInspect}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -539,13 +555,13 @@ export const ProctoringPage: React.FC = () => {
               background: 'var(--bg-input)',
               color: 'var(--text-muted)',
               border: '1px solid var(--border-subtle)',
-              cursor: 'help',
+              cursor: onInspect ? 'pointer' : 'default',
               whiteSpace: 'nowrap',
             }}
-            title={`${remainingCount} more events — click Inspect to view full timeline`}
+            title={`Click to inspect all ${nonTiming.length} signals`}
           >
             +{remainingCount} more
-          </span>
+          </button>
         )}
       </div>
     );
@@ -884,7 +900,7 @@ export const ProctoringPage: React.FC = () => {
                               </span>
                             </td>
                             <td style={{ minWidth: '180px', maxWidth: '240px' }}>
-                              {renderCompactSignalEvents(session.events)}
+                              {renderCompactSignalEvents(session.events, () => handleOpenInspection(session))}
                             </td>
                             <td>
                               {session.studentAppeal ? (
@@ -910,23 +926,30 @@ export const ProctoringPage: React.FC = () => {
                                   <Eye size={13} color="#3B82F6" />
                                   Inspect
                                 </button>
-                                 <a
-                                  href={`https://meet.google.com/${(session.jitsiRoomName || generateJitsiRoomName(session.assessmentId, session.learnerName)).toLowerCase()}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btn btn-primary btn-sm"
-                                  style={{
-                                    gap: '5px',
-                                    fontSize: '0.75rem',
-                                    padding: '4px 8px',
-                                    background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
-                                    border: 'none',
-                                  }}
-                                  title="Join candidate's live Google Meet video proctoring session"
-                                >
-                                  <GoogleMeetIcon size={13} />
-                                  <span>Meet</span>
-                                </a>
+                                {(() => {
+                                  const realMeetUrl = resolveRealMeetUrl(session);
+                                  const isSessionLive = session.status === 'in_progress';
+                                  if (!realMeetUrl || !isSessionLive) return null;
+                                  return (
+                                    <a
+                                      href={realMeetUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="btn btn-primary btn-sm"
+                                      style={{
+                                        gap: '5px',
+                                        fontSize: '0.75rem',
+                                        padding: '4px 8px',
+                                        background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
+                                        border: 'none',
+                                      }}
+                                      title="Join candidate's live Google Meet video proctoring session"
+                                    >
+                                      <GoogleMeetIcon size={13} />
+                                      <span>Meet</span>
+                                    </a>
+                                  );
+                                })()}
                               </div>
                             </td>
                           </tr>
@@ -1365,67 +1388,99 @@ export const ProctoringPage: React.FC = () => {
               </div>
 
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* Live Jitsi Video Proctoring Room for Faculty */}
-                <div
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(84, 71, 255, 0.12) 0%, rgba(236, 72, 153, 0.12) 100%)',
-                    border: '1px solid rgba(84, 71, 255, 0.35)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '12px 16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                {/* Live Google Meet Video Proctoring Room (only when a real Meet URL exists and session is active) */}
+                {(() => {
+                  const realMeetUrl = resolveRealMeetUrl(selectedSession);
+                  const isSessionLive = selectedSession.status === 'in_progress';
+                  if (realMeetUrl && isSessionLive) {
+                    return (
+                      <div
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(84, 71, 255, 0.12) 0%, rgba(236, 72, 153, 0.12) 100%)',
+                          border: '1px solid rgba(84, 71, 255, 0.35)',
+                          borderRadius: 'var(--radius-md)',
+                          padding: '12px 16px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '12px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <div
+                            style={{
+                              width: '34px',
+                              height: '34px',
+                              borderRadius: '8px',
+                              background: 'linear-gradient(135deg, #5447FF 0%, #EC4899 100%)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: '#FFFFFF',
+                            }}
+                          >
+                            <Video size={16} />
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <GoogleMeetIcon size={15} />
+                              Google Meet Live Video Proctoring Bridge
+                            </div>
+                            <div style={{ fontSize: '0.74rem', color: '#818CF8' }}>
+                              Google Meet Room:{' '}
+                              <strong style={{ color: '#34D399', fontFamily: 'monospace' }}>
+                                {realMeetUrl.replace(/^https?:\/\/meet\.google\.com\//i, '')}
+                              </strong>
+                            </div>
+                          </div>
+                        </div>
+
+                        <a
+                          href={realMeetUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-primary btn-sm"
+                          style={{
+                            background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
+                            border: 'none',
+                            fontWeight: 700,
+                            fontSize: '0.78rem',
+                            padding: '6px 14px',
+                            gap: '6px',
+                          }}
+                        >
+                          <ExternalLink size={13} />
+                          <span>Open Google Meet Session &rarr;</span>
+                        </a>
+                      </div>
+                    );
+                  }
+                  return (
                     <div
                       style={{
-                        width: '34px',
-                        height: '34px',
-                        borderRadius: '8px',
-                        background: 'linear-gradient(135deg, #5447FF 0%, #EC4899 100%)',
+                        background: 'var(--bg-input)',
+                        border: '1px solid var(--border-subtle)',
+                        borderRadius: 'var(--radius-md)',
+                        padding: '10px 14px',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#FFFFFF',
+                        justifyContent: 'space-between',
+                        fontSize: '0.78rem',
+                        color: 'var(--text-secondary)',
                       }}
                     >
-                      <Video size={16} />
+                      <span>
+                        {isSessionLive
+                          ? 'Automated AI telemetry proctoring active (no external Google Meet bridge attached).'
+                          : 'Exam session completed — live proctoring video bridge is closed.'}
+                      </span>
+                      <span className="badge badge-secondary" style={{ fontSize: '0.68rem' }}>
+                        {isSessionLive ? 'Telemetry Active' : 'Session Closed'}
+                      </span>
                     </div>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <GoogleMeetIcon size={15} />
-                        Google Meet Live Video Proctoring Bridge
-                      </div>
-                      <div style={{ fontSize: '0.74rem', color: '#818CF8' }}>
-                        Google Meet Room:{' '}
-                        <strong style={{ color: '#34D399', fontFamily: 'monospace' }}>
-                          {(selectedSession.jitsiRoomName || generateJitsiRoomName(selectedSession.assessmentId, selectedSession.learnerName)).toLowerCase()}
-                        </strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <a
-                    href={`https://meet.google.com/${(selectedSession.jitsiRoomName || generateJitsiRoomName(selectedSession.assessmentId, selectedSession.learnerName)).toLowerCase()}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-primary btn-sm"
-                    style={{
-                      background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
-                      border: 'none',
-                      fontWeight: 700,
-                      fontSize: '0.78rem',
-                      padding: '6px 14px',
-                      gap: '6px',
-                    }}
-                  >
-                    <ExternalLink size={13} />
-                    <span>Open Google Meet Session &rarr;</span>
-                  </a>
-                </div>
+                  );
+                })()}
 
                 {/* Media Recording & 15-Second Pre-Warning Video Player */}
                 <div>
@@ -1662,6 +1717,7 @@ export const ProctoringPage: React.FC = () => {
                                   className="btn btn-secondary btn-sm"
                                   style={{ fontSize: '0.7rem', padding: '2px 8px' }}
                                   onClick={() => {
+                                    setVideoLoadError(false);
                                     setVideoLoadError(false);
                                     setActiveVideoSource(resolveProctoringMediaUrl(evt.evidenceSnapshot));
                                     setActiveVideoTitle(`15s Pre-Warning Proof: ${evt.title}`);

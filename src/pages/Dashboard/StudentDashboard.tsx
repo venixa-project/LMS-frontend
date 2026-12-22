@@ -676,7 +676,7 @@ export const StudentDashboard: React.FC = () => {
       </section>
 
       {/* 3. Balanced 2x2 Main Grid (All cards identical height & symmetric) */}
-      <div className="student-dashboard-grid">
+      <div className="student-dashboard-grid dashboard-section-animated" style={{ animationDelay: '100ms' }}>
         {/* ROW 1 - LEFT: My Enrolled Cohorts & Classes */}
         <article className="card" style={{ borderLeft: '4px solid var(--primary)', padding: '22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '340px' }}>
           <div>

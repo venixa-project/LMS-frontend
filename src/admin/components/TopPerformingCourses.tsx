@@ -294,6 +294,7 @@ export const TopPerformingCourses: React.FC = () => {
             return (
               <div
                 key={crs.id}
+                className="dashboard-row-animated"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -303,11 +304,12 @@ export const TopPerformingCourses: React.FC = () => {
                   border: '1px solid var(--border-subtle)',
                   gap: '14px',
                   flexWrap: 'wrap',
-                  transition: 'border-color 0.15s ease',
+                  animationDelay: `${index * 60}ms`,
                 }}
               >
                 {/* 16:9 Aspect Ratio Thumbnail Cover Image */}
                 <div
+                  className="dashboard-row-thumb"
                   style={{
                     width: '105px',
                     aspectRatio: '16 / 9',
@@ -335,10 +337,16 @@ export const TopPerformingCourses: React.FC = () => {
                       zIndex: 1,
                     }}
                     onError={(e) => {
-                      const fallback = getDefaultCourseCover(crs.category, crs.title);
-                      if (e.currentTarget.src !== fallback) {
-                        e.currentTarget.src = fallback;
+                      const img = e.currentTarget;
+                      if (!img.dataset.fallbackTried) {
+                        img.dataset.fallbackTried = '1';
+                        const fallback = getDefaultCourseCover(crs.category, crs.title);
+                        if (fallback && img.src !== fallback) {
+                          img.src = fallback;
+                          return;
+                        }
                       }
+                      img.style.display = 'none';
                     }}
                   />
 
