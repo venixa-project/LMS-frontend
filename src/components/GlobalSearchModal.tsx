@@ -16,6 +16,7 @@ import { useCohortStore } from '../lib/cohortStore';
 import { useDepartmentStore } from '../lib/departmentStore';
 import { useCertificateStore } from '../lib/certificateStore';
 import { useAnnouncementStore } from '../lib/announcementStore';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -83,6 +84,7 @@ const HighlightLetters: React.FC<{ text: string; query: string; isSelected?: boo
 };
 
 export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
+  const { t: _ts } = useTranslation('screens');
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<SearchCategory>('all');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -146,31 +148,31 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
       color: string;
       bg: string;
     }> = [
-      { title: 'Institution Dashboard', path: '/dashboard', desc: 'Real-time analytics, learning velocity, and KPIs', keywords: ['home', 'kpi', 'metrics', 'stats', 'analytics', 'overview'], icon: LayoutDashboard, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
-      { title: 'Courses & Curriculum', path: '/courses', desc: 'Browse course catalog, syllabus, and modules', keywords: ['courses', 'curriculum', 'learning', 'lessons', 'classes', 'teaching'], icon: BookOpen, color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
-      { title: 'Course Builder', path: '/courses/builder', desc: 'Author interactive video modules, quizzes, and materials', keywords: ['builder', 'create course', 'author', 'curriculum editor', 'upload video'], icon: PlusCircle, color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)' },
-      { title: 'Learning Paths', path: '/learning-paths', desc: 'Structured competency tracks and learning sequences', keywords: ['tracks', 'paths', 'career path', 'roadmap', 'certifications'], icon: Compass, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' },
-      { title: 'Assessments & Quizzes', path: '/assessments', desc: 'Manage quizzes, exams, AI evaluation, and invigilation', keywords: ['exams', 'quizzes', 'tests', 'evaluations', 'mcq', 'quiz'], icon: ClipboardCheck, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' },
-      { title: 'Question Banks', path: '/question-banks', desc: 'Taxonomy-aligned MCQ and coding question repository', keywords: ['questions', 'pool', 'bank', 'mcq bank', 'items', 'problems'], icon: Layers, color: '#6366f1', bg: 'rgba(99, 102, 241, 0.12)' },
-      { title: 'Student Assignments', path: '/assignments', desc: 'Hands-on projects, homework tasks, and submissions', keywords: ['homework', 'tasks', 'submissions', 'projects', 'review'], icon: FileText, color: '#14b8a6', bg: 'rgba(20, 184, 166, 0.12)' },
-      { title: 'AI Evaluation & Grading Queue', path: '/grading', desc: 'AI auto-score suggestions, rubric grading, and moderation', keywords: ['grading', 'marks', 'scoring', 'rubric', 'evaluation queue', 'moderation', 'ai score'], icon: Shield, color: '#ec4899', bg: 'rgba(236, 72, 153, 0.12)' },
-      { title: 'Live Proctoring Wall', path: '/proctoring?tab=live_monitor', desc: 'Supervised 30 FPS multi-grid video invigilation & proctor controls', keywords: ['proctoring', 'live video', 'webcam', 'cheating', 'invigilator', 'strikes', 'telemetry', 'camera'], icon: Video, color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)' },
-      { title: 'Proctoring Incident Center', path: '/proctoring?tab=incidents', desc: 'Audit logs, red flag reports, and proctoring violation proofs', keywords: ['violations', 'incidents', 'red flags', 'warnings', 'cheating logs'], icon: Shield, color: '#f97316', bg: 'rgba(249, 115, 22, 0.12)' },
-      { title: 'Institution Reports & Analytics', path: '/reports', desc: 'Exportable attendance, course completion, and grade ledgers', keywords: ['reports', 'download excel', 'export', 'attendance report', 'completion', 'analytics'], icon: BarChart3, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
-      { title: 'Attendance Ledger', path: '/attendance', desc: 'Digital roll call, attendance percentage, and session records', keywords: ['attendance', 'presence', 'absent', 'roll call', 'ledger', 'sessions'], icon: UserCheck, color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
-      { title: 'Schedule & Timetable', path: '/schedule', desc: 'Academic calendar, class slots, and lecture schedule', keywords: ['calendar', 'slots', 'timetable', 'schedule', 'classes'], icon: Calendar, color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)' },
-      { title: 'Live Interactive Sessions', path: '/live-sessions', desc: 'Integrated Google Meet, webinars, and real-time classes', keywords: ['google meet', 'video call', 'webinar', 'conference', 'meeting', 'live stream'], icon: Video, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' },
-      { title: 'Cohorts & Batches', path: '/cohorts', desc: 'Student batches, intake groups, and enrollment classes', keywords: ['cohorts', 'batches', 'intake', 'sections', 'groups', 'class'], icon: Users, color: '#6366f1', bg: 'rgba(99, 102, 241, 0.12)' },
-      { title: 'People & User Directory', path: '/people', desc: 'Student accounts, faculty trainers, and administrator profiles', keywords: ['people', 'users', 'students', 'trainers', 'faculty', 'instructors', 'directory'], icon: Users, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
-      { title: 'Departments & Academics', path: '/departments', desc: 'Faculties, academic units, and institutional classifications', keywords: ['departments', 'faculty', 'school', 'engineering', 'science', 'academic units'], icon: Building, color: '#14b8a6', bg: 'rgba(20, 184, 166, 0.12)' },
-      { title: 'Organizations & Campuses', path: '/organizations', desc: 'Multi-tenant institutional campuses and organizational units', keywords: ['organization', 'tenants', 'campuses', 'branches', 'institution'], icon: Building, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' },
-      { title: 'Roles & Permissions', path: '/roles', desc: 'RBAC role definitions, capability matrices, and privileges', keywords: ['roles', 'permissions', 'access control', 'rbac', 'privileges'], icon: Shield, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' },
-      { title: 'Certificate Management', path: '/certificates', desc: 'Automated digital awards, verification keys, and templates', keywords: ['certificates', 'credentials', 'diploma', 'awards', 'templates', 'badges'], icon: Award, color: '#eab308', bg: 'rgba(234, 179, 8, 0.12)' },
-      { title: 'Verify Certificate', path: '/verify-certificate', desc: 'Public cryptographic validation tool for credentials', keywords: ['verify', 'validate certificate', 'authenticity', 'qr verification'], icon: CheckCircle2, color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
-      { title: 'Announcements & Bulletins', path: '/announcements', desc: 'Institution broadcasts, notice boards, and student alerts', keywords: ['announcements', 'news', 'bulletins', 'alerts', 'broadcast', 'notices'], icon: Bell, color: '#ec4899', bg: 'rgba(236, 72, 153, 0.12)' },
-      { title: 'Gamification Leaderboard', path: '/leaderboard', desc: 'Top students, XP points, weekly streaks, and rank tiers', keywords: ['leaderboard', 'ranks', 'xp', 'points', 'trophy', 'gamification', 'podium'], icon: Sparkles, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' },
-      { title: 'Learner Momentum', path: '/momentum', desc: 'Daily learning habits, study momentum, and attendance streaks', keywords: ['momentum', 'streak', 'habits', 'daily goal', 'activity velocity'], icon: Flame, color: '#f97316', bg: 'rgba(249, 115, 22, 0.12)' },
-      { title: 'My Profile & Account', path: '/profile', desc: 'Personal details, avatar, signature, and security preferences', keywords: ['profile', 'account', 'password', 'avatar', 'signature', 'theme settings'], icon: Settings, color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)' },
+      { title: _ts('institution_dashboard_4c2b92'), path: '/dashboard', desc: 'Real-time analytics, learning velocity, and KPIs', keywords: ['home', 'kpi', 'metrics', 'stats', 'analytics', 'overview'], icon: LayoutDashboard, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
+      { title: _ts('courses_curriculum_e9f7dd'), path: '/courses', desc: 'Browse course catalog, syllabus, and modules', keywords: ['courses', 'curriculum', 'learning', 'lessons', 'classes', 'teaching'], icon: BookOpen, color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
+      { title: _ts('course_builder_9ac887'), path: '/courses/builder', desc: 'Author interactive video modules, quizzes, and materials', keywords: ['builder', 'create course', 'author', 'curriculum editor', 'upload video'], icon: PlusCircle, color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)' },
+      { title: _ts('learning_paths_a4d4d7'), path: '/learning-paths', desc: 'Structured competency tracks and learning sequences', keywords: ['tracks', 'paths', 'career path', 'roadmap', 'certifications'], icon: Compass, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' },
+      { title: _ts('assessments_quizzes_edbbd5'), path: '/assessments', desc: 'Manage quizzes, exams, AI evaluation, and invigilation', keywords: ['exams', 'quizzes', 'tests', 'evaluations', 'mcq', 'quiz'], icon: ClipboardCheck, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' },
+      { title: _ts('question_banks_0afaab'), path: '/question-banks', desc: 'Taxonomy-aligned MCQ and coding question repository', keywords: ['questions', 'pool', 'bank', 'mcq bank', 'items', 'problems'], icon: Layers, color: '#6366f1', bg: 'rgba(99, 102, 241, 0.12)' },
+      { title: _ts('student_assignments_d304ca'), path: '/assignments', desc: 'Hands-on projects, homework tasks, and submissions', keywords: ['homework', 'tasks', 'submissions', 'projects', 'review'], icon: FileText, color: '#14b8a6', bg: 'rgba(20, 184, 166, 0.12)' },
+      { title: _ts('ai_evaluation_grading_queue_e1d748'), path: '/grading', desc: 'AI auto-score suggestions, rubric grading, and moderation', keywords: ['grading', 'marks', 'scoring', 'rubric', 'evaluation queue', 'moderation', 'ai score'], icon: Shield, color: '#ec4899', bg: 'rgba(236, 72, 153, 0.12)' },
+      { title: _ts('live_proctoring_wall_c68138'), path: '/proctoring?tab=live_monitor', desc: 'Supervised 30 FPS multi-grid video invigilation & proctor controls', keywords: ['proctoring', 'live video', 'webcam', 'cheating', 'invigilator', 'strikes', 'telemetry', 'camera'], icon: Video, color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)' },
+      { title: _ts('proctoring_incident_center_49389f'), path: '/proctoring?tab=incidents', desc: 'Audit logs, red flag reports, and proctoring violation proofs', keywords: ['violations', 'incidents', 'red flags', 'warnings', 'cheating logs'], icon: Shield, color: '#f97316', bg: 'rgba(249, 115, 22, 0.12)' },
+      { title: _ts('institution_reports_analytics_526127'), path: '/reports', desc: 'Exportable attendance, course completion, and grade ledgers', keywords: ['reports', 'download excel', 'export', 'attendance report', 'completion', 'analytics'], icon: BarChart3, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
+      { title: _ts('attendance_ledger_8eabdb'), path: '/attendance', desc: 'Digital roll call, attendance percentage, and session records', keywords: ['attendance', 'presence', 'absent', 'roll call', 'ledger', 'sessions'], icon: UserCheck, color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
+      { title: _ts('schedule_timetable_8f7b37'), path: '/schedule', desc: 'Academic calendar, class slots, and lecture schedule', keywords: ['calendar', 'slots', 'timetable', 'schedule', 'classes'], icon: Calendar, color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)' },
+      { title: _ts('live_interactive_sessions_bc279e'), path: '/live-sessions', desc: 'Integrated Google Meet, webinars, and real-time classes', keywords: ['google meet', 'video call', 'webinar', 'conference', 'meeting', 'live stream'], icon: Video, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' },
+      { title: _ts('cohorts_batches_58bc2e'), path: '/cohorts', desc: 'Student batches, intake groups, and enrollment classes', keywords: ['cohorts', 'batches', 'intake', 'sections', 'groups', 'class'], icon: Users, color: '#6366f1', bg: 'rgba(99, 102, 241, 0.12)' },
+      { title: _ts('people_user_directory_ce2f7d'), path: '/people', desc: 'Student accounts, faculty trainers, and administrator profiles', keywords: ['people', 'users', 'students', 'trainers', 'faculty', 'instructors', 'directory'], icon: Users, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
+      { title: _ts('departments_academics_ad4ecc'), path: '/departments', desc: 'Faculties, academic units, and institutional classifications', keywords: ['departments', 'faculty', 'school', 'engineering', 'science', 'academic units'], icon: Building, color: '#14b8a6', bg: 'rgba(20, 184, 166, 0.12)' },
+      { title: _ts('organizations_campuses_01ee71'), path: '/organizations', desc: 'Multi-tenant institutional campuses and organizational units', keywords: ['organization', 'tenants', 'campuses', 'branches', 'institution'], icon: Building, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' },
+      { title: _ts('roles_permissions_406207'), path: '/roles', desc: 'RBAC role definitions, capability matrices, and privileges', keywords: ['roles', 'permissions', 'access control', 'rbac', 'privileges'], icon: Shield, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' },
+      { title: _ts('certificate_management_8e98fe'), path: '/certificates', desc: 'Automated digital awards, verification keys, and templates', keywords: ['certificates', 'credentials', 'diploma', 'awards', 'templates', 'badges'], icon: Award, color: '#eab308', bg: 'rgba(234, 179, 8, 0.12)' },
+      { title: _ts('verify_certificate_1f21c7'), path: '/verify-certificate', desc: 'Public cryptographic validation tool for credentials', keywords: ['verify', 'validate certificate', 'authenticity', 'qr verification'], icon: CheckCircle2, color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
+      { title: _ts('announcements_bulletins_73e06a'), path: '/announcements', desc: 'Institution broadcasts, notice boards, and student alerts', keywords: ['announcements', 'news', 'bulletins', 'alerts', 'broadcast', 'notices'], icon: Bell, color: '#ec4899', bg: 'rgba(236, 72, 153, 0.12)' },
+      { title: _ts('gamification_leaderboard_ed3904'), path: '/leaderboard', desc: 'Top students, XP points, weekly streaks, and rank tiers', keywords: ['leaderboard', 'ranks', 'xp', 'points', 'trophy', 'gamification', 'podium'], icon: Sparkles, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' },
+      { title: _ts('learner_momentum_7c3e99'), path: '/momentum', desc: 'Daily learning habits, study momentum, and attendance streaks', keywords: ['momentum', 'streak', 'habits', 'daily goal', 'activity velocity'], icon: Flame, color: '#f97316', bg: 'rgba(249, 115, 22, 0.12)' },
+      { title: _ts('my_profile_account_ab1931'), path: '/profile', desc: 'Personal details, avatar, signature, and security preferences', keywords: ['profile', 'account', 'password', 'avatar', 'signature', 'theme settings'], icon: Settings, color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)' },
     ];
 
     pagesList.forEach((p, idx) => {
@@ -183,7 +185,7 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
         icon: p.icon,
         iconColor: p.color,
         iconBg: p.bg,
-        badge: 'Page',
+        badge: _ts('page_193cfc'),
         keywords: p.keywords,
         action: () => navigate(p.path),
       });
@@ -202,7 +204,7 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
         icon: BookOpen,
         iconColor: '#10b981',
         iconBg: 'rgba(16, 185, 129, 0.12)',
-        badge: 'Course',
+        badge: _ts('course_3730c9'),
         keywords: [c.description || '', c.category || '', ...(c.tags || [])],
         action: () => navigate(`/courses`),
       });
@@ -260,7 +262,7 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
         icon: Users,
         iconColor: '#06b6d4',
         iconBg: 'rgba(6, 182, 212, 0.12)',
-        badge: 'Cohort',
+        badge: _ts('cohort_d9f82a'),
         keywords: [ch.code || '', (ch as any).description || ''],
         action: () => navigate(`/cohorts`),
       });
@@ -279,77 +281,77 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
       icon: isDark ? Sun : Moon,
       iconColor: isDark ? '#f59e0b' : '#6366f1',
       iconBg: isDark ? 'rgba(245, 158, 11, 0.14)' : 'rgba(99, 102, 241, 0.14)',
-      badge: 'Theme',
+      badge: _ts('theme_d72175'),
       keywords: ['theme', 'dark mode', 'light mode', 'appearance', 'toggle', 'color scheme'],
       action: () => toggleTheme(),
     });
 
     items.push({
       id: 'act-new-assessment',
-      title: 'Create New Assessment / Quiz',
-      subtitle: 'Open the 4-step wizard to configure questions, rubrics, and proctoring',
+      title: _ts('create_new_assessment_quiz_999a54'),
+      subtitle: _ts('open_the_4_step_wizard_to_config_0bad06'),
       category: 'actions',
       categoryLabel: 'Quick Action',
       icon: PlusCircle,
       iconColor: '#10b981',
       iconBg: 'rgba(16, 185, 129, 0.14)',
-      badge: 'Action',
+      badge: _ts('action_004bf6'),
       keywords: ['create quiz', 'new test', 'new exam', 'author assessment', 'add assessment'],
       action: () => navigate('/assessments'),
     });
 
     items.push({
       id: 'act-new-course',
-      title: 'Create New Course',
-      subtitle: 'Build interactive modules, add videos, and publish curriculum',
+      title: _ts('create_new_course_ab15c8'),
+      subtitle: _ts('build_interactive_modules_add_vi_411dbd'),
       category: 'actions',
       categoryLabel: 'Quick Action',
       icon: PlusCircle,
       iconColor: '#3b82f6',
       iconBg: 'rgba(59, 130, 246, 0.14)',
-      badge: 'Action',
+      badge: _ts('action_004bf6'),
       keywords: ['create course', 'new course', 'add course', 'author curriculum'],
       action: () => navigate('/courses/builder'),
     });
 
     items.push({
       id: 'act-live-wall',
-      title: 'Launch Live Proctoring Wall',
-      subtitle: 'Open real-time 30 FPS candidate video monitoring and proctor controls',
+      title: _ts('launch_live_proctoring_wall_2ce96c'),
+      subtitle: _ts('open_real_time_30_fps_candidate__73efb9'),
       category: 'actions',
       categoryLabel: 'Quick Action',
       icon: Video,
       iconColor: '#ef4444',
       iconBg: 'rgba(239, 68, 68, 0.14)',
-      badge: 'Live',
+      badge: _ts('live_955ad3'),
       keywords: ['proctoring wall', 'live stream', 'invigilator', 'webcam wall'],
       action: () => navigate('/proctoring?tab=live_monitor'),
     });
 
     items.push({
       id: 'act-export-reports',
-      title: 'Download & Export Reports',
-      subtitle: 'Export institutional attendance, completion, and grade sheets to Excel',
+      title: _ts('download_export_reports_4e36bd'),
+      subtitle: _ts('export_institutional_attendance__4b7452'),
       category: 'actions',
       categoryLabel: 'Quick Action',
       icon: BarChart3,
       iconColor: '#06b6d4',
       iconBg: 'rgba(6, 182, 212, 0.14)',
-      badge: 'Export',
+      badge: _ts('export_0095a9'),
       keywords: ['export excel', 'download reports', 'spreadsheets', 'marksheet'],
       action: () => navigate('/reports'),
     });
 
     items.push({
       id: 'act-logout',
-      title: 'Sign Out / Log Out',
+      title: _ts('sign_out_log_out_7c6284'),
       subtitle: `Currently logged in as ${user?.displayName || 'User'}`,
       category: 'actions',
       categoryLabel: 'Account',
       icon: LogOut,
       iconColor: '#ef4444',
       iconBg: 'rgba(239, 68, 68, 0.14)',
-      badge: 'Logout',
+      badge: _ts('logout_0323de'),
       keywords: ['sign out', 'logout', 'exit', 'switch account'],
       action: () => logout(),
     });
@@ -495,13 +497,13 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
                 alignItems: 'center',
                 padding: '4px',
               }}
-              title="Clear search"
+              title={_ts('clear_search_998338')}
             >
               <X size={17} />
             </button>
           ) : (
-            <span className="global-search-badge" title="Press Escape to exit">
-              ESC
+            <span className="global-search-badge" title={_ts('press_escape_to_exit_1898af')}>
+              {_ts('esc_6351ae')}
             </span>
           )}
         </div>
@@ -510,13 +512,13 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
         {hasTyped && (
           <div className="global-search-tabs">
             {[
-              { id: 'all' as SearchCategory, label: 'All', count: categoryCounts.all },
-              { id: 'pages' as SearchCategory, label: 'Pages', count: categoryCounts.pages },
-              { id: 'courses' as SearchCategory, label: 'Courses', count: categoryCounts.courses },
-              { id: 'assessments' as SearchCategory, label: 'Assessments', count: categoryCounts.assessments },
-              { id: 'people' as SearchCategory, label: 'People', count: categoryCounts.people },
-              { id: 'cohorts' as SearchCategory, label: 'Cohorts', count: categoryCounts.cohorts },
-              { id: 'actions' as SearchCategory, label: 'Actions', count: categoryCounts.actions },
+              { id: 'all' as SearchCategory, label: _ts('all_b1c94c'), count: categoryCounts.all },
+              { id: 'pages' as SearchCategory, label: _ts('pages_453ace'), count: categoryCounts.pages },
+              { id: 'courses' as SearchCategory, label: _ts('courses_389433'), count: categoryCounts.courses },
+              { id: 'assessments' as SearchCategory, label: _ts('assessments_67a60b'), count: categoryCounts.assessments },
+              { id: 'people' as SearchCategory, label: _ts('people_78386e'), count: categoryCounts.people },
+              { id: 'cohorts' as SearchCategory, label: _ts('cohorts_9c1377'), count: categoryCounts.cohorts },
+              { id: 'actions' as SearchCategory, label: _ts('actions_06df33'), count: categoryCounts.actions },
             ].map((tab) => {
               const isActive = activeCategory === tab.id;
               return (
@@ -565,10 +567,10 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
                 </div>
                 <div>
                   <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.92rem' }}>
-                    No matches found for "{query}"
+                    {_ts('no_matches_found_for_6e18f8')}{query}"
                   </div>
                   <div style={{ fontSize: '0.78rem', marginTop: '4px' }}>
-                    Try typing different letters or switch tabs to broaden your search.
+                    {_ts('try_typing_different_letters_or__9e4165')}
                   </div>
                 </div>
               </div>
@@ -576,7 +578,7 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
               /* Matching Suggestions List with Typed Letters Highlighted */
               <div>
                 <div className="global-search-section-title">
-                  <span>Matching Results ({filteredItems.length})</span>
+                  <span>{_ts('matching_results_f56250')}{filteredItems.length})</span>
                 </div>
 
                 {filteredItems.slice(0, 35).map((item, index) => {
@@ -674,9 +676,9 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose }) => {
                             color: isSelected ? 'var(--primary)' : 'var(--text-muted)',
                           }}
                         >
-                          Select
+                          {_ts('select_e06262')}
                         </span>
-                        <CornerDownLeft size={13} color={isSelected ? 'var(--primary)' : 'var(--text-muted)'} />
+                        <CornerDownLeft size={13} color={isSelected ? _ts('var_primary_cb62ca') : _ts('var_text_muted_6ad669')} />
                       </div>
                     </div>
                   );

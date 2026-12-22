@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../lib/store';
 import { RoleName } from '../types';
 import { normalizeCanonicalRole } from '../lib/permissions';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   allowedRoles: RoleName[];
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export const RoleGuard: React.FC<Props> = ({ allowedRoles, children }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user, isAuthenticated, isLoading } = useAuthStore();
   const location = useLocation();
 
@@ -24,7 +26,7 @@ export const RoleGuard: React.FC<Props> = ({ allowedRoles, children }) => {
       }}>
         <div style={{ textAlign: 'center' }}>
           <div className="pulse-indicator" style={{ width: '14px', height: '14px', margin: '0 auto 12px' }} />
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Verifying role authorization...</div>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{_ts('verifying_role_authorization_c4642a')}</div>
         </div>
       </div>
     );

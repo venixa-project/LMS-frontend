@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useDepartmentStore } from '../../lib/departmentStore';
 import { Department } from '../../types';
 import { Network, Plus, Edit2, Trash2, Users, ChevronRight, X, AlertTriangle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const DepartmentsPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { departments: storeDepts, fetchDepartments } = useDepartmentStore();
   const [departments, setDepartments] = useState<Department[]>([]);
   useEffect(() => {
@@ -90,39 +92,39 @@ export const DepartmentsPage: React.FC = () => {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>Departments & Organization Hierarchy</h1>
-          <p className="text-secondary text-sm">Organize teams, reporting units, and assign cohort enrollment boundaries</p>
+          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>{_ts('departments_organization_hierarc_abfa15')}</h1>
+          <p className="text-secondary text-sm">{_ts('organize_teams_reporting_units_a_9679c6')}</p>
         </div>
         <button className="btn btn-primary" onClick={handleOpenCreate}>
-          <Plus size={16} /> Add Department
+          <Plus size={16} /> {_ts('add_department_b3d30e')}
         </button>
       </div>
 
       <div className="grid-3" style={{ marginBottom: '24px' }}>
         <div className="stat-card">
-          <span className="text-muted text-xs font-semibold">Total Departments</span>
+          <span className="text-muted text-xs font-semibold">{_ts('total_departments_f8cdb7')}</span>
           <div style={{ fontSize: '1.75rem', fontWeight: 800 }}>{departments.length}</div>
-          <p className="text-muted text-xs">Across All Academic Units</p>
+          <p className="text-muted text-xs">{_ts('across_all_academic_units_c9c730')}</p>
         </div>
         <div className="stat-card">
-          <span className="text-muted text-xs font-semibold">Total Assigned Staff</span>
+          <span className="text-muted text-xs font-semibold">{_ts('total_assigned_staff_4f1482')}</span>
           <div style={{ fontSize: '1.75rem', fontWeight: 800 }}>
             {departments.reduce((acc, curr) => acc + curr.memberCount, 0)}
           </div>
-          <p className="text-muted text-xs">Instructors & Learners</p>
+          <p className="text-muted text-xs">{_ts('instructors_learners_3ce0ee')}</p>
         </div>
         <div className="stat-card">
-          <span className="text-muted text-xs font-semibold">Active Status</span>
+          <span className="text-muted text-xs font-semibold">{_ts('active_status_2f56e9')}</span>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--success)' }}>
-            {departments.filter((d) => d.status === 'active').length} Active
+            {departments.filter((d) => d.status === 'active').length} {_ts('active_4d3d76')}
           </div>
-          <p className="text-muted text-xs">All divisions operational</p>
+          <p className="text-muted text-xs">{_ts('all_divisions_operational_a338cb')}</p>
         </div>
       </div>
 
       {/* Department Tree / List View */}
       <div className="card">
-        <h3 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>Organizational Structure</h3>
+        <h3 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>{_ts('organizational_structure_cce689')}</h3>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {rootDepartments.map((root) => {
@@ -155,15 +157,15 @@ export const DepartmentsPage: React.FC = () => {
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{root.name}</div>
                       <div className="text-muted text-xs">
-                        {root.memberCount} members &bull; Status: <span className="text-success">{root.status}</span>
+                        {root.memberCount} {_ts('members_bull_status_183f81')} <span className="text-success">{root.status}</span>
                       </div>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span className="badge badge-active">{subDepts.length} Sub-teams</span>
+                    <span className="badge badge-active">{subDepts.length} {_ts('sub_teams_353c1b')}</span>
                     <button className="btn btn-secondary btn-sm" onClick={() => handleOpenEdit(root)}>
-                      <Edit2 size={13} /> Edit
+                      <Edit2 size={13} /> {_ts('edit_7dce12')}
                     </button>
                   </div>
                 </div>
@@ -187,7 +189,7 @@ export const DepartmentsPage: React.FC = () => {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <ChevronRight size={14} color="var(--primary)" />
                           <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{sub.name}</span>
-                          <span className="text-muted text-xs">({sub.memberCount} members)</span>
+                          <span className="text-muted text-xs">({sub.memberCount} {_ts('members_d69e65')}</span>
                         </div>
                         <button className="btn btn-secondary btn-sm" onClick={() => handleOpenEdit(sub)}>
                           <Edit2 size={12} />
@@ -208,7 +210,7 @@ export const DepartmentsPage: React.FC = () => {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 style={{ fontSize: '1.1rem', margin: 0 }}>
-                {isEditing ? 'Edit Department' : 'Create Department'}
+                {isEditing ? _ts('edit_department_868c2a') : _ts('create_department_bef544')}
               </h3>
               <button onClick={() => setIsModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -236,11 +238,11 @@ export const DepartmentsPage: React.FC = () => {
                 )}
 
                 <div className="form-group">
-                  <label className="form-label">Department Name <span className="required">*</span></label>
+                  <label className="form-label">{_ts('department_name_d38d83')} <span className="required">*</span></label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Data Engineering"
+                    placeholder={_ts('e_g_data_engineering_a1f832')}
                     className="form-input"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -248,13 +250,13 @@ export const DepartmentsPage: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Parent Department</label>
+                  <label className="form-label">{_ts('parent_department_6ed081')}</label>
                   <select
                     className="form-select"
                     value={parentId}
                     onChange={(e) => setParentId(e.target.value)}
                   >
-                    <option value="">(None - Top Level Department)</option>
+                    <option value="">{_ts('none_top_level_department_d18375')}</option>
                     {departments
                       .filter((d) => !selectedDept || d.id !== selectedDept.id)
                       .map((d) => (
@@ -263,28 +265,28 @@ export const DepartmentsPage: React.FC = () => {
                         </option>
                       ))}
                   </select>
-                  <span className="form-helper">Prevents circular parent hierarchy dependencies</span>
+                  <span className="form-helper">{_ts('prevents_circular_parent_hierarc_212958')}</span>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Status</label>
+                  <label className="form-label">{_ts('status_ec53a8')}</label>
                   <select
                     className="form-select"
                     value={status}
                     onChange={(e) => setStatus(e.target.value as 'active' | 'inactive')}
                   >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
+                    <option value="active">{_ts('active_4d3d76')}</option>
+                    <option value="inactive">{_ts('inactive_3cab03')}</option>
                   </select>
                 </div>
               </div>
 
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setIsModalOpen(false)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary">
-                  {isEditing ? 'Save Changes' : 'Create Department'}
+                  {isEditing ? _ts('save_changes_f5d604') : _ts('create_department_bef544')}
                 </button>
               </div>
             </form>

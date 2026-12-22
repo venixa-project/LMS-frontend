@@ -31,6 +31,7 @@ import {
 } from '../../../lib/questionBankMaterialsApi';
 import { useCourseStore } from '../../../lib/courseStore';
 import { PdfDocumentViewerModal } from '../../../components/Assessments/PdfDocumentViewerModal';
+import { useTranslation } from 'react-i18next';
 
 interface LessonMaterialsPanelProps {
   bankId: string;
@@ -53,6 +54,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
   onSyncBankToServer,
   onCountsChange,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { courses, fetchCourses } = useCourseStore();
   const [linkedCourseId, setLinkedCourseId] = useState<string>(initialCourseId || '');
   const [isLinkingCourse, setIsLinkingCourse] = useState(false);
@@ -419,21 +421,21 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
         {isSyncingBank ? (
           <>
             <RefreshCw size={30} className="spin" color="var(--primary)" style={{ marginBottom: '10px' }} />
-            <h3 style={{ margin: '0 0 6px' }}>Syncing "{bankName}" with Database...</h3>
+            <h3 style={{ margin: '0 0 6px' }}>{_ts('syncing_16dda8')}{bankName}{_ts('with_database_81ec78')}</h3>
             <p className="text-secondary text-xs" style={{ maxWidth: '460px', margin: '0 auto' }}>
-              Preparing your PostgreSQL repository for lesson-wise PDF uploads.
+              {_ts('preparing_your_postgresql_reposi_847623')}
             </p>
           </>
         ) : (
           <>
             <AlertCircle size={32} color="#f59e0b" style={{ marginBottom: '10px' }} />
-            <h3 style={{ margin: '0 0 6px' }}>Sync Question Bank with Server</h3>
+            <h3 style={{ margin: '0 0 6px' }}>{_ts('sync_question_bank_with_server_e77e65')}</h3>
             <p className="text-secondary text-xs" style={{ maxWidth: '460px', margin: '0 auto 14px' }}>
               {syncError || `"${bankName}" is currently stored locally. Sync it to PostgreSQL to enable lesson-wise PDF uploads.`}
             </p>
             {onSyncBankToServer && (
               <button type="button" className="btn btn-primary btn-sm" onClick={() => void handleSyncBank()}>
-                <RefreshCw size={13} /> Sync Now
+                <RefreshCw size={13} /> {_ts('sync_now_82f471')}
               </button>
             )}
           </>
@@ -485,7 +487,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <Link2 size={15} color="var(--primary)" />
           <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-main)' }}>
-            Assigned Course:
+            {_ts('assigned_course_fe793c')}
           </span>
           <select
             className="form-select"
@@ -494,7 +496,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
             onChange={(e) => void handleLinkCourseChange(e.target.value)}
             style={{ minWidth: '220px', width: 'auto', fontSize: '0.8rem', padding: '6px 10px' }}
           >
-            <option value="">Auto-match by subject ({bankSubject || bankName})</option>
+            <option value="">{_ts('auto_match_by_subject_cefaad')}{bankSubject || bankName})</option>
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.title}
@@ -505,11 +507,11 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <span className="badge badge-primary" style={{ fontSize: '0.75rem', padding: '5px 10px' }}>
-            {lessons.length} {lessons.length === 1 ? 'Lesson' : 'Lessons'}
+            {lessons.length} {lessons.length === 1 ? _ts('lesson_c88f4d') : _ts('lessons_454723')}
           </span>
           <span className="badge badge-published" style={{ fontSize: '0.75rem', padding: '5px 10px' }}>
             {lessons.reduce((sum, l) => sum + (l.documents?.length || 0), 0)}{' '}
-            {lessons.reduce((sum, l) => sum + (l.documents?.length || 0), 0) === 1 ? 'PDF' : 'PDFs'}
+            {lessons.reduce((sum, l) => sum + (l.documents?.length || 0), 0) === 1 ? 'PDF' : _ts('pdfs_76663c')}
           </span>
           <button
             type="button"
@@ -517,7 +519,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
             onClick={openCreateLesson}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <Plus size={14} /> Add Lesson
+            <Plus size={14} /> {_ts('add_lesson_82ec46')}
           </button>
         </div>
       </div>
@@ -526,27 +528,26 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
       {isLoading ? (
         <div style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
           <RefreshCw size={24} className="spin" style={{ marginBottom: '8px' }} />
-          <div className="text-sm">Loading lessons and PDF documents...</div>
+          <div className="text-sm">{_ts('loading_lessons_and_pdf_document_25aad5')}</div>
         </div>
       ) : error ? (
         <div className="empty-state" style={{ padding: '36px' }}>
           <AlertCircle size={28} color="#ef4444" style={{ marginBottom: '8px' }} />
-          <div style={{ fontWeight: 700, marginBottom: '6px' }}>Could not load Lesson Materials</div>
+          <div style={{ fontWeight: 700, marginBottom: '6px' }}>{_ts('could_not_load_lesson_materials_678883')}</div>
           <p className="text-secondary text-xs" style={{ marginBottom: '14px' }}>{error}</p>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => void loadLessons()}>
-            <RefreshCw size={13} /> Retry
+            <RefreshCw size={13} /> {_ts('retry_6327b4')}
           </button>
         </div>
       ) : lessons.length === 0 ? (
         <div className="empty-state" style={{ padding: '44px 20px' }}>
           <BookOpen size={34} color="var(--primary)" style={{ marginBottom: '10px', opacity: 0.85 }} />
-          <h3 style={{ margin: '0 0 6px' }}>No Lessons Created Yet</h3>
+          <h3 style={{ margin: '0 0 6px' }}>{_ts('no_lessons_created_yet_ea8b1c')}</h3>
           <p className="text-secondary text-xs" style={{ maxWidth: '460px', margin: '0 auto 16px' }}>
-            Organize <strong>{bankName}</strong> into lessons (e.g., Lesson 1 – Introduction, Lesson 2 – Core Concepts)
-            and upload Study Materials or Long Question PDFs for students.
+            {_ts('organize_cc47cd')} <strong>{bankName}</strong> {_ts('into_lessons_e_g_lesson_1_introd_7ef3f7')}
           </p>
           <button type="button" className="btn btn-primary btn-sm" onClick={openCreateLesson}>
-            <Plus size={14} /> Add First Lesson
+            <Plus size={14} /> {_ts('add_first_lesson_761ec8')}
           </button>
         </div>
       ) : (
@@ -576,7 +577,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '6px' }}>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
-                        Lesson {lesson.lessonOrder}
+                        {_ts('lesson_c88f4d')} {lesson.lessonOrder}
                       </div>
                       <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-main)' }}>
                         {lesson.title}
@@ -586,7 +587,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                       className={`badge ${lesson.status === 'published' ? 'badge-published' : 'badge-warning'}`}
                       style={{ fontSize: '0.65rem', flexShrink: 0 }}
                     >
-                      {lesson.status === 'published' ? 'Published' : 'Draft'}
+                      {lesson.status === 'published' ? _ts('published_9b9d8a') : _ts('draft_f03ab1')}
                     </span>
                   </div>
 
@@ -598,7 +599,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', paddingTop: '4px', borderTop: '1px solid var(--border-subtle)' }}>
                     <span className="text-muted text-xs" style={{ fontWeight: 600 }}>
-                      {lesson.documents.length} PDF{lesson.documents.length === 1 ? '' : 's'}
+                      {lesson.documents.length} {_ts('pdf_bcd1b6')}{lesson.documents.length === 1 ? '' : 's'}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }} onClick={(e) => e.stopPropagation()}>
                       <button
@@ -606,7 +607,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                         className="btn btn-ghost btn-sm"
                         disabled={idx === 0}
                         onClick={() => void handleMoveLesson(idx, -1)}
-                        title="Move up"
+                        title={_ts('move_up_f77af7')}
                         style={{ padding: '3px' }}
                       >
                         <ArrowUp size={13} />
@@ -616,7 +617,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                         className="btn btn-ghost btn-sm"
                         disabled={idx === lessons.length - 1}
                         onClick={() => void handleMoveLesson(idx, 1)}
-                        title="Move down"
+                        title={_ts('move_down_dd9f0c')}
                         style={{ padding: '3px' }}
                       >
                         <ArrowDown size={13} />
@@ -625,7 +626,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                         type="button"
                         className="btn btn-ghost btn-sm"
                         onClick={() => void handleToggleLessonPublish(lesson)}
-                        title={lesson.status === 'published' ? 'Unpublish lesson' : 'Publish lesson'}
+                        title={lesson.status === 'published' ? _ts('unpublish_lesson_0aa5b0') : _ts('publish_lesson_faf7f6')}
                         style={{ padding: '3px' }}
                       >
                         {lesson.status === 'published' ? <Globe size={13} color="#10b981" /> : <Lock size={13} color="#f59e0b" />}
@@ -634,7 +635,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                         type="button"
                         className="btn btn-ghost btn-sm"
                         onClick={() => openEditLesson(lesson)}
-                        title="Edit lesson"
+                        title={_ts('edit_lesson_536a13')}
                         style={{ padding: '3px' }}
                       >
                         <Edit2 size={13} />
@@ -643,7 +644,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                         type="button"
                         className="btn btn-ghost btn-sm"
                         onClick={() => setLessonToDelete(lesson)}
-                        title="Delete lesson"
+                        title={_ts('delete_lesson_a40983')}
                         style={{ padding: '3px', color: 'var(--danger)' }}
                       >
                         <Trash2 size={13} />
@@ -670,10 +671,10 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                   <div>
                     <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700 }}>
-                      Upload PDF to Lesson {selectedLesson.lessonOrder}: {selectedLesson.title}
+                      {_ts('upload_pdf_to_lesson_930b69')} {selectedLesson.lessonOrder}: {selectedLesson.title}
                     </h4>
                     <p className="text-muted text-xs" style={{ margin: '2px 0 0' }}>
-                      Supports Study Materials and Long/Descriptive Question PDFs (up to 100 MB each, multiple files allowed)
+                      {_ts('supports_study_materials_and_lon_436f6a')}
                     </p>
                   </div>
                 </div>
@@ -682,7 +683,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
                   <div>
                     <label className="form-label" style={{ marginBottom: '4px' }}>
-                      Document Group
+                      {_ts('document_group_8be997')}
                     </label>
                     <select
                       className="form-select"
@@ -693,14 +694,14 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                         setDocCategory(grp === 'long_questions' ? LONG_QUESTION_CATEGORIES[0] : STUDY_MATERIAL_CATEGORIES[0]);
                       }}
                     >
-                      <option value="study_materials">Study Materials</option>
-                      <option value="long_questions">Long Questions</option>
+                      <option value="study_materials">{_ts('study_materials_677b1a')}</option>
+                      <option value="long_questions">{_ts('long_questions_a67b23')}</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="form-label" style={{ marginBottom: '4px' }}>
-                      Category
+                      {_ts('category_3adbdb')}
                     </label>
                     <select
                       className="form-select"
@@ -717,28 +718,28 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
 
                   <div>
                     <label className="form-label" style={{ marginBottom: '4px' }}>
-                      Document Title (Optional for multi-upload)
+                      {_ts('document_title_optional_for_mult_0d4344')}
                     </label>
                     <input
                       type="text"
                       className="form-input"
                       value={docTitle}
                       onChange={(e) => setDocTitle(e.target.value)}
-                      placeholder="e.g. Java OOP Long Questions"
+                      placeholder={_ts('e_g_java_oop_long_questions_20758e')}
                     />
                   </div>
 
                   <div>
                     <label className="form-label" style={{ marginBottom: '4px' }}>
-                      Visibility
+                      {_ts('visibility_1729a5')}
                     </label>
                     <select
                       className="form-select"
                       value={docStatus}
                       onChange={(e) => setDocStatus(e.target.value as LessonStatus)}
                     >
-                      <option value="published">Publish Immediately</option>
-                      <option value="draft">Save as Draft (Preview first)</option>
+                      <option value="published">{_ts('publish_immediately_6fa7c0')}</option>
+                      <option value="draft">{_ts('save_as_draft_preview_first_7d1a28')}</option>
                     </select>
                   </div>
                 </div>
@@ -749,7 +750,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                     className="form-input"
                     value={docDesc}
                     onChange={(e) => setDocDesc(e.target.value)}
-                    placeholder="Document description or instructions for students (optional)..."
+                    placeholder={_ts('document_description_or_instruct_092e00')}
                   />
                 </div>
 
@@ -792,10 +793,10 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                   <div style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-main)' }}>
                     {pendingFiles.length > 0
                       ? `${pendingFiles.length} PDF file(s) selected: ${pendingFiles.map((f) => f.name).join(', ')}`
-                      : 'Drag & drop PDF files here, or click to browse'}
+                      : _ts('drag_drop_pdf_files_here_or_clic_4ea52e')}
                   </div>
                   <div className="text-muted text-xs" style={{ marginTop: '3px' }}>
-                    Original PDFs are stored directly — no template conversion required
+                    {_ts('original_pdfs_are_stored_directl_a1851a')}
                   </div>
                 </div>
 
@@ -803,7 +804,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                 {isUploading && (
                   <div style={{ marginTop: '10px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '4px' }}>
-                      <span>Uploading PDF(s) to storage...</span>
+                      <span>{_ts('uploading_pdf_s_to_storage_b13656')}</span>
                       <span>{uploadProgress}%</span>
                     </div>
                     <div style={{ height: '6px', background: 'var(--bg-input)', borderRadius: '999px', overflow: 'hidden' }}>
@@ -831,7 +832,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                     <span>{uploadError}</span>
                     {pendingFiles.length > 0 && (
                       <button type="button" className="btn btn-secondary btn-sm" onClick={() => void handleUploadPdfs()}>
-                        <RefreshCw size={12} /> Retry
+                        <RefreshCw size={12} /> {_ts('retry_6327b4')}
                       </button>
                     )}
                   </div>
@@ -849,7 +850,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                         if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
                     >
-                      Clear
+                      {_ts('clear_dc30bc')}
                     </button>
                     <button
                       type="button"
@@ -876,7 +877,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>
-                    Lesson Documents ({selectedLesson.documents.length})
+                    {_ts('lesson_documents_71b275')}{selectedLesson.documents.length})
                   </h4>
                 </div>
 
@@ -891,7 +892,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                       fontSize: '0.82rem',
                     }}
                   >
-                    No PDFs uploaded in this lesson yet. Use the upload box above to add Study Materials or Long Questions.
+                    {_ts('no_pdfs_uploaded_in_this_lesson__93693c')}
                   </div>
                 ) : (
                   selectedLesson.documents.map((doc, docIdx) => {
@@ -952,13 +953,13 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                                   className={`badge ${isLongQ ? 'badge-primary' : 'badge-published'}`}
                                   style={{ fontSize: '0.68rem', whiteSpace: 'nowrap' }}
                                 >
-                                  {isLongQ ? 'Long Questions' : 'Study Material'} &bull; {doc.category}
+                                  {isLongQ ? _ts('long_questions_a67b23') : _ts('study_material_89d364')} {_ts('bull_8d0ebc')} {doc.category}
                                 </span>
                                 <span
                                   className={`badge ${doc.status === 'published' ? 'badge-published' : 'badge-warning'}`}
                                   style={{ fontSize: '0.66rem', whiteSpace: 'nowrap' }}
                                 >
-                                  {doc.status === 'published' ? 'Published' : 'Draft'}
+                                  {doc.status === 'published' ? _ts('published_9b9d8a') : _ts('draft_f03ab1')}
                                 </span>
                               </div>
                             </div>
@@ -992,14 +993,14 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                               >
                                 {doc.originalFileName}
                               </span>
-                              <span>&bull;</span>
+                              <span>{_ts('bull_8d0ebc')}</span>
                               <span style={{ fontWeight: 600 }}>{formatFileSize(doc.fileSize)}</span>
-                              <span>&bull;</span>
-                              <span>Uploaded {new Date(doc.createdAt).toLocaleDateString()}</span>
+                              <span>{_ts('bull_8d0ebc')}</span>
+                              <span>{_ts('uploaded_fe8d58')} {new Date(doc.createdAt).toLocaleDateString()}</span>
                               {doc.uploadedByName && (
                                 <>
-                                  <span>&bull;</span>
-                                  <span>by {doc.uploadedByName}</span>
+                                  <span>{_ts('bull_8d0ebc')}</span>
+                                  <span>{_ts('by_df3f07')} {doc.uploadedByName}</span>
                                 </>
                               )}
                             </div>
@@ -1023,9 +1024,9 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                               type="button"
                               className="btn btn-secondary btn-sm"
                               onClick={() => setPreviewDoc(doc)}
-                              title="Preview PDF"
+                              title={_ts('preview_pdf_dd07bc')}
                             >
-                              <Eye size={13} /> Preview
+                              <Eye size={13} /> {_ts('preview_31fde7')}
                             </button>
                             <button
                               type="button"
@@ -1035,17 +1036,17 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                                   .downloadDocument(doc.id, doc.originalFileName)
                                   .catch((err) => showNotice('error', err?.message || 'Download failed'))
                               }
-                              title="Download original PDF"
+                              title={_ts('download_original_pdf_65aed6')}
                             >
-                              <Download size={13} /> Download
+                              <Download size={13} /> {_ts('download_801ab2')}
                             </button>
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
                               onClick={() => void handleToggleDocPublish(doc)}
-                              title={doc.status === 'published' ? 'Unpublish' : 'Publish'}
+                              title={doc.status === 'published' ? _ts('unpublish_181e9a') : _ts('publish_110a4b')}
                             >
-                              {doc.status === 'published' ? 'Unpublish' : 'Publish'}
+                              {doc.status === 'published' ? _ts('unpublish_181e9a') : _ts('publish_110a4b')}
                             </button>
                           </div>
 
@@ -1057,24 +1058,24 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                                 setReplaceTargetDocId(doc.id);
                                 replaceInputRef.current?.click();
                               }}
-                              title="Replace PDF file"
+                              title={_ts('replace_pdf_file_a8939f')}
                             >
-                              <RefreshCw size={13} /> Replace
+                              <RefreshCw size={13} /> {_ts('replace_0ebe6d')}
                             </button>
                             <button
                               type="button"
                               className="btn btn-ghost btn-sm"
                               onClick={() => openEditDoc(doc)}
-                              title="Edit metadata"
+                              title={_ts('edit_metadata_468645')}
                             >
-                              <Edit2 size={13} /> Edit
+                              <Edit2 size={13} /> {_ts('edit_7dce12')}
                             </button>
                             <button
                               type="button"
                               className="btn btn-ghost btn-sm"
                               style={{ color: 'var(--danger)' }}
                               onClick={() => setDocToDelete(doc)}
-                              title="Delete PDF"
+                              title={_ts('delete_pdf_dac7f9')}
                             >
                               <Trash2 size={13} />
                             </button>
@@ -1110,12 +1111,12 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
             <div className="modal-header">
               <h3 style={{ margin: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', color: '#ffffff' }}>
                 <BookOpen size={18} />
-                {editingLesson ? `Edit Lesson ${editingLesson.lessonOrder}` : 'Add New Lesson'}
+                {editingLesson ? `Edit Lesson ${editingLesson.lessonOrder}` : _ts('add_new_lesson_f9062f')}
               </h3>
               <button
                 type="button"
                 onClick={() => setLessonModalOpen(false)}
-                aria-label="Close modal"
+                aria-label={_ts('close_modal_a20715')}
                 style={{
                   color: '#ffffff',
                   background: 'rgba(255, 255, 255, 0.16)',
@@ -1136,7 +1137,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">
-                    Lesson Title <span className="required">*</span>
+                    {_ts('lesson_title_caa7b3')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
@@ -1144,34 +1145,34 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                     required
                     value={lessonTitle}
                     onChange={(e) => setLessonTitle(e.target.value)}
-                    placeholder="e.g. Introduction to Java"
+                    placeholder={_ts('e_g_introduction_to_java_2e4972')}
                   />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Description</label>
+                  <label className="form-label">{_ts('description_b5a7ad')}</label>
                   <textarea
                     className="form-textarea"
                     rows={3}
                     value={lessonDesc}
                     onChange={(e) => setLessonDesc(e.target.value)}
-                    placeholder="Brief summary of topics covered in this lesson..."
+                    placeholder={_ts('brief_summary_of_topics_covered__9a70ec')}
                   />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Publication Status</label>
+                  <label className="form-label">{_ts('publication_status_7a9e7c')}</label>
                   <select
                     className="form-select"
                     value={lessonStatus}
                     onChange={(e) => setLessonStatus(e.target.value as LessonStatus)}
                   >
-                    <option value="published">Published (Visible to enrolled students)</option>
-                    <option value="draft">Draft (Hidden from students)</option>
+                    <option value="published">{_ts('published_visible_to_enrolled_st_28d179')}</option>
+                    <option value="draft">{_ts('draft_hidden_from_students_dc5976')}</option>
                   </select>
                 </div>
               </div>
               <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setLessonModalOpen(false)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={isSavingLesson}>
                   {isSavingLesson ? 'Saving...' : editingLesson ? 'Save Changes' : 'Create Lesson'}
@@ -1202,12 +1203,12 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
             <div className="modal-header">
               <h3 style={{ margin: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px', color: '#ffffff' }}>
                 <Edit2 size={16} />
-                Edit Document Details
+                {_ts('edit_document_details_b4f030')}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingDoc(null)}
-                aria-label="Close modal"
+                aria-label={_ts('close_modal_a20715')}
                 style={{
                   color: '#ffffff',
                   background: 'rgba(255, 255, 255, 0.16)',
@@ -1228,7 +1229,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">
-                    Document Title <span className="required">*</span>
+                    {_ts('document_title_16e3b8')} <span className="required">*</span>
                   </label>
                   <input
                     type="text"
@@ -1240,7 +1241,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label className="form-label">Document Group</label>
+                    <label className="form-label">{_ts('document_group_8be997')}</label>
                     <select
                       className="form-select"
                       value={editDocGroup}
@@ -1252,12 +1253,12 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                         );
                       }}
                     >
-                      <option value="study_materials">Study Materials</option>
-                      <option value="long_questions">Long Questions</option>
+                      <option value="study_materials">{_ts('study_materials_677b1a')}</option>
+                      <option value="long_questions">{_ts('long_questions_a67b23')}</option>
                     </select>
                   </div>
                   <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label className="form-label">Category</label>
+                    <label className="form-label">{_ts('category_3adbdb')}</label>
                     <select
                       className="form-select"
                       value={editDocCategory}
@@ -1274,7 +1275,7 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                   </div>
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Description</label>
+                  <label className="form-label">{_ts('description_b5a7ad')}</label>
                   <textarea
                     className="form-textarea"
                     rows={3}
@@ -1283,23 +1284,23 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
                   />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">Publication Status</label>
+                  <label className="form-label">{_ts('publication_status_7a9e7c')}</label>
                   <select
                     className="form-select"
                     value={editDocStatus}
                     onChange={(e) => setEditDocStatus(e.target.value as LessonStatus)}
                   >
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
+                    <option value="published">{_ts('published_9b9d8a')}</option>
+                    <option value="draft">{_ts('draft_f03ab1')}</option>
                   </select>
                 </div>
               </div>
               <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setEditingDoc(null)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={isSavingDoc}>
-                  {isSavingDoc ? 'Saving...' : 'Save Document'}
+                  {isSavingDoc ? 'Saving...' : _ts('save_document_d93120')}
                 </button>
               </div>
             </form>
@@ -1312,23 +1313,22 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
         <div className="modal-overlay" onClick={() => setLessonToDelete(null)} style={{ zIndex: 1200 }}>
           <div className="modal-card" style={{ maxWidth: '420px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--danger)' }}>Delete Lesson?</h3>
+              <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--danger)' }}>{_ts('delete_lesson_def241')}</h3>
               <button type="button" onClick={() => setLessonToDelete(null)}>
                 <X size={18} />
               </button>
             </div>
             <div className="modal-body">
               <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                Are you sure you want to delete <strong>Lesson {lessonToDelete.lessonOrder}: {lessonToDelete.title}</strong>?
-                All {lessonToDelete.documents.length} PDF document(s) inside this lesson will also be removed.
+                {_ts('are_you_sure_you_want_to_delete_05fd7d')} <strong>{_ts('lesson_c88f4d')} {lessonToDelete.lessonOrder}: {lessonToDelete.title}</strong>{_ts('all_aca147')} {lessonToDelete.documents.length} {_ts('pdf_document_s_inside_this_lesso_cdae51')}
               </p>
             </div>
             <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button type="button" className="btn btn-secondary" onClick={() => setLessonToDelete(null)}>
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button type="button" className="btn btn-danger" onClick={() => void confirmDeleteLesson()}>
-                Delete Lesson
+                {_ts('delete_lesson_21828a')}
               </button>
             </div>
           </div>
@@ -1340,23 +1340,22 @@ export const LessonMaterialsPanel: React.FC<LessonMaterialsPanelProps> = ({
         <div className="modal-overlay" onClick={() => setDocToDelete(null)} style={{ zIndex: 1200 }}>
           <div className="modal-card" style={{ maxWidth: '420px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--danger)' }}>Delete PDF Document?</h3>
+              <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--danger)' }}>{_ts('delete_pdf_document_30ada1')}</h3>
               <button type="button" onClick={() => setDocToDelete(null)}>
                 <X size={18} />
               </button>
             </div>
             <div className="modal-body">
               <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                Are you sure you want to delete <strong>{docToDelete.title}</strong> ({docToDelete.originalFileName})?
-                This removes the PDF from storage and hides it from students immediately.
+                {_ts('are_you_sure_you_want_to_delete_05fd7d')} <strong>{docToDelete.title}</strong> ({docToDelete.originalFileName}{_ts('this_removes_the_pdf_from_storag_9704a7')}
               </p>
             </div>
             <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button type="button" className="btn btn-secondary" onClick={() => setDocToDelete(null)}>
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button type="button" className="btn btn-danger" onClick={() => void confirmDeleteDoc()}>
-                Delete PDF
+                {_ts('delete_pdf_dac7f9')}
               </button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, GraduationCap, BookOpen, Activity, UserCheck, Award } from 'lucide-react';
+import { Users, GraduationCap, BookOpen, CheckCircle2, UserCheck, Award } from 'lucide-react';
 import { useDashboardFilters } from '../context/DashboardFilterContext';
 
 interface Props {
@@ -53,16 +53,15 @@ const AnimatedCounter: React.FC<{ value: number | string; suffix?: string }> = (
 export const InstitutionKPIGrid: React.FC<Props> = ({
   studentCount,
   facultyCount,
-  activeLearnersCount,
 }) => {
   const { kpiSummary, availableCourses } = useDashboardFilters();
 
   const students = studentCount ?? kpiSummary.totalStudents;
   const enrolledStudents = kpiSummary.totalEnrolledStudents;
   const faculty = facultyCount ?? kpiSummary.totalFaculty;
-  const activeLearners = activeLearnersCount ?? kpiSummary.activeLearners;
   const coursesCount = kpiSummary.activeCourses ?? availableCourses.filter((c) => c.status === 'published').length;
-  const retentionRaw = kpiSummary.retentionRate || '0%';
+  const completionRate = kpiSummary.courseCompletionRate ?? 0;
+  const avgAssessmentScore = kpiSummary.averageAssessmentScore ?? 0;
 
   const cards = [
     {
@@ -118,25 +117,25 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
       icon: BookOpen,
     },
     {
-      key: 'velocity',
-      to: '/students',
-      label: 'Learning Velocity',
-      value: activeLearners,
-      suffix: '',
-      subtitle: 'Active in 30 days',
+      key: 'completion',
+      to: '/reports',
+      label: 'Course Completion Rate',
+      value: completionRate,
+      suffix: '%',
+      subtitle: 'Completed enrollments',
       color: '#F59E0B',
       bgTint: 'linear-gradient(145deg, rgba(245, 158, 11, 0.09) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(245, 158, 11, 0.15)',
       borderColor: 'rgba(245, 158, 11, 0.3)',
-      icon: Activity,
+      icon: CheckCircle2,
     },
     {
-      key: 'retention',
-      to: null,
-      label: 'Retention Rate',
-      value: retentionRaw,
+      key: 'assessmentScore',
+      to: '/assessments',
+      label: 'Avg Assessment Score',
+      value: avgAssessmentScore,
       suffix: '%',
-      subtitle: 'Term benchmark',
+      subtitle: 'Across graded attempts',
       color: '#8B5CF6',
       bgTint: 'linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(139, 92, 246, 0.15)',

@@ -21,8 +21,10 @@ import {
   createReportSchedule, deleteReportSchedule, downloadServerReport,
   FilterOptionsResponse, ReportScheduleItem
 } from '../../lib/reportsService';
+import { useTranslation } from 'react-i18next';
 
 export const ReportsPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
 
   const isTrainer = user?.activeRole === 'trainer' || user?.activeRole === 'instructor';
@@ -365,12 +367,12 @@ export const ReportsPage: React.FC = () => {
     return (
       <div style={{ maxWidth: '640px', margin: '48px auto', textAlign: 'center', padding: '32px' }} className="card">
         <AlertCircle size={48} color="var(--warning)" style={{ margin: '0 auto 16px' }} />
-        <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>Administrative Reporting Restricted</h2>
+        <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>{_ts('administrative_reporting_restric_3dcf41')}</h2>
         <p className="text-secondary text-sm" style={{ marginBottom: '24px' }}>
-          Performance metrics, institutional progress ledgers, and export facilities are reserved for Institution Administrators and Faculty members.
+          {_ts('performance_metrics_institutiona_63d7ae')}
         </p>
         <a href="/my-learning" className="btn btn-primary">
-          Return to My Enrolled Courses
+          {_ts('return_to_my_enrolled_courses_4206ec')}
         </a>
       </div>
     );
@@ -407,17 +409,17 @@ export const ReportsPage: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <span className={`badge ${isAdmin ? 'badge-primary' : 'badge-secondary'}`}>
-              {isAdmin ? 'Institution-Wide Governance' : 'Faculty Course Scoped'}
+              {isAdmin ? _ts('institution_wide_governance_9ecb00') : _ts('faculty_course_scoped_a125f6')}
             </span>
-            <span className="text-muted text-xs">Simulated Anchor: Oct 27, 2026</span>
+            <span className="text-muted text-xs">{_ts('simulated_anchor_oct_27_2026_948caf')}</span>
           </div>
           <h1 style={{ fontSize: '1.85rem', fontWeight: 800, marginBottom: '4px' }}>
-            {isTrainer ? 'My Teaching Analytics & Performance Reports' : 'Institution Reports & Analytics'}
+            {isTrainer ? _ts('my_teaching_analytics_performanc_02f09d') : _ts('institution_reports_analytics_526127')}
           </h1>
           <p className="text-secondary text-sm">
             {isTrainer
               ? `Authorized student completion rates, assessment pass distribution, and enrollment records for your assigned courses (${availableCourses.length}) and cohorts (${availableCohorts.length}).`
-              : 'Enterprise learning progress, course completion rates, assessment score distribution, and audit-ready data exports across all departments.'}
+              : _ts('enterprise_learning_progress_cou_11a301')}
           </p>
         </div>
 
@@ -427,7 +429,7 @@ export const ReportsPage: React.FC = () => {
             className="btn btn-secondary"
             onClick={() => setShowScheduleModal(true)}
           >
-            <Clock size={16} /> {isTrainer ? 'Class Digest Schedule' : 'Schedule Delivery'}
+            <Clock size={16} /> {isTrainer ? _ts('class_digest_schedule_07c038') : _ts('schedule_delivery_0481be')}
           </button>
 
           {/* Export Dropdown */}
@@ -439,7 +441,7 @@ export const ReportsPage: React.FC = () => {
               style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
             >
               <Download size={16} />
-              <span>{isExporting ? 'Exporting...' : 'Export Report'}</span>
+              <span>{isExporting ? 'Exporting...' : _ts('export_report_9d3fbc')}</span>
               <ChevronDown size={14} />
             </button>
 
@@ -477,8 +479,8 @@ export const ReportsPage: React.FC = () => {
                 >
                   <FileSpreadsheet size={16} color="var(--success)" />
                   <div>
-                    <div style={{ fontWeight: 600 }}>Export to Excel (.xlsx)</div>
-                    <div className="text-muted text-xs">Formatted spreadsheet with filters</div>
+                    <div style={{ fontWeight: 600 }}>{_ts('export_to_excel_xlsx_1c6b7f')}</div>
+                    <div className="text-muted text-xs">{_ts('formatted_spreadsheet_with_filte_3a8211')}</div>
                   </div>
                 </button>
 
@@ -500,8 +502,8 @@ export const ReportsPage: React.FC = () => {
                 >
                   <FileText size={16} color="var(--primary)" />
                   <div>
-                    <div style={{ fontWeight: 600 }}>Export to CSV (.csv)</div>
-                    <div className="text-muted text-xs">UTF-8 BOM comma-separated values</div>
+                    <div style={{ fontWeight: 600 }}>{_ts('export_to_csv_csv_809fe8')}</div>
+                    <div className="text-muted text-xs">{_ts('utf_8_bom_comma_separated_values_7e6e4e')}</div>
                   </div>
                 </button>
               </div>
@@ -516,11 +518,11 @@ export const ReportsPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Filter size={18} color="var(--primary)" />
             <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-              {isTrainer ? 'Trainer Scoped Filters:' : 'Multi-Dimensional Institution Filters:'}
+              {isTrainer ? _ts('trainer_scoped_filters_fc6c10') : _ts('multi_dimensional_institution_fi_d89c35')}
             </span>
             {isFilterActive && (
               <span className="badge badge-primary" style={{ fontSize: '0.75rem' }}>
-                Filters Active
+                {_ts('filters_active_41eb56')}
               </span>
             )}
           </div>
@@ -530,12 +532,12 @@ export const ReportsPage: React.FC = () => {
               onClick={handleResetFilters}
               className="btn btn-secondary btn-sm"
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
-              title="Reset all filters to default rolling 30 days scope"
+              title={_ts('reset_all_filters_to_default_rol_09f5d7')}
             >
-              <RotateCcw size={13} /> Reset Filters
+              <RotateCcw size={13} /> {_ts('reset_filters_937d34')}
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              <RefreshCw size={13} /> Live synced
+              <RefreshCw size={13} /> {_ts('live_synced_184cdf')}
             </div>
           </div>
         </div>
@@ -545,19 +547,19 @@ export const ReportsPage: React.FC = () => {
           {/* Date Range Preset */}
           <div>
             <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>
-              <Calendar size={13} style={{ display: 'inline', marginRight: '4px' }} /> Date Period
+              <Calendar size={13} style={{ display: 'inline', marginRight: '4px' }} /> {_ts('date_period_9b3043')}
             </label>
             <select
               className="form-select"
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as DateRangePreset)}
             >
-              <option value="today">Today (Oct 27, 2026)</option>
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days (Rolling)</option>
-              <option value="this_month">This Month (October 2026)</option>
-              <option value="prev_month">Previous Month (September 2026)</option>
-              <option value="custom">Custom Date Range...</option>
+              <option value="today">{_ts('today_oct_27_2026_3b44bb')}</option>
+              <option value="7d">{_ts('last_7_days_4b2994')}</option>
+              <option value="30d">{_ts('last_30_days_rolling_8456a8')}</option>
+              <option value="this_month">{_ts('this_month_october_2026_c50a9d')}</option>
+              <option value="prev_month">{_ts('previous_month_september_2026_3e7628')}</option>
+              <option value="custom">{_ts('custom_date_range_f25d2d')}</option>
             </select>
           </div>
 
@@ -565,7 +567,7 @@ export const ReportsPage: React.FC = () => {
           {dateRange === 'custom' && (
             <>
               <div>
-                <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>Start Date</label>
+                <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>{_ts('start_date_db3794')}</label>
                 <input
                   type="date"
                   className="form-input"
@@ -574,7 +576,7 @@ export const ReportsPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>End Date</label>
+                <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>{_ts('end_date_3c1429')}</label>
                 <input
                   type="date"
                   className="form-input"
@@ -589,14 +591,14 @@ export const ReportsPage: React.FC = () => {
           {isAdmin && (
             <div>
               <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>
-                <Building2 size={13} style={{ display: 'inline', marginRight: '4px' }} /> Department
+                <Building2 size={13} style={{ display: 'inline', marginRight: '4px' }} /> {_ts('department_1d17cb')}
               </label>
               <select
                 className="form-select"
                 value={selectedDept}
                 onChange={(e) => setSelectedDept(e.target.value)}
               >
-                <option value="all">All Departments</option>
+                <option value="all">{_ts('all_departments_148940')}</option>
                 {departmentsList.map((d) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
@@ -607,14 +609,14 @@ export const ReportsPage: React.FC = () => {
           {/* Course Filter */}
           <div>
             <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>
-              <BookOpen size={13} style={{ display: 'inline', marginRight: '4px' }} /> {isTrainer ? 'Assigned Course' : 'Course'}
+              <BookOpen size={13} style={{ display: 'inline', marginRight: '4px' }} /> {isTrainer ? _ts('assigned_course_c01918') : _ts('course_3730c9')}
             </label>
             <select
               className="form-select"
               value={selectedCourse}
               onChange={(e) => setSelectedCourse(e.target.value)}
             >
-              <option value="all">{isTrainer ? 'All My Assigned Courses' : 'All Courses'}</option>
+              <option value="all">{isTrainer ? _ts('all_my_assigned_courses_9fe328') : _ts('all_courses_96eb58')}</option>
               {coursesList.map((c) => (
                 <option key={c.id} value={c.id}>{c.title}</option>
               ))}
@@ -624,14 +626,14 @@ export const ReportsPage: React.FC = () => {
           {/* Cohort / Batch Filter */}
           <div>
             <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>
-              <Users size={13} style={{ display: 'inline', marginRight: '4px' }} /> {isTrainer ? 'Assigned Cohort / Batch' : 'Cohort / Batch'}
+              <Users size={13} style={{ display: 'inline', marginRight: '4px' }} /> {isTrainer ? _ts('assigned_cohort_batch_92e03b') : _ts('cohort_batch_3cf85e')}
             </label>
             <select
               className="form-select"
               value={selectedCohort}
               onChange={(e) => setSelectedCohort(e.target.value)}
             >
-              <option value="all">{isTrainer ? 'All My Assigned Cohorts' : 'All Cohorts'}</option>
+              <option value="all">{isTrainer ? _ts('all_my_assigned_cohorts_770e34') : _ts('all_cohorts_b4575d')}</option>
               {cohortsList.map((ch) => (
                 <option key={ch.id} value={ch.id}>{ch.name} {ch.code ? `(${ch.code})` : ''}</option>
               ))}
@@ -642,14 +644,14 @@ export const ReportsPage: React.FC = () => {
           {isAdmin && (
             <div>
               <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>
-                <GraduationCap size={13} style={{ display: 'inline', marginRight: '4px' }} /> Trainer / Faculty
+                <GraduationCap size={13} style={{ display: 'inline', marginRight: '4px' }} /> {_ts('trainer_faculty_1c36ee')}
               </label>
               <select
                 className="form-select"
                 value={selectedTrainer}
                 onChange={(e) => setSelectedTrainer(e.target.value)}
               >
-                <option value="all">All Trainers & Faculty</option>
+                <option value="all">{_ts('all_trainers_faculty_248d83')}</option>
                 {trainersList.map((tr) => (
                   <option key={tr.id} value={tr.id}>{tr.displayName || tr.firstName}</option>
                 ))}
@@ -660,12 +662,12 @@ export const ReportsPage: React.FC = () => {
           {/* Quick Search */}
           <div>
             <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '4px' }}>
-              <Search size={13} style={{ display: 'inline', marginRight: '4px' }} /> Search Filter
+              <Search size={13} style={{ display: 'inline', marginRight: '4px' }} /> {_ts('search_filter_b5024b')}
             </label>
             <input
               type="text"
               className="form-input"
-              placeholder="Search by student name, ID, or course..."
+              placeholder={_ts('search_by_student_name_id_or_cou_14303a')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -677,77 +679,77 @@ export const ReportsPage: React.FC = () => {
       <div className="grid-4" style={{ marginBottom: '24px', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
         <div className="stat-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span className="text-muted text-xs font-semibold">Total Enrolled Students</span>
+            <span className="text-muted text-xs font-semibold">{_ts('total_enrolled_students_822a72')}</span>
             <Users size={16} color="var(--primary)" />
           </div>
           <div style={{ fontSize: '1.9rem', fontWeight: 800 }}>{metrics.totalEnrolledStudents}</div>
-          <span className="text-secondary text-xs">In filtered scope</span>
+          <span className="text-secondary text-xs">{_ts('in_filtered_scope_c1d8b6')}</span>
         </div>
 
         <div className="stat-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span className="text-muted text-xs font-semibold">Course Completion Rate</span>
+            <span className="text-muted text-xs font-semibold">{_ts('course_completion_rate_f5eb08')}</span>
             <Award size={16} color="var(--success)" />
           </div>
           <div style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--success)' }}>
             {metrics.courseCompletionRate}%
           </div>
-          <span className="text-success text-xs">&uarr; Based on 100% syllabus</span>
+          <span className="text-success text-xs">{_ts('uarr_based_on_100_syllabus_e0ecdd')}</span>
         </div>
 
         <div className="stat-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span className="text-muted text-xs font-semibold">Assessment Pass Rate</span>
+            <span className="text-muted text-xs font-semibold">{_ts('assessment_pass_rate_077011')}</span>
             <CheckCircle2 size={16} color="var(--primary)" />
           </div>
           <div style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--primary)' }}>
             {metrics.assessmentPassRate}%
           </div>
-          <span className="text-muted text-xs">Threshold &ge; 70%</span>
+          <span className="text-muted text-xs">{_ts('threshold_ge_70_a3bbe9')}</span>
         </div>
 
         <div className="stat-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span className="text-muted text-xs font-semibold">Average Assessment Score</span>
+            <span className="text-muted text-xs font-semibold">{_ts('average_assessment_score_6ed099')}</span>
             <TrendingUp size={16} color="var(--accent-cyan, #06b6d4)" />
           </div>
           <div style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--accent-cyan, #06b6d4)' }}>
             {metrics.averageAssessmentScore}%
           </div>
-          <span className="text-muted text-xs">Across completed attempts</span>
+          <span className="text-muted text-xs">{_ts('across_completed_attempts_3b99e7')}</span>
         </div>
 
         <div className="stat-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span className="text-muted text-xs font-semibold">Pending Submissions</span>
+            <span className="text-muted text-xs font-semibold">{_ts('pending_submissions_51ea09')}</span>
             <Clock size={16} color="var(--warning)" />
           </div>
           <div style={{ fontSize: '1.9rem', fontWeight: 800, color: metrics.pendingSubmissionsCount > 0 ? 'var(--warning)' : 'inherit' }}>
             {metrics.pendingSubmissionsCount}
           </div>
-          <span className="text-muted text-xs">Awaiting evaluation</span>
+          <span className="text-muted text-xs">{_ts('awaiting_evaluation_59dd05')}</span>
         </div>
 
         <div className="stat-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span className="text-muted text-xs font-semibold">Active Enrollments</span>
+            <span className="text-muted text-xs font-semibold">{_ts('active_enrollments_26cac6')}</span>
             <BookOpen size={16} color="var(--primary)" />
           </div>
           <div style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--primary)' }}>
             {metrics.activeEnrollmentsCount}
           </div>
-          <span className="text-muted text-xs">Active learning pathways</span>
+          <span className="text-muted text-xs">{_ts('active_learning_pathways_a52a6e')}</span>
         </div>
       </div>
 
       {/* Report Types Tabs Navigation */}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', overflowX: 'auto', paddingBottom: '4px' }}>
         {[
-          { id: 'enrollment' as ReportType, label: 'Course Enrollment Summary', icon: GraduationCap, count: enrollmentRows.length },
-          { id: 'completion' as ReportType, label: 'Course Completion Summary', icon: Award, count: completionRows.length },
-          { id: 'progress' as ReportType, label: 'Learner Progress Report', icon: TrendingUp, count: progressRows.length },
-          { id: 'assessment' as ReportType, label: 'Assessment Performance', icon: CheckCircle2, count: assessmentRows.length },
-          { id: 'submissions' as ReportType, label: 'Pending Submissions', icon: Clock, count: pendingRows.length },
+          { id: 'enrollment' as ReportType, label: _ts('course_enrollment_summary_e44b55'), icon: GraduationCap, count: enrollmentRows.length },
+          { id: 'completion' as ReportType, label: _ts('course_completion_summary_515a6e'), icon: Award, count: completionRows.length },
+          { id: 'progress' as ReportType, label: _ts('learner_progress_report_4c6da1'), icon: TrendingUp, count: progressRows.length },
+          { id: 'assessment' as ReportType, label: _ts('assessment_performance_d60199'), icon: CheckCircle2, count: assessmentRows.length },
+          { id: 'submissions' as ReportType, label: _ts('pending_submissions_51ea09'), icon: Clock, count: pendingRows.length },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeReport === tab.id;
@@ -792,7 +794,7 @@ export const ReportsPage: React.FC = () => {
               {activeReportName}
             </h3>
             <p className="text-secondary text-xs" style={{ margin: '4px 0 0' }}>
-              Showing {activeRecordsCount} matching records for selected date range and scope filters.
+              {_ts('showing_b4e610')} {activeRecordsCount} {_ts('matching_records_for_selected_da_b50308')}
             </p>
           </div>
 
@@ -803,7 +805,7 @@ export const ReportsPage: React.FC = () => {
               disabled={isExporting || activeRecordsCount === 0}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <FileSpreadsheet size={14} color="var(--success)" /> Export Excel (.xlsx)
+              <FileSpreadsheet size={14} color="var(--success)" /> {_ts('export_excel_xlsx_9bffeb')}
             </button>
             <button
               className="btn btn-secondary btn-sm"
@@ -811,7 +813,7 @@ export const ReportsPage: React.FC = () => {
               disabled={isExporting || activeRecordsCount === 0}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <Download size={14} color="var(--primary)" /> Export CSV (.csv)
+              <Download size={14} color="var(--primary)" /> {_ts('export_csv_csv_970828')}
             </button>
           </div>
         </div>
@@ -821,27 +823,27 @@ export const ReportsPage: React.FC = () => {
           {activeRecordsCount === 0 ? (
             <div style={{ padding: '40px 20px', textAlign: 'center' }}>
               <AlertCircle size={36} color="var(--text-muted)" style={{ margin: '0 auto 12px' }} />
-              <div style={{ fontWeight: 600, marginBottom: '4px' }}>No Matching Records Found</div>
+              <div style={{ fontWeight: 600, marginBottom: '4px' }}>{_ts('no_matching_records_found_d5f009')}</div>
               <p className="text-secondary text-sm" style={{ maxWidth: '400px', margin: '0 auto 16px' }}>
-                No records match your selected date range or scope criteria. Try broadening your date range or resetting filters.
+                {_ts('no_records_match_your_selected_d_0a2a74')}
               </p>
               <button onClick={handleResetFilters} className="btn btn-secondary btn-sm">
-                <RotateCcw size={13} /> Reset Filters
+                <RotateCcw size={13} /> {_ts('reset_filters_937d34')}
               </button>
             </div>
           ) : activeReport === 'completion' ? (
             <table className="table">
               <thead>
                 <tr>
-                  <th>Student Name</th>
-                  <th>Student ID</th>
-                  <th>Course Name</th>
-                  <th>Cohort / Batch</th>
-                  <th>Syllabus Progress</th>
-                  <th>Avg Assessment Score</th>
-                  <th>Pending Submissions</th>
-                  <th>Completion Status</th>
-                  <th>Last Activity Date</th>
+                  <th>{_ts('student_name_1f517a')}</th>
+                  <th>{_ts('student_id_d40041')}</th>
+                  <th>{_ts('course_name_0eda67')}</th>
+                  <th>{_ts('cohort_batch_3cf85e')}</th>
+                  <th>{_ts('syllabus_progress_eb90dc')}</th>
+                  <th>{_ts('avg_assessment_score_0a1da5')}</th>
+                  <th>{_ts('pending_submissions_51ea09')}</th>
+                  <th>{_ts('completion_status_a07710')}</th>
+                  <th>{_ts('last_activity_date_f1cbed')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -868,12 +870,12 @@ export const ReportsPage: React.FC = () => {
                           {r.avgAssessmentScore}%
                         </span>
                       ) : (
-                        <span className="text-muted text-xs">No Attempts</span>
+                        <span className="text-muted text-xs">{_ts('no_attempts_d69329')}</span>
                       )}
                     </td>
                     <td>
                       {r.pendingSubmissionsCount > 0 ? (
-                        <span className="badge badge-warning">{r.pendingSubmissionsCount} pending</span>
+                        <span className="badge badge-warning">{r.pendingSubmissionsCount} {_ts('pending_7c6c2e')}</span>
                       ) : (
                         <span className="text-muted text-xs">0</span>
                       )}
@@ -898,17 +900,17 @@ export const ReportsPage: React.FC = () => {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Student Name</th>
-                  <th>Student ID</th>
-                  <th>Department</th>
-                  <th>Cohort</th>
-                  <th>Enrolled Courses</th>
-                  <th>Completed Courses</th>
-                  <th>Avg Progress</th>
-                  <th>Avg Score</th>
-                  <th>Certificates</th>
-                  <th>Standing</th>
-                  <th>Last Active</th>
+                  <th>{_ts('student_name_1f517a')}</th>
+                  <th>{_ts('student_id_d40041')}</th>
+                  <th>{_ts('department_1d17cb')}</th>
+                  <th>{_ts('cohort_d9f82a')}</th>
+                  <th>{_ts('enrolled_courses_f1f0a2')}</th>
+                  <th>{_ts('completed_courses_96dc7b')}</th>
+                  <th>{_ts('avg_progress_c5a6b6')}</th>
+                  <th>{_ts('avg_score_24b362')}</th>
+                  <th>{_ts('certificates_5a6c0d')}</th>
+                  <th>{_ts('standing_a66b28')}</th>
+                  <th>{_ts('last_active_b32a44')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -953,16 +955,16 @@ export const ReportsPage: React.FC = () => {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Assessment Title</th>
-                  <th>Course</th>
-                  <th>Student Name</th>
-                  <th>Student ID</th>
-                  <th>Cohort</th>
-                  <th>Score / Total</th>
-                  <th>Percentage</th>
-                  <th>Result</th>
-                  <th>Evaluation Status</th>
-                  <th>Submitted At</th>
+                  <th>{_ts('assessment_title_86e7b2')}</th>
+                  <th>{_ts('course_3730c9')}</th>
+                  <th>{_ts('student_name_1f517a')}</th>
+                  <th>{_ts('student_id_d40041')}</th>
+                  <th>{_ts('cohort_d9f82a')}</th>
+                  <th>{_ts('score_total_3733b2')}</th>
+                  <th>{_ts('percentage_37be07')}</th>
+                  <th>{_ts('result_8eea62')}</th>
+                  <th>{_ts('evaluation_status_8a1fab')}</th>
+                  <th>{_ts('submitted_at_626a47')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -981,7 +983,7 @@ export const ReportsPage: React.FC = () => {
                     </td>
                     <td>
                       <span className={`badge ${r.passed ? 'badge-success' : 'badge-danger'}`}>
-                        {r.passed ? 'Passed' : 'Failed'}
+                        {r.passed ? _ts('passed_a0d062') : _ts('failed_d7c8c8')}
                       </span>
                     </td>
                     <td><span className="badge badge-secondary">{r.evaluationStatus}</span></td>
@@ -994,16 +996,16 @@ export const ReportsPage: React.FC = () => {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Student Name</th>
-                  <th>Student ID</th>
-                  <th>Course Name</th>
-                  <th>Cohort / Batch</th>
-                  <th>Department</th>
-                  <th>Enrollment Date</th>
-                  <th>Status</th>
-                  <th>Syllabus Progress</th>
-                  <th>Target Due Date</th>
-                  <th>Assigned Faculty</th>
+                  <th>{_ts('student_name_1f517a')}</th>
+                  <th>{_ts('student_id_d40041')}</th>
+                  <th>{_ts('course_name_0eda67')}</th>
+                  <th>{_ts('cohort_batch_3cf85e')}</th>
+                  <th>{_ts('department_1d17cb')}</th>
+                  <th>{_ts('enrollment_date_2052bf')}</th>
+                  <th>{_ts('status_ec53a8')}</th>
+                  <th>{_ts('syllabus_progress_eb90dc')}</th>
+                  <th>{_ts('target_due_date_ccd788')}</th>
+                  <th>{_ts('assigned_faculty_974222')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1038,15 +1040,15 @@ export const ReportsPage: React.FC = () => {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Assessment Title</th>
-                  <th>Course</th>
-                  <th>Student Name</th>
-                  <th>Student ID</th>
-                  <th>Cohort</th>
-                  <th>Status</th>
-                  <th>Due Date</th>
-                  <th>Days Pending</th>
-                  <th>Assigned Grader</th>
+                  <th>{_ts('assessment_title_86e7b2')}</th>
+                  <th>{_ts('course_3730c9')}</th>
+                  <th>{_ts('student_name_1f517a')}</th>
+                  <th>{_ts('student_id_d40041')}</th>
+                  <th>{_ts('cohort_d9f82a')}</th>
+                  <th>{_ts('status_ec53a8')}</th>
+                  <th>{_ts('due_date_14c841')}</th>
+                  <th>{_ts('days_pending_5df91f')}</th>
+                  <th>{_ts('assigned_grader_7d2cf4')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1059,12 +1061,12 @@ export const ReportsPage: React.FC = () => {
                     <td>{r.cohortName}</td>
                     <td>
                       <span className={`badge ${r.status === 'assigned' ? 'badge-primary' : 'badge-warning'}`}>
-                        {r.status === 'assigned' ? 'Assigned' : 'Unassigned in Queue'}
+                        {r.status === 'assigned' ? _ts('assigned_b12715') : _ts('unassigned_in_queue_36f9f1')}
                       </span>
                     </td>
                     <td className="text-muted text-xs">{r.dueDate}</td>
                     <td>
-                      <span className="badge badge-danger">{r.daysPending} days</span>
+                      <span className="badge badge-danger">{r.daysPending} {_ts('days_44fdec')}</span>
                     </td>
                     <td>{r.assignedGraderName}</td>
                   </tr>
@@ -1077,34 +1079,34 @@ export const ReportsPage: React.FC = () => {
 
       {/* Curated Operational Reports Directory (Existing LMS Data) */}
       <div className="card">
-        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '6px' }}>Curated Operational Reports Directory</h3>
+        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '6px' }}>{_ts('curated_operational_reports_dire_2a4c90')}</h3>
         <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-          Standardized institutional reports available for direct spreadsheet export and instant audit review.
+          {_ts('standardized_institutional_repor_082933')}
         </p>
 
         <div className="table-container">
           <table className="table">
             <thead>
               <tr>
-                <th>Report Title</th>
-                <th>Category</th>
-                <th>Definition & Scope</th>
-                <th>Matching Records</th>
-                <th>Quick Actions</th>
+                <th>{_ts('report_title_f149f6')}</th>
+                <th>{_ts('category_3adbdb')}</th>
+                <th>{_ts('definition_scope_ca82b9')}</th>
+                <th>{_ts('matching_records_5253ee')}</th>
+                <th>{_ts('quick_actions_57aee3')}</th>
               </tr>
             </thead>
             <tbody>
               {[
-                { id: 'completion' as ReportType, title: 'Course Completion Summary', category: 'Academic Progress', desc: 'Student-level completion rates, syllabus progress, and course statuses across authorized cohorts.', count: completionRows.length },
-                { id: 'progress' as ReportType, title: 'Learner Progress Report', category: 'Student Insights', desc: 'Consolidated learner performance across multiple courses, average grades, and standing.', count: progressRows.length },
-                { id: 'assessment' as ReportType, title: 'Assessment Performance', category: 'Evaluations', desc: 'Exam and quiz attempt records, percentage distributions, and pass/fail statuses.', count: assessmentRows.length },
-                { id: 'enrollment' as ReportType, title: 'Course Enrollment Summary', category: 'Enrollments & Roster', desc: 'Active student enrollments, cohort assignments, target deadlines, and syllabus progress.', count: enrollmentRows.length },
-                { id: 'submissions' as ReportType, title: 'Pending Submissions', category: 'Grading Oversight', desc: 'Unmarked assignments and quiz submissions with SLA turnaround tracking.', count: pendingRows.length },
+                { id: 'completion' as ReportType, title: _ts('course_completion_summary_515a6e'), category: 'Academic Progress', desc: 'Student-level completion rates, syllabus progress, and course statuses across authorized cohorts.', count: completionRows.length },
+                { id: 'progress' as ReportType, title: _ts('learner_progress_report_4c6da1'), category: 'Student Insights', desc: 'Consolidated learner performance across multiple courses, average grades, and standing.', count: progressRows.length },
+                { id: 'assessment' as ReportType, title: _ts('assessment_performance_d60199'), category: 'Evaluations', desc: 'Exam and quiz attempt records, percentage distributions, and pass/fail statuses.', count: assessmentRows.length },
+                { id: 'enrollment' as ReportType, title: _ts('course_enrollment_summary_e44b55'), category: 'Enrollments & Roster', desc: 'Active student enrollments, cohort assignments, target deadlines, and syllabus progress.', count: enrollmentRows.length },
+                { id: 'submissions' as ReportType, title: _ts('pending_submissions_51ea09'), category: 'Grading Oversight', desc: 'Unmarked assignments and quiz submissions with SLA turnaround tracking.', count: pendingRows.length },
               ].map((r) => (
                 <tr key={r.id}>
                   <td>
                     <div style={{ fontWeight: 600 }}>{r.title}</div>
-                    <div className="text-muted text-xs">Type: {r.id}</div>
+                    <div className="text-muted text-xs">{_ts('type_e659b5')} {r.id}</div>
                   </td>
                   <td>
                     <span className="badge badge-primary">{r.category}</span>
@@ -1113,7 +1115,7 @@ export const ReportsPage: React.FC = () => {
                     <div style={{ fontSize: '0.85rem' }}>{r.desc}</div>
                   </td>
                   <td>
-                    <span className="badge badge-secondary">{r.count} records</span>
+                    <span className="badge badge-secondary">{r.count} {_ts('records_6e52c4')}</span>
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: '6px' }}>
@@ -1124,13 +1126,13 @@ export const ReportsPage: React.FC = () => {
                           window.scrollTo({ top: 300, behavior: 'smooth' });
                         }}
                       >
-                        Preview
+                        {_ts('preview_31fde7')}
                       </button>
                       <button
                         className="btn btn-secondary btn-sm"
                         onClick={() => handleExport('xlsx', r.id)}
                         disabled={isExporting || r.count === 0}
-                        title="Download formatted Excel (.xlsx)"
+                        title={_ts('download_formatted_excel_xlsx_49ff85')}
                       >
                         <FileSpreadsheet size={13} color="var(--success)" /> .xlsx
                       </button>
@@ -1138,7 +1140,7 @@ export const ReportsPage: React.FC = () => {
                         className="btn btn-secondary btn-sm"
                         onClick={() => handleExport('csv', r.id)}
                         disabled={isExporting || r.count === 0}
-                        title="Download CSV (.csv)"
+                        title={_ts('download_csv_csv_5b61e5')}
                       >
                         <Download size={13} /> .csv
                       </button>
@@ -1156,21 +1158,21 @@ export const ReportsPage: React.FC = () => {
         <div className="modal-overlay" onClick={() => setShowScheduleModal(false)}>
           <div className="modal-card" style={{ maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Configure Automated Report Delivery</h3>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('configure_automated_report_deliv_91ed75')}</h3>
               <button onClick={() => setShowScheduleModal(false)} style={{ color: 'var(--text-muted)' }}>
                 ✕
               </button>
             </div>
             <div className="modal-body">
               <p className="text-secondary text-sm" style={{ marginBottom: '16px' }}>
-                Receive automated summaries delivered directly to designated administrator inboxes on a recurring cron cadence.
+                {_ts('receive_automated_summaries_deli_fd7868')}
               </p>
 
               {/* Existing active schedules */}
               {schedulesList.length > 0 && (
                 <div style={{ marginBottom: '20px' }}>
                   <div style={{ fontSize: '0.82rem', fontWeight: 700, marginBottom: '8px', color: 'var(--text-secondary)' }}>
-                    Active Delivery Schedules ({schedulesList.length})
+                    {_ts('active_delivery_schedules_cdaed7')}{schedulesList.length})
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {schedulesList.map((sch) => (
@@ -1200,7 +1202,7 @@ export const ReportsPage: React.FC = () => {
                             }).catch(() => {});
                           }}
                           style={{ padding: '4px 8px', color: 'var(--danger)' }}
-                          title="Delete Schedule"
+                          title={_ts('delete_schedule_4ae472')}
                         >
                           <Trash2 size={13} />
                         </button>
@@ -1211,45 +1213,45 @@ export const ReportsPage: React.FC = () => {
               )}
 
               <div className="form-group">
-                <label className="form-label">Report Type</label>
+                <label className="form-label">{_ts('report_type_f5a5db')}</label>
                 <select
                   className="form-select"
                   value={newScheduleReportType}
                   onChange={(e) => setNewScheduleReportType(e.target.value)}
                 >
-                  <option value="enrollment">Course Enrollment Summary</option>
-                  <option value="completion">Course Completion Summary</option>
-                  <option value="progress">Learner Progress Report</option>
-                  <option value="assessment">Assessment Performance</option>
-                  <option value="submissions">Pending Submissions Digest</option>
+                  <option value="enrollment">{_ts('course_enrollment_summary_e44b55')}</option>
+                  <option value="completion">{_ts('course_completion_summary_515a6e')}</option>
+                  <option value="progress">{_ts('learner_progress_report_4c6da1')}</option>
+                  <option value="assessment">{_ts('assessment_performance_d60199')}</option>
+                  <option value="submissions">{_ts('pending_submissions_digest_72feb3')}</option>
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Delivery Cadence</label>
+                <label className="form-label">{_ts('delivery_cadence_c7e5d5')}</label>
                 <select
                   className="form-select"
                   value={newScheduleCadence}
                   onChange={(e) => setNewScheduleCadence(e.target.value as any)}
                 >
-                  <option value="weekly">Every Monday at 08:00 AM (Weekly Digest)</option>
+                  <option value="weekly">{_ts('every_monday_at_08_00_am_weekly__0b4cd9')}</option>
                   <option value="monthly">1st Day of Each Month (Monthly Governance Summary)</option>
-                  <option value="daily">Daily Incident & Proctoring Digest</option>
+                  <option value="daily">{_ts('daily_incident_proctoring_digest_ecca5a')}</option>
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Export Format</label>
+                <label className="form-label">{_ts('export_format_fbbffb')}</label>
                 <select
                   className="form-select"
                   value={newScheduleFormat}
                   onChange={(e) => setNewScheduleFormat(e.target.value as any)}
                 >
-                  <option value="xlsx">Excel Workbook (.xlsx)</option>
-                  <option value="csv">Comma-Separated Values (.csv)</option>
-                  <option value="both">Both Formats (.xlsx & .csv)</option>
+                  <option value="xlsx">{_ts('excel_workbook_xlsx_dcc3c1')}</option>
+                  <option value="csv">{_ts('comma_separated_values_csv_92da1c')}</option>
+                  <option value="both">{_ts('both_formats_xlsx_csv_9c21d2')}</option>
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Recipient Distribution Emails (comma-separated)</label>
+                <label className="form-label">{_ts('recipient_distribution_emails_co_ed1d46')}</label>
                 <input
                   type="text"
                   value={newScheduleRecipients}
@@ -1259,7 +1261,7 @@ export const ReportsPage: React.FC = () => {
               </div>
             </div>
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => setShowScheduleModal(false)}>Cancel</button>
+              <button className="btn btn-secondary" onClick={() => setShowScheduleModal(false)}>{_ts('cancel_ea4788')}</button>
               <button
                 className="btn btn-primary"
                 disabled={isSavingSchedule}
@@ -1284,7 +1286,7 @@ export const ReportsPage: React.FC = () => {
                   }
                 }}
               >
-                {isSavingSchedule ? 'Saving...' : 'Save Schedule'}
+                {isSavingSchedule ? 'Saving...' : _ts('save_schedule_1ad6ed')}
               </button>
             </div>
           </div>

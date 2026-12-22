@@ -7,6 +7,7 @@ import { useAuthStore } from '../../../lib/store';
 import {
   Users, X, Search, CheckCircle2, Clock, Check
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   session: LiveSession | null;
@@ -24,6 +25,7 @@ interface RosterScholar {
 }
 
 export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { fetchSessions } = useLiveSessionStore();
   const [search, setSearch] = useState('');
@@ -184,10 +186,10 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700 }}>
-                Live Session Audience & Attendance
+                {_ts('live_session_audience_attendance_45ea70')}
               </h3>
               <p className="text-secondary text-xs" style={{ margin: '2px 0 0 0' }}>
-                {session.title} &bull; {session.date} ({session.startTime} - {session.endTime})
+                {session.title} {_ts('bull_8d0ebc')} {session.date} ({session.startTime} - {session.endTime})
               </p>
             </div>
           </div>
@@ -215,7 +217,7 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
           }}
         >
           <div>
-            <span className="text-secondary">Cohort: </span>
+            <span className="text-secondary">{_ts('cohort_742993')} </span>
             <strong style={{ color: 'var(--text-main)' }}>
               {session.cohortName || 'Target Cohort'}
             </strong>
@@ -229,12 +231,12 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
                 className="btn btn-primary btn-sm"
                 style={{ padding: '4px 10px', fontSize: '0.75rem', gap: '4px', fontWeight: 700 }}
               >
-                <CheckCircle2 size={12} /> Mark All Present
+                <CheckCircle2 size={12} /> {_ts('mark_all_present_f0b185')}
               </button>
             )}
-            <span className="badge badge-primary">{scholars.length} Registered</span>
+            <span className="badge badge-primary">{scholars.length} {_ts('registered_6205cf')}</span>
             <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <CheckCircle2 size={12} /> {presentCount} Attended
+              <CheckCircle2 size={12} /> {presentCount} {_ts('attended_41e705')}
             </span>
           </div>
         </div>
@@ -255,7 +257,7 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
             <input
               type="text"
               className="input"
-              placeholder="Search scholar by name, email, or roll number..."
+              placeholder={_ts('search_scholar_by_name_email_or__870b78')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               style={{ paddingLeft: '32px', fontSize: '0.85rem' }}
@@ -268,11 +270,11 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {loading ? (
               <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                Loading session attendance roster...
+                {_ts('loading_session_attendance_roste_3f159e')}
               </div>
             ) : filtered.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                No matching scholars found.
+                {_ts('no_matching_scholars_found_40dfce')}
               </div>
             ) : (
               filtered.map((st) => {
@@ -323,10 +325,10 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
                             className="badge badge-success"
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                           >
-                            <CheckCircle2 size={11} /> {st.status === 'late' ? 'Late' : 'Attended'}
+                            <CheckCircle2 size={11} /> {st.status === 'late' ? _ts('late_d93597') : _ts('attended_41e705')}
                           </span>
                         ) : (
-                          <span className="badge badge-danger">Absent</span>
+                          <span className="badge badge-danger">{_ts('absent_e384f0')}</span>
                         )}
 
                         {canManage && (
@@ -337,9 +339,9 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
                               disabled={savingId === st.userId}
                               className={`btn btn-xs ${st.status === 'present' ? 'btn-primary' : 'btn-ghost'}`}
                               style={{ padding: '2px 6px', fontSize: '0.68rem', borderRadius: '4px' }}
-                              title="Mark Present"
+                              title={_ts('mark_present_0d5922')}
                             >
-                              Present
+                              {_ts('present_dd058d')}
                             </button>
                             <button
                               type="button"
@@ -347,9 +349,9 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
                               disabled={savingId === st.userId}
                               className={`btn btn-xs ${st.status === 'late' ? 'btn-primary' : 'btn-ghost'}`}
                               style={{ padding: '2px 6px', fontSize: '0.68rem', borderRadius: '4px' }}
-                              title="Mark Late"
+                              title={_ts('mark_late_b4d416')}
                             >
-                              Late
+                              {_ts('late_d93597')}
                             </button>
                             <button
                               type="button"
@@ -357,9 +359,9 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
                               disabled={savingId === st.userId}
                               className={`btn btn-xs ${st.status === 'absent' ? 'btn-danger' : 'btn-ghost'}`}
                               style={{ padding: '2px 6px', fontSize: '0.68rem', borderRadius: '4px' }}
-                              title="Mark Absent"
+                              title={_ts('mark_absent_b95cf4')}
                             >
-                              Absent
+                              {_ts('absent_e384f0')}
                             </button>
                           </div>
                         )}
@@ -383,7 +385,7 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
           }}
         >
           <button className="btn btn-secondary btn-sm" onClick={onClose}>
-            Close
+            {_ts('close_d3d2e6')}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../lib/store';
 import {
   LayoutDashboard, BookOpen, Route, Video, HelpCircle,
@@ -94,6 +95,8 @@ interface Props {
 }
 
 export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
+  const { t: _ts } = useTranslation('screens');
+  const { t } = useTranslation('common');
   const { navigation, user } = useAuthStore();
   const isPlatformAdmin = user?.activeRole === 'platform_admin';
   const { companyName, companyLogo } = useOrganisationBranding();
@@ -108,8 +111,8 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
 
   // Fallback navigation for guests / unauthenticated users
   const guestNav: NavItem[] = [
-    { id: 'guest-catalog', label: 'Browse Courses', path: '/catalog', icon: 'Compass', group: 'Explore Courses' },
-    { id: 'guest-join', label: 'Join with Link', path: '/join-course', icon: 'Link2', group: 'Explore Courses' },
+    { id: 'guest-catalog', label: _ts('browse_courses_f67798'), path: '/catalog', icon: 'Compass', group: 'Explore Courses' },
+    { id: 'guest-join', label: _ts('join_with_link_77a079'), path: '/join-course', icon: 'Link2', group: 'Explore Courses' },
   ];
 
   const rawNav: NavItem[] = user ? navigation : guestNav;
@@ -323,15 +326,104 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
     return 'Main';
   }, [groupedNav, currentPath]);
 
+  const WEB_GROUP_KEY_MAP: Record<string, string> = {
+    'Main': 'dashboard',
+    'Organisation Management': 'nav.admin_organisation_landing',
+    'Curriculum & Teaching': 'nav.admin_curriculum_landing',
+    'Teaching & Curriculum': 'nav.trainer_teaching_landing',
+    'Academics & Learning': 'nav.student_academics_landing',
+    'Schedule & Attendance': 'nav.admin_schedule_landing',
+    'Assessments & Evaluation': 'nav.admin_assessments_landing',
+    'Assessments & Grading': 'nav.trainer_assessments_landing',
+    'Evaluations & Grading': 'nav.admin_assessments_landing',
+    'Assessments & Quizzes': 'nav.student_assessments_landing',
+    'Assessments & Tests': 'nav.student_assessments_landing',
+    'Reports & Analytics': 'nav.reports_analytics',
+    'Reports & Settings': 'nav.reports_analytics',
+    'Learner Insights': 'nav.trainer_insights_landing',
+    'Certificates & Credentials': 'nav.admin_certificates',
+    'Certificates & Profile': 'nav.student_certificates',
+    'Credentials & Profile': 'nav.student_certificates',
+    'Communications': 'nav.admin_announcements',
+    'Announcements & Notifications': 'nav.notifications',
+    'Account': 'profile',
+  };
+
+  const WEB_ITEM_KEY_MAP: Record<string, string> = {
+    'dashboard': 'nav.admin_dashboard',
+    'organizations': 'nav.company_profile',
+    'structure-tenants': 'nav.company_profile',
+    'people': 'nav.people_directory',
+    'cohorts': 'nav.admin_cohorts',
+    'courses': 'nav.admin_courses',
+    'my-courses': 'nav.student_courses',
+    'guest-catalog': 'nav.student_catalog',
+    'learning-paths': 'nav.admin_learning_paths',
+    'my-learning': 'nav.student_courses',
+    'my-paths': 'nav.student_learning_paths',
+    'students': 'nav.trainer_student_progress',
+    'proctoring-videos': 'nav.admin_proctoring_videos',
+    'enrollments': 'nav.admin_enrollments',
+    'leaderboard': 'nav.admin_leaderboard',
+    'momentum': 'nav.momentum',
+    'calendar': 'nav.admin_planner',
+    'planner': 'nav.admin_planner',
+    'weekly-timetable': 'nav.admin_timetable',
+    'timetable': 'nav.admin_timetable',
+    'classes-timetable': 'nav.admin_timetable',
+    'live-sessions': 'nav.admin_live_sessions',
+    'recorded-classes': 'nav.admin_recordings',
+    'recordings': 'nav.admin_recordings',
+    'attendance': 'nav.admin_attendance',
+    'assessments': 'nav.admin_assessments',
+    'my-assessments': 'nav.student_assessments',
+    'question-banks': 'nav.admin_question_bank',
+    'assignments': 'nav.student_assignments',
+    'grading': 'nav.admin_grading_queue',
+    'my-results': 'nav.student_grades',
+    'proctoring': 'nav.admin_proctoring',
+    'my-proctoring-reports': 'nav.student_proctoring',
+    'certificates': 'nav.admin_certificates',
+    'my-certificates': 'nav.student_certificates',
+    'reports': 'nav.reports_analytics',
+    'notifications': 'nav.notifications',
+    'announcements': 'nav.admin_announcements',
+    'profile': 'nav.profile',
+    'roles': 'nav.roles_rbac',
+    'settings': 'nav.platform_settings',
+  };
+
+  const translateGroup = (grp: string) => {
+    const key = WEB_GROUP_KEY_MAP[grp];
+    return key ? t(key, { defaultValue: grp }) : grp;
+  };
+
+  const translateItem = (item: NavItem) => {
+    if (item.id === 'dashboard') {
+      const dashKey =
+        user?.activeRole === 'trainer' ||
+        user?.activeRole === 'instructor' ||
+        user?.activeRole === 'assessment_author' ||
+        user?.activeRole === 'grader'
+          ? 'nav.trainer_dashboard'
+          : isStudentUser
+            ? 'nav.student_dashboard'
+            : 'nav.admin_dashboard';
+      return t(dashKey, { defaultValue: item.label });
+    }
+    const key = WEB_ITEM_KEY_MAP[item.id];
+    return key ? t(key, { defaultValue: item.label }) : item.label;
+  };
+
   const portalBadgeLabel = !user
     ? 'GUEST PORTAL'
     : isPlatformAdmin
-      ? 'PLATFORM PORTAL'
+      ? t('portals.superAdmin', { defaultValue: 'PLATFORM PORTAL' })
       : user.activeRole === 'trainer' || user.activeRole === 'instructor' || user.activeRole === 'assessment_author' || user.activeRole === 'grader'
-        ? 'TRAINER PORTAL'
+        ? t('portals.trainer', { defaultValue: 'TRAINER PORTAL' })
         : isStudentUser
-          ? 'STUDENT PORTAL'
-          : 'ADMIN PORTAL';
+          ? t('portals.student', { defaultValue: 'STUDENT PORTAL' })
+          : t('portals.admin', { defaultValue: 'ADMIN PORTAL' });
 
   // Clean click-driven accordion state (avoids hover layout shift / jumping glitch)
   const [openGroups, setOpenGroups] = useState<string[]>(() =>
@@ -363,7 +455,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
         <div
           className="sidebar-backdrop"
           onClick={onClose}
-          aria-label="Close navigation sidebar"
+          aria-label={_ts('close_navigation_sidebar_0e4c99')}
         />
       )}
 
@@ -492,8 +584,8 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
               border: '1px solid var(--border-subtle)',
               cursor: 'pointer'
             }}
-            title="Close menu"
-            aria-label="Close navigation"
+            title={_ts('close_menu_68f18f')}
+            aria-label={_ts('close_navigation_2ce4d9')}
           >
             <X size={16} />
           </button>
@@ -547,7 +639,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                           flexShrink: 0,
                         }}
                       />
-                      <span>{mainItem.label}</span>
+                      <span>{translateItem(mainItem)}</span>
                     </div>
 
                     {mainItem.badge !== undefined && mainItem.badge > 0 && (
@@ -611,7 +703,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                         textOverflow: 'ellipsis',
                       }}
                     >
-                      {groupName}
+                      {translateGroup(groupName)}
                     </span>
                   </div>
 
@@ -704,7 +796,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                                 textOverflow: 'ellipsis',
                               }}
                             >
-                              {sub.label}
+                              {translateItem(sub)}
                             </span>
                           </div>
 
@@ -753,7 +845,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
               className="btn btn-primary btn-sm"
               style={{ width: '100%', justifyContent: 'center' }}
             >
-              Sign In to LMS
+              {_ts('sign_in_to_lms_40c9c9')}
             </Link>
           ) : (
             <>
@@ -785,7 +877,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                   }}
                 >
                   {!user
-                    ? 'Guest'
+                    ? _ts('guest_adb831')
                     : user.activeRole === 'trainer' || user.activeRole === 'instructor' || user.activeRole === 'assessment_author' || user.activeRole === 'grader'
                       ? 'Faculty / Trainer'
                       : user.activeRole === 'student' || user.activeRole === 'learner'
@@ -805,7 +897,7 @@ export const Sidebar: React.FC<Props> = ({ isOpen, onClose }) => {
                   background: 'var(--success)',
                   flexShrink: 0,
                 }}
-                title="Status: Online"
+                title={_ts('status_online_74f931')}
               />
             </>
           )}

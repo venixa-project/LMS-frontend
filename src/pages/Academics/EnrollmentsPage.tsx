@@ -10,6 +10,7 @@ import {
   Route, Plus, Search, Filter, CheckCircle2, Clock,
   BookOpen, Users, AlertCircle, X, ArrowRight, UserCheck
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface ExtendedEnrollment extends Omit<Enrollment, 'progress'> {
   studentName?: string;
@@ -24,6 +25,7 @@ interface ExtendedEnrollment extends Omit<Enrollment, 'progress'> {
 }
 
 export const EnrollmentsPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const {
     courses,
     fetchCourses,
@@ -335,14 +337,14 @@ export const EnrollmentsPage: React.FC = () => {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span className="badge badge-primary">Academics</span>
+            <span className="badge badge-primary">{_ts('academics_2e2948')}</span>
           </div>
-          <h1 style={{ fontSize: '1.75rem', margin: 0 }}>Student Course Enrollments</h1>
-          <p className="text-secondary text-sm">Manage curriculum enrollments, track individual syllabus velocity, and assign students to classes</p>
+          <h1 style={{ fontSize: '1.75rem', margin: 0 }}>{_ts('student_course_enrollments_6ec57f')}</h1>
+          <p className="text-secondary text-sm">{_ts('manage_curriculum_enrollments_tr_b5e777')}</p>
         </div>
 
         <button className="btn btn-primary" onClick={openEnrollModal}>
-          <Plus size={16} /> Enroll Student in Course
+          <Plus size={16} /> {_ts('enroll_student_in_course_f6fc59')}
         </button>
       </div>
 
@@ -367,32 +369,32 @@ export const EnrollmentsPage: React.FC = () => {
       {/* KPI Summary Cards */}
       <div className="grid-4" style={{ marginBottom: '24px' }}>
         <div className="stat-card">
-          <span className="text-muted text-xs font-semibold">Total Enrollments</span>
+          <span className="text-muted text-xs font-semibold">{_ts('total_enrollments_be52c8')}</span>
           <div style={{ fontSize: '1.75rem', fontWeight: 800 }}>{enrollments.length}</div>
-          <p className="text-muted text-xs">Across all academic programs</p>
+          <p className="text-muted text-xs">{_ts('across_all_academic_programs_083b2f')}</p>
         </div>
         <div className="stat-card">
-          <span className="text-muted text-xs font-semibold">Active In-Progress</span>
+          <span className="text-muted text-xs font-semibold">{_ts('active_in_progress_f4cfdb')}</span>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--primary)' }}>
             {enrollments.filter((e) => e.status === 'active').length}
           </div>
-          <p className="text-muted text-xs">Active curriculum pace</p>
+          <p className="text-muted text-xs">{_ts('active_curriculum_pace_811c5e')}</p>
         </div>
         <div className="stat-card">
-          <span className="text-muted text-xs font-semibold">Completed / Graduated</span>
+          <span className="text-muted text-xs font-semibold">{_ts('completed_graduated_e3cb36')}</span>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--success)' }}>
             {enrollments.filter((e) => e.status === 'completed').length}
           </div>
-          <p className="text-muted text-xs">Full certificates issued</p>
+          <p className="text-muted text-xs">{_ts('full_certificates_issued_8ef3b0')}</p>
         </div>
         <div className="stat-card">
-          <span className="text-muted text-xs font-semibold">Average Progress</span>
+          <span className="text-muted text-xs font-semibold">{_ts('average_progress_4c33a8')}</span>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>
             {enrollments.length > 0
               ? Math.round(enrollments.reduce((sum, e) => sum + (e.progressPercent || 0), 0) / enrollments.length)
               : 0}%
           </div>
-          <p className="text-muted text-xs">Curriculum syllabus pace</p>
+          <p className="text-muted text-xs">{_ts('curriculum_syllabus_pace_e05edf')}</p>
         </div>
       </div>
 
@@ -403,7 +405,7 @@ export const EnrollmentsPage: React.FC = () => {
             <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
               type="text"
-              placeholder="Search by student name, email, or course..."
+              placeholder={_ts('search_by_student_name_email_or__1ddae5')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="form-input"
@@ -418,7 +420,7 @@ export const EnrollmentsPage: React.FC = () => {
               onChange={(e) => setCourseFilter(e.target.value)}
               style={{ width: 'auto' }}
             >
-              <option value="all">All Courses</option>
+              <option value="all">{_ts('all_courses_96eb58')}</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>{c.title}</option>
               ))}
@@ -430,14 +432,14 @@ export const EnrollmentsPage: React.FC = () => {
               onChange={(e) => setStatusFilter(e.target.value)}
               style={{ width: 'auto' }}
             >
-              <option value="all">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="completed">Completed</option>
-              <option value="paused">Paused</option>
+              <option value="all">{_ts('all_statuses_a775fc')}</option>
+              <option value="active">{_ts('active_4d3d76')}</option>
+              <option value="completed">{_ts('completed_07ca50')}</option>
+              <option value="paused">{_ts('paused_e99180')}</option>
             </select>
           </div>
 
-          <span className="text-muted text-xs font-semibold">{filteredEnrollments.length} Records</span>
+          <span className="text-muted text-xs font-semibold">{filteredEnrollments.length} {_ts('records_db231e')}</span>
         </div>
       </div>
 
@@ -446,14 +448,14 @@ export const EnrollmentsPage: React.FC = () => {
         <table className="table">
           <thead>
             <tr>
-              <th>Student Name</th>
-              <th>Enrolled Course</th>
-              <th>Class / Batch</th>
-              <th>Department</th>
-              <th>Enrolled Date</th>
-              <th style={{ width: '180px' }}>Progress</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th>{_ts('student_name_1f517a')}</th>
+              <th>{_ts('enrolled_course_21664e')}</th>
+              <th>{_ts('class_batch_807928')}</th>
+              <th>{_ts('department_1d17cb')}</th>
+              <th>{_ts('enrolled_date_391524')}</th>
+              <th style={{ width: '180px' }}>{_ts('progress_46b5f8')}</th>
+              <th>{_ts('status_ec53a8')}</th>
+              <th>{_ts('action_004bf6')}</th>
             </tr>
           </thead>
           <tbody>
@@ -462,14 +464,14 @@ export const EnrollmentsPage: React.FC = () => {
                 <td colSpan={8} style={{ textAlign: 'center', padding: '48px 16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                     <Users size={36} color="var(--text-muted)" style={{ marginBottom: '12px' }} />
-                    <h4 style={{ fontSize: '1.1rem', margin: '0 0 6px 0' }}>No Course Enrollments Found</h4>
+                    <h4 style={{ fontSize: '1.1rem', margin: '0 0 6px 0' }}>{_ts('no_course_enrollments_found_10374a')}</h4>
                     <p className="text-muted text-sm" style={{ margin: '0 0 16px 0', maxWidth: '420px' }}>
                       {search || courseFilter !== 'all' || statusFilter !== 'all'
-                        ? 'No enrollments match the selected filters or search terms.'
-                        : 'No students have been enrolled in courses yet.'}
+                        ? _ts('no_enrollments_match_the_selecte_c2c293')
+                        : _ts('no_students_have_been_enrolled_i_7efb05')}
                     </p>
                     <button className="btn btn-primary btn-sm" onClick={() => setIsEnrollModalOpen(true)}>
-                      <Plus size={14} /> Enroll Student in Course
+                      <Plus size={14} /> {_ts('enroll_student_in_course_f6fc59')}
                     </button>
                   </div>
                 </td>
@@ -510,7 +512,7 @@ export const EnrollmentsPage: React.FC = () => {
                 <td>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '4px' }}>
                     <span>{enr.progressPercent}%</span>
-                    <span className="text-muted text-xs">{enr.progressPercent === 100 ? 'Completed' : 'In Progress'}</span>
+                    <span className="text-muted text-xs">{enr.progressPercent === 100 ? _ts('completed_07ca50') : _ts('in_progress_c9413d')}</span>
                   </div>
                   <div className="progress-bar-bg" style={{ height: '6px' }}>
                     <div
@@ -530,7 +532,7 @@ export const EnrollmentsPage: React.FC = () => {
                     className="btn btn-secondary btn-sm"
                     onClick={() => setSelectedEnrollment(enr)}
                   >
-                    View Details
+                    {_ts('view_details_5d5cd2')}
                   </button>
                 </td>
               </tr>
@@ -545,9 +547,9 @@ export const EnrollmentsPage: React.FC = () => {
           <div className="modal-card" style={{ maxWidth: '580px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div>
-                <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 700 }}>Enroll Student in Course</h3>
+                <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 700 }}>{_ts('enroll_student_in_course_f6fc59')}</h3>
                 <p style={{ margin: '3px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  Filter by department, search, and select students to assign to the curriculum.
+                  {_ts('filter_by_department_search_and__44a6e3')}
                 </p>
               </div>
               <button onClick={() => setIsEnrollModalOpen(false)} style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>
@@ -561,7 +563,7 @@ export const EnrollmentsPage: React.FC = () => {
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <label className="form-label" style={{ margin: 0, fontWeight: 600, fontSize: '0.85rem' }}>
-                      Select Student(s) <span className="required">*</span>
+                      {_ts('select_student_s_7f99e9')} <span className="required">*</span>
                     </label>
                     <span style={{
                       fontSize: '0.75rem',
@@ -571,7 +573,7 @@ export const EnrollmentsPage: React.FC = () => {
                       padding: '2px 8px',
                       borderRadius: '12px'
                     }}>
-                      {selectedStudentIds.length} Selected
+                      {selectedStudentIds.length} {_ts('selected_91b442')}
                     </span>
                   </div>
 
@@ -580,7 +582,7 @@ export const EnrollmentsPage: React.FC = () => {
                     {/* Department Filter */}
                     <div>
                       <label style={{ display: 'block', fontSize: '0.73rem', color: 'var(--text-muted)', marginBottom: '3px', fontWeight: 500 }}>
-                        Filter by Department:
+                        {_ts('filter_by_department_5a7e4d')}
                       </label>
                       <select
                         className="form-select text-xs"
@@ -597,7 +599,7 @@ export const EnrollmentsPage: React.FC = () => {
                           cursor: 'pointer'
                         }}
                       >
-                        <option value="all">🏢 All Departments ({studentsList.length})</option>
+                        <option value="all">{_ts('all_departments_33dee6')}{studentsList.length})</option>
                         {deptOptions.map((d) => (
                           <option key={d.id} value={d.id}>🏢 {d.name}</option>
                         ))}
@@ -607,7 +609,7 @@ export const EnrollmentsPage: React.FC = () => {
                     {/* Search Bar */}
                     <div>
                       <label style={{ display: 'block', fontSize: '0.73rem', color: 'var(--text-muted)', marginBottom: '3px', fontWeight: 500 }}>
-                        Search Students:
+                        {_ts('search_students_cd49cf')}
                       </label>
                       <div style={{ position: 'relative' }}>
                         <Search
@@ -624,7 +626,7 @@ export const EnrollmentsPage: React.FC = () => {
                         <input
                           type="text"
                           className="form-input text-xs"
-                          placeholder="Search name, email, roll no..."
+                          placeholder={_ts('search_name_email_roll_no_5c44d6')}
                           value={enrollStudentSearch}
                           onChange={(e) => setEnrollStudentSearch(e.target.value)}
                           style={{
@@ -658,7 +660,7 @@ export const EnrollmentsPage: React.FC = () => {
                               display: 'flex',
                               alignItems: 'center'
                             }}
-                            title="Clear search"
+                            title={_ts('clear_search_998338')}
                           >
                             <X size={12} />
                           </button>
@@ -677,7 +679,7 @@ export const EnrollmentsPage: React.FC = () => {
                     color: 'var(--text-muted)'
                   }}>
                     <span>
-                      Showing {filteredStudentsForEnroll.length} of {studentsList.length} student{studentsList.length === 1 ? '' : 's'}
+                      {_ts('showing_b4e610')} {filteredStudentsForEnroll.length} {_ts('of_8bf885')} {studentsList.length} {_ts('student_cd7350')}{studentsList.length === 1 ? '' : 's'}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       {filteredStudentsForEnroll.length > 0 && (
@@ -715,7 +717,7 @@ export const EnrollmentsPage: React.FC = () => {
                             padding: 0
                           }}
                         >
-                          Clear All
+                          {_ts('clear_all_e77fef')}
                         </button>
                       )}
                     </div>
@@ -738,7 +740,7 @@ export const EnrollmentsPage: React.FC = () => {
                         fontSize: '0.8rem'
                       }}>
                         <AlertCircle size={20} style={{ margin: '0 auto 6px', opacity: 0.6 }} />
-                        <p style={{ margin: 0 }}>No students found matching your search or department filter.</p>
+                        <p style={{ margin: 0 }}>{_ts('no_students_found_matching_your__4047f6')}</p>
                         {(enrollDeptFilter !== 'all' || enrollStudentSearch) && (
                           <button
                             type="button"
@@ -746,7 +748,7 @@ export const EnrollmentsPage: React.FC = () => {
                             className="btn btn-secondary text-xs"
                             style={{ marginTop: '8px', padding: '4px 10px', fontSize: '0.75rem' }}
                           >
-                            Reset Filters
+                            {_ts('reset_filters_937d34')}
                           </button>
                         )}
                       </div>
@@ -830,7 +832,7 @@ export const EnrollmentsPage: React.FC = () => {
                                       color: '#10b981',
                                       border: '1px solid rgba(16, 185, 129, 0.3)',
                                     }}>
-                                      Already Enrolled
+                                      {_ts('already_enrolled_135f52')}
                                     </span>
                                   )}
                                   {s.rollNo && (
@@ -882,7 +884,7 @@ export const EnrollmentsPage: React.FC = () => {
                 {/* Target Course & Assign Class / Batch */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label className="form-label" style={{ fontSize: '0.82rem' }}>Target Course <span className="required">*</span></label>
+                    <label className="form-label" style={{ fontSize: '0.82rem' }}>{_ts('target_course_c054f6')} <span className="required">*</span></label>
                     <select
                       className="form-select"
                       value={selectedCourse}
@@ -896,7 +898,7 @@ export const EnrollmentsPage: React.FC = () => {
                   </div>
 
                   <div className="form-group" style={{ marginBottom: 0 }}>
-                    <label className="form-label" style={{ fontSize: '0.82rem' }}>Assign Class / Batch</label>
+                    <label className="form-label" style={{ fontSize: '0.82rem' }}>{_ts('assign_class_batch_54cc06')}</label>
                     <select
                       className="form-select"
                       value={selectedCohort}
@@ -919,17 +921,17 @@ export const EnrollmentsPage: React.FC = () => {
                   color: 'var(--text-muted)',
                   lineHeight: 1.4
                 }}>
-                  <strong>Access Policy:</strong> Enrolling selected student(s) immediately grants access to course materials, scheduled live sessions, and upcoming assessments for this class batch.
+                  <strong>{_ts('access_policy_df8362')}</strong> {_ts('enrolling_selected_student_s_imm_c51fc7')}
                 </div>
               </div>
 
               <div className="modal-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  {selectedStudentIds.length === 0 ? 'No student selected yet' : `${selectedStudentIds.length} student${selectedStudentIds.length === 1 ? '' : 's'} ready to enroll`}
+                  {selectedStudentIds.length === 0 ? _ts('no_student_selected_yet_960d28') : `${selectedStudentIds.length} student${selectedStudentIds.length === 1 ? '' : 's'} ready to enroll`}
                 </span>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" className="btn btn-secondary" onClick={() => setIsEnrollModalOpen(false)}>
-                    Cancel
+                    {_ts('cancel_ea4788')}
                   </button>
                   <button
                     type="submit"
@@ -937,7 +939,7 @@ export const EnrollmentsPage: React.FC = () => {
                     disabled={selectedStudentIds.length === 0}
                     style={{ opacity: selectedStudentIds.length === 0 ? 0.6 : 1 }}
                   >
-                    {selectedStudentIds.length <= 1 ? 'Confirm Enrollment' : `Enroll ${selectedStudentIds.length} Students`}
+                    {selectedStudentIds.length <= 1 ? _ts('confirm_enrollment_292a3c') : `Enroll ${selectedStudentIds.length} Students`}
                   </button>
                 </div>
               </div>
@@ -1002,19 +1004,19 @@ export const EnrollmentsPage: React.FC = () => {
                 }}
               >
                 <div>
-                  <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '2px' }}>Curriculum Course</span>
+                  <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '2px' }}>{_ts('curriculum_course_1137f0')}</span>
                   <strong style={{ fontSize: '0.95rem' }}>{selectedEnrollment.courseTitle}</strong>
                 </div>
                 <div>
-                  <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '2px' }}>Class / Cohort Batch</span>
+                  <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '2px' }}>{_ts('class_cohort_batch_6cb735')}</span>
                   <span className="badge badge-secondary">{selectedEnrollment.cohortName || 'General Track'}</span>
                 </div>
                 <div>
-                  <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '2px' }}>Academic Department</span>
+                  <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '2px' }}>{_ts('academic_department_e14218')}</span>
                   <span>{selectedEnrollment.departmentName || 'Computer Science & AI'}</span>
                 </div>
                 <div>
-                  <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '2px' }}>Enrollment Date</span>
+                  <span className="text-muted text-xs" style={{ display: 'block', marginBottom: '2px' }}>{_ts('enrollment_date_2052bf')}</span>
                   <span>{new Date(selectedEnrollment.enrolledAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                 </div>
               </div>
@@ -1031,7 +1033,7 @@ export const EnrollmentsPage: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <BookOpen size={16} color="var(--primary)" />
-                    <strong style={{ fontSize: '0.9rem' }}>Syllabus Velocity & Progress</strong>
+                    <strong style={{ fontSize: '0.9rem' }}>{_ts('syllabus_velocity_progress_3fede8')}</strong>
                   </div>
                   <span style={{ fontWeight: 800, fontSize: '1rem', color: selectedEnrollment.progressPercent === 100 ? 'var(--success)' : 'var(--primary)' }}>
                     {selectedEnrollment.progressPercent}%
@@ -1048,7 +1050,7 @@ export const EnrollmentsPage: React.FC = () => {
                   />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginTop: '8px', color: 'var(--text-muted)' }}>
-                  <span>Completed Lessons: <strong>{selectedEnrollment.completedLessons?.length ?? 0} Lessons</strong></span>
+                  <span>{_ts('completed_lessons_2db12d')} <strong>{selectedEnrollment.completedLessons?.length ?? 0} {_ts('lessons_454723')}</strong></span>
                   <span className={`badge badge-${selectedEnrollment.status}`}>{selectedEnrollment.status.toUpperCase()}</span>
                 </div>
               </div>
@@ -1068,7 +1070,7 @@ export const EnrollmentsPage: React.FC = () => {
                 }}
               >
                 <UserCheck size={18} color="var(--primary)" />
-                <span>Scholar enrollment is actively verified in institutional PostgreSQL records with full attendance & proctored quiz privileges.</span>
+                <span>{_ts('scholar_enrollment_is_actively_v_198c47')}</span>
               </div>
             </div>
 
@@ -1078,7 +1080,7 @@ export const EnrollmentsPage: React.FC = () => {
                 className="btn btn-secondary"
                 onClick={() => setSelectedEnrollment(null)}
               >
-                Close
+                {_ts('close_d3d2e6')}
               </button>
             </div>
           </div>

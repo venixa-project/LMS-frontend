@@ -24,6 +24,7 @@ import {
   parseTimeCode,
   cropAndTranscodeVideo,
 } from '../../lib/videoProcessingService';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -45,6 +46,7 @@ export const VideoCropModal: React.FC<Props> = ({
   initialCrop,
   onApplyCrop,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   // Video state
@@ -387,10 +389,10 @@ export const VideoCropModal: React.FC<Props> = ({
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc' }}>
-                Video Crop & Trim Studio
+                {_ts('video_crop_trim_studio_d3978f')}
               </h3>
               <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                Trim duration, crop framing aspect ratio, and optimize compression
+                {_ts('trim_duration_crop_framing_aspec_6ed3b2')}
               </span>
             </div>
           </div>
@@ -508,7 +510,7 @@ export const VideoCropModal: React.FC<Props> = ({
                         borderRadius: '4px',
                       }}
                     >
-                      {aspectRatio} Crop Frame
+                      {aspectRatio} {_ts('crop_frame_cd8441')}
                     </span>
                   </div>
                 </div>
@@ -563,14 +565,14 @@ export const VideoCropModal: React.FC<Props> = ({
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Clock size={13} color="#818cf8" />
-                  <span>Playhead: <strong style={{ color: '#f8fafc', fontFamily: 'monospace' }}>{formatTimeCode(currentTime)}</strong></span>
+                  <span>{_ts('playhead_a9b77b')} <strong style={{ color: '#f8fafc', fontFamily: 'monospace' }}>{formatTimeCode(currentTime)}</strong></span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <span style={{ fontSize: '0.72rem', color: '#a5b4fc', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <Scissors size={12} /> Drag handles to trim
+                    <Scissors size={12} /> {_ts('drag_handles_to_trim_0a1043')}
                   </span>
                   <span>
-                    Total: <strong style={{ fontFamily: 'monospace', color: '#e2e8f0' }}>{formatTimeCode(duration)}</strong>
+                    {_ts('total_66c4c5')} <strong style={{ fontFamily: 'monospace', color: '#e2e8f0' }}>{formatTimeCode(duration)}</strong>
                   </span>
                 </div>
               </div>
@@ -669,7 +671,7 @@ export const VideoCropModal: React.FC<Props> = ({
                         justifyContent: 'center',
                         overflow: 'hidden',
                       }}
-                      title="Drag to shift entire trimmed clip"
+                      title={_ts('drag_to_shift_entire_trimmed_cli_b02abf')}
                     >
                       <span
                         style={{
@@ -684,7 +686,7 @@ export const VideoCropModal: React.FC<Props> = ({
                           border: '1px solid rgba(129, 140, 248, 0.3)',
                         }}
                       >
-                        Trimmed: {formatTimeCode(selectedClipDuration)}
+                        {_ts('trimmed_f30ad5')} {formatTimeCode(selectedClipDuration)}
                       </span>
                     </div>
 
@@ -735,7 +737,7 @@ export const VideoCropModal: React.FC<Props> = ({
                         boxShadow: '0 0 12px rgba(99, 102, 241, 0.7)',
                         zIndex: 25,
                       }}
-                      title="Drag to change Start Time"
+                      title={_ts('drag_to_change_start_time_1f0b2a')}
                     >
                       <ChevronsLeft size={13} color="#ffffff" style={{ marginLeft: '-1px' }} />
                       <div style={{ width: '2px', height: '12px', background: 'rgba(255, 255, 255, 0.6)', borderRadius: '1px', marginTop: '2px' }} />
@@ -762,7 +764,7 @@ export const VideoCropModal: React.FC<Props> = ({
                             pointerEvents: 'none',
                           }}
                         >
-                          Start: {formatTimeCode(startTime)}
+                          {_ts('start_0d668b')} {formatTimeCode(startTime)}
                         </div>
                       )}
                     </div>
@@ -799,7 +801,7 @@ export const VideoCropModal: React.FC<Props> = ({
                         boxShadow: '0 0 12px rgba(99, 102, 241, 0.7)',
                         zIndex: 25,
                       }}
-                      title="Drag to change End Time"
+                      title={_ts('drag_to_change_end_time_b6ad18')}
                     >
                       <ChevronsRight size={13} color="#ffffff" style={{ marginRight: '-1px' }} />
                       <div style={{ width: '2px', height: '12px', background: 'rgba(255, 255, 255, 0.6)', borderRadius: '1px', marginTop: '2px' }} />
@@ -826,7 +828,7 @@ export const VideoCropModal: React.FC<Props> = ({
                             pointerEvents: 'none',
                           }}
                         >
-                          End: {formatTimeCode(endTime)}
+                          {_ts('end_60293a')} {formatTimeCode(endTime)}
                         </div>
                       )}
                     </div>
@@ -872,16 +874,16 @@ export const VideoCropModal: React.FC<Props> = ({
                     className="btn btn-secondary btn-sm"
                     style={{ padding: '5px 12px', fontSize: '0.74rem' }}
                   >
-                    {isPlaying ? <Pause size={12} /> : <Play size={12} />} {isPlaying ? 'Pause' : 'Play'}
+                    {isPlaying ? <Pause size={12} /> : <Play size={12} />} {isPlaying ? _ts('pause_105b29') : _ts('play_de3c73')}
                   </button>
                   <button
                     type="button"
                     onClick={playTrimmedPreview}
                     className="btn btn-secondary btn-sm"
                     style={{ padding: '5px 12px', fontSize: '0.74rem', color: '#a5b4fc', borderColor: 'rgba(99, 102, 241, 0.4)' }}
-                    title="Play from start to end mark"
+                    title={_ts('play_from_start_to_end_mark_20e376')}
                   >
-                    <Eye size={12} /> Preview Trim
+                    <Eye size={12} /> {_ts('preview_trim_bd94d0')}
                   </button>
                 </div>
 
@@ -891,27 +893,27 @@ export const VideoCropModal: React.FC<Props> = ({
                     onClick={() => seekTo(startTime)}
                     className="btn btn-secondary btn-sm"
                     style={{ padding: '5px 9px', fontSize: '0.72rem' }}
-                    title="Jump to Start Mark"
+                    title={_ts('jump_to_start_mark_9e6d2b')}
                   >
-                    Go Start
+                    {_ts('go_start_b57f98')}
                   </button>
                   <button
                     type="button"
                     onClick={() => seekTo(endTime)}
                     className="btn btn-secondary btn-sm"
                     style={{ padding: '5px 9px', fontSize: '0.72rem' }}
-                    title="Jump to End Mark"
+                    title={_ts('jump_to_end_mark_aade80')}
                   >
-                    Go End
+                    {_ts('go_end_6bb75e')}
                   </button>
                   <button
                     type="button"
                     onClick={resetTrim}
                     className="btn btn-secondary btn-sm"
                     style={{ padding: '5px 9px', fontSize: '0.72rem' }}
-                    title="Reset to full duration"
+                    title={_ts('reset_to_full_duration_1d3ea4')}
                   >
-                    <RotateCcw size={11} /> Reset
+                    <RotateCcw size={11} /> {_ts('reset_526d68')}
                   </button>
                 </div>
               </div>
@@ -944,12 +946,12 @@ export const VideoCropModal: React.FC<Props> = ({
                     border: '1px solid rgba(16, 185, 129, 0.3)',
                   }}
                 >
-                  Trimmed: {formatTimeCode(selectedClipDuration)}
+                  {_ts('trimmed_f30ad5')} {formatTimeCode(selectedClipDuration)}
                 </span>
               </div>
 
               <p style={{ fontSize: '0.72rem', color: '#94a3b8', margin: '0 0 10px 0' }}>
-                Drag the <strong>◀ Start</strong> and <strong>End ▶</strong> handles on the timeline to trim your clip.
+                {_ts('drag_the_c5cbb7')} <strong>{_ts('start_ddb1bd')}</strong> {_ts('and_be5d5d')} <strong>{_ts('end_7e7ce2')}</strong> {_ts('handles_on_the_timeline_to_trim__fec242')}
               </p>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -962,7 +964,7 @@ export const VideoCropModal: React.FC<Props> = ({
                     border: '1px solid rgba(255, 255, 255, 0.1)',
                   }}
                 >
-                  <span style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'block' }}>Clip Start</span>
+                  <span style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'block' }}>{_ts('clip_start_14942d')}</span>
                   <div style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'monospace', color: '#c7d2fe', margin: '2px 0 6px 0' }}>
                     {formatTimeCode(startTime)}
                   </div>
@@ -972,7 +974,7 @@ export const VideoCropModal: React.FC<Props> = ({
                       onClick={() => nudgeStart(-0.5)}
                       className="btn btn-secondary btn-sm"
                       style={{ flex: 1, padding: '2px 4px', fontSize: '0.68rem' }}
-                      title="Nudge start back 0.5s"
+                      title={_ts('nudge_start_back_0_5s_a06421')}
                     >
                       -0.5s
                     </button>
@@ -981,7 +983,7 @@ export const VideoCropModal: React.FC<Props> = ({
                       onClick={() => nudgeStart(0.5)}
                       className="btn btn-secondary btn-sm"
                       style={{ flex: 1, padding: '2px 4px', fontSize: '0.68rem' }}
-                      title="Nudge start forward 0.5s"
+                      title={_ts('nudge_start_forward_0_5s_89da3d')}
                     >
                       +0.5s
                     </button>
@@ -990,9 +992,9 @@ export const VideoCropModal: React.FC<Props> = ({
                       onClick={setStartToCurrent}
                       className="btn btn-secondary btn-sm"
                       style={{ padding: '2px 6px', fontSize: '0.68rem' }}
-                      title="Set Start to current playhead"
+                      title={_ts('set_start_to_current_playhead_ac5c33')}
                     >
-                      [ Frame
+                      {_ts('frame_664286')}
                     </button>
                   </div>
                 </div>
@@ -1006,7 +1008,7 @@ export const VideoCropModal: React.FC<Props> = ({
                     border: '1px solid rgba(255, 255, 255, 0.1)',
                   }}
                 >
-                  <span style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'block' }}>Clip End</span>
+                  <span style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'block' }}>{_ts('clip_end_2e9ab3')}</span>
                   <div style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'monospace', color: '#c7d2fe', margin: '2px 0 6px 0' }}>
                     {formatTimeCode(endTime)}
                   </div>
@@ -1016,7 +1018,7 @@ export const VideoCropModal: React.FC<Props> = ({
                       onClick={() => nudgeEnd(-0.5)}
                       className="btn btn-secondary btn-sm"
                       style={{ flex: 1, padding: '2px 4px', fontSize: '0.68rem' }}
-                      title="Nudge end back 0.5s"
+                      title={_ts('nudge_end_back_0_5s_6eaad0')}
                     >
                       -0.5s
                     </button>
@@ -1025,7 +1027,7 @@ export const VideoCropModal: React.FC<Props> = ({
                       onClick={() => nudgeEnd(0.5)}
                       className="btn btn-secondary btn-sm"
                       style={{ flex: 1, padding: '2px 4px', fontSize: '0.68rem' }}
-                      title="Nudge end forward 0.5s"
+                      title={_ts('nudge_end_forward_0_5s_73d8e2')}
                     >
                       +0.5s
                     </button>
@@ -1034,9 +1036,9 @@ export const VideoCropModal: React.FC<Props> = ({
                       onClick={setEndToCurrent}
                       className="btn btn-secondary btn-sm"
                       style={{ padding: '2px 6px', fontSize: '0.68rem' }}
-                      title="Set End to current playhead"
+                      title={_ts('set_end_to_current_playhead_5e5cfa')}
                     >
-                      Frame ]
+                      {_ts('frame_f86ebc')}
                     </button>
                   </div>
                 </div>
@@ -1057,14 +1059,14 @@ export const VideoCropModal: React.FC<Props> = ({
                   <Crop size={14} color="#818cf8" /> 2. Aspect Ratio Framing
                 </span>
                 <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
-                  {aspectRatio === 'original' ? 'Full Video (No Crop)' : `${aspectRatio} Frame`}
+                  {aspectRatio === 'original' ? _ts('full_video_no_crop_dec7ef') : `${aspectRatio} Frame`}
                 </span>
               </div>
 
               {/* Aspect Ratio Buttons */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px', marginBottom: '10px' }}>
                 {[
-                  { id: 'original', label: 'Original' },
+                  { id: 'original', label: _ts('original_0a52da') },
                   { id: '16:9', label: '16:9' },
                   { id: '4:3', label: '4:3' },
                   { id: '1:1', label: '1:1 Sq' },
@@ -1098,7 +1100,7 @@ export const VideoCropModal: React.FC<Props> = ({
               {aspectRatio !== 'original' && (
                 <div>
                   <span style={{ fontSize: '0.7rem', color: '#94a3b8', display: 'block', marginBottom: '4px' }}>
-                    Focal Alignment
+                    {_ts('focal_alignment_0460cc')}
                   </span>
                   <div style={{ display: 'flex', gap: '6px' }}>
                     {(['center', 'left', 'right', 'top', 'bottom'] as const).map((pos) => (
@@ -1166,7 +1168,7 @@ export const VideoCropModal: React.FC<Props> = ({
                   marginBottom: '10px',
                 }}
               >
-                All videos across LMS are automatically encoded in <strong>420p Standard SD</strong> for zero buffering, reduced bandwidth usage, and instant streaming on all learner devices.
+                {_ts('all_videos_across_lms_are_automa_8f9199')} <strong>420p Standard SD</strong> {_ts('for_zero_buffering_reduced_bandw_c42e20')}
               </div>
 
               {/* Processing Mode Toggle */}
@@ -1181,7 +1183,7 @@ export const VideoCropModal: React.FC<Props> = ({
                   fontSize: '0.75rem',
                 }}
               >
-                <span>Processing Mode:</span>
+                <span>{_ts('processing_mode_b1c3de')}</span>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button
                     type="button"
@@ -1196,7 +1198,7 @@ export const VideoCropModal: React.FC<Props> = ({
                       cursor: 'pointer',
                     }}
                   >
-                    Encode 420p File
+                    {_ts('encode_420p_file_6617de')}
                   </button>
                   <button
                     type="button"
@@ -1211,7 +1213,7 @@ export const VideoCropModal: React.FC<Props> = ({
                       cursor: 'pointer',
                     }}
                   >
-                    Instant Crop
+                    {_ts('instant_crop_407bca')}
                   </button>
                 </div>
               </div>
@@ -1282,7 +1284,7 @@ export const VideoCropModal: React.FC<Props> = ({
             disabled={isProcessing}
             style={{ fontSize: '0.82rem' }}
           >
-            Cancel
+            {_ts('cancel_ea4788')}
           </button>
 
           <button
@@ -1308,7 +1310,7 @@ export const VideoCropModal: React.FC<Props> = ({
               </>
             ) : (
               <>
-                <CheckCircle2 size={15} /> Apply Crop &amp; Trim ({formatTimeCode(selectedClipDuration)})
+                <CheckCircle2 size={15} /> {_ts('apply_crop_amp_trim_2c3b46')}{formatTimeCode(selectedClipDuration)})
               </>
             )}
           </button>

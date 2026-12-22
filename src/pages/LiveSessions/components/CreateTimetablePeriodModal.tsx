@@ -10,6 +10,7 @@ import {
   X, Check, AlertCircle, Sparkles, Building, Layers,
   GraduationCap
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -72,6 +73,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
   initialDayOfWeek = 'Monday',
   sessionToEdit = null,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { addSession, updateSession, sessions } = useLiveSessionStore();
   const { cohorts, fetchCohorts } = useCohortStore();
@@ -324,15 +326,15 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
               <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
-                <Clock size={12} style={{ marginRight: '4px' }} /> Timetable Period
+                <Clock size={12} style={{ marginRight: '4px' }} /> {_ts('timetable_period_ee00c8')}
               </span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Period-Wise Schedule</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('period_wise_schedule_a3f601')}</span>
             </div>
             <h3 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-              {sessionToEdit ? 'Edit / Reschedule Timetable Period' : 'Schedule Timetable Period'}
+              {sessionToEdit ? _ts('edit_reschedule_timetable_period_1d7f66') : _ts('schedule_timetable_period_eda147')}
             </h3>
             <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              Assign a day of the week, period slot, course, instructor, and classroom to the timetable.
+              {_ts('assign_a_day_of_the_week_period__e2101b')}
             </p>
           </div>
           <button
@@ -407,7 +409,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                   2. Timetable Period & Time Slot <span className="required">*</span>
                 </label>
                 <span style={{ fontSize: '0.72rem', color: 'var(--primary)', fontWeight: 600 }}>
-                  Duration: {calculateDurationMinutes()} mins
+                  {_ts('duration_683115')} {calculateDurationMinutes()} {_ts('mins_1442a7')}
                 </span>
               </div>
 
@@ -446,7 +448,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '3px' }}>
-                    Start Time
+                    {_ts('start_time_2bbc84')}
                   </label>
                   <input
                     type="time"
@@ -462,7 +464,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '3px' }}>
-                    End Time
+                    {_ts('end_time_c91a57')}
                   </label>
                   <input
                     type="time"
@@ -492,7 +494,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                   style={{ fontSize: '0.8rem', height: '34px' }}
                   required
                 >
-                  <option value="">-- Select Course --</option>
+                  <option value="">{_ts('select_course_7768b3')}</option>
                   {courses.map((c) => (
                     <option key={c.id} value={c.id}>{c.title} ({c.level || 'General'})</option>
                   ))}
@@ -501,12 +503,12 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
 
               <div>
                 <label className="form-label" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                  Period Topic / Title
+                  {_ts('period_topic_title_047256')}
                 </label>
                 <input
                   type="text"
                   className="form-input text-xs"
-                  placeholder="e.g. Unit 2: Database Normalization"
+                  placeholder={_ts('e_g_unit_2_database_normalizatio_65b104')}
                   value={classTitle}
                   onChange={(e) => setClassTitle(e.target.value)}
                   style={{ fontSize: '0.8rem', height: '34px' }}
@@ -576,7 +578,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                     gap: '6px'
                   }}
                 >
-                  <Building size={14} /> Campus Hall / Classroom
+                  <Building size={14} /> {_ts('campus_hall_classroom_5afa3c')}
                 </button>
                 <button
                   type="button"
@@ -597,7 +599,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                     gap: '6px'
                   }}
                 >
-                  <Video size={14} /> Online Virtual (Meet)
+                  <Video size={14} /> {_ts('online_virtual_meet_493dca')}
                 </button>
               </div>
 
@@ -616,7 +618,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                   <input
                     type="text"
                     className="form-input text-xs"
-                    placeholder="Or enter custom Room / Hall..."
+                    placeholder={_ts('or_enter_custom_room_hall_77ff97')}
                     value={customRoom}
                     onChange={(e) => setCustomRoom(e.target.value)}
                     style={{ fontSize: '0.8rem', height: '34px' }}
@@ -627,7 +629,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                   <input
                     type="url"
                     className="form-input text-xs"
-                    placeholder="Optional Google Meet or Zoom URL (e.g. https://meet.google.com/...)"
+                    placeholder={_ts('optional_google_meet_or_zoom_url_244014')}
                     value={onlineMeetingUrl}
                     onChange={(e) => setOnlineMeetingUrl(e.target.value)}
                     style={{ fontSize: '0.8rem', height: '34px' }}
@@ -649,13 +651,13 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                   style={{ fontSize: '0.8rem', height: '34px' }}
                   required
                 >
-                  <option value="">-- Choose Cohort / Batch --</option>
+                  <option value="">{_ts('choose_cohort_batch_201c2b')}</option>
                   {cohorts.map((co) => (
                     <option key={co.id} value={co.id}>{co.name} ({co.code || 'Cohort'})</option>
                   ))}
-                  <option value="Spring 2026 Engineering">Spring 2026 Engineering</option>
-                  <option value="Summer 2026 Cloud">Summer 2026 Cloud</option>
-                  <option value="Fall 2026 Data Science">Fall 2026 Data Science</option>
+                  <option value="Spring 2026 Engineering">{_ts('spring_2026_engineering_3bf29c')}</option>
+                  <option value="Summer 2026 Cloud">{_ts('summer_2026_cloud_c3ad45')}</option>
+                  <option value="Fall 2026 Data Science">{_ts('fall_2026_data_science_e6b8ec')}</option>
                 </select>
               </div>
 
@@ -669,7 +671,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                   onChange={(e) => setSelectedFacultyId(e.target.value)}
                   style={{ fontSize: '0.8rem', height: '34px' }}
                 >
-                  <option value="">-- Select Faculty / Trainer --</option>
+                  <option value="">{_ts('select_faculty_trainer_9f811a')}</option>
                   {facultyList.map((f) => (
                     <option key={f.id} value={f.id}>
                       {f.displayName || `${f.firstName} ${f.lastName}`.trim() || f.email}
@@ -697,7 +699,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
                 🗓️ {selectedDay} • {startTime} - {endTime} ({calculateDurationMinutes()}m)
               </span>
               <span>
-                📍 {deliveryMode === 'campus' ? (customRoom || roomLocation) : 'Online (Google Meet)'}
+                📍 {deliveryMode === 'campus' ? (customRoom || roomLocation) : _ts('online_google_meet_867ea6')}
               </span>
             </div>
           </div>
@@ -716,11 +718,11 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
             }}
           >
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Scheduled for {selectedDay} ({startTime} – {endTime})
+              {_ts('scheduled_for_67ee52')} {selectedDay} ({startTime} – {endTime})
             </span>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button type="button" className="btn btn-secondary" onClick={onClose} disabled={isSubmitting}>
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="submit"

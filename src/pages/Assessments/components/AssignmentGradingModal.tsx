@@ -22,6 +22,7 @@ import {
   fetchAssignmentSubmissionsApi,
   gradeAssignmentSubmissionApi,
 } from '../../../api/assignment.api';
+import { useTranslation } from 'react-i18next';
 
 export interface StudentSubmissionRecord {
   id: string;
@@ -80,6 +81,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
   onSaveGrade,
   currentGraderName = 'Marcus Johnson (Faculty Grader)',
 }) => {
+  const { t: _ts } = useTranslation('screens');
   // Only load authentic submissions passed in or fetched from backend
   const initialSubmissions: StudentSubmissionRecord[] = useMemo(() => {
     return Array.isArray(assignment.submissions) ? assignment.submissions : [];
@@ -263,14 +265,14 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
                 <span className="badge badge-primary text-xs" style={{ textTransform: 'uppercase' }}>
                   {assignment.submissionFormat === 'repo'
-                    ? 'Git Repository Deliverable'
+                    ? _ts('git_repository_deliverable_1f249b')
                     : assignment.submissionFormat === 'file'
                     ? 'File Archive Deliverable'
                     : 'Text Submission'}
                 </span>
-                <span className="badge badge-info text-xs">Due: {assignment.dueDate}</span>
+                <span className="badge badge-info text-xs">{_ts('due_5c3ffc')} {assignment.dueDate}</span>
                 <span className="badge badge-secondary text-xs">
-                  Max Marks: <strong>{assignment.totalMarks} Points</strong>
+                  {_ts('max_marks_0b1a0d')} <strong>{assignment.totalMarks} {_ts('points_75dd5f')}</strong>
                 </span>
               </div>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
@@ -289,8 +291,8 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                 border: '1px solid var(--border-subtle)',
               }}
             >
-              Graded: <strong style={{ color: 'var(--success)' }}>{gradedCount}</strong> /{' '}
-              <strong>{submissions.length} Students</strong>
+              {_ts('graded_07506d')} <strong style={{ color: 'var(--success)' }}>{gradedCount}</strong> /{' '}
+              <strong>{submissions.length} {_ts('students_aba064')}</strong>
             </div>
             <button
               onClick={onClose}
@@ -303,7 +305,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                 borderRadius: '6px',
                 display: 'flex',
               }}
-              title="Close Modal"
+              title={_ts('close_modal_8c5b40')}
             >
               <X size={20} />
             </button>
@@ -360,7 +362,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                 <Search size={14} className="text-muted" />
                 <input
                   type="text"
-                  placeholder="Search candidate name or ID..."
+                  placeholder={_ts('search_candidate_name_or_id_b71ea9')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   style={{
@@ -381,7 +383,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                   style={{ flex: 1, padding: '4px 6px', fontSize: '0.72rem' }}
                   onClick={() => setStatusFilter('all')}
                 >
-                  All ({submissions.length})
+                  {_ts('all_c49d0d')}{submissions.length})
                 </button>
                 <button
                   type="button"
@@ -389,7 +391,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                   style={{ flex: 1, padding: '4px 6px', fontSize: '0.72rem' }}
                   onClick={() => setStatusFilter('pending')}
                 >
-                  Pending ({pendingCount})
+                  {_ts('pending_1554c7')}{pendingCount})
                 </button>
                 <button
                   type="button"
@@ -397,7 +399,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                   style={{ flex: 1, padding: '4px 6px', fontSize: '0.72rem' }}
                   onClick={() => setStatusFilter('graded')}
                 >
-                  Graded ({gradedCount})
+                  {_ts('graded_7f4493')}{gradedCount})
                 </button>
               </div>
             </div>
@@ -407,7 +409,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
               {filteredSubmissions.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '30px 10px', color: 'var(--text-muted)' }}>
                   <User size={28} style={{ opacity: 0.4, margin: '0 auto 8px' }} />
-                  <p style={{ fontSize: '0.82rem', margin: 0 }}>No submissions found</p>
+                  <p style={{ fontSize: '0.82rem', margin: 0 }}>{_ts('no_submissions_found_bb5792')}</p>
                 </div>
               ) : (
                 filteredSubmissions.map((sub) => {
@@ -479,7 +481,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                             className="badge badge-warning text-xs"
                             style={{ padding: '2px 6px', fontSize: '0.7rem' }}
                           >
-                            Pending
+                            {_ts('pending_2d13df')}
                           </span>
                         )}
                       </div>
@@ -490,7 +492,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                         </span>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--primary)' }}>
                           {assignment.submissionFormat === 'repo' ? <GitBranch size={11} /> : <FileArchive size={11} />}
-                          Deliverable
+                          {_ts('deliverable_97c975')}
                         </span>
                       </div>
                     </div>
@@ -534,10 +536,10 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                     <span className="badge badge-info text-xs">{activeSub.studentEmail}</span>
                   </div>
                   <div className="text-muted text-xs" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>Submitted on: <strong>{activeSub.submittedAt}</strong></span>
-                    <span>&bull;</span>
+                    <span>{_ts('submitted_on_6e9d94')} <strong>{activeSub.submittedAt}</strong></span>
+                    <span>{_ts('bull_8d0ebc')}</span>
                     <span style={{ color: 'var(--success)', fontWeight: 600 }}>
-                      Academic Honor Pledge: Verified
+                      {_ts('academic_honor_pledge_verified_60d109')}
                     </span>
                   </div>
                 </div>
@@ -545,15 +547,15 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                 {activeSub.status === 'graded' ? (
                   <div style={{ textAlign: 'right' }}>
                     <span className="badge badge-success" style={{ fontSize: '0.82rem', padding: '4px 10px' }}>
-                      GRADED: {activeSub.score} / {activeSub.maxScore} pts ({activeSub.letterGrade || 'A'})
+                      {_ts('graded_3d9fff')} {activeSub.score} / {activeSub.maxScore} {_ts('pts_180404')}{activeSub.letterGrade || 'A'})
                     </span>
                     <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                      Graded by {activeSub.gradedBy || currentGraderName}
+                      {_ts('graded_by_c41977')} {activeSub.gradedBy || currentGraderName}
                     </div>
                   </div>
                 ) : (
                   <span className="badge badge-warning" style={{ fontSize: '0.82rem', padding: '4px 10px' }}>
-                    AWAITING FACULTY SCORING
+                    {_ts('awaiting_faculty_scoring_4fc2c3')}
                   </span>
                 )}
               </div>
@@ -571,7 +573,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
                     {assignment.submissionFormat === 'repo' ? <GitBranch size={15} /> : <FileCode size={15} />}
-                    <span>Submitted Student Deliverable</span>
+                    <span>{_ts('submitted_student_deliverable_ca7db2')}</span>
                   </div>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button
@@ -581,7 +583,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                       style={{ padding: '3px 8px', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                     >
                       {copiedLink ? <Check size={12} color="var(--success)" /> : <Copy size={12} />}
-                      {copiedLink ? 'Copied' : 'Copy URL'}
+                      {copiedLink ? _ts('copied_a588b1') : _ts('copy_url_9de711')}
                     </button>
                     <a
                       href={activeSub.submissionUrl}
@@ -590,7 +592,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                       className="btn btn-primary btn-xs"
                       style={{ padding: '3px 10px', fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'none' }}
                     >
-                      <ExternalLink size={12} /> Inspect Repository / File
+                      <ExternalLink size={12} /> {_ts('inspect_repository_file_d74024')}
                     </a>
                   </div>
                 </div>
@@ -613,7 +615,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                 {activeSub.submissionNotes && (
                   <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--border-subtle)' }}>
                     <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-                      Student Notes for Grader:
+                      {_ts('student_notes_for_grader_83e27e')}
                     </span>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       {activeSub.submissionNotes}
@@ -636,7 +638,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
                     <Award size={18} color="var(--primary)" />
                     <h5 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                      Faculty Evaluation & Score Entry
+                      {_ts('faculty_evaluation_score_entry_54108a')}
                     </h5>
                   </div>
 
@@ -644,7 +646,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontSize: '0.82rem' }}>
-                        Marks Awarded (Max: {assignment.totalMarks} Points) <span className="required">*</span>
+                        {_ts('marks_awarded_max_de3d40')} {assignment.totalMarks} {_ts('points_41571a')} <span className="required">*</span>
                       </label>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <input
@@ -660,14 +662,14 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                           style={{ fontSize: '1rem', fontWeight: 700, padding: '8px 12px' }}
                         />
                         <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                          / {assignment.totalMarks} pts
+                          / {assignment.totalMarks} {_ts('pts_8c9a70')}
                         </span>
                       </div>
                     </div>
 
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontSize: '0.82rem' }}>
-                        Calculated Letter Grade
+                        {_ts('calculated_letter_grade_e35e70')}
                       </label>
                       <div
                         style={{
@@ -692,16 +694,16 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                   <div className="form-group" style={{ margin: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                       <label className="form-label" style={{ margin: 0, fontSize: '0.82rem' }}>
-                        Faculty Rubric Critique & Feedback <span className="required">*</span>
+                        {_ts('faculty_rubric_critique_feedback_cc47ec')} <span className="required">*</span>
                       </label>
-                      <span className="text-muted text-xs">Visible to student</span>
+                      <span className="text-muted text-xs">{_ts('visible_to_student_611f38')}</span>
                     </div>
                     <textarea
                       rows={4}
                       required
                       value={inputFeedback}
                       onChange={(e) => setInputFeedback(e.target.value)}
-                      placeholder="Write comprehensive feedback regarding architecture, execution quality, test coverage, and key improvements..."
+                      placeholder={_ts('write_comprehensive_feedback_reg_64d048')}
                       className="form-textarea"
                       style={{ fontSize: '0.85rem', lineHeight: 1.5 }}
                     />
@@ -710,7 +712,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                   {/* Quick Preset Feedback Pills */}
                   <div style={{ marginTop: '10px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', alignSelf: 'center' }}>
-                      Quick Presets:
+                      {_ts('quick_presets_dd804e')}
                     </span>
                     <button
                       type="button"
@@ -722,7 +724,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                         )
                       }
                     >
-                      + Excellent Execution
+                      {_ts('excellent_execution_3740fb')}
                     </button>
                     <button
                       type="button"
@@ -734,7 +736,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                         )
                       }
                     >
-                      + Meets Requirements
+                      {_ts('meets_requirements_44bff6')}
                     </button>
                     <button
                       type="button"
@@ -746,7 +748,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                         )
                       }
                     >
-                      + Needs Revisions
+                      {_ts('needs_revisions_f97b41')}
                     </button>
                   </div>
                 </div>
@@ -754,12 +756,12 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                 {/* Footer Buttons */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
                   <div className="text-muted text-xs">
-                    Signatory: <strong>{currentGraderName}</strong>
+                    {_ts('signatory_85b0d6')} <strong>{currentGraderName}</strong>
                   </div>
 
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <button type="button" className="btn btn-secondary" onClick={onClose}>
-                      Close
+                      {_ts('close_d3d2e6')}
                     </button>
                     <button
                       type="submit"
@@ -773,7 +775,7 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
                         boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
                       }}
                     >
-                      <Save size={15} /> Publish Grade & Feedback
+                      <Save size={15} /> {_ts('publish_grade_feedback_920884')}
                     </button>
                   </div>
                 </div>
@@ -794,12 +796,12 @@ export const AssignmentGradingModal: React.FC<AssignmentGradingModalProps> = ({
             >
               <AlertCircle size={40} style={{ opacity: 0.35, marginBottom: '12px', color: 'var(--primary)' }} />
               <h5 style={{ margin: '0 0 6px 0', fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                {submissions.length === 0 ? 'No Submissions Yet' : 'Select a Submission'}
+                {submissions.length === 0 ? _ts('no_submissions_yet_d2ecf5') : _ts('select_a_submission_68006f')}
               </h5>
               <p style={{ margin: 0, fontSize: '0.85rem', maxWidth: '340px', lineHeight: 1.5 }}>
                 {submissions.length === 0
-                  ? 'No students have submitted deliverables for this assignment yet. Student submissions will appear here once uploaded.'
-                  : 'Select a candidate from the roster on the left to review their deliverable, assign scores, and submit rubric feedback.'}
+                  ? _ts('no_students_have_submitted_deliv_02d2f5')
+                  : _ts('select_a_candidate_from_the_rost_ad2778')}
               </p>
             </div>
           )}

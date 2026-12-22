@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 import { useThemeStore } from '../lib/themeStore';
+import { useTranslation } from 'react-i18next';
 
 export interface ConfirmationModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { resolvedTheme } = useThemeStore();
   const isLight = resolvedTheme === 'light';
 
@@ -103,7 +105,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
               justifyContent: 'center',
               transition: 'all 0.15s ease',
             }}
-            title="Close"
+            title={_ts('close_d3d2e6')}
           >
             <X size={18} />
           </button>
@@ -152,7 +154,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             </button>
             <button
               type="button"
-              className={isDestructive ? 'btn btn-danger' : 'btn btn-primary'}
+              className={isDestructive ? _ts('btn_btn_danger_0873ba') : _ts('btn_btn_primary_a5764c')}
               onClick={() => {
                 onConfirm();
                 onCancel();

@@ -28,8 +28,10 @@ import {
   Loader2,
   CheckCircle,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const CompanyProfileView: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { currentCompany, updateCompany, branches, showToast } = useHRMS();
   const { user } = useAuthStore();
   const isAdmin = true;
@@ -533,7 +535,7 @@ export const CompanyProfileView: React.FC = () => {
                     letterSpacing: '-0.01em',
                   }}
                 >
-                  Company Details
+                  {_ts('company_details_dc9227')}
                 </h2>
                 <span
                   style={{
@@ -546,7 +548,7 @@ export const CompanyProfileView: React.FC = () => {
                     border: '1px solid rgba(16, 185, 129, 0.25)',
                   }}
                 >
-                  Active Entity
+                  {_ts('active_entity_5c793b')}
                 </span>
                 <span
                   style={{
@@ -559,11 +561,11 @@ export const CompanyProfileView: React.FC = () => {
                     border: '1px solid var(--border-subtle)',
                   }}
                 >
-                  {currentCompany.plan || 'Enterprise'} Plan
+                  {currentCompany.plan || 'Enterprise'} {_ts('plan_0b6cbd')}
                 </span>
               </div>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px', display: 'block' }}>
-                Registration Date &bull; {incorporationDate || 'N/A'}
+                {_ts('registration_date_bull_715498')} {incorporationDate || 'N/A'}
               </span>
             </div>
           </div>
@@ -591,7 +593,7 @@ export const CompanyProfileView: React.FC = () => {
                     transition: 'all 0.15s ease',
                   }}
                 >
-                  <X size={15} /> Cancel
+                  <X size={15} /> {_ts('cancel_ea4788')}
                 </button>
 
                 <button
@@ -621,7 +623,7 @@ export const CompanyProfileView: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Save size={15} /> Save Changes
+                      <Save size={15} /> {_ts('save_changes_f5d604')}
                     </>
                   )}
                 </button>
@@ -646,7 +648,7 @@ export const CompanyProfileView: React.FC = () => {
                   transition: 'all 0.15s ease',
                 }}
               >
-                <Edit3 size={15} /> Edit Profile
+                <Edit3 size={15} /> {_ts('edit_profile_1860fb')}
               </button>
             )}
           </div>
@@ -679,7 +681,7 @@ export const CompanyProfileView: React.FC = () => {
                 textAlign: 'center',
               }}
             >
-              Profile
+              {_ts('profile_cce99c')}
             </span>
 
             {/* Circular Avatar */}
@@ -726,7 +728,7 @@ export const CompanyProfileView: React.FC = () => {
               {isEditing && (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  title="Click to change logo"
+                  title={_ts('click_to_change_logo_861868')}
                   style={{
                     position: 'absolute',
                     inset: 0,
@@ -742,7 +744,7 @@ export const CompanyProfileView: React.FC = () => {
                 >
                   <Camera size={20} color="#ffffff" />
                   <span style={{ fontSize: '0.65rem', color: '#ffffff', marginTop: '2px', fontWeight: 600 }}>
-                    {logo ? 'Change' : 'Upload'}
+                    {logo ? _ts('change_f4ec5f') : _ts('upload_914124')}
                   </span>
                 </div>
               )}
@@ -778,7 +780,7 @@ export const CompanyProfileView: React.FC = () => {
                       cursor: 'pointer',
                     }}
                   >
-                    <Upload size={12} /> {logo ? 'Change' : 'Upload'}
+                    <Upload size={12} /> {logo ? _ts('change_f4ec5f') : _ts('upload_914124')}
                   </button>
 
                   {logo && (
@@ -799,7 +801,7 @@ export const CompanyProfileView: React.FC = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      <Trash2 size={12} /> Remove
+                      <Trash2 size={12} /> {_ts('remove_1063e3')}
                     </button>
                   )}
                 </div>
@@ -819,7 +821,7 @@ export const CompanyProfileView: React.FC = () => {
                       gap: '4px',
                     }}
                   >
-                    <span>Remove logo?</span>
+                    <span>{_ts('remove_logo_bac315')}</span>
                     <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
                       <button
                         type="button"
@@ -839,7 +841,7 @@ export const CompanyProfileView: React.FC = () => {
                           cursor: 'pointer',
                         }}
                       >
-                        Yes
+                        {_ts('yes_93cba0')}
                       </button>
                       <button
                         type="button"
@@ -854,7 +856,7 @@ export const CompanyProfileView: React.FC = () => {
                           cursor: 'pointer',
                         }}
                       >
-                        Cancel
+                        {_ts('cancel_ea4788')}
                       </button>
                     </div>
                   </div>
@@ -882,7 +884,7 @@ export const CompanyProfileView: React.FC = () => {
             {/* Row 1 */}
             {renderField('Legal Entity Name', name, setName, 'name', {
               required: true,
-              placeholder: 'VeniLearn Academic Institution Ltd.',
+              placeholder: _ts('venilearn_academic_institution_l_2f3e45'),
               ref: fieldRefs.name,
             })}
 
@@ -899,7 +901,7 @@ export const CompanyProfileView: React.FC = () => {
             {renderField('Official Corporate Email', officialEmail, setOfficialEmail, 'officialEmail', {
               required: true,
               type: 'email',
-              placeholder: 'contact@company.com',
+              placeholder: _ts('contact_company_com_2d69fd'),
               ref: fieldRefs.officialEmail,
             })}
 
@@ -922,30 +924,30 @@ export const CompanyProfileView: React.FC = () => {
 
             {renderField('People & HR Grievance Email', hrEmail, setHrEmail, 'hrEmail', {
               type: 'email',
-              placeholder: 'hr@company.com',
+              placeholder: _ts('hr_company_com_9fef30'),
             })}
 
             {renderField('Corporate Timezone', timezone, setTimezone, 'timezone', {
               required: true,
-              placeholder: 'Asia/Kolkata (IST, UTC+5:30)',
+              placeholder: _ts('asia_kolkata_ist_utc_5_30_dad011'),
               ref: fieldRefs.timezone,
             })}
 
             {/* Row 4 */}
             {renderField('CIN / Registration No.', cinNumber, (v) => setCinNumber(sanitizeUpperCode(v, true)), 'cinNumber', {
               required: true,
-              placeholder: 'e.g. U72200KA2023PTC123456',
+              placeholder: _ts('e_g_u72200ka2023ptc123456_2c7219'),
               ref: fieldRefs.cinNumber,
             })}
 
             {renderField('PAN / Tax ID', taxId, (v) => setTaxId(sanitizeUpperCode(v, true)), 'taxId', {
               required: true,
-              placeholder: 'e.g. AABCV1234F',
+              placeholder: _ts('e_g_aabcv1234f_8e4d12'),
               ref: fieldRefs.taxId,
             })}
 
             {renderField('GSTIN / VAT ID', gstin, (v) => setGstin(sanitizeUpperCode(v, true)), 'gstin', {
-              placeholder: 'e.g. 29AABCV1234F1Z5',
+              placeholder: _ts('e_g_29aabcv1234f1z5_8b117d'),
             })}
           </div>
         </div>
@@ -971,7 +973,7 @@ export const CompanyProfileView: React.FC = () => {
               <MapPin size={17} />
             </div>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
-              Registered Office Address
+              {_ts('registered_office_address_6e9f52')}
             </h3>
           </div>
 
@@ -985,24 +987,24 @@ export const CompanyProfileView: React.FC = () => {
           >
             {renderField('Street Address', streetAddress, setStreetAddress, 'streetAddress', {
               required: true,
-              placeholder: 'samatha nagar 3rd line ongole',
+              placeholder: _ts('samatha_nagar_3rd_line_ongole_999f4d'),
               span: 2,
               ref: fieldRefs.streetAddress,
             })}
 
             {renderField('Suite / Floor / Unit', suite, setSuite, 'suite', {
-              placeholder: 'e.g. Suite 402, Level 4',
+              placeholder: _ts('e_g_suite_402_level_4_1292e5'),
             })}
 
             {renderField('City', city, setCity, 'city', {
               required: true,
-              placeholder: 'Bengaluru',
+              placeholder: _ts('bengaluru_9db26d'),
               ref: fieldRefs.city,
             })}
 
             {renderField('State / Region', state, setState, 'state', {
               required: true,
-              placeholder: 'Karnataka',
+              placeholder: _ts('karnataka_185a5e'),
               ref: fieldRefs.state,
             })}
 
@@ -1014,7 +1016,7 @@ export const CompanyProfileView: React.FC = () => {
 
             {renderField('Country', country, setCountry, 'country', {
               required: true,
-              placeholder: 'India',
+              placeholder: _ts('india_7d31e0'),
               ref: fieldRefs.country,
             })}
           </div>
@@ -1050,7 +1052,7 @@ export const CompanyProfileView: React.FC = () => {
                 <Clock size={17} />
               </div>
               <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
-                Fiscal, Operational & Headquarters Settings
+                {_ts('fiscal_operational_headquarters__d9e185')}
               </h3>
             </div>
 
@@ -1074,7 +1076,7 @@ export const CompanyProfileView: React.FC = () => {
                 }}
               >
                 <Building2 size={13} color="#fbbf24" />
-                {hqBranch ? 'Change Headquarters' : 'Designate Headquarters'}
+                {hqBranch ? _ts('change_headquarters_9a7584') : _ts('designate_headquarters_7e5755')}
               </button>
             )}
           </div>
@@ -1089,23 +1091,23 @@ export const CompanyProfileView: React.FC = () => {
           >
             {renderField('Base Currency', currency, setCurrency, 'currency', {
               required: true,
-              placeholder: 'INR (â‚¹)',
+              placeholder: _ts('inr_b89015'),
               ref: fieldRefs.currency,
               customStyle: { fontWeight: 700, color: '#818cf8' },
             })}
 
             {renderField('Fiscal Year Cycle', fiscalYear, setFiscalYear, 'fiscalYear', {
-              placeholder: 'April 1 - March 31',
+              placeholder: _ts('april_1_march_31_8a57e3'),
             })}
 
             {renderField('Standard Operating Work Week', workWeek, setWorkWeek, 'workWeek', {
-              placeholder: 'Monday - Friday (5 Days)',
+              placeholder: _ts('monday_friday_5_days_e2bbd7'),
             })}
 
             {/* Operating Headquarters Display */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', gridColumn: 'span 2' }}>
               <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                Operating Headquarters
+                {_ts('operating_headquarters_c2b7bc')}
               </label>
               <div
                 style={{
@@ -1136,12 +1138,12 @@ export const CompanyProfileView: React.FC = () => {
                         border: '1px solid rgba(217, 119, 6, 0.3)',
                       }}
                     >
-                      HQ
+                      {_ts('hq_8fe49a')}
                     </span>
                   </>
                 ) : (
                   <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                    No Headquarters Designated
+                    {_ts('no_headquarters_designated_2768af')}
                   </span>
                 )}
               </div>

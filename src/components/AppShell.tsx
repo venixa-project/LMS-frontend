@@ -14,6 +14,7 @@ import { StudentLeaderboardWelcomeModal } from './StudentLeaderboardWelcomeModal
 import { useGamificationStore } from '../lib/gamificationStore';
 import { RankUpModal } from './Gamification/RankUpModal';
 import { LoginRewardToast, LoginRewardToastData } from './Gamification/LoginRewardToast';
+import { LmsFaqChatbotWidget } from './LmsFaqChatbotWidget';
 import { usePeopleStore } from '../lib/peopleStore';
 import { useCourseStore } from '../lib/courseStore';
 import { useAssessmentStore } from '../lib/assessmentStore';
@@ -21,8 +22,11 @@ import { useCohortStore } from '../lib/cohortStore';
 import { useDepartmentStore } from '../lib/departmentStore';
 import { useLearningPathStore } from '../lib/learningPathStore';
 import { useAnnouncementStore } from '../lib/announcementStore';
+import { LANGUAGE_CHANGED_EVENT, syncWebLanguageFromBackend } from '../i18n';
+import { useTranslation } from 'react-i18next';
 
 export const AppShell: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   // 1. Auth & Router Hooks (always called at top level)
   const { user, isAuthenticated, isLoading, fetchNotifications } = useAuthStore();
   const location = useLocation();
@@ -31,6 +35,16 @@ export const AppShell: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated && user) {
+      // Sync user's language preference from backend and refresh localized data when language changes
+      syncWebLanguageFromBackend().catch(() => {});
+      const onLangChanged = () => {
+        fetchNotifications();
+        useCourseStore.getState().fetchCourses().catch(() => {});
+        useAssessmentStore.getState().fetchAssessments().catch(() => {});
+        useAnnouncementStore.getState().fetchAnnouncements().catch(() => {});
+      };
+      window.addEventListener(LANGUAGE_CHANGED_EVENT, onLangChanged);
+
       // Immediate critical fetches only (deduplicated by apiClient)
       fetchNotifications();
       useCourseStore.getState().fetchCourses().catch(() => {});
@@ -163,6 +177,7 @@ export const AppShell: React.FC = () => {
         clearTimeout(preloadTimer);
         unsubSuspended?.();
         window.removeEventListener('storage', handleStorage);
+        window.removeEventListener(LANGUAGE_CHANGED_EVENT, onLangChanged);
         window.removeEventListener('focus', handleVisibilityOrFocus);
         document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
         if (notifBc) notifBc.close();
@@ -298,7 +313,7 @@ export const AppShell: React.FC = () => {
       }}>
         <div style={{ textAlign: 'center' }}>
           <div className="pulse-indicator" style={{ width: '16px', height: '16px', margin: '0 auto 16px' }} />
-          <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Restoring secure session...</div>
+          <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{_ts('restoring_secure_session_e2bfe0')}</div>
         </div>
       </div>
     );
@@ -367,6 +382,7 @@ export const AppShell: React.FC = () => {
       )}
 
       {/* Floating Login Reward Toast */}
+      <LmsFaqChatbotWidget />
       {loginRewardToast && (
         <LoginRewardToast
           data={loginRewardToast}

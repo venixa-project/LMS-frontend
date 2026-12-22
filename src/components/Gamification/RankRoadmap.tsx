@@ -20,6 +20,7 @@ import {
   getRankProgress
 } from '../../lib/gamificationConfig';
 import { useGamificationStore } from '../../lib/gamificationStore';
+import { useTranslation } from 'react-i18next';
 
 export interface RankRoadmapProps {
   points?: number;
@@ -36,6 +37,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
   className = '',
   compact = false,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { profiles, getUnacknowledgedRankUp, acknowledgeRankUp } = useGamificationStore();
   const profile = profiles[studentId] || profiles['u-007'];
 
@@ -236,12 +238,12 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
             </div>
             <div>
               <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fef08a' }}>
-                🎉 Genuine Rank Promotion Achieved!
+                {_ts('genuine_rank_promotion_achieved_e32682')}
               </div>
               <div style={{ fontSize: '0.74rem', color: '#f1f5f9' }}>
-                Congratulations, you advanced from <strong>{unackRankUp.oldRank}</strong> to{' '}
-                <strong style={{ color: activeTierConfig.color }}>{unackRankUp.newRank}</strong> with{' '}
-                {effectivePoints.toLocaleString()} points!
+                {_ts('congratulations_you_advanced_fro_55f5ea')} <strong>{unackRankUp.oldRank}</strong> {_ts('to_01b6e2')}{' '}
+                <strong style={{ color: activeTierConfig.color }}>{unackRankUp.newRank}</strong> {_ts('with_23a58b')}{' '}
+                {effectivePoints.toLocaleString()} {_ts('points_4575c3')}
               </div>
             </div>
           </div>
@@ -251,7 +253,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
             className="btn btn-sm btn-ghost"
             style={{ color: '#fef08a', padding: '4px 8px', fontSize: '0.75rem' }}
           >
-            Acknowledge &times;
+            {_ts('acknowledge_times_604ab5')}
           </button>
         </div>
       )}
@@ -294,7 +296,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                   letterSpacing: '-0.01em',
                 }}
               >
-                Rank Progress Roadmap
+                {_ts('rank_progress_roadmap_768e63')}
               </h3>
               <span
                 className="badge"
@@ -318,7 +320,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                 color: 'var(--text-muted, #94a3b8)',
               }}
             >
-              Bronze to Legend progression based on verified learning points
+              {_ts('bronze_to_legend_progression_bas_c6f1da')}
             </p>
           </div>
         </div>
@@ -340,9 +342,9 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
             }}
           >
             <Sparkles size={13} />
-            <span>{activeTierConfig.name.toUpperCase()} SCHOLAR</span>
-            <span style={{ color: 'rgba(255, 255, 255, 0.4)', margin: '0 2px' }}>&bull;</span>
-            <span style={{ color: '#ffffff' }}>{effectivePoints.toLocaleString()} PTS</span>
+            <span>{activeTierConfig.name.toUpperCase()} {_ts('scholar_c546a9')}</span>
+            <span style={{ color: 'rgba(255, 255, 255, 0.4)', margin: '0 2px' }}>{_ts('bull_8d0ebc')}</span>
+            <span style={{ color: '#ffffff' }}>{effectivePoints.toLocaleString()} {_ts('pts_70c6db')}</span>
           </div>
 
           <span
@@ -355,7 +357,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
             }}
           >
             <Info size={12} />
-            Click any rank to inspect requirements
+            {_ts('click_any_rank_to_inspect_requir_f8b1a2')}
           </span>
         </div>
       </div>
@@ -550,7 +552,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                       marginTop: '1px',
                     }}
                   >
-                    {tier.minPoints.toLocaleString()} {tier.id === 'legend' ? '+ pts' : 'pts'}
+                    {tier.minPoints.toLocaleString()} {tier.id === 'legend' ? _ts('pts_b5f36c') : 'pts'}
                   </span>
 
                   {/* "YOU ARE HERE" Indicator for Current Rank */}
@@ -573,7 +575,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      <MapPin size={9} strokeWidth={3} /> YOU ARE HERE
+                      <MapPin size={9} strokeWidth={3} /> {_ts('you_are_here_ff56be')}
                     </div>
                   ) : isPassed ? (
                     <span
@@ -584,7 +586,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                         marginTop: '4px',
                       }}
                     >
-                      Achieved &check;
+                      {_ts('achieved_check_5a9255')}
                     </span>
                   ) : isNext ? (
                     <span
@@ -599,7 +601,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                         border: `1px solid ${tier.color}35`,
                       }}
                     >
-                      Next Target
+                      {_ts('next_target_b33ca6')}
                     </span>
                   ) : (
                     <span
@@ -610,7 +612,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                         marginTop: '4px',
                       }}
                     >
-                      Locked
+                      {_ts('locked_d0f2e5')}
                     </span>
                   )}
                 </div>
@@ -646,7 +648,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
             <button
               type="button"
               onClick={() => setSelectedMilestoneId(null)}
-              aria-label="Close milestone details"
+              aria-label={_ts('close_milestone_details_04497b')}
               style={{
                 position: 'absolute',
                 top: '12px',
@@ -684,7 +686,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <h4 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: selectedTier.color }}>
-                    {selectedTier.name} Tier &mdash; {selectedTier.label}
+                    {selectedTier.name} {_ts('tier_mdash_a6b48d')} {selectedTier.label}
                   </h4>
                   <span
                     className="badge"
@@ -703,18 +705,18 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                       fontWeight: 700,
                     }}
                   >
-                    {isCurrent ? 'Current Active Rank' : isPassed ? 'Rank Achieved ✓' : 'Upcoming Rank'}
+                    {isCurrent ? _ts('current_active_rank_2b550a') : isPassed ? 'Rank Achieved ✓' : 'Upcoming Rank'}
                   </span>
                 </div>
                 <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary, #cbd5e1)', marginTop: '2px' }}>
-                  Threshold:{' '}
+                  {_ts('threshold_02505a')}{' '}
                   <strong style={{ color: '#fff' }}>
                     {selectedTier.minPoints.toLocaleString()}
-                    {selectedTier.maxPoints ? ` – ${selectedTier.maxPoints.toLocaleString()} pts` : '+ pts'}
+                    {selectedTier.maxPoints ? ` – ${selectedTier.maxPoints.toLocaleString()} pts` : _ts('pts_b5f36c')}
                   </strong>
                   {!isPassed && !isCurrent && (
                     <span style={{ color: 'var(--primary)', marginLeft: '8px' }}>
-                      ({ptsNeeded.toLocaleString()} points needed to unlock)
+                      ({ptsNeeded.toLocaleString()} {_ts('points_needed_to_unlock_6fc122')}
                     </span>
                   )}
                 </div>
@@ -727,7 +729,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                Tier Perks:
+                {_ts('tier_perks_47748b')}
               </span>
               {selectedTier.perks.map((perk, pIdx) => (
                 <span
@@ -741,7 +743,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                     color: 'var(--text-secondary, #cbd5e1)',
                   }}
                 >
-                  &bull; {perk}
+                  {_ts('bull_8d0ebc')} {perk}
                 </span>
               ))}
             </div>
@@ -798,7 +800,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                   fontWeight: 700,
                 }}
               >
-                Your Current Rank
+                {_ts('your_current_rank_af1239')}
               </div>
               <div
                 style={{
@@ -836,7 +838,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
               >
                 {effectivePoints.toLocaleString()}{' '}
                 <span style={{ color: 'var(--text-muted, #94a3b8)', fontWeight: 500, fontSize: '0.74rem' }}>
-                  Total Eligible Points
+                  {_ts('total_eligible_points_38dfe9')}
                 </span>
               </div>
             </div>
@@ -862,7 +864,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                     fontWeight: 700,
                   }}
                 >
-                  Next Rank Target
+                  {_ts('next_rank_target_42f452')}
                 </div>
                 <div
                   style={{
@@ -882,11 +884,11 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                     marginTop: '3px',
                   }}
                 >
-                  Requires{' '}
+                  {_ts('requires_bdc6ac')}{' '}
                   <strong style={{ color: nextTierConfig.color }}>
                     {nextTierConfig.minPoints.toLocaleString()}
                   </strong>{' '}
-                  pts
+                  {_ts('pts_8c9a70')}
                 </div>
               </div>
               <div
@@ -933,10 +935,10 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
               </div>
               <div>
                 <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fef08a' }}>
-                  Pinnacle of Academic Excellence
+                  {_ts('pinnacle_of_academic_excellence_5005df')}
                 </div>
                 <div style={{ fontSize: '0.73rem', color: '#fde68a' }}>
-                  You have achieved the highest rank in VeniLearn LMS!
+                  {_ts('you_have_achieved_the_highest_ra_0fec56')}
                 </div>
               </div>
             </div>
@@ -957,11 +959,11 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
             <span style={{ color: 'var(--text-secondary, #cbd5e1)', fontWeight: 600 }}>
               {isLegend ? (
                 <span style={{ color: '#fbbf24', fontWeight: 700 }}>
-                  Legend Tier Fully Mastered
+                  {_ts('legend_tier_fully_mastered_45a415')}
                 </span>
               ) : (
                 <>
-                  Progress toward <strong style={{ color: nextTierConfig?.color }}>{nextTierConfig?.name}</strong>
+                  {_ts('progress_toward_886370')} <strong style={{ color: nextTierConfig?.color }}>{nextTierConfig?.name}</strong>
                 </>
               )}
             </span>
@@ -980,7 +982,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
                 {isLegend
                   ? effectivePoints.toLocaleString()
                   : nextTierConfig?.minPoints.toLocaleString()}{' '}
-                pts)
+                {_ts('pts_7c4cea')}
               </span>
             </div>
           </div>
@@ -1024,7 +1026,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
           >
             <span style={{ color: 'var(--text-muted, #94a3b8)' }}>
               {isLegend
-                ? 'Permanent Hall of Fame Member'
+                ? _ts('permanent_hall_of_fame_member_574eee')
                 : `Tier Minimum: ${activeTierConfig.minPoints.toLocaleString()} pts`}
             </span>
             <span
@@ -1034,7 +1036,7 @@ export const RankRoadmap: React.FC<RankRoadmapProps> = ({
               }}
             >
               {isLegend
-                ? 'Maximum Rank Attained'
+                ? _ts('maximum_rank_attained_172d59')
                 : `${progressMetrics.pointsRemaining.toLocaleString()} points remaining to reach ${nextTierConfig?.name}`}
             </span>
           </div>

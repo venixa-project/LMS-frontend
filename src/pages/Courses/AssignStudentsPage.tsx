@@ -26,8 +26,10 @@ import {
   ChevronRight,
   ShieldCheck,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const AssignStudentsPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { departments, fetchDepartments } = useDepartmentStore();
   const { getStudents, fetchPeople } = usePeopleStore();
 
@@ -308,12 +310,12 @@ export const AssignStudentsPage: React.FC = () => {
     return (
       <div style={{ padding: '3rem 1rem', textAlign: 'center' }}>
         <AlertCircle size={48} color="var(--danger)" style={{ marginBottom: '1rem' }} />
-        <h2>Access Restricted</h2>
+        <h2>{_ts('access_restricted_8c5c41')}</h2>
         <p className="text-secondary" style={{ maxWidth: '480px', margin: '0 auto 1.5rem auto' }}>
-          Student accounts do not have administrative permissions to assign course enrollments.
+          {_ts('student_accounts_do_not_have_adm_ec4128')}
         </p>
         <Link to="/courses" className="btn btn-primary">
-          Return to Course Catalog
+          {_ts('return_to_course_catalog_c6b9a9')}
         </Link>
       </div>
     );
@@ -323,12 +325,12 @@ export const AssignStudentsPage: React.FC = () => {
     return (
       <div style={{ padding: '3rem 1rem', textAlign: 'center' }}>
         <AlertCircle size={48} color="var(--warning)" style={{ marginBottom: '1rem' }} />
-        <h2>Course Assignment Restricted</h2>
+        <h2>{_ts('course_assignment_restricted_3264b4')}</h2>
         <p className="text-secondary" style={{ maxWidth: '480px', margin: '0 auto 1.5rem auto' }}>
-          Trainers can only assign students to courses where they are appointed as lead instructor.
+          {_ts('trainers_can_only_assign_student_862e21')}
         </p>
         <Link to="/courses" className="btn btn-primary">
-          Return to My Assigned Courses
+          {_ts('return_to_my_assigned_courses_34229a')}
         </Link>
       </div>
     );
@@ -337,12 +339,12 @@ export const AssignStudentsPage: React.FC = () => {
   if (!course) {
     return (
       <div style={{ padding: '3rem 1rem', textAlign: 'center' }}>
-        <h2>Course Not Found</h2>
+        <h2>{_ts('course_not_found_b02676')}</h2>
         <p className="text-secondary" style={{ marginBottom: '1.5rem' }}>
-          The requested course ID could not be located in the curriculum database.
+          {_ts('the_requested_course_id_could_no_11d798')}
         </p>
         <Link to="/courses" className="btn btn-primary">
-          Back to Courses
+          {_ts('back_to_courses_fc7153')}
         </Link>
       </div>
     );
@@ -364,7 +366,7 @@ export const AssignStudentsPage: React.FC = () => {
               textDecoration: 'none',
             }}
           >
-            <ArrowLeft size={15} /> Courses & Catalog
+            <ArrowLeft size={15} /> {_ts('courses_catalog_fd0b39')}
           </Link>
           <span style={{ color: 'var(--text-muted)' }}>/</span>
           <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>
@@ -372,16 +374,16 @@ export const AssignStudentsPage: React.FC = () => {
           </span>
           <span style={{ color: 'var(--text-muted)' }}>/</span>
           <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
-            Assign Students
+            {_ts('assign_students_28f35e')}
           </span>
         </div>
 
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <Link to={`/enrollments?courseId=${course.id}`} className="btn btn-secondary btn-sm">
-            <Users size={14} /> View Enrollments Roster
+            <Users size={14} /> {_ts('view_enrollments_roster_9c389c')}
           </Link>
           <Link to="/courses" className="btn btn-secondary btn-sm">
-            Cancel
+            {_ts('cancel_ea4788')}
           </Link>
         </div>
       </div>
@@ -419,7 +421,7 @@ export const AssignStudentsPage: React.FC = () => {
                 <span className="badge badge-primary">{course.category}</span>
                 <span className={`badge badge-${course.status}`}>{course.status}</span>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                  ID: {course.id} &bull; v{course.version} &bull; {course.level || 'Intermediate'}
+                  {_ts('id_e0f0b0')} {course.id} {_ts('bull_v_deaed7')}{course.version} {_ts('bull_8d0ebc')} {course.level || 'Intermediate'}
                 </span>
               </div>
 
@@ -446,13 +448,13 @@ export const AssignStudentsPage: React.FC = () => {
             }}
           >
             <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
-              Enrolled Students
+              {_ts('enrolled_students_18607c')}
             </span>
             <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#059669' }}>
               {course.enrolledLearners ?? course.learnerCount ?? 0}
             </div>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              Active Participants
+              {_ts('active_participants_a41f54')}
             </span>
           </div>
         </div>
@@ -475,7 +477,7 @@ export const AssignStudentsPage: React.FC = () => {
           >
             <ShieldCheck size={18} style={{ flexShrink: 0 }} />
             <span>
-              <strong>Authorized Cohort Assignment Scope:</strong> You can only view and assign students from your authorized cohorts/batches ({effectiveCohorts.map((c) => `${c.code}`).join(', ') || 'No batches assigned'}). Cross-cohort and institution-wide rosters are restricted.
+              <strong>{_ts('authorized_cohort_assignment_sco_c1a127')}</strong> {_ts('you_can_only_view_and_assign_stu_2f4795')}{effectiveCohorts.map((c) => `${c.code}`).join(', ') || 'No batches assigned'}{_ts('cross_cohort_and_institution_wid_93be7a')}
             </span>
           </div>
         ) : (
@@ -495,7 +497,7 @@ export const AssignStudentsPage: React.FC = () => {
           >
             <ShieldCheck size={18} style={{ flexShrink: 0 }} />
             <span>
-              <strong>Institution Administrator Scope:</strong> Full institution-wide enrollment access active. You can assign eligible students across all departments and cohorts.
+              <strong>{_ts('institution_administrator_scope_9f951f')}</strong> {_ts('full_institution_wide_enrollment_29664e')}
             </span>
           </div>
         )}
@@ -528,7 +530,7 @@ export const AssignStudentsPage: React.FC = () => {
               </div>
               {assignmentResult.success && (
                 <div style={{ fontSize: '0.75rem', color: '#047857', marginTop: '0.15rem' }}>
-                  The course headcount and learner rosters have been updated across the LMS.
+                  {_ts('the_course_headcount_and_learner_5b1aca')}
                 </div>
               )}
             </div>
@@ -536,14 +538,14 @@ export const AssignStudentsPage: React.FC = () => {
 
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <Link to={`/enrollments?courseId=${course.id}`} className="btn btn-primary btn-sm">
-              <Users size={14} /> View Course Enrollments &rarr;
+              <Users size={14} /> {_ts('view_course_enrollments_rarr_a44f59')}
             </Link>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => setAssignmentResult(null)}
             >
-              Dismiss
+              {_ts('dismiss_c8a59e')}
             </button>
           </div>
         </div>
@@ -555,12 +557,12 @@ export const AssignStudentsPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
             <div>
               <h2 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Users size={18} color="var(--primary)" /> Student Selection & Targeting
+                <Users size={18} color="var(--primary)" /> {_ts('student_selection_targeting_bcad9b')}
               </h2>
               <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 {isFaculty
-                  ? 'Filter students from your authorized cohort batches and enroll them into this course roster.'
-                  : 'Filter students by academic department or batch cohort, search by name, ID, or email, and enroll in bulk.'}
+                  ? _ts('filter_students_from_your_author_d1f05f')
+                  : _ts('filter_students_by_academic_depa_2ed054')}
               </p>
             </div>
 
@@ -571,9 +573,9 @@ export const AssignStudentsPage: React.FC = () => {
                 onClick={handleSelectAllEligible}
                 disabled={eligibleStudentsInView.length === 0}
                 style={{ fontSize: '0.75rem' }}
-                title="Select all eligible students in the current view"
+                title={_ts('select_all_eligible_students_in__b07c30')}
               >
-                <CheckSquare size={14} /> Select All Eligible ({eligibleStudentsInView.length})
+                <CheckSquare size={14} /> {_ts('select_all_eligible_acfcab')}{eligibleStudentsInView.length})
               </button>
 
               {selectedStudentIds.size > 0 && (
@@ -583,7 +585,7 @@ export const AssignStudentsPage: React.FC = () => {
                   onClick={handleDeselectAll}
                   style={{ fontSize: '0.75rem' }}
                 >
-                  <Square size={14} /> Deselect All
+                  <Square size={14} /> {_ts('deselect_all_ddda55')}
                 </button>
               )}
             </div>
@@ -594,7 +596,7 @@ export const AssignStudentsPage: React.FC = () => {
             {/* 1. Select Department */}
             <div>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                Filter by Department
+                {_ts('filter_by_department_0447e8')}
               </label>
               <select
                 className="form-select"
@@ -614,7 +616,7 @@ export const AssignStudentsPage: React.FC = () => {
                   const count = baseStudents.filter((s) => s.departmentId === dept.id).length;
                   return (
                     <option key={dept.id} value={dept.id}>
-                      {dept.name} ({count} student{count === 1 ? '' : 's'})
+                      {dept.name} ({count} {_ts('student_cd7350')}{count === 1 ? '' : 's'})
                     </option>
                   );
                 })}
@@ -624,7 +626,7 @@ export const AssignStudentsPage: React.FC = () => {
             {/* 2. Select Cohort / Batch */}
             <div>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                Filter by Cohort / Batch
+                {_ts('filter_by_cohort_batch_43dce3')}
               </label>
               <select
                 className="form-select"
@@ -635,7 +637,7 @@ export const AssignStudentsPage: React.FC = () => {
                 <option value="all">
                   {isFaculty
                     ? `All Authorized Cohorts (${availableCohorts.length})`
-                    : 'All Cohorts / Batches'}
+                    : _ts('all_cohorts_batches_f2ea58')}
                 </option>
                 {availableCohorts.map((coh) => (
                   <option key={coh.id} value={coh.id}>
@@ -648,7 +650,7 @@ export const AssignStudentsPage: React.FC = () => {
             {/* 3. Search Students (Name, ID, Email) */}
             <div style={{ gridColumn: 'span 2' }}>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                Search Students
+                {_ts('search_students_5f1557')}
               </label>
               <div style={{ position: 'relative' }}>
                 <Search
@@ -663,7 +665,7 @@ export const AssignStudentsPage: React.FC = () => {
                 />
                 <input
                   type="text"
-                  placeholder="Search by student name, student ID (e.g. STU-2026-001), or email..."
+                  placeholder={_ts('search_by_student_name_student_i_2a89e5')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="form-input"
@@ -709,7 +711,7 @@ export const AssignStudentsPage: React.FC = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
-              Candidate Students ({filteredStudents.length})
+              {_ts('candidate_students_bf0d9e')}{filteredStudents.length})
             </span>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
               {isFaculty
@@ -730,7 +732,7 @@ export const AssignStudentsPage: React.FC = () => {
                 border: selectedStudentIds.size > 0 ? '1px solid #a7f3d0' : 'none',
               }}
             >
-              {selectedStudentIds.size} student{selectedStudentIds.size === 1 ? '' : 's'} selected
+              {selectedStudentIds.size} {_ts('student_cd7350')}{selectedStudentIds.size === 1 ? '' : 's'} {_ts('selected_ef7de3')}
             </span>
 
             <button
@@ -743,7 +745,7 @@ export const AssignStudentsPage: React.FC = () => {
                 fontWeight: 700,
               }}
             >
-              <UserPlus size={14} /> Assign Selected Students ({selectedStudentIds.size})
+              <UserPlus size={14} /> {_ts('assign_selected_students_69a281')}{selectedStudentIds.size})
             </button>
           </div>
         </div>
@@ -762,17 +764,17 @@ export const AssignStudentsPage: React.FC = () => {
                     style={{ cursor: 'pointer' }}
                     title={
                       isAllEligibleSelected
-                        ? 'Deselect all eligible in view'
-                        : 'Select all eligible in view'
+                        ? _ts('deselect_all_eligible_in_view_d48b58')
+                        : _ts('select_all_eligible_in_view_cb5bfd')
                     }
                   />
                 </th>
-                <th style={{ padding: '0.75rem 1rem' }}>STUDENT NAME</th>
-                <th style={{ padding: '0.75rem 1rem' }}>STUDENT ID</th>
-                <th style={{ padding: '0.75rem 1rem' }}>EMAIL ADDRESS</th>
-                <th style={{ padding: '0.75rem 1rem' }}>DEPARTMENT</th>
-                <th style={{ padding: '0.75rem 1rem' }}>COHORT / BATCH</th>
-                <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>CURRENT ENROLLMENT STATUS</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('student_name_1f403f')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('student_id_1dc403')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('email_address_f052ec')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('department_d65432')}</th>
+                <th style={{ padding: '0.75rem 1rem' }}>{_ts('cohort_batch_c5339b')}</th>
+                <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>{_ts('current_enrollment_status_e64eb5')}</th>
               </tr>
             </thead>
             <tbody>
@@ -798,19 +800,19 @@ export const AssignStudentsPage: React.FC = () => {
                     {isFaculty && baseStudents.length === 0 ? (
                       <>
                         <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
-                          No Students in Your Authorized Cohorts
+                          {_ts('no_students_in_your_authorized_c_7f2277')}
                         </div>
                         <p style={{ fontSize: '0.825rem', maxWidth: '440px', margin: '0 auto', lineHeight: 1.5 }}>
-                          You do not have any students assigned to your authorized cohorts or classes for this course. Contact your Institution Administrator to assign students to your batches.
+                          {_ts('you_do_not_have_any_students_ass_6181a1')}
                         </p>
                       </>
                     ) : (
                       <>
                         <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '4px' }}>
-                          No students found matching your criteria.
+                          {_ts('no_students_found_matching_your__b4b8af')}
                         </div>
                         <p style={{ fontSize: '0.825rem', maxWidth: '440px', margin: '0 auto', lineHeight: 1.5 }}>
-                          Try broadening your search keywords or resetting the department and cohort filters.
+                          {_ts('try_broadening_your_search_keywo_d29fd9')}
                         </p>
                       </>
                     )}
@@ -926,11 +928,11 @@ export const AssignStudentsPage: React.FC = () => {
                             className="badge badge-secondary"
                             style={{ fontSize: '0.7rem', fontWeight: 600 }}
                           >
-                            {studentCohort.code} &bull; {studentCohort.name}
+                            {studentCohort.code} {_ts('bull_8d0ebc')} {studentCohort.name}
                           </span>
                         ) : (
                           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                            General Batch
+                            {_ts('general_batch_9428fd')}
                           </span>
                         )}
                       </td>
@@ -951,7 +953,7 @@ export const AssignStudentsPage: React.FC = () => {
                               border: '1px solid #a7f3d0',
                             }}
                           >
-                            <CheckCircle2 size={13} color="#059669" /> Already Enrolled
+                            <CheckCircle2 size={13} color="#059669" /> {_ts('already_enrolled_135f52')}
                           </span>
                         ) : isSuspended ? (
                           <span
@@ -965,7 +967,7 @@ export const AssignStudentsPage: React.FC = () => {
                               border: '1px solid #fecaca',
                             }}
                           >
-                            Account Inactive
+                            {_ts('account_inactive_4b1e27')}
                           </span>
                         ) : isSelected ? (
                           <span
@@ -979,7 +981,7 @@ export const AssignStudentsPage: React.FC = () => {
                               border: '1px solid #bfdbfe',
                             }}
                           >
-                            Selected for Enrollment
+                            {_ts('selected_for_enrollment_9265ce')}
                           </span>
                         ) : (
                           <span
@@ -992,7 +994,7 @@ export const AssignStudentsPage: React.FC = () => {
                               color: 'var(--text-muted)',
                             }}
                           >
-                            Eligible
+                            {_ts('eligible_435887')}
                           </span>
                         )}
                       </td>
@@ -1019,18 +1021,18 @@ export const AssignStudentsPage: React.FC = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Selected: <strong>{selectedStudentIds.size}</strong> candidate student{selectedStudentIds.size === 1 ? '' : 's'}
+              {_ts('selected_e8418a')} <strong>{selectedStudentIds.size}</strong> {_ts('candidate_student_005895')}{selectedStudentIds.size === 1 ? '' : 's'}
             </span>
             {selectedStudentIds.size > 0 && (
               <span style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 600 }}>
-                &bull; Ready for course roster assignment
+                {_ts('bull_ready_for_course_roster_ass_d7fcf6')}
               </span>
             )}
           </div>
 
           <div style={{ display: 'flex', gap: '0.75rem' }}>
             <Link to="/courses" className="btn btn-secondary">
-              Back to Courses
+              {_ts('back_to_courses_fc7153')}
             </Link>
 
             <button
@@ -1046,7 +1048,7 @@ export const AssignStudentsPage: React.FC = () => {
                 gap: '0.4rem',
               }}
             >
-              <UserPlus size={16} /> Assign Selected Students ({selectedStudentIds.size})
+              <UserPlus size={16} /> {_ts('assign_selected_students_69a281')}{selectedStudentIds.size})
             </button>
           </div>
         </div>
@@ -1098,7 +1100,7 @@ export const AssignStudentsPage: React.FC = () => {
                 </div>
                 <div>
                   <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-                    Confirm Course Assignment
+                    {_ts('confirm_course_assignment_4b5664')}
                   </h3>
                   <p style={{ margin: '0.15rem 0 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     {course.title}
@@ -1125,17 +1127,17 @@ export const AssignStudentsPage: React.FC = () => {
                   color: '#065f46',
                 }}
               >
-                You are about to assign <strong>{selectedStudentIds.size} student{selectedStudentIds.size === 1 ? '' : 's'}</strong> to{' '}
+                {_ts('you_are_about_to_assign_42071c')} <strong>{selectedStudentIds.size} {_ts('student_cd7350')}{selectedStudentIds.size === 1 ? '' : 's'}</strong> {_ts('to_01b6e2')}{' '}
                 <strong>"{course.title}"</strong>.
                 <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: '#047857' }}>
-                  Students will receive instant enrollment access, have their lesson progress tracked, and appear in the course roster.
+                  {_ts('students_will_receive_instant_en_ed00a1')}
                 </div>
               </div>
 
               {/* Selected Students Preview List */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>
-                  Selected Students ({selectedStudentIds.size}):
+                  {_ts('selected_students_dca9dd')}{selectedStudentIds.size}):
                 </label>
                 <div
                   style={{
@@ -1185,7 +1187,7 @@ export const AssignStudentsPage: React.FC = () => {
               </div>
 
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                <strong>Duplicate Prevention:</strong> If any student was previously enrolled, their enrollment will be preserved without duplicate records.
+                <strong>{_ts('duplicate_prevention_03e8b3')}</strong> {_ts('if_any_student_was_previously_en_de40cb')}
               </div>
             </div>
 
@@ -1205,7 +1207,7 @@ export const AssignStudentsPage: React.FC = () => {
                 onClick={() => setIsConfirmOpen(false)}
                 disabled={isSubmitting}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"

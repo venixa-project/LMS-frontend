@@ -6,6 +6,7 @@ import {
   ExternalLink, Sparkles
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
+  const { t: _ts } = useTranslation('screens');
   const { notifications, unreadNotifications, markNotificationRead, markAllNotificationsRead, fetchNotifications } = useAuthStore();
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const navigate = useNavigate();
@@ -75,7 +77,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
           color: '#3B82F6',
           bg: 'rgba(59, 130, 246, 0.16)',
           border: 'rgba(59, 130, 246, 0.32)',
-          label: 'Course',
+          label: _ts('course_3730c9'),
         };
       case 'assessment':
         return {
@@ -83,7 +85,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
           color: '#F59E0B',
           bg: 'rgba(245, 158, 11, 0.16)',
           border: 'rgba(245, 158, 11, 0.32)',
-          label: 'Assessment',
+          label: _ts('assessment_29a992'),
         };
       case 'live_class':
         return {
@@ -91,7 +93,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
           color: '#5447FF',
           bg: 'rgba(84, 71, 255, 0.16)',
           border: 'rgba(84, 71, 255, 0.32)',
-          label: 'Live Class',
+          label: _ts('live_class_c50f9c'),
         };
       case 'certificate':
         return {
@@ -99,7 +101,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
           color: '#EC4899',
           bg: 'rgba(236, 72, 153, 0.16)',
           border: 'rgba(236, 72, 153, 0.32)',
-          label: 'Certificate',
+          label: _ts('certificate_eb0f48'),
         };
       default:
         return {
@@ -107,7 +109,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
           color: '#818CF8',
           bg: 'rgba(129, 140, 248, 0.16)',
           border: 'rgba(129, 140, 248, 0.32)',
-          label: 'System',
+          label: _ts('system_a45da9'),
         };
     }
   };
@@ -135,7 +137,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
         className="liquid-glass-panel-container"
         role="dialog"
         aria-modal="true"
-        aria-label="Notifications Panel"
+        aria-label={_ts('notifications_panel_381945')}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="liquid-glass-surface">
@@ -176,7 +178,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <h3 style={{ fontSize: '0.98rem', fontWeight: 700, margin: 0, letterSpacing: '-0.01em' }}>
-                    Notifications
+                    {_ts('notifications_a274f4')}
                   </h3>
                   {unreadNotifications > 0 && (
                     <span
@@ -190,7 +192,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
                         boxShadow: '0 0 10px rgba(242, 50, 169, 0.45)',
                       }}
                     >
-                      {unreadNotifications} new
+                      {unreadNotifications} {_ts('new_22af64')}
                     </span>
                   )}
                 </div>
@@ -216,10 +218,10 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
                     cursor: 'pointer',
                     transition: 'all 0.18s ease',
                   }}
-                  title="Mark all notifications as read"
+                  title={_ts('mark_all_notifications_as_read_0e4a10')}
                 >
                   <CheckCheck size={13} />
-                  <span>Mark all read</span>
+                  <span>{_ts('mark_all_read_2aa06b')}</span>
                 </button>
               )}
 
@@ -239,8 +241,8 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
-                aria-label="Close notifications panel"
-                title="Close (Esc)"
+                aria-label={_ts('close_notifications_panel_b88091')}
+                title={_ts('close_esc_7a725a')}
               >
                 <X size={15} />
               </button>
@@ -254,14 +256,14 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
               className={`liquid-glass-tab ${filter === 'all' ? 'active' : ''}`}
               onClick={() => setFilter('all')}
             >
-              All ({notifications.length})
+              {_ts('all_c49d0d')}{notifications.length})
             </button>
             <button
               type="button"
               className={`liquid-glass-tab ${filter === 'unread' ? 'active' : ''}`}
               onClick={() => setFilter('unread')}
             >
-              Unread ({unreadNotifications})
+              {_ts('unread_c5d161')}{unreadNotifications})
             </button>
           </div>
 
@@ -298,12 +300,12 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
                 </div>
                 <div>
                   <p style={{ margin: 0, fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-main)' }}>
-                    {filter === 'unread' ? 'All caught up!' : 'No notifications'}
+                    {filter === 'unread' ? _ts('all_caught_up_48a23a') : _ts('no_notifications_6b7245')}
                   </p>
                   <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     {filter === 'unread'
-                      ? 'You have reviewed all recent updates and alerts.'
-                      : 'Upcoming classes, assignments, and announcements will appear here.'}
+                      ? _ts('you_have_reviewed_all_recent_upd_c3aecb')
+                      : _ts('upcoming_classes_assignments_and_4deace')}
                   </p>
                 </div>
               </div>
@@ -443,7 +445,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
                               transition: 'all 0.15s ease',
                             }}
                           >
-                            <span>{n.category === 'course' ? 'Join / View Course' : 'View Details'}</span>
+                            <span>{n.category === 'course' ? _ts('join_view_course_326d52') : _ts('view_details_5d5cd2')}</span>
                             <ExternalLink size={11} />
                           </button>
                         </div>
@@ -468,7 +470,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
                             boxShadow: '0 0 10px rgba(242, 50, 169, 0.85)',
                             display: 'inline-block',
                           }}
-                          title="Unread"
+                          title={_ts('unread_53770f')}
                         />
                       </div>
                     )}
@@ -501,7 +503,7 @@ export const NotificationsDrawer: React.FC<Props> = ({ isOpen, onClose }) => {
                 gap: '6px',
               }}
             >
-              <span>Notification Preferences & Delivery Logs</span>
+              <span>{_ts('notification_preferences_deliver_77a234')}</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>

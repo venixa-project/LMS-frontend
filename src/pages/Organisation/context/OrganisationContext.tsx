@@ -11,6 +11,7 @@ import {
 import { organisationApi } from '../../../lib/organisationApiService';
 import { peopleApi } from '../../../lib/peopleApiService';
 import { saveCompanyBranding } from '../../../lib/useOrganisationBranding';
+import { useTranslation } from 'react-i18next';
 
 const initialCompany: Company = {
   id: '',
@@ -90,6 +91,7 @@ export const useOrganisation = () => {
 };
 
 export const OrganisationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { t: _ts } = useTranslation('screens');
   const [currentCompany, setCurrentCompany] = useState<Company>(initialCompany);
   const [branches, setBranchesState] = useState<Branch[]>([]);
   const [departments, setDepartmentsState] = useState<Department[]>([]);
@@ -341,7 +343,7 @@ export const OrganisationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const setHeadquartersBranch = (branchId: string): { success: boolean; message: string } => {
     const targetBranch = branches.find((b) => b.id === branchId);
     if (!targetBranch) {
-      return { success: false, message: 'Branch not found' };
+      return { success: false, message: _ts('branch_not_found_1e2596') };
     }
 
     setBranchesState((prev) =>

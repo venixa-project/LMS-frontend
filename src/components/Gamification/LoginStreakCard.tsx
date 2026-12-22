@@ -1,6 +1,7 @@
 import React from 'react';
 import { Flame, Trophy, Calendar, Gift, Sparkles, CheckCircle2 } from 'lucide-react';
 import { GAMIFICATION_CONFIG, getNextStreakMilestone } from '../../lib/gamificationConfig';
+import { useTranslation } from 'react-i18next';
 
 interface LoginStreakCardProps {
   currentStreak: number;
@@ -17,6 +18,7 @@ export const LoginStreakCard: React.FC<LoginStreakCardProps> = ({
   className = '',
   compact = false,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const nextMilestoneObj = getNextStreakMilestone(currentStreak);
   const nextMilestoneDays = nextMilestoneObj ? nextMilestoneObj.days : null;
   const daysToNext = nextMilestoneDays ? Math.max(0, nextMilestoneDays - currentStreak) : 0;
@@ -107,7 +109,7 @@ export const LoginStreakCard: React.FC<LoginStreakCardProps> = ({
               color: '#f97316',
             }}
           >
-            Your Login Streak
+            {_ts('your_login_streak_0c99da')}
           </span>
         </div>
 
@@ -127,7 +129,7 @@ export const LoginStreakCard: React.FC<LoginStreakCardProps> = ({
                 gap: '4px',
               }}
             >
-              <CheckCircle2 size={12} /> Today: +{GAMIFICATION_CONFIG.dailyLoginPoints} pts claimed
+              <CheckCircle2 size={12} /> {_ts('today_91ed8a')}{GAMIFICATION_CONFIG.dailyLoginPoints} {_ts('pts_claimed_41eb08')}
             </span>
           ) : (
             <span
@@ -141,7 +143,7 @@ export const LoginStreakCard: React.FC<LoginStreakCardProps> = ({
                 borderRadius: '999px',
               }}
             >
-              Today's Reward Pending
+              {_ts('today_s_reward_pending_1858f3')}
             </span>
           )}
         </div>
@@ -171,7 +173,7 @@ export const LoginStreakCard: React.FC<LoginStreakCardProps> = ({
               {currentStreak}
             </span>
             <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#f97316' }}>
-              {currentStreak === 1 ? 'Day in a Row' : 'Days in a Row'}
+              {currentStreak === 1 ? _ts('day_in_a_row_676bf3') : _ts('days_in_a_row_4677f6')}
             </span>
           </div>
           <div
@@ -185,7 +187,7 @@ export const LoginStreakCard: React.FC<LoginStreakCardProps> = ({
             }}
           >
             <Trophy size={13} color="#ffd700" />
-            Best Streak: <strong style={{ color: '#fff' }}>{bestStreak} Days</strong>
+            {_ts('best_streak_7c3168')} <strong style={{ color: '#fff' }}>{bestStreak} {_ts('days_e807d3')}</strong>
           </div>
         </div>
 
@@ -202,18 +204,18 @@ export const LoginStreakCard: React.FC<LoginStreakCardProps> = ({
           {nextMilestoneDays ? (
             <>
               <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--text-muted, #94a3b8)', fontWeight: 700 }}>
-                Next Milestone
+                {_ts('next_milestone_3a63c2')}
               </div>
               <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#fb923c', marginTop: '1px' }}>
-                {nextMilestoneDays} Days
+                {nextMilestoneDays} {_ts('days_e807d3')}
               </div>
               <div style={{ fontSize: '0.7rem', color: '#10b981', fontWeight: 700 }}>
-                +{milestoneBonus} Bonus Points
+                +{milestoneBonus} {_ts('bonus_points_96aaf0')}
               </div>
             </>
           ) : (
             <div style={{ fontSize: '0.78rem', color: '#ffd700', fontWeight: 800 }}>
-              Max Milestone Mastered!
+              {_ts('max_milestone_mastered_0b102e')}
             </div>
           )}
         </div>
@@ -225,7 +227,7 @@ export const LoginStreakCard: React.FC<LoginStreakCardProps> = ({
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: '5px' }}>
             <span style={{ color: 'var(--text-secondary, #cbd5e1)' }}>
               {daysToNext === 0
-                ? 'Milestone achieved!'
+                ? _ts('milestone_achieved_1b74c3')
                 : `${daysToNext} more ${daysToNext === 1 ? 'day' : 'days'} to milestone`}
             </span>
             <span style={{ color: '#f97316', fontWeight: 800 }}>

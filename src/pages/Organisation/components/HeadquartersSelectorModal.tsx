@@ -15,6 +15,7 @@ import {
   Users,
   Building,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface HeadquartersSelectorModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
   isOpen,
   onClose,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { branches, setHeadquartersBranch, showToast } = useHRMS();
   const { user } = useAuthStore();
 
@@ -149,10 +151,10 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                Change Company Headquarters
+                {_ts('change_company_headquarters_dce236')}
               </h3>
               <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Designate the primary operating headquarters from verified active branch locations.
+                {_ts('designate_the_primary_operating__75573f')}
               </p>
             </div>
           </div>
@@ -190,13 +192,13 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
           >
             <div>
               <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                Currently Designated Headquarters:
+                {_ts('currently_designated_headquarter_b4985a')}
               </span>
               <div style={{ fontWeight: 800, color: 'var(--text-main)', fontSize: '0.9rem' }}>
-                {currentHq ? `${currentHq.name} (${currentHq.code})` : 'None Designated'}
+                {currentHq ? `${currentHq.name} (${currentHq.code})` : _ts('none_designated_cdf740')}
               </div>
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>
-                {currentHq ? `${currentHq.city}, ${currentHq.state ? `${currentHq.state}, ` : ''}${currentHq.country}` : 'No headquarters currently set.'}
+                {currentHq ? `${currentHq.city}, ${currentHq.state ? `${currentHq.state}, ` : ''}${currentHq.country}` : _ts('no_headquarters_currently_set_62fe58')}
               </div>
             </div>
 
@@ -212,7 +214,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
                   border: '1px solid rgba(217, 119, 6, 0.25)',
                 }}
               >
-                ACTIVE HQ
+                {_ts('active_hq_206a02')}
               </span>
             )}
           </div>
@@ -222,7 +224,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
             <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-placeholder)' }} />
             <input
               type="text"
-              placeholder="Search locations by office name, branch code (e.g. HYD-HQ), city, or address..."
+              placeholder={_ts('search_locations_by_office_name__a5e618')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="lms-form-input"
@@ -235,7 +237,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
           {/* Locations Selection List */}
           <div>
             <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-              Select New Headquarters Location ({filteredBranches.length} Eligible Offices)
+              {_ts('select_new_headquarters_location_1d0bfa')}{filteredBranches.length} {_ts('eligible_offices_28d372')}
             </div>
 
             <div
@@ -299,7 +301,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
                                 border: '1px solid rgba(217, 119, 6, 0.25)',
                               }}
                             >
-                              CURRENT HQ
+                              {_ts('current_hq_6c6b51')}
                             </span>
                           )}
                         </div>
@@ -312,22 +314,22 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
                         </div>
 
                         <div style={{ display: 'flex', gap: '12px', fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                          <span>Capacity: <strong>{branch.capacity || 100} desks</strong></span>
-                          <span>Timezone: {branch.timezone?.split(' ')[0] || 'IST'}</span>
-                          <span>Status: <strong>{branch.status || 'Operational'}</strong></span>
+                          <span>{_ts('capacity_842352')} <strong>{branch.capacity || 100} {_ts('desks_5b9584')}</strong></span>
+                          <span>{_ts('timezone_7dc224')} {branch.timezone?.split(' ')[0] || 'IST'}</span>
+                          <span>{_ts('status_24a23d')} <strong>{branch.status || 'Operational'}</strong></span>
                         </div>
                       </div>
                     </div>
 
                     <div>
                       {isInactive ? (
-                        <span style={{ fontSize: '0.7rem', color: 'var(--danger)', fontWeight: 700 }}>Inactive</span>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--danger)', fontWeight: 700 }}>{_ts('inactive_3cab03')}</span>
                       ) : isSelected ? (
                         <span style={{ display: 'flex', alignItems: 'center', gap: '3px', color: 'var(--brand-blue)', fontWeight: 800, fontSize: '0.75rem' }}>
-                          <Check size={14} /> Selected
+                          <Check size={14} /> {_ts('selected_91b442')}
                         </span>
                       ) : (
-                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Select</span>
+                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{_ts('select_e06262')}</span>
                       )}
                     </div>
                   </div>
@@ -337,8 +339,8 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
               {filteredBranches.length === 0 && (
                 <div style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--text-muted)' }}>
                   <Building size={28} style={{ margin: '0 auto 0.5rem', opacity: 0.4 }} />
-                  <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-main)' }}>No matching office branches found</div>
-                  <div style={{ fontSize: '0.75rem', marginTop: '0.2rem' }}>Try searching by city, name, or branch code.</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-main)' }}>{_ts('no_matching_office_branches_foun_928f6f')}</div>
+                  <div style={{ fontSize: '0.75rem', marginTop: '0.2rem' }}>{_ts('try_searching_by_city_name_or_br_08597d')}</div>
                 </div>
               )}
             </div>
@@ -355,10 +357,10 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
               }}
             >
               <div style={{ fontWeight: 800, color: 'var(--text-main)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <ShieldCheck size={14} color="var(--brand-blue)" /> Selected Candidate Office:
+                <ShieldCheck size={14} color="var(--brand-blue)" /> {_ts('selected_candidate_office_81f44f')}
               </div>
               <div style={{ color: 'var(--text-secondary)' }}>
-                <strong>{selectedBranch.name}</strong> ({selectedBranch.code}) &bull;{' '}
+                <strong>{selectedBranch.name}</strong> ({selectedBranch.code}{_ts('bull_8b949a')}{' '}
                 {selectedBranch.address || 'Standard Facility'}, {selectedBranch.city}, {selectedBranch.state ? `${selectedBranch.state}, ` : ''}{selectedBranch.country}
               </div>
             </div>
@@ -380,13 +382,13 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
               <AlertTriangle size={18} color="#d97706" style={{ flexShrink: 0, marginTop: '2px' }} />
               <div>
                 <div style={{ fontWeight: 800, color: 'var(--text-main)', fontSize: '0.85rem' }}>
-                  Confirm Headquarters Designation
+                  {_ts('confirm_headquarters_designation_202e4d')}
                 </div>
                 <p style={{ margin: '0.25rem 0 0.5rem', fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                  Are you sure you want to transfer the company's official Headquarters designation to{' '}
+                  {_ts('are_you_sure_you_want_to_transfe_836131')}{' '}
                   <strong>{selectedBranch.name} ({selectedBranch.city})</strong>?
                   {currentHq && currentHq.id !== selectedBranch.id && (
-                    <span> The previous headquarters ({currentHq.name}) will remain an active branch location.</span>
+                    <span> {_ts('the_previous_headquarters_a55480')}{currentHq.name}{_ts('will_remain_an_active_branch_loc_2c01d4')}</span>
                   )}
                 </p>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -405,7 +407,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
                       boxShadow: '0 2px 4px rgba(37, 99, 235, 0.25)',
                     }}
                   >
-                    Yes, Confirm & Set as HQ
+                    {_ts('yes_confirm_set_as_hq_b1aa20')}
                   </button>
                   <button
                     type="button"
@@ -421,7 +423,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
                       cursor: 'pointer',
                     }}
                   >
-                    Cancel
+                    {_ts('cancel_ea4788')}
                   </button>
                 </div>
               </div>
@@ -441,7 +443,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
           }}
         >
           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-            * Note: Headquarters change will not affect the official Registered Office legal address.
+            {_ts('note_headquarters_change_will_no_0947b4')}
           </div>
 
           <div style={{ display: 'flex', gap: '0.6rem' }}>
@@ -459,7 +461,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
                 cursor: 'pointer',
               }}
             >
-              Close
+              {_ts('close_d3d2e6')}
             </button>
 
             {!showConfirmDialog && (
@@ -491,7 +493,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
                       : '0 2px 4px rgba(37, 99, 235, 0.25)',
                 }}
               >
-                {selectedBranchId === currentHq?.id ? 'Already Current HQ' : 'Designate as Headquarters'}
+                {selectedBranchId === currentHq?.id ? _ts('already_current_hq_cd8226') : _ts('designate_as_headquarters_1b0994')}
               </button>
             )}
           </div>

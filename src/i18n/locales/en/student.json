@@ -1,0 +1,20 @@
+{
+  "title": "Student Dashboard",
+  "enrolledCourses": "My Enrolled Courses",
+  "courseCatalogue": "Course Catalogue",
+  "learningPaths": "Learning Paths",
+  "learningMomentum": "Learning Momentum",
+  "leaderboard": "Academic Leaderboard",
+  "myTimetable": "My Timetable",
+  "liveSessions": "Live Sessions",
+  "recordedClasses": "Recorded Classes",
+  "myAssignments": "My Assignments",
+  "quizzesExams": "Quizzes & Timed Exams",
+  "resultsGrades": "Results & Grades",
+  "proctoringReports": "Proctoring Reports",
+  "myCertificates": "My Certificates",
+  "askToJoin": "Ask to Join",
+  "submitAssignment": "Submit Assignment",
+  "watchReplay": "Watch Replay",
+  "continueLearning": "Continue Learning"
+}

@@ -13,8 +13,10 @@ import {
   Sparkles, CheckCircle2, ChevronRight, UserCheck, Layers, Info,
   Building, GraduationCap, Eye, UserPlus, RefreshCw
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const ShareCoursePage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -268,12 +270,12 @@ export const ShareCoursePage: React.FC = () => {
     return (
       <div style={{ maxWidth: '800px', margin: '40px auto', textAlign: 'center', padding: '32px' }} className="card">
         <AlertCircle size={48} color="var(--danger)" style={{ margin: '0 auto 16px' }} />
-        <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>Access Restricted</h2>
+        <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>{_ts('access_restricted_8c5c41')}</h2>
         <p className="text-secondary text-sm" style={{ marginBottom: '20px' }}>
-          Course sharing and student invitation management is restricted to Institution Administrators and Assigned Faculty Trainers.
+          {_ts('course_sharing_and_student_invit_81f230')}
         </p>
         <Link to="/courses" className="btn btn-primary" style={{ width: 'fit-content', margin: '0 auto' }}>
-          Return to Course Catalog
+          {_ts('return_to_course_catalog_c6b9a9')}
         </Link>
       </div>
     );
@@ -284,12 +286,12 @@ export const ShareCoursePage: React.FC = () => {
     return (
       <div style={{ maxWidth: '800px', margin: '40px auto', textAlign: 'center', padding: '32px' }} className="card">
         <AlertCircle size={48} color="var(--warning)" style={{ margin: '0 auto 16px' }} />
-        <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>Course Not Found</h2>
+        <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>{_ts('course_not_found_b02676')}</h2>
         <p className="text-secondary text-sm" style={{ marginBottom: '20px' }}>
-          The requested course with identifier <code>{courseId}</code> could not be located in your institution catalog.
+          {_ts('the_requested_course_with_identi_13e45f')} <code>{courseId}</code> {_ts('could_not_be_located_in_your_ins_4af2d3')}
         </p>
         <Link to="/courses" className="btn btn-primary" style={{ width: 'fit-content', margin: '0 auto' }}>
-          ← Back to Courses
+          {_ts('back_to_courses_aebc0d')}
         </Link>
       </div>
     );
@@ -300,21 +302,20 @@ export const ShareCoursePage: React.FC = () => {
     return (
       <div style={{ maxWidth: '800px', margin: '40px auto', textAlign: 'center', padding: '32px' }} className="card">
         <ShieldCheck size={48} color="var(--warning)" style={{ margin: '0 auto 16px' }} />
-        <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>Faculty Access Restriction</h2>
+        <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>{_ts('faculty_access_restriction_d8de6e')}</h2>
         <p className="text-secondary text-sm" style={{ marginBottom: '14px', lineHeight: 1.5 }}>
-          As a faculty trainer, you can only share and dispatch invitations for courses officially assigned to you.
-          Course <strong>"{course.title}"</strong> ({course.id}) is assigned to{' '}
+          {_ts('as_a_faculty_trainer_you_can_onl_1da32f')} <strong>"{course.title}"</strong> ({course.id}{_ts('is_assigned_to_c71454')}{' '}
           <strong>{assignedTrainer?.displayName || 'another instructor'}</strong>.
         </p>
         <p className="text-muted text-xs" style={{ marginBottom: '24px' }}>
-          Please select a course assigned to your faculty profile or contact your campus administrator.
+          {_ts('please_select_a_course_assigned__b26b0c')}
         </p>
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <Link to="/courses" className="btn btn-secondary">
-            ← Back to Course Builder
+            {_ts('back_to_course_builder_d47709')}
           </Link>
           <Link to="/my-learning" className="btn btn-primary">
-            View My Assigned Courses
+            {_ts('view_my_assigned_courses_cebe77')}
           </Link>
         </div>
       </div>
@@ -332,24 +333,24 @@ export const ShareCoursePage: React.FC = () => {
               className="text-muted text-xs"
               style={{ display: 'flex', alignItems: 'center', gap: '4px', textDecoration: 'none' }}
             >
-              <ArrowLeft size={13} /> Back to Courses
+              <ArrowLeft size={13} /> {_ts('back_to_courses_fc7153')}
             </Link>
-            <span className="text-muted text-xs">&bull;</span>
+            <span className="text-muted text-xs">{_ts('bull_8d0ebc')}</span>
             <Link to={`/course/${course.id}`} className="text-muted text-xs" style={{ textDecoration: 'none' }}>
-              Course Details ({course.id})
+              {_ts('course_details_103a30')}{course.id})
             </Link>
-            <span className="text-muted text-xs">&bull;</span>
+            <span className="text-muted text-xs">{_ts('bull_8d0ebc')}</span>
             <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>
-              Course Sharing & Recipient Targeting
+              {_ts('course_sharing_recipient_targeti_cf16e7')}
             </span>
           </div>
 
           <h1 style={{ fontSize: '1.75rem', margin: '0 0 6px 0', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Share2 size={24} color="var(--primary)" />
-            Share Course: {course.title}
+            {_ts('share_course_92791d')} {course.title}
           </h1>
           <p className="text-secondary text-sm" style={{ margin: 0 }}>
-            Configure official access links, target student recipient groups by department or cohort, and dispatch invitations.
+            {_ts('configure_official_access_links__97138b')}
           </p>
         </div>
 
@@ -360,7 +361,7 @@ export const ShareCoursePage: React.FC = () => {
             onClick={() => navigate('/courses')}
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <ArrowLeft size={14} /> Back to Course Builder
+            <ArrowLeft size={14} /> {_ts('back_to_course_builder_c3f0ff')}
           </button>
           <a
             href={`/course/${course.id}`}
@@ -369,7 +370,7 @@ export const ShareCoursePage: React.FC = () => {
             className="btn btn-secondary btn-sm"
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <ExternalLink size={14} /> Preview Course Page
+            <ExternalLink size={14} /> {_ts('preview_course_page_ffdbe8')}
           </a>
         </div>
       </div>
@@ -418,9 +419,9 @@ export const ShareCoursePage: React.FC = () => {
                 <span className="badge badge-primary">{course.category}</span>
               </div>
               <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-                Assigned Faculty: <strong>{assignedTrainer?.displayName || 'Assigned Instructor'}</strong> &bull; Duration:{' '}
-                {course.durationHours || 40} hrs &bull; Level: {course.level || 'Intermediate'} &bull; Enrolled:{' '}
-                <strong>{course.enrolledLearners || course.learnerCount || 0}</strong> / {course.enrollmentCapacity || 100} seats
+                {_ts('assigned_faculty_dc7f26')} <strong>{assignedTrainer?.displayName || 'Assigned Instructor'}</strong> {_ts('bull_duration_355dc9')}{' '}
+                {course.durationHours || 40} {_ts('hrs_bull_level_c1bf72')} {course.level || 'Intermediate'} {_ts('bull_enrolled_61c07b')}{' '}
+                <strong>{course.enrolledLearners || course.learnerCount || 0}</strong> / {course.enrollmentCapacity || 100} {_ts('seats_9a5287')}
               </div>
             </div>
           </div>
@@ -437,7 +438,7 @@ export const ShareCoursePage: React.FC = () => {
               }}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <Sparkles size={14} /> Publish Course Now
+              <Sparkles size={14} /> {_ts('publish_course_now_c688a4')}
             </button>
           )}
         </div>
@@ -458,7 +459,7 @@ export const ShareCoursePage: React.FC = () => {
           >
             <AlertCircle size={16} style={{ flexShrink: 0 }} />
             <div>
-              <strong>Course is currently in {course.status} status.</strong> Only published courses permit active student self-enrollment. You can configure links and select recipients now; publishing will immediately unlock student enrollment.
+              <strong>{_ts('course_is_currently_in_345b7a')} {course.status} status.</strong> {_ts('only_published_courses_permit_ac_287434')}
             </div>
           </div>
         )}
@@ -479,15 +480,15 @@ export const ShareCoursePage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Link2 size={18} color="var(--primary)" />
-              <h2 style={{ fontSize: '1.15rem', margin: 0 }}>Official Course Link & Access Settings</h2>
+              <h2 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('official_course_link_access_sett_ac814d')}</h2>
             </div>
-            <span className="text-muted text-xs">VeniLearn Canonical Enrollment Gateway</span>
+            <span className="text-muted text-xs">{_ts('venilearn_canonical_enrollment_g_2e7886')}</span>
           </div>
 
           {/* Link URL Bar */}
           <div>
             <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '6px' }}>
-              Canonical Shareable Course URL
+              {_ts('canonical_shareable_course_url_266a71')}
             </label>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <input
@@ -520,11 +521,11 @@ export const ShareCoursePage: React.FC = () => {
               >
                 {copied ? (
                   <>
-                    <Check size={15} /> Copied!
+                    <Check size={15} /> {_ts('copied_6d6db5')}
                   </>
                 ) : (
                   <>
-                    <Copy size={15} /> Copy Link
+                    <Copy size={15} /> {_ts('copy_link_78fc13')}
                   </>
                 )}
               </button>
@@ -535,15 +536,15 @@ export const ShareCoursePage: React.FC = () => {
                 className="btn btn-secondary"
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <ExternalLink size={14} /> Open Course
+                <ExternalLink size={14} /> {_ts('open_course_f17b4e')}
               </a>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px' }}>
               <span className="text-muted text-xs">
-                Students opening this official URL will view course syllabus and can enroll directly.
+                {_ts('students_opening_this_official_u_bd9a35')}
               </span>
               <span className="text-muted text-xs" style={{ fontStyle: 'italic' }}>
-                Copying the link does not automatically send invitations.
+                {_ts('copying_the_link_does_not_automa_652821')}
               </span>
             </div>
           </div>
@@ -562,11 +563,11 @@ export const ShareCoursePage: React.FC = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>Link Sharing Active State</div>
+                <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{_ts('link_sharing_active_state_a084a5')}</div>
                 <div className="text-muted text-xs">
                   {linkActive
-                    ? 'Link is active: Anyone with this link can view details and register.'
-                    : 'Link is deactivated: Students visiting this link will see an enrollment closed notice.'}
+                    ? _ts('link_is_active_anyone_with_this__45aca5')
+                    : _ts('link_is_deactivated_students_vis_8063a4')}
                 </div>
               </div>
               <button
@@ -580,7 +581,7 @@ export const ShareCoursePage: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                 }}
-                title={linkActive ? 'Deactivate course link' : 'Activate course link'}
+                title={linkActive ? _ts('deactivate_course_link_904bd1') : _ts('activate_course_link_2f17a7')}
               >
                 {linkActive ? <ToggleRight size={34} /> : <ToggleLeft size={34} />}
               </button>
@@ -589,7 +590,7 @@ export const ShareCoursePage: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
               <div>
                 <label className="form-label" style={{ fontSize: '0.75rem' }}>
-                  <Calendar size={13} /> Enrollment Deadline
+                  <Calendar size={13} /> {_ts('enrollment_deadline_bfa5c8')}
                 </label>
                 <input
                   type="date"
@@ -602,7 +603,7 @@ export const ShareCoursePage: React.FC = () => {
 
               <div>
                 <label className="form-label" style={{ fontSize: '0.75rem' }}>
-                  <Users size={13} /> Max Seat Capacity
+                  <Users size={13} /> {_ts('max_seat_capacity_6755da')}
                 </label>
                 <input
                   type="number"
@@ -619,10 +620,10 @@ export const ShareCoursePage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
                     <label className="form-label" style={{ fontSize: '0.75rem', margin: 0 }}>
-                      Require Admin Approval
+                      {_ts('require_admin_approval_79428e')}
                     </label>
                     <span className="text-muted text-xs" style={{ display: 'block' }}>
-                      {requiresApproval ? 'Manual approval required' : 'Instant automatic join'}
+                      {requiresApproval ? _ts('manual_approval_required_d3219b') : _ts('instant_automatic_join_ebfb1a')}
                     </span>
                   </div>
                   <button
@@ -648,7 +649,7 @@ export const ShareCoursePage: React.FC = () => {
                 </span>
               )}
               <button type="button" className="btn btn-secondary btn-sm" onClick={handleSaveSettings}>
-                Save Link & Access Rules
+                {_ts('save_link_access_rules_24b88d')}
               </button>
             </div>
           </div>
@@ -668,10 +669,10 @@ export const ShareCoursePage: React.FC = () => {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Users size={18} color="var(--primary)" />
-                <h2 style={{ fontSize: '1.15rem', margin: 0 }}>Choose Recipients</h2>
+                <h2 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('choose_recipients_caa55d')}</h2>
               </div>
               <p className="text-muted text-xs" style={{ margin: '3px 0 0 0' }}>
-                Target institutional learners by department, cohort, individual selection, or campus-wide.
+                {_ts('target_institutional_learners_by_4db49b')}
               </p>
             </div>
 
@@ -687,9 +688,9 @@ export const ShareCoursePage: React.FC = () => {
                 gap: '8px',
               }}
             >
-              <UserCheck size={16} color={selectedStudentIds.size > 0 ? 'var(--primary)' : 'var(--text-muted)'} />
+              <UserCheck size={16} color={selectedStudentIds.size > 0 ? _ts('var_primary_cb62ca') : _ts('var_text_muted_6ad669')} />
               <span style={{ fontSize: '0.85rem', fontWeight: 700, color: selectedStudentIds.size > 0 ? 'var(--primary)' : 'var(--text-main)' }}>
-                {selectedStudentIds.size} Student{selectedStudentIds.size === 1 ? '' : 's'} Selected
+                {selectedStudentIds.size} {_ts('student_f5c0a1')}{selectedStudentIds.size === 1 ? '' : 's'} {_ts('selected_91b442')}
               </span>
               {selectedStudentIds.size > 0 && (
                 <button
@@ -703,7 +704,7 @@ export const ShareCoursePage: React.FC = () => {
                     padding: 0,
                     marginLeft: '4px',
                   }}
-                  title="Clear all selected recipients"
+                  title={_ts('clear_all_selected_recipients_99fbec')}
                 >
                   <X size={14} />
                 </button>
@@ -738,12 +739,12 @@ export const ShareCoursePage: React.FC = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.9rem', color: recipientMode === 'department' ? 'var(--primary)' : 'var(--text-main)' }}>
-                  By Department
+                  {_ts('by_department_553fa2')}
                 </span>
-                <Building size={16} color={recipientMode === 'department' ? 'var(--primary)' : 'var(--text-muted)'} />
+                <Building size={16} color={recipientMode === 'department' ? _ts('var_primary_cb62ca') : _ts('var_text_muted_6ad669')} />
               </div>
               <span className="text-muted text-xs">
-                Select an academic department and filter its students
+                {_ts('select_an_academic_department_an_3e678a')}
               </span>
             </button>
 
@@ -766,12 +767,12 @@ export const ShareCoursePage: React.FC = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.9rem', color: recipientMode === 'cohort' ? 'var(--primary)' : 'var(--text-main)' }}>
-                  By Cohort / Batch
+                  {_ts('by_cohort_batch_b9286a')}
                 </span>
-                <GraduationCap size={16} color={recipientMode === 'cohort' ? 'var(--primary)' : 'var(--text-muted)'} />
+                <GraduationCap size={16} color={recipientMode === 'cohort' ? _ts('var_primary_cb62ca') : _ts('var_text_muted_6ad669')} />
               </div>
               <span className="text-muted text-xs">
-                Target learners assigned to a specific batch code
+                {_ts('target_learners_assigned_to_a_sp_715dd2')}
               </span>
             </button>
 
@@ -794,12 +795,12 @@ export const ShareCoursePage: React.FC = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.9rem', color: recipientMode === 'individual' ? 'var(--primary)' : 'var(--text-main)' }}>
-                  Individual Students
+                  {_ts('individual_students_769223')}
                 </span>
-                <Search size={16} color={recipientMode === 'individual' ? 'var(--primary)' : 'var(--text-muted)'} />
+                <Search size={16} color={recipientMode === 'individual' ? _ts('var_primary_cb62ca') : _ts('var_text_muted_6ad669')} />
               </div>
               <span className="text-muted text-xs">
-                Search across all students by name, ID or email
+                {_ts('search_across_all_students_by_na_9d937b')}
               </span>
             </button>
 
@@ -822,12 +823,12 @@ export const ShareCoursePage: React.FC = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.9rem', color: recipientMode === 'all' ? 'var(--primary)' : 'var(--text-main)' }}>
-                  All Institution Students
+                  {_ts('all_institution_students_8e94eb')}
                 </span>
-                <Users size={16} color={recipientMode === 'all' ? 'var(--primary)' : 'var(--text-muted)'} />
+                <Users size={16} color={recipientMode === 'all' ? _ts('var_primary_cb62ca') : _ts('var_text_muted_6ad669')} />
               </div>
               <span className="text-muted text-xs">
-                Broad campus broadcast to all registered learners
+                {_ts('broad_campus_broadcast_to_all_re_4f9023')}
               </span>
             </button>
           </div>
@@ -853,7 +854,7 @@ export const ShareCoursePage: React.FC = () => {
               >
                 <div style={{ flex: 1, minWidth: '240px' }}>
                   <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '6px' }}>
-                    <Building size={14} color="var(--primary)" /> Select Department
+                    <Building size={14} color="var(--primary)" /> {_ts('select_department_a384e3')}
                   </label>
                   <select
                     className="form-select"
@@ -866,20 +867,20 @@ export const ShareCoursePage: React.FC = () => {
                   >
                     {useDepartmentStore.getState().departments.map((dept) => (
                       <option key={dept.id} value={dept.id}>
-                        {dept.name} ({dept.id}) &bull; {dept.memberCount || 50} members
+                        {dept.name} ({dept.id}{_ts('bull_8b949a')} {dept.memberCount || 50} {_ts('members_d2e308')}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center' }}>
-                  <span className="text-muted text-xs">Active Filtered Department:</span>
+                  <span className="text-muted text-xs">{_ts('active_filtered_department_a43683')}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                     <span className="badge badge-primary" style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
                       {selectedDepartment?.name}
                     </span>
                     <span className="text-muted text-xs">
-                      ({departmentStudents.length} students found)
+                      ({departmentStudents.length} {_ts('students_found_c69c45')}
                     </span>
                   </div>
                 </div>
@@ -915,7 +916,7 @@ export const ShareCoursePage: React.FC = () => {
                     onClick={() => handleSelectAllInList(filteredDeptStudents)}
                     style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
-                    <CheckSquare size={13} /> Select All Filtered ({filteredDeptStudents.length})
+                    <CheckSquare size={13} /> {_ts('select_all_filtered_d2b2e3')}{filteredDeptStudents.length})
                   </button>
                   <button
                     type="button"
@@ -923,7 +924,7 @@ export const ShareCoursePage: React.FC = () => {
                     onClick={() => handleDeselectAllInList(filteredDeptStudents)}
                     style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
-                    <Square size={13} /> Deselect Filtered
+                    <Square size={13} /> {_ts('deselect_filtered_f517da')}
                   </button>
                 </div>
               </div>
@@ -944,11 +945,11 @@ export const ShareCoursePage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Info size={14} color="var(--primary)" />
                   <span>
-                    <strong>Multi-Department Selection:</strong> You can select students in <em>{selectedDepartment?.name}</em>, then select another department from the dropdown to accumulate recipients without losing prior selections.
+                    <strong>{_ts('multi_department_selection_219b3d')}</strong> {_ts('you_can_select_students_in_38b6ce')} <em>{selectedDepartment?.name}</em>{_ts('then_select_another_department_f_7060d3')}
                   </span>
                 </div>
                 <span className="badge badge-active" style={{ fontSize: '0.7rem' }}>
-                  Duplicate Protected
+                  {_ts('duplicate_protected_27e9db')}
                 </span>
               </div>
 
@@ -970,18 +971,18 @@ export const ShareCoursePage: React.FC = () => {
                           }}
                         />
                       </th>
-                      <th>Student Name</th>
-                      <th>Student ID / Roll No</th>
-                      <th>Email Address</th>
-                      <th>Course Enrollment Status</th>
-                      <th style={{ textAlign: 'right' }}>Action</th>
+                      <th>{_ts('student_name_1f517a')}</th>
+                      <th>{_ts('student_id_roll_no_27a76f')}</th>
+                      <th>{_ts('email_address_643a86')}</th>
+                      <th>{_ts('course_enrollment_status_07235a')}</th>
+                      <th style={{ textAlign: 'right' }}>{_ts('action_004bf6')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredDeptStudents.length === 0 ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
-                          No students found matching your search in {selectedDepartment?.name}.
+                          {_ts('no_students_found_matching_your__f81e8d')} {selectedDepartment?.name}.
                         </td>
                       </tr>
                     ) : (
@@ -1016,11 +1017,11 @@ export const ShareCoursePage: React.FC = () => {
                             <td>
                               {alreadyEnrolled ? (
                                 <span className="badge badge-active" style={{ fontSize: '0.7rem' }}>
-                                  ✓ Already Enrolled
+                                  {_ts('already_enrolled_b43fce')}
                                 </span>
                               ) : (
                                 <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>
-                                  Eligible for Invitation
+                                  {_ts('eligible_for_invitation_d5fefd')}
                                 </span>
                               )}
                             </td>
@@ -1034,7 +1035,7 @@ export const ShareCoursePage: React.FC = () => {
                                   handleToggleStudent(st.id);
                                 }}
                               >
-                                {isSelected ? 'Remove' : '+ Select'}
+                                {isSelected ? _ts('remove_1063e3') : _ts('select_672ac3')}
                               </button>
                             </td>
                           </tr>
@@ -1067,7 +1068,7 @@ export const ShareCoursePage: React.FC = () => {
               >
                 <div style={{ flex: 1, minWidth: '240px' }}>
                   <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '6px' }}>
-                    <GraduationCap size={14} color="var(--primary)" /> Select Cohort / Batch
+                    <GraduationCap size={14} color="var(--primary)" /> {_ts('select_cohort_batch_973e1e')}
                   </label>
                   <select
                     className="form-select"
@@ -1080,19 +1081,19 @@ export const ShareCoursePage: React.FC = () => {
                   >
                     {cohorts.map((coh) => (
                       <option key={coh.id} value={coh.id}>
-                        {coh.code} &bull; {coh.name} ({coh.learnerCount || 0} students)
+                        {coh.code} {_ts('bull_8d0ebc')} {coh.name} ({coh.learnerCount || 0} {_ts('students_ecf2bb')}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center' }}>
-                  <span className="text-muted text-xs">Assigned Cohort Schedule:</span>
+                  <span className="text-muted text-xs">{_ts('assigned_cohort_schedule_9552aa')}</span>
                   <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-main)', marginTop: '2px' }}>
-                    {selectedCohort?.startDate} &rarr; {selectedCohort?.endDate}
+                    {selectedCohort?.startDate} {_ts('rarr_2ee55a')} {selectedCohort?.endDate}
                   </div>
                   <span className="text-muted text-xs">
-                    Capacity: {selectedCohort?.capacity || 30} seats
+                    {_ts('capacity_842352')} {selectedCohort?.capacity || 30} {_ts('seats_9a5287')}
                   </span>
                 </div>
               </div>
@@ -1118,7 +1119,7 @@ export const ShareCoursePage: React.FC = () => {
                     onClick={() => handleSelectAllInList(filteredCohortStudents)}
                     style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
-                    <CheckSquare size={13} /> Select All Cohort Students ({filteredCohortStudents.length})
+                    <CheckSquare size={13} /> {_ts('select_all_cohort_students_9597dc')}{filteredCohortStudents.length})
                   </button>
                   <button
                     type="button"
@@ -1126,7 +1127,7 @@ export const ShareCoursePage: React.FC = () => {
                     onClick={() => handleDeselectAllInList(filteredCohortStudents)}
                     style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
-                    <Square size={13} /> Deselect All
+                    <Square size={13} /> {_ts('deselect_all_ddda55')}
                   </button>
                 </div>
               </div>
@@ -1149,18 +1150,18 @@ export const ShareCoursePage: React.FC = () => {
                           }}
                         />
                       </th>
-                      <th>Student Name</th>
-                      <th>Roll Number</th>
-                      <th>Email</th>
-                      <th>Department</th>
-                      <th style={{ textAlign: 'right' }}>Action</th>
+                      <th>{_ts('student_name_1f517a')}</th>
+                      <th>{_ts('roll_number_aeba82')}</th>
+                      <th>{_ts('email_ce8ae9')}</th>
+                      <th>{_ts('department_1d17cb')}</th>
+                      <th style={{ textAlign: 'right' }}>{_ts('action_004bf6')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredCohortStudents.length === 0 ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
-                          No students currently assigned to this cohort.
+                          {_ts('no_students_currently_assigned_t_b04a2c')}
                         </td>
                       </tr>
                     ) : (
@@ -1205,7 +1206,7 @@ export const ShareCoursePage: React.FC = () => {
                                   handleToggleStudent(st.id);
                                 }}
                               >
-                                {isSelected ? 'Remove' : '+ Select'}
+                                {isSelected ? _ts('remove_1063e3') : _ts('select_672ac3')}
                               </button>
                             </td>
                           </tr>
@@ -1228,7 +1229,7 @@ export const ShareCoursePage: React.FC = () => {
                   <Search size={15} style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }} />
                   <input
                     type="text"
-                    placeholder="Search any student by name, student ID / roll number, or email..."
+                    placeholder={_ts('search_any_student_by_name_stude_03a9d1')}
                     value={individualSearch}
                     onChange={(e) => setIndividualSearch(e.target.value)}
                     className="form-input"
@@ -1243,7 +1244,7 @@ export const ShareCoursePage: React.FC = () => {
                     onChange={(e) => setIndividualDeptFilter(e.target.value)}
                     style={{ fontSize: '0.825rem' }}
                   >
-                    <option value="all">All Departments ({useDepartmentStore.getState().departments.length})</option>
+                    <option value="all">{_ts('all_departments_5d1f7c')}{useDepartmentStore.getState().departments.length})</option>
                     {useDepartmentStore.getState().departments.map(d => (
                       <option key={d.id} value={d.id}>{d.name}</option>
                     ))}
@@ -1257,7 +1258,7 @@ export const ShareCoursePage: React.FC = () => {
                     onClick={() => handleSelectAllInList(filteredIndividualStudents)}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    Select Filtered ({filteredIndividualStudents.length})
+                    {_ts('select_filtered_57155f')}{filteredIndividualStudents.length})
                   </button>
                   <button
                     type="button"
@@ -1265,7 +1266,7 @@ export const ShareCoursePage: React.FC = () => {
                     onClick={() => handleDeselectAllInList(filteredIndividualStudents)}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    Deselect Filtered
+                    {_ts('deselect_filtered_f517da')}
                   </button>
                 </div>
               </div>
@@ -1288,18 +1289,18 @@ export const ShareCoursePage: React.FC = () => {
                           }}
                         />
                       </th>
-                      <th>Student Name</th>
-                      <th>Roll Number</th>
-                      <th>Email</th>
-                      <th>Department</th>
-                      <th style={{ textAlign: 'right' }}>Action</th>
+                      <th>{_ts('student_name_1f517a')}</th>
+                      <th>{_ts('roll_number_aeba82')}</th>
+                      <th>{_ts('email_ce8ae9')}</th>
+                      <th>{_ts('department_1d17cb')}</th>
+                      <th style={{ textAlign: 'right' }}>{_ts('action_004bf6')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredIndividualStudents.length === 0 ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
-                          No students found matching your criteria.
+                          {_ts('no_students_found_matching_your__b4b8af')}
                         </td>
                       </tr>
                     ) : (
@@ -1344,7 +1345,7 @@ export const ShareCoursePage: React.FC = () => {
                                   handleToggleStudent(st.id);
                                 }}
                               >
-                                {isSelected ? 'Remove' : '+ Select'}
+                                {isSelected ? _ts('remove_1063e3') : _ts('select_672ac3')}
                               </button>
                             </td>
                           </tr>
@@ -1378,16 +1379,16 @@ export const ShareCoursePage: React.FC = () => {
                 >
                   <AlertCircle size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
                   <div>
-                    <strong>Institution-Wide Broadcast Permission Notice:</strong>
+                    <strong>{_ts('institution_wide_broadcast_permi_f136b1')}</strong>
                     <p style={{ margin: '4px 0 10px 0', fontSize: '0.8rem' }}>
-                      Broadcasting course invitations to all students institution-wide requires Institution Administrator authority. As a faculty trainer, you can target students in your department, assigned cohorts, or individually selected students.
+                      {_ts('broadcasting_course_invitations__f5bb0b')}
                     </p>
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
                       onClick={() => setRecipientMode('department')}
                     >
-                      Switch to Department Targeting
+                      {_ts('switch_to_department_targeting_5178d7')}
                     </button>
                   </div>
                 </div>
@@ -1406,10 +1407,10 @@ export const ShareCoursePage: React.FC = () => {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '1rem' }}>
-                        Institution-Wide Student Broadcast
+                        {_ts('institution_wide_student_broadca_313e75')}
                       </div>
                       <div className="text-muted text-xs">
-                        Target all {allStudents.length} active registered students across all academic departments.
+                        {_ts('target_all_3e27ff')} {allStudents.length} {_ts('active_registered_students_acros_55a2c5')}
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: '8px' }}>
@@ -1418,14 +1419,14 @@ export const ShareCoursePage: React.FC = () => {
                         className="btn btn-primary btn-sm"
                         onClick={() => handleSelectAllInList(allStudents)}
                       >
-                        <CheckSquare size={14} /> Select All {allStudents.length} Students
+                        <CheckSquare size={14} /> {_ts('select_all_45e96c')} {allStudents.length} {_ts('students_aba064')}
                       </button>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
                         onClick={() => handleDeselectAllInList(allStudents)}
                       >
-                        Deselect All
+                        {_ts('deselect_all_ddda55')}
                       </button>
                     </div>
                   </div>
@@ -1444,7 +1445,7 @@ export const ShareCoursePage: React.FC = () => {
                           }}
                         >
                           <div style={{ fontWeight: 600, fontSize: '0.8rem' }}>{d.name}</div>
-                          <div className="text-muted text-xs">{count} active students</div>
+                          <div className="text-muted text-xs">{count} {_ts('active_students_d87045')}</div>
                         </div>
                       );
                     })}
@@ -1473,7 +1474,7 @@ export const ShareCoursePage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <UserCheck size={16} color="var(--primary)" />
                   <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                    Selected Recipients Breakdown ({selectedStudentIds.size})
+                    {_ts('selected_recipients_breakdown_3b6c4e')}{selectedStudentIds.size})
                   </span>
                 </div>
                 <button
@@ -1482,7 +1483,7 @@ export const ShareCoursePage: React.FC = () => {
                   className="btn btn-secondary btn-sm"
                   style={{ fontSize: '0.75rem', padding: '3px 8px' }}
                 >
-                  Clear All
+                  {_ts('clear_all_e77fef')}
                 </button>
               </div>
 
@@ -1513,7 +1514,7 @@ export const ShareCoursePage: React.FC = () => {
                       }}
                     >
                       <strong>{st.displayName}</strong>
-                      <span className="text-muted text-xs">({st.rollNo || st.id}) &bull; {dept}</span>
+                      <span className="text-muted text-xs">({st.rollNo || st.id}{_ts('bull_8b949a')} {dept}</span>
                       <button
                         type="button"
                         onClick={() => handleToggleStudent(st.id)}
@@ -1524,7 +1525,7 @@ export const ShareCoursePage: React.FC = () => {
                           padding: 0,
                           color: 'var(--text-muted)',
                         }}
-                        title="Remove student"
+                        title={_ts('remove_student_a2a486')}
                       >
                         <X size={12} />
                       </button>
@@ -1548,7 +1549,7 @@ export const ShareCoursePage: React.FC = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Send size={18} color="var(--primary)" />
-            <h2 style={{ fontSize: '1.15rem', margin: 0 }}>Course Invitation Message & Student Experience</h2>
+            <h2 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('course_invitation_message_studen_bc3c79')}</h2>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
@@ -1556,7 +1557,7 @@ export const ShareCoursePage: React.FC = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
                 <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '6px' }}>
-                  Inviting Authority (Sender Identity)
+                  {_ts('inviting_authority_sender_identi_b32321')}
                 </label>
                 <div
                   style={{
@@ -1571,7 +1572,7 @@ export const ShareCoursePage: React.FC = () => {
                 >
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{inviterName}</div>
-                    <div className="text-muted text-xs">{inviterRole} &bull; VeniLearn LMS</div>
+                    <div className="text-muted text-xs">{inviterRole} {_ts('bull_venilearn_lms_080218')}</div>
                   </div>
                   <span className="badge badge-primary">{user?.activeRole}</span>
                 </div>
@@ -1579,7 +1580,7 @@ export const ShareCoursePage: React.FC = () => {
 
               <div>
                 <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '6px' }}>
-                  Custom Invitation Note (Optional)
+                  {_ts('custom_invitation_note_optional_0bbfc3')}
                 </label>
                 <textarea
                   className="form-textarea"
@@ -1590,7 +1591,7 @@ export const ShareCoursePage: React.FC = () => {
                   style={{ fontSize: '0.85rem' }}
                 />
                 <span className="form-helper" style={{ fontSize: '0.725rem' }}>
-                  Appended to the student notification message and in-app invitation banner.
+                  {_ts('appended_to_the_student_notifica_c95d63')}
                 </span>
               </div>
             </div>
@@ -1598,7 +1599,7 @@ export const ShareCoursePage: React.FC = () => {
             {/* Live Student Notification Preview */}
             <div>
               <label className="form-label" style={{ fontSize: '0.8rem', marginBottom: '6px' }}>
-                <Eye size={13} /> Live Student Notification Preview
+                <Eye size={13} /> {_ts('live_student_notification_previe_ce757c')}
               </label>
               <div
                 style={{
@@ -1629,14 +1630,14 @@ export const ShareCoursePage: React.FC = () => {
                     </div>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>
-                        Course Invitation: {course.title}
+                        {_ts('course_invitation_e4d05e')} {course.title}
                       </div>
                       <div className="text-muted text-xs">
-                        From: {inviterName} ({inviterRole}) &bull; Just now
+                        {_ts('from_1e6d57')} {inviterName} ({inviterRole}{_ts('bull_just_now_14e581')}
                       </div>
                     </div>
                   </div>
-                  <span className="badge badge-active" style={{ fontSize: '0.65rem' }}>New</span>
+                  <span className="badge badge-active" style={{ fontSize: '0.65rem' }}>{_ts('new_03c2e7')}</span>
                 </div>
 
                 <div
@@ -1650,14 +1651,14 @@ export const ShareCoursePage: React.FC = () => {
                     lineHeight: 1.5,
                   }}
                 >
-                  {inviterName} ({inviterRole}) invited you to join "{course.title}".{' '}
+                  {inviterName} ({inviterRole}{_ts('invited_you_to_join_a9f130')}{course.title}".{' '}
                   {customNote.trim() ? `"${customNote.trim()}"` : course.shortDescription || 'Click below to review curriculum outcomes and join this course.'}
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span className="text-muted text-xs">Destination: /course/{course.id}</span>
+                  <span className="text-muted text-xs">{_ts('destination_course_c7394f')}{course.id}</span>
                   <span className="btn btn-primary btn-sm" style={{ fontSize: '0.75rem', padding: '4px 10px', pointerEvents: 'none' }}>
-                    View Course & Join &rarr;
+                    {_ts('view_course_join_rarr_5b7c1e')}
                   </span>
                 </div>
               </div>
@@ -1679,7 +1680,7 @@ export const ShareCoursePage: React.FC = () => {
               >
                 <Info size={14} color="var(--primary)" style={{ flexShrink: 0 }} />
                 <span>
-                  <strong>Frontend Prototype Notice:</strong> Invitations are stored to persistent local state and will immediately appear in the recipient students' notification drawer and student dashboard in this demo environment.
+                  <strong>{_ts('frontend_prototype_notice_dee268')}</strong> {_ts('invitations_are_stored_to_persis_e1f546')}
                 </span>
               </div>
             </div>
@@ -1701,7 +1702,7 @@ export const ShareCoursePage: React.FC = () => {
             <div>
               <span className="text-muted text-xs">
                 {selectedStudentIds.size === 0
-                  ? 'Select at least one recipient above to dispatch invitations'
+                  ? _ts('select_at_least_one_recipient_ab_0b0660')
                   : `Ready to send official invitations to ${selectedStudentIds.size} student(s)`}
               </span>
             </div>
@@ -1712,7 +1713,7 @@ export const ShareCoursePage: React.FC = () => {
                 className="btn btn-secondary"
                 onClick={() => navigate('/courses')}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -1721,7 +1722,7 @@ export const ShareCoursePage: React.FC = () => {
                 onClick={() => setIsConfirmModalOpen(true)}
                 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
               >
-                <Send size={15} /> Send Course Invitation ({selectedStudentIds.size})
+                <Send size={15} /> {_ts('send_course_invitation_5a7ac0')}{selectedStudentIds.size})
               </button>
             </div>
           </div>
@@ -1745,10 +1746,10 @@ export const ShareCoursePage: React.FC = () => {
                 <CheckCircle2 size={24} color="var(--success)" />
                 <div>
                   <h3 style={{ fontSize: '1.15rem', margin: 0, color: 'var(--success)' }}>
-                    Course Invitations Sent Successfully!
+                    {_ts('course_invitations_sent_successf_8fdcd9')}
                   </h3>
                   <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                    Invitations dispatched to {dispatchStatus.count} student(s) at {dispatchStatus.timestamp}.
+                    {_ts('invitations_dispatched_to_189904')} {dispatchStatus.count} {_ts('student_s_at_156631')} {dispatchStatus.timestamp}.
                   </p>
                 </div>
               </div>
@@ -1757,7 +1758,7 @@ export const ShareCoursePage: React.FC = () => {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setDispatchStatus(null)}
               >
-                Dismiss Report
+                {_ts('dismiss_report_8555a1')}
               </button>
             </div>
 
@@ -1770,7 +1771,7 @@ export const ShareCoursePage: React.FC = () => {
                 fontSize: '0.85rem',
               }}
             >
-              <div style={{ fontWeight: 600, marginBottom: '6px' }}>Recipient Delivery Summary:</div>
+              <div style={{ fontWeight: 600, marginBottom: '6px' }}>{_ts('recipient_delivery_summary_d9b3b6')}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {dispatchStatus.recipients.map(rId => {
                   const student = allStudents.find(s => s.id === rId);
@@ -1785,7 +1786,7 @@ export const ShareCoursePage: React.FC = () => {
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
               <span className="text-muted text-xs">
-                To test the student experience, use the <strong>Role Switcher</strong> in the top header to switch to Student persona (Alex Thompson) and verify the notification bell!
+                {_ts('to_test_the_student_experience_u_fa17aa')} <strong>{_ts('role_switcher_97f8e5')}</strong> {_ts('in_the_top_header_to_switch_to_s_238a12')}
               </span>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
@@ -1796,10 +1797,10 @@ export const ShareCoursePage: React.FC = () => {
                     setDispatchStatus(null);
                   }}
                 >
-                  Send More Invitations
+                  {_ts('send_more_invitations_065dcf')}
                 </button>
                 <Link to="/courses" className="btn btn-primary btn-sm">
-                  Return to Course Builder
+                  {_ts('return_to_course_builder_cccdf3')}
                 </Link>
               </div>
             </div>
@@ -1818,7 +1819,7 @@ export const ShareCoursePage: React.FC = () => {
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Send size={18} color="var(--primary)" />
-                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Confirm Course Invitation Dispatch</h3>
+                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('confirm_course_invitation_dispat_7daca8')}</h3>
               </div>
               <button
                 type="button"
@@ -1831,7 +1832,7 @@ export const ShareCoursePage: React.FC = () => {
 
             <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                You are about to dispatch official course invitations for:
+                {_ts('you_are_about_to_dispatch_offici_5f863f')}
               </p>
 
               <div
@@ -1844,13 +1845,13 @@ export const ShareCoursePage: React.FC = () => {
               >
                 <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{course.title}</div>
                 <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                  ID: <code>{course.id}</code> &bull; Sender: <strong>{inviterName}</strong> ({inviterRole})
+                  {_ts('id_e0f0b0')} <code>{course.id}</code> {_ts('bull_sender_36099d')} <strong>{inviterName}</strong> ({inviterRole})
                 </div>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>Target Recipients:</span>
-                <span className="badge badge-primary">{selectedStudentIds.size} student(s)</span>
+                <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('target_recipients_85204b')}</span>
+                <span className="badge badge-primary">{selectedStudentIds.size} {_ts('student_s_84e671')}</span>
               </div>
 
               <div
@@ -1876,7 +1877,7 @@ export const ShareCoursePage: React.FC = () => {
               {customNote.trim() && (
                 <div>
                   <span style={{ fontWeight: 600, fontSize: '0.8rem', display: 'block', marginBottom: '4px' }}>
-                    Included Custom Message:
+                    {_ts('included_custom_message_e0fd2b')}
                   </span>
                   <div
                     style={{
@@ -1894,7 +1895,7 @@ export const ShareCoursePage: React.FC = () => {
               )}
 
               <div className="text-muted text-xs" style={{ lineHeight: 1.4 }}>
-                Recipients will immediately receive this notification with a direct link to view course outcomes and self-enroll.
+                {_ts('recipients_will_immediately_rece_5440fa')}
               </div>
             </div>
 
@@ -1904,7 +1905,7 @@ export const ShareCoursePage: React.FC = () => {
                 className="btn btn-secondary"
                 onClick={() => setIsConfirmModalOpen(false)}
               >
-                Review & Edit
+                {_ts('review_edit_10562b')}
               </button>
               <button
                 type="button"
@@ -1912,7 +1913,7 @@ export const ShareCoursePage: React.FC = () => {
                 onClick={handleConfirmSend}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <Check size={16} /> Confirm & Dispatch ({selectedStudentIds.size})
+                <Check size={16} /> {_ts('confirm_dispatch_7a916d')}{selectedStudentIds.size})
               </button>
             </div>
           </div>

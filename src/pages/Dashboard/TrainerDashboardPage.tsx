@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { GoogleMeetIcon } from '../../components/GoogleMeet';
 import { AnimatedCounter } from '../../components/AnimatedCounter';
+import { useTranslation } from 'react-i18next';
 
 // ============================================================================
 // Types & Helper Functions
@@ -108,6 +109,7 @@ const isDateWithinRange = (
 // ============================================================================
 
 export const TrainerDashboardPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const allCourses = useCourseStore((s) => s.courses);
   const fetchCourses = useCourseStore((s) => s.fetchCourses);
@@ -285,8 +287,8 @@ export const TrainerDashboardPage: React.FC = () => {
   const trainerActivities: ActivityItem[] = useMemo(() => [
     {
       id: 'act-1',
-      title: 'Capstone Submission Received',
-      description: 'Alex Thompson submitted final project for Advanced React Patterns',
+      title: _ts('capstone_submission_received_c9ad66'),
+      description: _ts('alex_thompson_submitted_final_pr_a7e4fb'),
       courseName: 'Advanced React Patterns',
       courseId: 'crs-002',
       timestamp: '18 mins ago',
@@ -298,8 +300,8 @@ export const TrainerDashboardPage: React.FC = () => {
     },
     {
       id: 'act-2',
-      title: 'AI Evaluation Ready for Approval',
-      description: 'AI Grader generated provisional score (18/25) for David Kim — Awaiting trainer sign-off',
+      title: _ts('ai_evaluation_ready_for_approval_d7c07a'),
+      description: _ts('ai_grader_generated_provisional__5f4dc6'),
       courseName: 'JavaScript Fundamentals',
       courseId: 'crs-001',
       timestamp: '42 mins ago',
@@ -311,8 +313,8 @@ export const TrainerDashboardPage: React.FC = () => {
     },
     {
       id: 'act-3',
-      title: 'Live Workshop Scheduled',
-      description: 'Advanced TypeScript Patterns Workshop scheduled for Cohort REACT-ADV',
+      title: _ts('live_workshop_scheduled_f8fd58'),
+      description: _ts('advanced_typescript_patterns_wor_4e0bf3'),
       courseName: 'TypeScript Mastery',
       courseId: 'crs-004',
       timestamp: '2 hours ago',
@@ -324,8 +326,8 @@ export const TrainerDashboardPage: React.FC = () => {
     },
     {
       id: 'act-4',
-      title: 'Assessment Completed',
-      description: 'Maria Garcia completed JavaScript Fundamentals Quiz with score 25/25',
+      title: _ts('assessment_completed_2b4630'),
+      description: _ts('maria_garcia_completed_javascrip_0c2ea7'),
       courseName: 'JavaScript Fundamentals',
       courseId: 'crs-001',
       timestamp: '4 hours ago',
@@ -337,8 +339,8 @@ export const TrainerDashboardPage: React.FC = () => {
     },
     {
       id: 'act-5',
-      title: 'Syllabus Milestone Reached',
-      description: 'Cohort ENG-Q4-26 completed Module 2: Control Flow syllabus checkpoint',
+      title: _ts('syllabus_milestone_reached_e36cf9'),
+      description: _ts('cohort_eng_q4_26_completed_modul_a2166c'),
       courseName: 'JavaScript Fundamentals',
       courseId: 'crs-001',
       timestamp: '1 day ago',
@@ -350,8 +352,8 @@ export const TrainerDashboardPage: React.FC = () => {
     },
     {
       id: 'act-6',
-      title: 'Rubric Updated',
-      description: 'Capstone Rubric rub-001 synced for upcoming Advanced React evaluation cycle',
+      title: _ts('rubric_updated_209900'),
+      description: _ts('capstone_rubric_rub_001_synced_f_67bf39'),
       courseName: 'Advanced React Patterns',
       courseId: 'crs-002',
       timestamp: '2 days ago',
@@ -413,7 +415,7 @@ export const TrainerDashboardPage: React.FC = () => {
               color: '#FFFFFF',
             }}
           >
-            Trainer Dashboard
+            {_ts('trainer_dashboard_1d70af')}
           </h1>
           <p
             style={{
@@ -423,7 +425,7 @@ export const TrainerDashboardPage: React.FC = () => {
               fontWeight: 500,
             }}
           >
-            Welcome back, {trainerName} &bull; Manage student cohorts, live lectures, and grading
+            {_ts('welcome_back_a6b205')} {trainerName} {_ts('bull_manage_student_cohorts_live_940bf3')}
           </p>
         </div>
 
@@ -445,7 +447,7 @@ export const TrainerDashboardPage: React.FC = () => {
               backdropFilter: 'blur(8px)',
             }}
           >
-            + New Assessment
+            {_ts('new_assessment_1959d2')}
           </Link>
           <Link
             to="/courses"
@@ -463,7 +465,7 @@ export const TrainerDashboardPage: React.FC = () => {
               boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)',
             }}
           >
-            <BookOpen size={14} color="#1D4ED8" /> Course Catalog
+            <BookOpen size={14} color="#1D4ED8" /> {_ts('course_catalog_4d0662')}
           </Link>
         </div>
       </div>
@@ -488,7 +490,7 @@ export const TrainerDashboardPage: React.FC = () => {
               className="badge badge-primary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600 }}
             >
-              <GraduationCap size={13} /> Trainer Portal &bull; Faculty Center
+              <GraduationCap size={13} /> {_ts('trainer_portal_bull_faculty_cent_bb1927')}
             </span>
           </div>
 
@@ -502,7 +504,7 @@ export const TrainerDashboardPage: React.FC = () => {
               lineHeight: 1.25,
             }}
           >
-            Welcome back, {trainerName}
+            {_ts('welcome_back_a6b205')} {trainerName}
           </h1>
         </div>
 
@@ -537,9 +539,9 @@ export const TrainerDashboardPage: React.FC = () => {
                 maxWidth: '180px',
                 height: '32px',
               }}
-              title="Filter by Assigned Course"
+              title={_ts('filter_by_assigned_course_74508b')}
             >
-              <option value="all">All Assigned Courses ({assignedCourses.length})</option>
+              <option value="all">{_ts('all_assigned_courses_8a559e')}{assignedCourses.length})</option>
               {assignedCourses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
@@ -562,9 +564,9 @@ export const TrainerDashboardPage: React.FC = () => {
                 maxWidth: '175px',
                 height: '32px',
               }}
-              title="Filter by Batch / Class"
+              title={_ts('filter_by_batch_class_df495b')}
             >
-              <option value="all">All Classes / Batches ({assignedCohorts.length})</option>
+              <option value="all">{_ts('all_classes_batches_eab082')}{assignedCohorts.length})</option>
               {assignedCohorts.map((co) => (
                 <option key={co.id} value={co.id}>
                   {co.code ? `${co.code} - ${co.name}` : co.name}
@@ -586,13 +588,13 @@ export const TrainerDashboardPage: React.FC = () => {
                 minWidth: '115px',
                 height: '32px',
               }}
-              title="Filter by Date Range"
+              title={_ts('filter_by_date_range_ac5018')}
             >
-              <option value="all">All Dates</option>
-              <option value="today">Today</option>
-              <option value="7days">Last 7 Days</option>
-              <option value="30days">Last 30 Days</option>
-              <option value="custom">Custom Range</option>
+              <option value="all">{_ts('all_dates_5516f9')}</option>
+              <option value="today">{_ts('today_1dd1c5')}</option>
+              <option value="7days">{_ts('last_7_days_4b2994')}</option>
+              <option value="30days">{_ts('last_30_days_015a82')}</option>
+              <option value="custom">{_ts('custom_range_bdee26')}</option>
             </select>
           </div>
 
@@ -605,16 +607,16 @@ export const TrainerDashboardPage: React.FC = () => {
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
                 style={{ fontSize: '0.78rem', padding: '3px 6px', height: '32px', width: '120px' }}
-                title="Start Date"
+                title={_ts('start_date_db3794')}
               />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>to</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('to_01b6e2')}</span>
               <input
                 type="date"
                 className="form-input"
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}
                 style={{ fontSize: '0.78rem', padding: '3px 6px', height: '32px', width: '120px' }}
-                title="End Date"
+                title={_ts('end_date_3c1429')}
               />
             </div>
           )}
@@ -636,10 +638,10 @@ export const TrainerDashboardPage: React.FC = () => {
               fontWeight: isFiltered ? 700 : 500,
               flexShrink: 0,
             }}
-            title="Reset filters to default"
+            title={_ts('reset_filters_to_default_76ea7d')}
           >
             <RotateCcw size={12} />
-            <span>Reset</span>
+            <span>{_ts('reset_526d68')}</span>
           </button>
         </div>
       </div>
@@ -651,9 +653,9 @@ export const TrainerDashboardPage: React.FC = () => {
         {[
           {
             to: '/courses',
-            label: 'Assigned Courses',
+            label: _ts('assigned_courses_7c94e2'),
             value: filteredCourses.length,
-            badge: 'Active',
+            badge: _ts('active_4d3d76'),
             badgeColor: '#10B981',
             sub: 'Teaching modules',
             color: '#5447FF',
@@ -664,9 +666,9 @@ export const TrainerDashboardPage: React.FC = () => {
           },
           {
             to: '/cohorts',
-            label: 'Assigned Classes',
+            label: _ts('assigned_classes_7fca65'),
             value: filteredCohorts.length,
-            badge: 'Batches',
+            badge: _ts('batches_3c12e6'),
             badgeColor: '#8B5CF6',
             sub: 'Active cohorts',
             color: '#8B5CF6',
@@ -677,9 +679,9 @@ export const TrainerDashboardPage: React.FC = () => {
           },
           {
             to: '/cohorts',
-            label: 'Assigned Students',
+            label: _ts('assigned_students_e12a91'),
             value: totalStudentsEnrolled,
-            badge: 'Enrolled',
+            badge: _ts('enrolled_a5b739'),
             badgeColor: '#06B6D4',
             sub: 'Directly mentored',
             color: '#06B6D4',
@@ -690,9 +692,9 @@ export const TrainerDashboardPage: React.FC = () => {
           },
           {
             to: '/grading',
-            label: 'Pending Evaluations',
+            label: _ts('pending_evaluations_e9d8a6'),
             value: filteredGradingTasks.length,
-            badge: 'AI Ready',
+            badge: _ts('ai_ready_947719'),
             badgeColor: '#F59E0B',
             sub: 'Awaiting approval',
             color: '#F59E0B',
@@ -703,9 +705,9 @@ export const TrainerDashboardPage: React.FC = () => {
           },
           {
             to: '/live-sessions',
-            label: 'Upcoming Live Sessions',
+            label: _ts('upcoming_live_sessions_7c217e'),
             value: upcomingSessionsCount,
-            badge: 'Scheduled',
+            badge: _ts('scheduled_2b7dab'),
             badgeColor: '#2563EB',
             sub: 'Synchronous classes',
             color: '#2563EB',
@@ -766,10 +768,10 @@ export const TrainerDashboardPage: React.FC = () => {
           <div className="dashboard-card-header">
             <div>
               <h2 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                Today's & Upcoming Teaching Schedule
+                {_ts('today_s_upcoming_teaching_schedu_f84a70')}
               </h2>
               <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
-                Synchronous live workshops, interactive classes, and office hours
+                {_ts('synchronous_live_workshops_inter_5b9de0')}
               </p>
             </div>
             <Link
@@ -777,7 +779,7 @@ export const TrainerDashboardPage: React.FC = () => {
               className="btn btn-secondary btn-sm"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', flexShrink: 0 }}
             >
-              View Full Timetable <ArrowRight size={12} />
+              {_ts('view_full_timetable_777507')} <ArrowRight size={12} />
             </Link>
           </div>
 
@@ -797,10 +799,10 @@ export const TrainerDashboardPage: React.FC = () => {
             >
               <Calendar size={28} color="var(--text-muted)" />
               <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.9rem' }}>
-                No sessions found
+                {_ts('no_sessions_found_49afc0')}
               </div>
               <p className="text-secondary text-xs" style={{ maxWidth: '300px', margin: 0 }}>
-                No live classes match your active filters. Try adjusting course or date selections.
+                {_ts('no_live_classes_match_your_activ_dcf31d')}
               </p>
               {isFiltered && (
                 <button
@@ -809,7 +811,7 @@ export const TrainerDashboardPage: React.FC = () => {
                   onClick={handleResetFilters}
                   style={{ marginTop: '4px', fontSize: '0.75rem' }}
                 >
-                  <RotateCcw size={11} /> Clear Filters
+                  <RotateCcw size={11} /> {_ts('clear_filters_ccba2f')}
                 </button>
               )}
             </div>
@@ -818,11 +820,11 @@ export const TrainerDashboardPage: React.FC = () => {
               <table className="table trainer-schedule-table">
                 <thead>
                   <tr>
-                    <th className="col-datetime">Date & Time</th>
-                    <th className="col-title">Session Title</th>
-                    <th className="col-cohort">Cohort</th>
-                    <th className="col-status">Status</th>
-                    <th className="col-actions">Action</th>
+                    <th className="col-datetime">{_ts('date_time_0a31e3')}</th>
+                    <th className="col-title">{_ts('session_title_b918d6')}</th>
+                    <th className="col-cohort">{_ts('cohort_d9f82a')}</th>
+                    <th className="col-status">{_ts('status_ec53a8')}</th>
+                    <th className="col-actions">{_ts('action_004bf6')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -836,11 +838,11 @@ export const TrainerDashboardPage: React.FC = () => {
                       <tr key={s.id}>
                         <td className="col-datetime">
                           <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
-                            {s.date ? new Date(s.date).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Today'},{' '}
+                            {s.date ? new Date(s.date).toLocaleDateString([], { month: 'short', day: 'numeric' }) : _ts('today_1dd1c5')},{' '}
                             {s.startTime || '10:00 AM'}
                           </div>
                           <span className="text-muted text-xs">
-                            {s.duration || s.durationMinutes || 90} mins
+                            {s.duration || s.durationMinutes || 90} {_ts('mins_1442a7')}
                           </span>
                         </td>
                         <td className="col-title">
@@ -859,7 +861,7 @@ export const TrainerDashboardPage: React.FC = () => {
                             className="text-muted text-xs"
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '3px' }}
                           >
-                            <GoogleMeetIcon size={12} /> Google Meet
+                            <GoogleMeetIcon size={12} /> {_ts('google_meet_8ecf06')}
                           </span>
                         </td>
                         <td className="col-cohort">
@@ -870,11 +872,11 @@ export const TrainerDashboardPage: React.FC = () => {
                         <td className="col-status">
                           <span
                             className={
-                              isLive ? 'badge badge-active' : s.status === 'scheduled' ? 'badge badge-primary' : 'badge badge-neutral'
+                              isLive ? _ts('badge_badge_active_241a0f') : s.status === 'scheduled' ? 'badge badge-primary' : 'badge badge-neutral'
                             }
                             style={{ fontSize: '0.72rem' }}
                           >
-                            {isLive ? 'In Progress' : s.status === 'scheduled' ? 'Scheduled' : 'Concluded'}
+                            {isLive ? _ts('in_progress_c9413d') : s.status === 'scheduled' ? 'Scheduled' : 'Concluded'}
                           </span>
                         </td>
                         <td className="col-actions">
@@ -894,7 +896,7 @@ export const TrainerDashboardPage: React.FC = () => {
                                   whiteSpace: 'nowrap',
                                 }}
                               >
-                                <GoogleMeetIcon size={13} /> {isLive ? 'Join Live' : 'Join Session'}
+                                <GoogleMeetIcon size={13} /> {isLive ? _ts('join_live_e0ac5c') : _ts('join_session_176aa0')}
                               </a>
                             ) : (
                               <button
@@ -911,18 +913,18 @@ export const TrainerDashboardPage: React.FC = () => {
                                   opacity: 0.65,
                                   cursor: 'not-allowed',
                                 }}
-                                title="Google Meet link pending configuration"
+                                title={_ts('google_meet_link_pending_configu_eab0f6')}
                               >
-                                <GoogleMeetIcon size={13} /> Link Pending
+                                <GoogleMeetIcon size={13} /> {_ts('link_pending_206140')}
                               </button>
                             )}
                             <Link
                               to="/live-sessions"
                               className="btn btn-secondary btn-sm"
                               style={{ fontSize: '0.75rem', padding: '4px 8px', whiteSpace: 'nowrap' }}
-                              title="View Session Details"
+                              title={_ts('view_session_details_6cc011')}
                             >
-                              Details
+                              {_ts('details_3ec365')}
                             </Link>
                           </div>
                         </td>
@@ -941,7 +943,7 @@ export const TrainerDashboardPage: React.FC = () => {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                  Pending Grading Queue
+                  {_ts('pending_grading_queue_0a0d48')}
                 </h2>
                 <span
                   className="chart-stat-chip"
@@ -952,11 +954,11 @@ export const TrainerDashboardPage: React.FC = () => {
                     padding: '2px 6px',
                   }}
                 >
-                  <Sparkles size={11} /> AI Assisted
+                  <Sparkles size={11} /> {_ts('ai_assisted_a7d31a')}
                 </span>
               </div>
               <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
-                Submissions awaiting trainer evaluation and final grade confirmation
+                {_ts('submissions_awaiting_trainer_eva_750967')}
               </p>
             </div>
             <Link
@@ -964,7 +966,7 @@ export const TrainerDashboardPage: React.FC = () => {
               className="btn btn-secondary btn-sm"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', flexShrink: 0 }}
             >
-              View All ({filteredGradingTasks.length}) <ArrowRight size={12} />
+              {_ts('view_all_81ec81')}{filteredGradingTasks.length}) <ArrowRight size={12} />
             </Link>
           </div>
 
@@ -984,10 +986,10 @@ export const TrainerDashboardPage: React.FC = () => {
             >
               <CheckCircle2 size={28} color="var(--success)" />
               <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.9rem' }}>
-                All submissions reviewed
+                {_ts('all_submissions_reviewed_2b8f0f')}
               </div>
               <p className="text-secondary text-xs" style={{ maxWidth: '300px', margin: 0 }}>
-                No pending student submissions require your evaluation right now.
+                {_ts('no_pending_student_submissions_r_d03b6d')}
               </p>
             </div>
           ) : (
@@ -1032,11 +1034,11 @@ export const TrainerDashboardPage: React.FC = () => {
                               padding: '1px 6px',
                             }}
                           >
-                            <Sparkles size={10} /> AI Suggestion Ready
+                            <Sparkles size={10} /> {_ts('ai_suggestion_ready_0acbea')}
                           </span>
                         ) : (
                           <span className="badge badge-warning" style={{ fontSize: '0.65rem', padding: '1px 6px' }}>
-                            Needs Review
+                            {_ts('needs_review_994f19')}
                           </span>
                         )}
                       </div>
@@ -1058,8 +1060,8 @@ export const TrainerDashboardPage: React.FC = () => {
                         style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px', flexWrap: 'wrap' }}
                       >
                         <span>{course?.title || 'Advanced React Patterns'}</span>
-                        <span>&bull;</span>
-                        <span>Submitted Oct 16, 12:00 PM</span>
+                        <span>{_ts('bull_8d0ebc')}</span>
+                        <span>{_ts('submitted_oct_16_12_00_pm_993741')}</span>
                       </div>
                     </div>
 
@@ -1076,7 +1078,7 @@ export const TrainerDashboardPage: React.FC = () => {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      <CheckCircle2 size={13} /> Review Submission
+                      <CheckCircle2 size={13} /> {_ts('review_submission_d03571')}
                     </Link>
                   </div>
                 );
@@ -1095,10 +1097,10 @@ export const TrainerDashboardPage: React.FC = () => {
           <div className="dashboard-card-header">
             <div>
               <h2 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                Assigned Courses & Syllabus Completion
+                {_ts('assigned_courses_syllabus_comple_576828')}
               </h2>
               <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
-                Curriculum progression and syllabus milestones across assigned courses
+                {_ts('curriculum_progression_and_sylla_363c89')}
               </p>
             </div>
             <Link
@@ -1106,7 +1108,7 @@ export const TrainerDashboardPage: React.FC = () => {
               className="btn btn-secondary btn-sm"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', flexShrink: 0 }}
             >
-              View All Courses <ArrowRight size={12} />
+              {_ts('view_all_courses_1ed377')} <ArrowRight size={12} />
             </Link>
           </div>
 
@@ -1126,10 +1128,10 @@ export const TrainerDashboardPage: React.FC = () => {
             >
               <BookOpen size={28} color="var(--text-muted)" />
               <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.9rem' }}>
-                No courses match filters
+                {_ts('no_courses_match_filters_b51953')}
               </div>
               <p className="text-secondary text-xs" style={{ maxWidth: '300px', margin: 0 }}>
-                Try selecting "All Assigned Courses" to inspect full syllabus completion.
+                {_ts('try_selecting_all_assigned_cours_d2ba85')}
               </p>
             </div>
           ) : (
@@ -1199,7 +1201,7 @@ export const TrainerDashboardPage: React.FC = () => {
                             {c.title}
                           </div>
                           <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                            {c.category} &bull; {completedLessons} of {totalLessons} Lessons Completed
+                            {c.category} {_ts('bull_8d0ebc')} {completedLessons} {_ts('of_8bf885')} {totalLessons} {_ts('lessons_completed_6fe34f')}
                           </div>
                         </div>
 
@@ -1207,7 +1209,7 @@ export const TrainerDashboardPage: React.FC = () => {
                           <span style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--primary)' }}>
                             {completionPct}%
                           </span>
-                          <div className="text-muted text-xs">Syllabus</div>
+                          <div className="text-muted text-xs">{_ts('syllabus_2edb33')}</div>
                         </div>
                       </div>
 
@@ -1244,7 +1246,7 @@ export const TrainerDashboardPage: React.FC = () => {
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: '0.75rem', padding: '4px 10px', whiteSpace: 'nowrap' }}
                       >
-                        Manage Course
+                        {_ts('manage_course_c2fefa')}
                       </Link>
                     </div>
                   </div>
@@ -1259,10 +1261,10 @@ export const TrainerDashboardPage: React.FC = () => {
           <div className="dashboard-card-header">
             <div>
               <h2 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                Assessment Deadlines
+                {_ts('assessment_deadlines_fbe2e1')}
               </h2>
               <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
-                Upcoming quizzes, rubrics, and project submission cut-offs
+                {_ts('upcoming_quizzes_rubrics_and_pro_343774')}
               </p>
             </div>
             <Link
@@ -1270,7 +1272,7 @@ export const TrainerDashboardPage: React.FC = () => {
               className="btn btn-secondary btn-sm"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', flexShrink: 0 }}
             >
-              Manage <ArrowRight size={12} />
+              {_ts('manage_34e34c')} <ArrowRight size={12} />
             </Link>
           </div>
 
@@ -1290,10 +1292,10 @@ export const TrainerDashboardPage: React.FC = () => {
             >
               <Award size={28} color="var(--text-muted)" />
               <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.9rem' }}>
-                No deadlines found
+                {_ts('no_deadlines_found_2abdbc')}
               </div>
               <p className="text-secondary text-xs" style={{ maxWidth: '300px', margin: 0 }}>
-                No assessment deadlines match current filter parameters.
+                {_ts('no_assessment_deadlines_match_cu_dbfbbc')}
               </p>
             </div>
           ) : (
@@ -1338,23 +1340,23 @@ export const TrainerDashboardPage: React.FC = () => {
                         style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}
                       >
                         <span>{course?.title || 'Assigned Course'}</span>
-                        <span>&bull;</span>
-                        <span>Due {deadlineDate.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                        <span>&bull;</span>
-                        <span>{a.totalMarks || 100} Marks</span>
+                        <span>{_ts('bull_8d0ebc')}</span>
+                        <span>{_ts('due_d03639')} {deadlineDate.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        <span>{_ts('bull_8d0ebc')}</span>
+                        <span>{a.totalMarks || 100} {_ts('marks_b6e4b1')}</span>
                       </div>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                       <span className="badge badge-draft" style={{ fontSize: '0.7rem' }}>
-                        {a.proctoringRequired ? 'Proctored' : 'Standard'}
+                        {a.proctoringRequired ? _ts('proctored_633a1a') : _ts('standard_eb6d8a')}
                       </span>
                       <Link
                         to="/assessments"
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: '0.75rem', padding: '4px 8px', whiteSpace: 'nowrap' }}
                       >
-                        Manage
+                        {_ts('manage_34e34c')}
                       </Link>
                     </div>
                   </div>
@@ -1373,17 +1375,17 @@ export const TrainerDashboardPage: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <h2 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                Recent Course Activity
+                {_ts('recent_course_activity_bc7fc6')}
               </h2>
               <span
                 className="badge badge-primary"
                 style={{ fontSize: '0.68rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
               >
-                Live Stream
+                {_ts('live_stream_527b8d')}
               </span>
             </div>
             <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
-              Chronological updates across student submissions, AI scoring evaluations, and curriculum milestones
+              {_ts('chronological_updates_across_stu_f9ef65')}
             </p>
           </div>
         </div>
@@ -1404,10 +1406,10 @@ export const TrainerDashboardPage: React.FC = () => {
           >
             <Clock size={28} color="var(--text-muted)" />
             <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.9rem' }}>
-              No recent activity
+              {_ts('no_recent_activity_8ae38b')}
             </div>
             <p className="text-secondary text-xs" style={{ maxWidth: '300px', margin: 0 }}>
-              No logged events match the selected course and date criteria.
+              {_ts('no_logged_events_match_the_selec_83cb7a')}
             </p>
           </div>
         ) : (
@@ -1480,7 +1482,7 @@ export const TrainerDashboardPage: React.FC = () => {
                         <span
                           className={
                             act.statusVariant === 'success'
-                              ? 'badge badge-active'
+                              ? _ts('badge_badge_active_241a0f')
                               : act.statusVariant === 'warning'
                               ? 'badge badge-warning'
                               : 'badge badge-primary'
@@ -1497,7 +1499,7 @@ export const TrainerDashboardPage: React.FC = () => {
 
                       <div className="text-muted text-xs" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
                         <span style={{ fontWeight: 500, color: 'var(--primary)' }}>{act.courseName}</span>
-                        <span>&bull;</span>
+                        <span>{_ts('bull_8d0ebc')}</span>
                         <span>{act.timestamp}</span>
                       </div>
                     </div>
@@ -1516,7 +1518,7 @@ export const TrainerDashboardPage: React.FC = () => {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    View <ArrowRight size={11} />
+                    {_ts('view_4351cf')} <ArrowRight size={11} />
                   </Link>
                 </div>
               );

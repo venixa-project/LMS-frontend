@@ -1,0 +1,18 @@
+{
+  "title": "సంస్థ డ్యాష్‌బోర్డ్",
+  "totalStudents": "మొత్తం విద్యార్థులు",
+  "enrolledStudents": "నమోదైన విద్యార్థులు",
+  "totalFaculty": "మొత్తం ఫ్యాకల్టీ",
+  "activeCourses": "యాక్టివ్ కోర్సులు",
+  "learningVelocity": "అభ్యాస వేగం",
+  "retentionRate": "నిలుపుదల రేటు",
+  "peopleDirectory": "వ్యక్తులు & ఫ్యాకల్టీ",
+  "onboardPerson": "వ్యక్తిని జోడించండి",
+  "enrollStudent": "విద్యార్థిని చేర్చండి",
+  "createCourse": "కొత్త కోర్సు జోడించండి",
+  "createCohort": "బ్యాచ్ సృష్టించండి",
+  "scheduleLive": "లైవ్ సెషన్ షెడ్యూల్ చేయండి",
+  "publishAnnouncement": "ప్రకటన ప్రచురించండి",
+  "reportsAnalytics": "సంస్థ నివేదికలు",
+  "companyProfile": "కంపెనీ ప్రొఫైల్"
+}

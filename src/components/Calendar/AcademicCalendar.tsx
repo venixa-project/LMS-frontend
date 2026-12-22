@@ -16,12 +16,14 @@ import {
   ChevronLeft, ChevronRight, Search, Plus, Calendar as CalendarIcon,
   Clock, MapPin, X, RotateCcw, AlertCircle, Video, CheckCircle2
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   onSwitchTab?: (tab: 'upcoming' | 'past' | 'timetable') => void;
 }
 
 export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
+  const { t: _ts } = useTranslation('screens');
   // Academic Anchor: October 23, 2026 (Friday)
   const todayAnchor = useMemo(() => new Date(2026, 9, 23, 10, 15), []);
 
@@ -224,15 +226,15 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
       <div className="cal-toolbar">
         {/* Left: Today, Prev/Next, Date Range Heading */}
         <div className="cal-toolbar-left">
-          <button className="cal-btn-today" onClick={handleToday} title="Go to current date">
-            Today
+          <button className="cal-btn-today" onClick={handleToday} title={_ts('go_to_current_date_2c6a00')}>
+            {_ts('today_1dd1c5')}
           </button>
 
           <div style={{ display: 'flex', gap: '4px' }}>
-            <button className="cal-nav-btn" onClick={handlePrev} aria-label="Previous period">
+            <button className="cal-nav-btn" onClick={handlePrev} aria-label={_ts('previous_period_97bf2d')}>
               <ChevronLeft size={18} />
             </button>
-            <button className="cal-nav-btn" onClick={handleNext} aria-label="Next period">
+            <button className="cal-nav-btn" onClick={handleNext} aria-label={_ts('next_period_11b062')}>
               <ChevronRight size={18} />
             </button>
           </div>
@@ -249,7 +251,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
             <input
               type="text"
               className="cal-search-input"
-              placeholder="Search classes, rooms, faculty..."
+              placeholder={_ts('search_classes_rooms_faculty_f81a69')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -257,7 +259,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
               <button
                 className="cal-search-clear"
                 onClick={() => setSearchQuery('')}
-                title="Clear search"
+                title={_ts('clear_search_998338')}
               >
                 <X size={14} />
               </button>
@@ -272,19 +274,19 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
               className={`cal-view-btn ${view === 'day' ? 'active' : ''}`}
               onClick={() => setView('day')}
             >
-              Day
+              {_ts('day_03727a')}
             </button>
             <button
               className={`cal-view-btn ${view === 'week' ? 'active' : ''}`}
               onClick={() => setView('week')}
             >
-              Week
+              {_ts('week_d2ce00')}
             </button>
             <button
               className={`cal-view-btn ${view === 'month' ? 'active' : ''}`}
               onClick={() => setView('month')}
             >
-              Month
+              {_ts('month_7cbb88')}
             </button>
           </div>
 
@@ -296,7 +298,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
               setIsAddModalOpen(true);
             }}
           >
-            <Plus size={16} /> Add Event
+            <Plus size={16} /> {_ts('add_event_c5a524')}
           </button>
         </div>
       </div>
@@ -309,7 +311,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
           className={`cal-filter-chip ${activeCategoryFilter === 'all' ? 'active' : ''}`}
           onClick={() => setActiveCategoryFilter('all')}
         >
-          <CalendarIcon size={13} /> All Sessions ({filteredEvents.length})
+          <CalendarIcon size={13} /> {_ts('all_sessions_1b6bd0')}{filteredEvents.length})
         </button>
 
         {(['live', 'lab', 'capstone', 'office-hours', 'study'] as EventCategory[]).map((catKey) => {
@@ -333,7 +335,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
             style={{ color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.3)' }}
             onClick={() => setSearchQuery('')}
           >
-            <RotateCcw size={12} /> Clear Filter "{searchQuery}"
+            <RotateCcw size={12} /> {_ts('clear_filter_873abd')}{searchQuery}"
           </button>
         )}
       </div>
@@ -353,7 +355,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
               <div className="cal-grid-header">
                 <div className="cal-timezone-cell">
                   <Clock size={12} style={{ marginRight: '4px' }} />
-                  GMT+5:30
+                  {_ts('gmt_5_30_8a6f97')}
                 </div>
 
                 {weekDays.map((dayDate, i) => {
@@ -369,7 +371,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
                         setCurrentDate(dayDate);
                         setView('day');
                       }}
-                      title="Click to view single day"
+                      title={_ts('click_to_view_single_day_3b7a1e')}
                     >
                       <span className="cal-day-header-name">{dayNames[i]}</span>
                       <span className="cal-day-header-num">{dayDate.getDate()}</span>
@@ -480,7 +482,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
             <div>
               {/* Day Header Row */}
               <div className="cal-grid-header day-view">
-                <div className="cal-timezone-cell">Time</div>
+                <div className="cal-timezone-cell">{_ts('time_a76d4e')}</div>
                 <div
                   className={`cal-day-header-cell ${isSameDay(currentDate, todayAnchor) ? 'is-today' : ''}`}
                   style={{ borderRight: 'none', padding: '12px 20px', alignItems: 'flex-start' }}
@@ -494,7 +496,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
                         {currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                       </span>
                       <span className="text-muted text-xs" style={{ display: 'block' }}>
-                        {dayEvents.length} Scheduled Sessions
+                        {dayEvents.length} {_ts('scheduled_sessions_734b93')}
                       </span>
                     </div>
                   </div>
@@ -581,7 +583,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
                           </div>
 
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                            {evt.course} &bull; {evt.instructor}
+                            {evt.course} {_ts('bull_8d0ebc')} {evt.instructor}
                           </div>
 
                           <div className="cal-card-meta">
@@ -669,7 +671,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
 
                         {cellEvents.length > 3 && (
                           <span className="cal-month-more-badge">
-                            +{cellEvents.length - 3} more
+                            +{cellEvents.length - 3} {_ts('more_addec4')}
                           </span>
                         )}
                       </div>
@@ -685,10 +687,10 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
             <div className="cal-empty-state">
               <AlertCircle size={36} color="var(--primary)" />
               <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-main)' }}>
-                No academic sessions found matching your criteria
+                {_ts('no_academic_sessions_found_match_31f198')}
               </div>
               <p style={{ margin: 0, fontSize: '0.825rem', maxWidth: '340px' }}>
-                Try adjusting your search query, switching categories, or clearing filters.
+                {_ts('try_adjusting_your_search_query__a67274')}
               </p>
               <button
                 className="btn btn-secondary btn-sm"
@@ -698,7 +700,7 @@ export const AcademicCalendar: React.FC<Props> = ({ onSwitchTab }) => {
                   setSelectedCategories(['live', 'lab', 'capstone', 'office-hours', 'study']);
                 }}
               >
-                Reset All Filters
+                {_ts('reset_all_filters_a48ef1')}
               </button>
             </div>
           )}

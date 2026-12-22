@@ -8,6 +8,7 @@ import {
   Clock, CheckCircle2, Bookmark, Sparkles, MessageSquare,
   Users, Radio, Video, Terminal, Layers, RotateCcw, RotateCw
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   session: LiveSession | null;
@@ -20,6 +21,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
   isOpen,
   onClose,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -187,32 +189,32 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
 
     if (totalDuration <= 10) {
       return [
-        { time: '00:00', seconds: 0, title: 'Session Recording Start' },
-        { time: formatTime(Math.max(1, totalDuration - 1)), seconds: Math.max(1, totalDuration - 1), title: 'Class Concluded' },
+        { time: '00:00', seconds: 0, title: _ts('session_recording_start_0bb69d') },
+        { time: formatTime(Math.max(1, totalDuration - 1)), seconds: Math.max(1, totalDuration - 1), title: _ts('class_concluded_b64541') },
       ];
     }
     if (totalDuration <= 45) {
       return [
-        { time: '00:00', seconds: 0, title: 'Session Recording Start' },
-        { time: formatTime(Math.floor(totalDuration * 0.5)), seconds: Math.floor(totalDuration * 0.5), title: 'Live Demonstration & Class Topic' },
-        { time: formatTime(Math.max(1, totalDuration - 1)), seconds: Math.max(1, totalDuration - 1), title: 'Class Concluded' },
+        { time: '00:00', seconds: 0, title: _ts('session_recording_start_0bb69d') },
+        { time: formatTime(Math.floor(totalDuration * 0.5)), seconds: Math.floor(totalDuration * 0.5), title: _ts('live_demonstration_class_topic_7648db') },
+        { time: formatTime(Math.max(1, totalDuration - 1)), seconds: Math.max(1, totalDuration - 1), title: _ts('class_concluded_b64541') },
       ];
     }
     if (totalDuration <= 180) {
       return [
-        { time: '00:00', seconds: 0, title: 'Lecture Introduction & Class Roll Call' },
-        { time: formatTime(Math.floor(totalDuration * 0.35)), seconds: Math.floor(totalDuration * 0.35), title: 'Core Concepts Walkthrough' },
-        { time: formatTime(Math.floor(totalDuration * 0.7)), seconds: Math.floor(totalDuration * 0.7), title: 'Live Screen Demonstration' },
-        { time: formatTime(Math.max(1, totalDuration - 2)), seconds: Math.max(1, totalDuration - 2), title: 'Summary & Next Steps' },
+        { time: '00:00', seconds: 0, title: _ts('lecture_introduction_class_roll__2f0c1e') },
+        { time: formatTime(Math.floor(totalDuration * 0.35)), seconds: Math.floor(totalDuration * 0.35), title: _ts('core_concepts_walkthrough_311afc') },
+        { time: formatTime(Math.floor(totalDuration * 0.7)), seconds: Math.floor(totalDuration * 0.7), title: _ts('live_screen_demonstration_c5cfc2') },
+        { time: formatTime(Math.max(1, totalDuration - 2)), seconds: Math.max(1, totalDuration - 2), title: _ts('summary_next_steps_ec9fd9') },
       ];
     }
 
     return [
-      { time: '00:00', seconds: 0, title: 'Lecture Introduction & Class Roll Call' },
-      { time: formatTime(Math.floor(totalDuration * 0.18)), seconds: Math.floor(totalDuration * 0.18), title: 'Core Architectural Concepts & Theoretical Foundations' },
-      { time: formatTime(Math.floor(totalDuration * 0.42)), seconds: Math.floor(totalDuration * 0.42), title: 'Live Coding Walkthrough & Screen Demonstration' },
-      { time: formatTime(Math.floor(totalDuration * 0.72)), seconds: Math.floor(totalDuration * 0.72), title: 'Student Debugging, Q&A & Code Reviews' },
-      { time: formatTime(Math.floor(totalDuration * 0.9)), seconds: Math.floor(totalDuration * 0.9), title: 'Summary Key Takeaways & Practice Exercise Brief' },
+      { time: '00:00', seconds: 0, title: _ts('lecture_introduction_class_roll__2f0c1e') },
+      { time: formatTime(Math.floor(totalDuration * 0.18)), seconds: Math.floor(totalDuration * 0.18), title: _ts('core_architectural_concepts_theo_b37755') },
+      { time: formatTime(Math.floor(totalDuration * 0.42)), seconds: Math.floor(totalDuration * 0.42), title: _ts('live_coding_walkthrough_screen_d_b7a721') },
+      { time: formatTime(Math.floor(totalDuration * 0.72)), seconds: Math.floor(totalDuration * 0.72), title: _ts('student_debugging_q_a_code_revie_8dd267') },
+      { time: formatTime(Math.floor(totalDuration * 0.9)), seconds: Math.floor(totalDuration * 0.9), title: _ts('summary_key_takeaways_practice_e_013f1e') },
     ];
   }, [session, totalDuration]);
 
@@ -342,7 +344,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span className="badge badge-secondary" style={{ color: 'var(--primary)', borderColor: 'var(--primary)', fontSize: '0.72rem' }}>
-                Recorded Live Class Replay
+                {_ts('recorded_live_class_replay_457cba')}
               </span>
               <span className="badge" style={{ background: 'rgba(34, 197, 94, 0.15)', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.3)', fontSize: '0.7rem' }}>
                 {recordingQualityLabel}
@@ -361,12 +363,12 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 href={resolvedVideoSrc}
                 download={`Lecture_${session.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.mp4`}
                 className="btn btn-secondary btn-sm"
-                title="Download video recording to your device"
+                title={_ts('download_video_recording_to_your_f7f5e5')}
                 style={{ gap: '6px', fontSize: '0.78rem', textDecoration: 'none' }}
                 target="_blank"
                 rel="noreferrer"
               >
-                <Download size={14} /> Download Video
+                <Download size={14} /> {_ts('download_video_454786')}
               </a>
             )}
             <button
@@ -478,7 +480,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 <div style={{ zIndex: 2, maxWidth: '640px' }}>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(99, 102, 241, 0.2)', border: '1px solid rgba(99, 102, 241, 0.4)', borderRadius: '4px', padding: '3px 8px', marginBottom: '12px' }}>
                     <Terminal size={13} color="var(--primary)" />
-                    <span style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 700 }}>Interactive Lecture Presentation</span>
+                    <span style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 700 }}>{_ts('interactive_lecture_presentation_9eb361')}</span>
                   </div>
 
                   <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#ffffff', margin: '0 0 10px 0', lineHeight: 1.3 }}>
@@ -491,10 +493,10 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '0.75rem', color: '#cbd5e1' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <CheckCircle2 size={13} color="var(--success)" /> Verified Curriculum Replay
+                      <CheckCircle2 size={13} color="var(--success)" /> {_ts('verified_curriculum_replay_284d07')}
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <Users size={13} color="var(--accent-purple)" /> All Enrolled Students Eligible
+                      <Users size={13} color="var(--accent-purple)" /> {_ts('all_enrolled_students_eligible_ad07b8')}
                     </span>
                   </div>
                 </div>
@@ -542,7 +544,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '3px' }}>
                     <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: isPlaying ? 'var(--success)' : 'var(--text-muted)' }} />
-                    <span style={{ fontSize: '0.62rem', color: '#94a3b8' }}>{isPlaying ? 'Speaking (Live Audio)' : 'Paused'}</span>
+                    <span style={{ fontSize: '0.62rem', color: '#94a3b8' }}>{isPlaying ? _ts('speaking_live_audio_ac77db') : _ts('paused_e99180')}</span>
                   </div>
                 </div>
               </div>
@@ -581,7 +583,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 height: '6px',
                 borderRadius: '3px',
               }}
-              title="Drag or click to seek to any position in the recording"
+              title={_ts('drag_or_click_to_seek_to_any_pos_5c030c')}
             />
             <span className="font-mono text-xs" style={{ minWidth: '45px', color: 'var(--text-muted)', textAlign: 'right' }}>
               {formatTime(totalDuration)}
@@ -596,10 +598,10 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 onClick={handleTogglePlay}
                 className="btn btn-primary btn-sm"
                 style={{ padding: '6px 12px', gap: '6px', fontWeight: 700 }}
-                title={isPlaying ? 'Pause playback' : 'Play video'}
+                title={isPlaying ? _ts('pause_playback_3a1cda') : _ts('play_video_6ff6e0')}
               >
                 {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-                <span>{isPlaying ? 'Pause' : 'Play'}</span>
+                <span>{isPlaying ? _ts('pause_105b29') : _ts('play_de3c73')}</span>
               </button>
 
               <button
@@ -607,7 +609,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 onClick={() => handleJump(-10)}
                 className="btn btn-secondary btn-sm"
                 style={{ padding: '6px 10px', gap: '4px', fontSize: '0.75rem' }}
-                title="Rewind 10 seconds"
+                title={_ts('rewind_10_seconds_9fbc7d')}
               >
                 <RotateCcw size={13} /> -10s
               </button>
@@ -617,7 +619,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 onClick={() => handleJump(10)}
                 className="btn btn-secondary btn-sm"
                 style={{ padding: '6px 10px', gap: '4px', fontSize: '0.75rem' }}
-                title="Fast forward 10 seconds"
+                title={_ts('fast_forward_10_seconds_da66c9')}
               >
                 <RotateCw size={13} /> +10s
               </button>
@@ -627,14 +629,14 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 onClick={handleToggleMute}
                 className="btn btn-ghost btn-sm"
                 style={{ padding: '6px 8px', color: isMuted ? 'var(--danger)' : 'var(--text-muted)' }}
-                title={isMuted ? 'Unmute audio' : 'Mute audio'}
+                title={isMuted ? _ts('unmute_audio_82d713') : _ts('mute_audio_e9e88a')}
               >
                 {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
               </button>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Speed:</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>{_ts('speed_2c526c')}</span>
               {[0.75, 1, 1.25, 1.5, 2].map((spd) => (
                 <button
                   type="button"
@@ -660,7 +662,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 onClick={handleToggleFullscreen}
                 className="btn btn-ghost btn-sm"
                 style={{ padding: '6px 8px', color: 'var(--text-muted)' }}
-                title="Toggle Fullscreen"
+                title={_ts('toggle_fullscreen_f3b350')}
               >
                 <Maximize2 size={16} />
               </button>
@@ -681,10 +683,10 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
             <Users size={15} color="var(--primary)" />
-            <span>Session Attendance ({attendanceRoster.length})</span>
+            <span>{_ts('session_attendance_658827')}{attendanceRoster.length})</span>
           </div>
           <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--success)' }}>
-            {attendanceRoster.filter((a) => a.attended).length} Joined / {attendanceRoster.length} Total
+            {attendanceRoster.filter((a) => a.attended).length} {_ts('joined_98bc9a')} {attendanceRoster.length} {_ts('total_96b014')}
           </div>
         </div>
 
@@ -692,11 +694,11 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
         <div style={{ padding: '16px 20px', maxHeight: '230px', overflowY: 'auto' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
-              Attendance recorded automatically when students joined the live session.
+              {_ts('attendance_recorded_automaticall_f85d87')}
             </div>
             {attendanceRoster.length === 0 ? (
               <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                No attendance records found for this session.
+                {_ts('no_attendance_records_found_for__472b92')}
               </div>
             ) : (
               attendanceRoster.map((att) => (
@@ -715,7 +717,7 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
                 >
                   <div>
                     <span style={{ fontWeight: 600, color: 'var(--text-main)', display: 'block' }}>{att.name}</span>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Roll: {att.rollNo}</span>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{_ts('roll_151c3a')} {att.rollNo}</span>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <span

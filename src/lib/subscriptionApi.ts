@@ -13,13 +13,23 @@ export interface PlanFeature {
   isPopular?: boolean;
 }
 
+export const PROD_PRODUCT_ADMIN_URL =
+  'https://product-backend-production-c2cb8790.up.railway.app/api/v1';
+
 export const getProductAdminUrl = (): string => {
   const envUrl = (import.meta as any).env?.VITE_PRODUCT_ADMIN_URL;
-  if (envUrl && typeof envUrl === 'string' && envUrl.trim()) return envUrl.trim();
-  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    return 'https://product-backend-production-c2cb8790.up.railway.app/api/v1';
+  if (envUrl && typeof envUrl === 'string' && envUrl.trim()) {
+    const trimmed = envUrl.trim();
+    if (
+      typeof window !== 'undefined' &&
+      window.location.protocol === 'https:' &&
+      trimmed.startsWith('http://')
+    ) {
+      return PROD_PRODUCT_ADMIN_URL;
+    }
+    return trimmed;
   }
-  return 'http://localhost:4000/api/v1';
+  return PROD_PRODUCT_ADMIN_URL;
 };
 
 const PRODUCT_ADMIN_URL = getProductAdminUrl();

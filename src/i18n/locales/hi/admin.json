@@ -1,0 +1,18 @@
+{
+  "title": "संस्थान डैशबोर्ड",
+  "totalStudents": "कुल छात्र",
+  "enrolledStudents": "नामांकित छात्र",
+  "totalFaculty": "कुल संकाय",
+  "activeCourses": "सक्रिय कोर्स",
+  "learningVelocity": "सीखने की गति",
+  "retentionRate": "प्रतिधारण दर",
+  "peopleDirectory": "लोग और संकाय",
+  "onboardPerson": "व्यक्ति जोड़ें",
+  "enrollStudent": "छात्र नामांकित करें",
+  "createCourse": "नया कोर्स जोड़ें",
+  "createCohort": "बैच बनाएं",
+  "scheduleLive": "लाइव सेशन शेड्यूल करें",
+  "publishAnnouncement": "घोषणा प्रकाशित करें",
+  "reportsAnalytics": "संस्थान रिपोर्ट और विश्लेषण",
+  "companyProfile": "कंपनी प्रोफ़ाइल"
+}

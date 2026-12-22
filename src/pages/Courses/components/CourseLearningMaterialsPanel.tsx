@@ -17,6 +17,7 @@ import {
   formatFileSize,
 } from '../../../lib/questionBankMaterialsApi';
 import { PdfDocumentViewerModal } from '../../../components/Assessments/PdfDocumentViewerModal';
+import { useTranslation } from 'react-i18next';
 
 interface CourseLearningMaterialsPanelProps {
   courseId: string;
@@ -27,6 +28,7 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
   courseId,
   courseTitle,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [lessons, setLessons] = useState<QuestionBankLessonItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -97,10 +99,10 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>
-              {courseTitle} &ndash; Learning Materials
+              {courseTitle} {_ts('ndash_learning_materials_5514b1')}
             </h3>
             <p className="text-muted text-xs" style={{ margin: '2px 0 0' }}>
-              Lesson-wise Study Materials and Long Question PDFs ({totalDocs} published)
+              {_ts('lesson_wise_study_materials_and__a007d2')}{totalDocs} {_ts('published_2f2307')}
             </p>
           </div>
         </div>
@@ -112,7 +114,7 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
           disabled={isLoading}
           style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
         >
-          <RefreshCw size={13} className={isLoading ? 'spin' : undefined} /> Refresh
+          <RefreshCw size={13} className={isLoading ? 'spin' : undefined} /> {_ts('refresh_63a6a8')}
         </button>
       </div>
 
@@ -120,9 +122,9 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
           {[
-            { key: 'all', label: 'All Documents' },
-            { key: 'study_materials', label: 'Study Materials' },
-            { key: 'long_questions', label: 'Long Questions' },
+            { key: 'all', label: _ts('all_documents_8b8660') },
+            { key: 'study_materials', label: _ts('study_materials_677b1a') },
+            { key: 'long_questions', label: _ts('long_questions_a67b23') },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -144,7 +146,7 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
             type="text"
             className="form-input"
             style={{ paddingLeft: '32px', fontSize: '0.82rem' }}
-            placeholder="Search by document title..."
+            placeholder={_ts('search_by_document_title_8f8070')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -169,14 +171,14 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
       {/* Body */}
       {isLoading ? (
         <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-          Loading published lesson materials...
+          {_ts('loading_published_lesson_materia_3dcac3')}
         </div>
       ) : error ? (
         <div style={{ padding: '24px', textAlign: 'center' }}>
           <AlertCircle size={24} color="#ef4444" style={{ marginBottom: '6px' }} />
           <div className="text-secondary text-xs" style={{ marginBottom: '10px' }}>{error}</div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => void fetchMaterials()}>
-            <RefreshCw size={13} /> Retry
+            <RefreshCw size={13} /> {_ts('retry_6327b4')}
           </button>
         </div>
       ) : filteredLessons.length === 0 ? (
@@ -191,12 +193,12 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
         >
           <FolderOpen size={28} style={{ marginBottom: '8px', opacity: 0.6 }} />
           <div style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-main)' }}>
-            {totalDocs === 0 ? 'No published learning materials yet' : 'No matching documents found'}
+            {totalDocs === 0 ? _ts('no_published_learning_materials__5e1e04') : _ts('no_matching_documents_found_b50d2f')}
           </div>
           <div className="text-xs" style={{ marginTop: '4px' }}>
             {totalDocs === 0
-              ? 'Published study notes and long question PDFs from your instructors will appear here automatically.'
-              : 'Try clearing your search or selecting "All Documents".'}
+              ? _ts('published_study_notes_and_long_q_964a97')
+              : _ts('try_clearing_your_search_or_sele_363606')}
           </div>
         </div>
       ) : (
@@ -224,7 +226,7 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
               >
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-main)' }}>
-                    Lesson {lesson.lessonOrder} &ndash; {lesson.title}
+                    {_ts('lesson_c88f4d')} {lesson.lessonOrder} {_ts('ndash_47a744')} {lesson.title}
                   </div>
                   {lesson.description && (
                     <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
@@ -233,7 +235,7 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
                   )}
                 </div>
                 <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>
-                  {lesson.documents.length} PDF{lesson.documents.length === 1 ? '' : 's'}
+                  {lesson.documents.length} {_ts('pdf_bcd1b6')}{lesson.documents.length === 1 ? '' : 's'}
                 </span>
               </div>
 
@@ -285,7 +287,7 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
                             </span>
                           </div>
                           <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                            {formatFileSize(doc.fileSize)} &bull; Uploaded {new Date(doc.createdAt).toLocaleDateString()}
+                            {formatFileSize(doc.fileSize)} {_ts('bull_uploaded_d01477')} {new Date(doc.createdAt).toLocaleDateString()}
                           </div>
                         </div>
                       </div>
@@ -296,7 +298,7 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
                           className="btn btn-secondary btn-sm"
                           onClick={() => setPreviewDoc(doc)}
                         >
-                          <Eye size={13} /> Preview
+                          <Eye size={13} /> {_ts('preview_31fde7')}
                         </button>
                         <button
                           type="button"
@@ -308,7 +310,7 @@ export const CourseLearningMaterialsPanel: React.FC<CourseLearningMaterialsPanel
                               .catch((err) => setDownloadError(err?.message || 'Failed to download PDF.'));
                           }}
                         >
-                          <Download size={13} /> Download
+                          <Download size={13} /> {_ts('download_801ab2')}
                         </button>
                       </div>
                     </div>

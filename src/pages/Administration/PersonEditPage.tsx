@@ -10,8 +10,10 @@ import {
   ArrowLeft, CheckCircle2, AlertCircle, Building, Mail,
   Phone, Users, Shield, GraduationCap, Award, Check, X, GitBranch
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const PersonEditPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getUserById, updateUser, isEmailTaken } = usePeopleStore();
@@ -211,12 +213,12 @@ export const PersonEditPage: React.FC = () => {
     return (
       <div style={{ maxWidth: '640px', margin: '40px auto', textAlign: 'center' }} className="card">
         <AlertCircle size={44} color="var(--danger)" style={{ margin: '0 auto 12px' }} />
-        <h2 style={{ fontSize: '1.4rem', margin: '0 0 8px' }}>Member Record Not Found</h2>
+        <h2 style={{ fontSize: '1.4rem', margin: '0 0 8px' }}>{_ts('member_record_not_found_16fead')}</h2>
         <p className="text-secondary text-sm" style={{ marginBottom: '20px' }}>
-          The requested member identifier <code style={{ background: 'var(--bg-input)', padding: '2px 6px', borderRadius: '4px' }}>{id}</code> could not be located in the directory.
+          {_ts('the_requested_member_identifier_d7effc')} <code style={{ background: 'var(--bg-input)', padding: '2px 6px', borderRadius: '4px' }}>{id}</code> {_ts('could_not_be_located_in_the_dire_a527c5')}
         </p>
         <Link to="/people" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-          <ArrowLeft size={14} /> Return to People & Faculty Directory
+          <ArrowLeft size={14} /> {_ts('return_to_people_faculty_directo_79fdc9')}
         </Link>
       </div>
     );
@@ -232,13 +234,13 @@ export const PersonEditPage: React.FC = () => {
           className="btn btn-secondary btn-sm"
           style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
         >
-          <ArrowLeft size={14} /> Back to Directory
+          <ArrowLeft size={14} /> {_ts('back_to_directory_e02304')}
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-          <Link to="/people" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>People & Faculty</Link>
+          <Link to="/people" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>{_ts('people_faculty_c4a9c0')}</Link>
           <span>/</span>
-          <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>Edit Member: {existingPerson.displayName}</span>
+          <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>{_ts('edit_member_6d69a8')} {existingPerson.displayName}</span>
         </div>
       </div>
 
@@ -269,13 +271,13 @@ export const PersonEditPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                 <span className="badge badge-primary">{activeRole.replace('_', ' ')}</span>
                 <span className={`badge badge-${status}`}>{status}</span>
-                <span className="text-muted text-xs">ID: {existingPerson.id}</span>
+                <span className="text-muted text-xs">{_ts('id_e0f0b0')} {existingPerson.id}</span>
               </div>
               <h1 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 700 }}>
-                Edit Profile: {existingPerson.displayName}
+                {_ts('edit_profile_c46486')} {existingPerson.displayName}
               </h1>
               <p className="text-secondary text-sm" style={{ margin: '2px 0 0 0' }}>
-                Update institutional credentials, departmental appointments, status, and learning scopes.
+                {_ts('update_institutional_credentials_41c395')}
               </p>
             </div>
           </div>
@@ -306,13 +308,13 @@ export const PersonEditPage: React.FC = () => {
         <div className="card" style={{ padding: '24px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
             <Users size={18} color="var(--primary)" />
-            <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>Personal Information</h3>
+            <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>{_ts('personal_information_61f166')}</h3>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '16px' }}>
             <div className="form-group">
               <label className="form-label">
-                First Name <span className="required">*</span>
+                {_ts('first_name_bc910f')} <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -328,7 +330,7 @@ export const PersonEditPage: React.FC = () => {
 
             <div className="form-group">
               <label className="form-label">
-                Last Name <span className="required">*</span>
+                {_ts('last_name_775872')} <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -346,7 +348,7 @@ export const PersonEditPage: React.FC = () => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
             <div className="form-group">
               <label className="form-label">
-                Email Address <span className="required">*</span>
+                {_ts('email_address_643a86')} <span className="required">*</span>
               </label>
               <div style={{ position: 'relative' }}>
                 <Mail size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
@@ -365,7 +367,7 @@ export const PersonEditPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Contact Phone Number</label>
+              <label className="form-label">{_ts('contact_phone_number_789511')}</label>
               <div style={{ position: 'relative' }}>
                 <Phone size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
@@ -390,14 +392,14 @@ export const PersonEditPage: React.FC = () => {
         <div className="card" style={{ padding: '24px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
             <Building size={18} color="var(--primary)" />
-            <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>Department & Account Status</h3>
+            <h3 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>{_ts('department_account_status_89d64b')}</h3>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '16px' }}>
             {/* Primary Department / Academic Division */}
             <div className="form-group">
               <label className="form-label">
-                Academic Division / Main Department <span className="required">*</span>
+                {_ts('academic_division_main_departmen_0a3dd3')} <span className="required">*</span>
               </label>
               <select
                 className={`form-select ${errors.departmentId ? 'input-error' : ''}`}
@@ -406,9 +408,9 @@ export const PersonEditPage: React.FC = () => {
                 disabled={isDeptsLoading}
               >
                 {isDeptsLoading ? (
-                  <option value="">Loading divisions...</option>
+                  <option value="">{_ts('loading_divisions_0eaf88')}</option>
                 ) : mainDepartments.length === 0 ? (
-                  <option value="">No departments available</option>
+                  <option value="">{_ts('no_departments_available_ca9dc3')}</option>
                 ) : (
                   mainDepartments.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -422,7 +424,7 @@ export const PersonEditPage: React.FC = () => {
 
             {/* Sub-Department / Academic Branch (Specialization) */}
             <div className="form-group">
-              <label className="form-label">Sub-Department / Academic Branch</label>
+              <label className="form-label">{_ts('sub_department_academic_branch_6bc45a')}</label>
               <select
                 className="form-select"
                 value={selectedSubDeptId}
@@ -430,13 +432,13 @@ export const PersonEditPage: React.FC = () => {
                 disabled={isDeptsLoading || availableSubDepartments.length === 0}
               >
                 {availableSubDepartments.length === 0 ? (
-                  <option value="">No sub-units &mdash; Direct division enrollment</option>
+                  <option value="">{_ts('no_sub_units_mdash_direct_divisi_1e12f1')}</option>
                 ) : (
                   <>
-                    <option value="">General Division (No Sub-Unit)</option>
+                    <option value="">{_ts('general_division_no_sub_unit_5b647f')}</option>
                     {availableSubDepartments.map((sub) => (
                       <option key={sub.id} value={sub.id}>
-                        {sub.name} ({sub.code}) [Sub-Unit]
+                        {sub.name} ({sub.code}{_ts('sub_unit_80b767')}
                       </option>
                     ))}
                   </>
@@ -444,23 +446,23 @@ export const PersonEditPage: React.FC = () => {
               </select>
               <span className="text-muted text-xs">
                 {availableSubDepartments.length > 0
-                  ? 'Assigns scholar to a specific academic branch under the parent division.'
-                  : 'This academic division has no sub-units; enrollment is directly under the division.'}
+                  ? _ts('assigns_scholar_to_a_specific_ac_16adf7')
+                  : _ts('this_academic_division_has_no_su_356db1')}
               </span>
             </div>
 
             {/* Account Status */}
             <div className="form-group">
-              <label className="form-label">Account Status</label>
+              <label className="form-label">{_ts('account_status_a0721c')}</label>
               <select
                 className="form-select"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as UserAccountStatus)}
               >
-                <option value="active">Active (Access Enabled)</option>
-                <option value="invited">Invited / Pending Verification</option>
-                <option value="suspended">Suspended (Access Temporarily Paused)</option>
-                <option value="deactivated">Deactivated (Archived Account)</option>
+                <option value="active">{_ts('active_access_enabled_342eed')}</option>
+                <option value="invited">{_ts('invited_pending_verification_15a8ff')}</option>
+                <option value="suspended">{_ts('suspended_access_temporarily_pau_f2bf4d')}</option>
+                <option value="deactivated">{_ts('deactivated_archived_account_fe08ef')}</option>
               </select>
             </div>
           </div>
@@ -482,20 +484,20 @@ export const PersonEditPage: React.FC = () => {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <GitBranch size={16} color="var(--primary, #6366f1)" />
-              <span style={{ color: 'var(--text-secondary)' }}>Current Academic Path:</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{_ts('current_academic_path_70a159')}</span>
               <strong style={{ color: 'var(--text-main)' }}>
-                {selectedMainDept ? `${selectedMainDept.name} (${selectedMainDept.code})` : 'Unassigned'}
+                {selectedMainDept ? `${selectedMainDept.name} (${selectedMainDept.code})` : _ts('unassigned_3476bf')}
               </strong>
               {selectedSubDept ? (
                 <>
-                  <span style={{ color: 'var(--primary)', fontWeight: 700 }}>&rarr;</span>
+                  <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{_ts('rarr_2ee55a')}</span>
                   <span className="badge badge-primary" style={{ fontWeight: 600 }}>
                     {selectedSubDept.name} ({selectedSubDept.code})
                   </span>
                 </>
               ) : (
                 <span className="badge badge-secondary" style={{ fontStyle: 'italic' }}>
-                  Main Division Only (No Sub-Unit)
+                  {_ts('main_division_only_no_sub_unit_a762f6')}
                 </span>
               )}
             </div>
@@ -509,11 +511,11 @@ export const PersonEditPage: React.FC = () => {
 
           {isStudent && (
             <div className="form-group">
-              <label className="form-label">Student Roll Number / Scholar ID</label>
+              <label className="form-label">{_ts('student_roll_number_scholar_id_ae968a')}</label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="STU-2026-001"
+                placeholder={_ts('stu_2026_001_fb8fa3')}
                 value={rollNo}
                 onChange={(e) => setRollNo(e.target.value)}
               />
@@ -523,19 +525,19 @@ export const PersonEditPage: React.FC = () => {
           {isFaculty && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div className="form-group">
-                <label className="form-label">Academic Specialization</label>
+                <label className="form-label">{_ts('academic_specialization_da6151')}</label>
                 <input
                   type="text"
                   className="form-input"
                   value={specialization}
                   onChange={(e) => setSpecialization(e.target.value)}
-                  placeholder="e.g. Distributed Cloud Systems"
+                  placeholder={_ts('e_g_distributed_cloud_systems_ea5381')}
                 />
               </div>
 
               <div>
                 <label className="form-label" style={{ marginBottom: '8px' }}>
-                  Permitted Teaching Course Allocations
+                  {_ts('permitted_teaching_course_alloca_15cffe')}
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px' }}>
                   {useCourseStore.getState().courses.map((crs) => {
@@ -574,7 +576,7 @@ export const PersonEditPage: React.FC = () => {
                           <div style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {crs.title}
                           </div>
-                          <span className="text-muted text-xs">{crs.level} &bull; {crs.category}</span>
+                          <span className="text-muted text-xs">{crs.level} {_ts('bull_8d0ebc')} {crs.category}</span>
                         </div>
                       </div>
                     );
@@ -593,7 +595,7 @@ export const PersonEditPage: React.FC = () => {
             onClick={handleCancel}
             disabled={isSubmitting}
           >
-            Cancel
+            {_ts('cancel_ea4788')}
           </button>
 
           <button
@@ -602,9 +604,9 @@ export const PersonEditPage: React.FC = () => {
             disabled={isSubmitting}
             style={{ minWidth: '160px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
           >
-            {isSubmitting ? 'Saving Changes...' : (
+            {isSubmitting ? _ts('saving_changes_72ef29') : (
               <>
-                <CheckCircle2 size={16} /> Save Changes
+                <CheckCircle2 size={16} /> {_ts('save_changes_f5d604')}
               </>
             )}
           </button>
@@ -616,22 +618,22 @@ export const PersonEditPage: React.FC = () => {
         <div className="modal-overlay" onClick={() => setShowDiscardPrompt(false)}>
           <div className="modal-card" style={{ maxWidth: '460px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Discard Unsaved Modifications?</h3>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('discard_unsaved_modifications_0e0d6f')}</h3>
               <button onClick={() => setShowDiscardPrompt(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
               </button>
             </div>
             <div className="modal-body">
               <p className="text-secondary text-sm">
-                You have unsaved changes to this member profile. Leaving will discard any edits made.
+                {_ts('you_have_unsaved_changes_to_this_e76288')}
               </p>
             </div>
             <div className="modal-footer">
               <button className="btn btn-secondary" onClick={() => setShowDiscardPrompt(false)}>
-                Continue Editing
+                {_ts('continue_editing_a5843c')}
               </button>
               <button className="btn btn-danger" style={{ background: 'var(--danger)', color: '#fff' }} onClick={navigateBack}>
-                Discard Changes
+                {_ts('discard_changes_4b0cf7')}
               </button>
             </div>
           </div>

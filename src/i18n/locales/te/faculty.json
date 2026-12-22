@@ -1,0 +1,17 @@
+{
+  "title": "ట్రైనర్ డ్యాష్‌బోర్డ్",
+  "assignedCourses": "కేటాయించిన కోర్సులు",
+  "assignedClasses": "కేటాయించిన తరగతులు",
+  "assignedStudents": "విద్యార్థులు",
+  "pendingEvaluations": "పెండింగ్ మూల్యాంకనాలు",
+  "upcomingLive": "రాబోయే లైవ్ సెషన్లు",
+  "myCourses": "నా కోర్సులు",
+  "allCourses": "అన్ని కోర్సులు",
+  "addNewCourse": "కొత్త కోర్సు జోడించండి",
+  "createAssignment": "అసైన్‌మెంట్ సృష్టించండి",
+  "createAssessment": "పరీక్ష సృష్టించండి",
+  "gradingQueue": "గ్రేడింగ్ క్యూ",
+  "markAttendance": "హాజరు నమోదు చేయండి",
+  "studentProgress": "విద్యార్థి పురోగతి",
+  "courseAnnouncements": "కోర్సు ప్రకటనలు"
+}

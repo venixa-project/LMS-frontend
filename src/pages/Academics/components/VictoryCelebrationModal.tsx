@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Trophy, Crown, Sparkles, X, ArrowRight, Zap, Award } from 'lucide-react';
 import { AnimatedAvatar } from '../../../components/AnimatedAvatar';
+import { useTranslation } from 'react-i18next';
 
 interface VictoryCelebrationModalProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export const VictoryCelebrationModal: React.FC<VictoryCelebrationModalProps> = (
   points,
   onContinueLearning,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animFrameRef = useRef<number | null>(null);
 
@@ -146,7 +148,7 @@ export const VictoryCelebrationModal: React.FC<VictoryCelebrationModalProps> = (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="First Place Victory Celebration"
+      aria-label={_ts('first_place_victory_celebration_8a6639')}
       style={{
         position: 'fixed',
         inset: 0,
@@ -240,7 +242,7 @@ export const VictoryCelebrationModal: React.FC<VictoryCelebrationModalProps> = (
         {/* Close Button */}
         <button
           onClick={onClose}
-          aria-label="Close celebration dialog"
+          aria-label={_ts('close_celebration_dialog_81b5a3')}
           style={{
             position: 'absolute',
             top: '16px',
@@ -342,7 +344,7 @@ export const VictoryCelebrationModal: React.FC<VictoryCelebrationModalProps> = (
               WebkitTextFillColor: 'transparent',
             }}
           >
-            You're #1! Outstanding Achievement!
+            {_ts('you_re_1_outstanding_achievement_6c0016')}
           </h2>
 
           <p
@@ -356,7 +358,7 @@ export const VictoryCelebrationModal: React.FC<VictoryCelebrationModalProps> = (
               marginRight: 'auto',
             }}
           >
-            Your hard work and dedication have taken you to the very top of the academy leaderboard.
+            {_ts('your_hard_work_and_dedication_ha_128e0a')}
           </p>
         </div>
 
@@ -386,16 +388,16 @@ export const VictoryCelebrationModal: React.FC<VictoryCelebrationModalProps> = (
             <div>
               <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#fff' }}>{studentName}</div>
               <div style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Award size={12} color="#ffd700" /> Academy Champion &bull; Spring 2026
+                <Award size={12} color="#ffd700" /> {_ts('academy_champion_bull_spring_202_f21a30')}
               </div>
             </div>
           </div>
 
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>Total Points</div>
+            <div style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>{_ts('total_points_cd1288')}</div>
             <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#ffd700', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Zap size={15} color="#ffd700" />
-              {points.toLocaleString()} XP
+              {points.toLocaleString()} {_ts('xp_9b57db')}
             </div>
           </div>
         </div>
@@ -432,7 +434,7 @@ export const VictoryCelebrationModal: React.FC<VictoryCelebrationModalProps> = (
               e.currentTarget.style.boxShadow = '0 8px 24px rgba(245, 158, 11, 0.45)';
             }}
           >
-            <span>Continue Learning</span>
+            <span>{_ts('continue_learning_23a4f1')}</span>
             <ArrowRight size={16} />
           </button>
 
@@ -450,7 +452,7 @@ export const VictoryCelebrationModal: React.FC<VictoryCelebrationModalProps> = (
               cursor: 'pointer',
             }}
           >
-            Dismiss
+            {_ts('dismiss_c8a59e')}
           </button>
         </div>
       </div>

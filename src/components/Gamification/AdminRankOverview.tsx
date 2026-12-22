@@ -6,6 +6,7 @@ import {
 import { RANK_TIERS, RankTier, getRankForPoints } from '../../lib/gamificationConfig';
 import { useGamificationStore } from '../../lib/gamificationStore';
 import { RankBadge } from './RankBadge';
+import { useTranslation } from 'react-i18next';
 
 interface AdminRankOverviewProps {
   onOpenAwardModal?: (studentId?: string) => void;
@@ -18,6 +19,7 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
   onViewStudent,
   className = '',
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { profiles, getRankDistribution, getPointsByCategory } = useGamificationStore();
 
   const [filterRank, setFilterRank] = useState<string>('all');
@@ -102,10 +104,10 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#fff' }}>
-              Gamification & Rank Overview
+              {_ts('gamification_rank_overview_5dc7c2')}
             </h3>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted, #94a3b8)' }}>
-              Cross-institutional scholar progression, engagement tiers & audit statistics
+              {_ts('cross_institutional_scholar_prog_11872e')}
             </span>
           </div>
         </div>
@@ -124,7 +126,7 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
               gap: '6px',
             }}
           >
-            <Award size={16} /> Award Points
+            <Award size={16} /> {_ts('award_points_1d346a')}
           </button>
         )}
       </div>
@@ -148,12 +150,12 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#818cf8', marginBottom: '4px' }}>
             <Users size={16} />
-            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Active Scholars</span>
+            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{_ts('active_scholars_bb8b51')}</span>
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#fff' }}>
             {totalStudents}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Registered in points system</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{_ts('registered_in_points_system_28a357')}</div>
         </div>
 
         <div
@@ -166,12 +168,12 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ffd700', marginBottom: '4px' }}>
             <Zap size={16} />
-            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Total Learning Points</span>
+            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{_ts('total_learning_points_10db09')}</span>
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#ffd700' }}>
-            {totalAllPoints.toLocaleString()} XP
+            {totalAllPoints.toLocaleString()} {_ts('xp_9b57db')}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Accumulated across all activities</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{_ts('accumulated_across_all_activitie_be9514')}</div>
         </div>
 
         <div
@@ -184,12 +186,12 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10b981', marginBottom: '4px' }}>
             <Award size={16} />
-            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Academic Staff Awards</span>
+            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{_ts('academic_staff_awards_1ad566')}</span>
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#10b981' }}>
-            {(((categoryTotals as any)['Trainer Award'] || 0) + ((categoryTotals as any)['Admin Award'] || 0) + ((categoryTotals as any).academic_award || 0)).toLocaleString()} XP
+            {(((categoryTotals as any)['Trainer Award'] || 0) + ((categoryTotals as any)['Admin Award'] || 0) + ((categoryTotals as any).academic_award || 0)).toLocaleString()} {_ts('xp_9b57db')}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Granted by trainers & admins</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{_ts('granted_by_trainers_admins_b1dc37')}</div>
         </div>
 
         <div
@@ -202,12 +204,12 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#38bdf8', marginBottom: '4px' }}>
             <BarChart3 size={16} />
-            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Quiz Rewards</span>
+            <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>{_ts('quiz_rewards_2f8c43')}</span>
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#38bdf8' }}>
-            {(((categoryTotals as any)['Quiz Completion'] || 0) + ((categoryTotals as any)['Quiz Achievement'] || 0) + ((categoryTotals as any).quiz_completion || 0) + ((categoryTotals as any).quiz_score_bonus || 0)).toLocaleString()} XP
+            {(((categoryTotals as any)['Quiz Completion'] || 0) + ((categoryTotals as any)['Quiz Achievement'] || 0) + ((categoryTotals as any).quiz_completion || 0) + ((categoryTotals as any).quiz_score_bonus || 0)).toLocaleString()} {_ts('xp_9b57db')}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Completion & score bonuses</div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{_ts('completion_score_bonuses_aeacdf')}</div>
         </div>
       </div>
 
@@ -223,10 +225,10 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
           <h4 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 800, color: '#fff' }}>
-            Rank Distribution Across Active Scholars
+            {_ts('rank_distribution_across_active__956df9')}
           </h4>
           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-            Calculated dynamically from real scholar profiles
+            {_ts('calculated_dynamically_from_real_1c222c')}
           </span>
         </div>
 
@@ -266,7 +268,7 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
                   {count}
                 </div>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-                  {pct}% of cohort
+                  {pct}{_ts('of_cohort_d98bc3')}
                 </div>
               </div>
             );
@@ -286,7 +288,7 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff' }}>
-              Scholar Standing ({filteredStudents.length})
+              {_ts('scholar_standing_b77e4c')}{filteredStudents.length})
             </span>
             {filterRank !== 'all' && (
               <button
@@ -300,7 +302,7 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
                   textDecoration: 'underline',
                 }}
               >
-                Reset Filter
+                {_ts('reset_filter_831b1c')}
               </button>
             )}
           </div>
@@ -323,26 +325,26 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
                   <RankBadge tier={s.tier} size="xs" />
                   <div>
                     <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>
-                      {s.id === 'u-007' ? 'Alex Thompson (u-007)' : `Scholar ${s.id}`}
+                      {s.id === 'u-007' ? _ts('alex_thompson_u_007_db75da') : `Scholar ${s.id}`}
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                      🔥 {s.streak}d Streak &bull; Tier: <strong style={{ color: s.tier.color }}>{s.tier.name}</strong>
+                      🔥 {s.streak}{_ts('d_streak_bull_tier_875916')} <strong style={{ color: s.tier.color }}>{s.tier.name}</strong>
                     </div>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#ffd700' }}>
-                    {s.points.toLocaleString()} XP
+                    {s.points.toLocaleString()} {_ts('xp_9b57db')}
                   </span>
                   {onOpenAwardModal && (
                     <button
                       onClick={() => onOpenAwardModal(s.id)}
                       className="btn btn-secondary"
                       style={{ padding: '4px 8px', fontSize: '0.7rem', borderRadius: '8px' }}
-                      title="Award points to scholar"
+                      title={_ts('award_points_to_scholar_a8fe5e')}
                     >
-                      + Award
+                      {_ts('award_26614e')}
                     </button>
                   )}
                 </div>
@@ -355,14 +357,14 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
         <div>
           <div style={{ marginBottom: '10px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#fff' }}>
-              Recent Gamification Audit Feed
+              {_ts('recent_gamification_audit_feed_1c2690')}
             </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {recentEvents.length === 0 ? (
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '12px' }}>
-                No points events recorded yet.
+                {_ts('no_points_events_recorded_yet_d2f13b')}
               </div>
             ) : (
               recentEvents.map((e) => (
@@ -381,13 +383,13 @@ export const AdminRankOverview: React.FC<AdminRankOverviewProps> = ({
                       {e.reason || e.description}
                     </span>
                     <span style={{ fontWeight: 800, color: '#10b981' }}>
-                      +{e.points} XP
+                      +{e.points} {_ts('xp_9b57db')}
                     </span>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '0.7rem' }}>
                     <span>
-                      Scholar: <strong style={{ color: '#818cf8' }}>{e.studentId}</strong> &bull; {e.awardingSource || e.source || e.category}
+                      {_ts('scholar_0e03e5')} <strong style={{ color: '#818cf8' }}>{e.studentId}</strong> {_ts('bull_8d0ebc')} {e.awardingSource || e.source || e.category}
                     </span>
                     <span>
                       {new Date(e.timestamp || e.awardedAt).toLocaleDateString()}

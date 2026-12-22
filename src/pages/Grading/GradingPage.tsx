@@ -7,8 +7,10 @@ import { StudentAssessmentDrawer } from './components/StudentAssessmentDrawer';
 import { SubmissionEvaluationModal } from './components/SubmissionEvaluationModal';
 import { ReleaseResultsDashboard } from './components/ReleaseResultsDashboard';
 import { PenTool, Sparkles, CheckCircle2, Check, RefreshCw, AlertCircle, RotateCcw, Send } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const GradingPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const isFaculty = user?.activeRole === 'trainer' || user?.activeRole === 'instructor' || user?.activeRole === 'grader';
   const isAdmin = user?.activeRole === 'platform_admin' || user?.activeRole === 'org_admin' || user?.activeRole === 'lms_admin';
@@ -152,7 +154,7 @@ export const GradingPage: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge badge-primary">
-              {isFaculty ? 'Faculty Evaluation Scope' : 'Academic Evaluation & Grading'}
+              {isFaculty ? _ts('faculty_evaluation_scope_a05157') : _ts('academic_evaluation_grading_a0a33d')}
             </span>
             {isFaculty && (
               <span className="badge badge-draft">
@@ -160,16 +162,16 @@ export const GradingPage: React.FC = () => {
               </span>
             )}
             {isAdmin && (
-              <span className="badge badge-info">Institution Admin Access</span>
+              <span className="badge badge-info">{_ts('institution_admin_access_e5b690')}</span>
             )}
           </div>
           <h1 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 800 }}>
-            AI Evaluation Queue & Score Suggestions
+            {_ts('ai_evaluation_queue_score_sugges_29f786')}
           </h1>
           <p className="text-secondary text-sm" style={{ margin: '4px 0 0 0' }}>
             {isFaculty
-              ? 'Review AI-generated preliminary scores, rubric feedback, and confidence indicators. Human approval is required to confirm final grades for assigned courses.'
-              : 'Institution-wide student assessment queue, AI preliminary score suggestions, and grade verification records.'}
+              ? _ts('review_ai_generated_preliminary__6c6018')
+              : _ts('institution_wide_student_assessm_f5810f')}
           </p>
         </div>
 
@@ -179,13 +181,13 @@ export const GradingPage: React.FC = () => {
             disabled={isRefreshing}
             className="btn btn-secondary btn-sm"
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-            title="Refresh grading queue from PostgreSQL"
+            title={_ts('refresh_grading_queue_from_postg_83ca91')}
           >
             <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
-            Refresh
+            {_ts('refresh_63a6a8')}
           </button>
-          <span className="badge badge-primary">AI Evaluation Active</span>
-          <span className="badge badge-secondary">Human Approval Required</span>
+          <span className="badge badge-primary">{_ts('ai_evaluation_active_04aa7a')}</span>
+          <span className="badge badge-secondary">{_ts('human_approval_required_db8b60')}</span>
         </div>
       </div>
 
@@ -225,7 +227,7 @@ export const GradingPage: React.FC = () => {
             <span>{error}</span>
           </div>
           <button onClick={handleRefresh} className="btn btn-secondary btn-sm" style={{ padding: '2px 8px', fontSize: '0.75rem' }}>
-            Retry
+            {_ts('retry_6327b4')}
           </button>
         </div>
       )}
@@ -237,7 +239,7 @@ export const GradingPage: React.FC = () => {
           onClick={() => setActiveTab('queue')}
         >
           <PenTool size={16} />
-          AI Evaluation Queue ({scopedTasks.filter((t) => t.status !== 'completed').length})
+          {_ts('ai_evaluation_queue_4fe650')}{scopedTasks.filter((t) => t.status !== 'completed').length})
         </button>
 
         <button
@@ -245,7 +247,7 @@ export const GradingPage: React.FC = () => {
           onClick={() => setActiveTab('ai_review')}
         >
           <Sparkles size={16} />
-          AI Score Suggestions ({scopedTasks.filter((t) => t.evaluationStatus === 'ai_review_required' || t.aiPreliminaryScore !== undefined).length})
+          {_ts('ai_score_suggestions_e597a1')}{scopedTasks.filter((t) => t.evaluationStatus === 'ai_review_required' || t.aiPreliminaryScore !== undefined).length})
         </button>
 
         <button
@@ -253,7 +255,7 @@ export const GradingPage: React.FC = () => {
           onClick={() => setActiveTab('release')}
         >
           <Send size={16} />
-          Release Results & Scores ({unreleasedCount})
+          {_ts('release_results_scores_a86088')}{unreleasedCount})
         </button>
       </div>
 
@@ -264,12 +266,12 @@ export const GradingPage: React.FC = () => {
             <table className="table" style={{ fontSize: '0.82rem', width: '100%', tableLayout: 'fixed', margin: 0 }}>
               <thead>
                 <tr>
-                  <th style={{ width: '22%' }}>Student Name</th>
-                  <th style={{ width: '28%' }}>Assessment & Course</th>
-                  <th style={{ width: '12%' }}>Submitted</th>
-                  <th style={{ width: '18%' }}>AI Evaluation</th>
-                  <th style={{ width: '10%' }}>Status</th>
-                  <th style={{ width: '10%', textAlign: 'right' }}>Action</th>
+                  <th style={{ width: '22%' }}>{_ts('student_name_1f517a')}</th>
+                  <th style={{ width: '28%' }}>{_ts('assessment_course_b77ce7')}</th>
+                  <th style={{ width: '12%' }}>{_ts('submitted_5c835c')}</th>
+                  <th style={{ width: '18%' }}>{_ts('ai_evaluation_18dc08')}</th>
+                  <th style={{ width: '10%' }}>{_ts('status_ec53a8')}</th>
+                  <th style={{ width: '10%', textAlign: 'right' }}>{_ts('action_004bf6')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -277,7 +279,7 @@ export const GradingPage: React.FC = () => {
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: '36px' }}>
                       <RefreshCw size={24} className="animate-spin text-primary" style={{ margin: '0 auto 8px' }} />
-                      <div className="text-muted text-xs">Loading grading queue from PostgreSQL...</div>
+                      <div className="text-muted text-xs">{_ts('loading_grading_queue_from_postg_7aff40')}</div>
                     </td>
                   </tr>
                 ) : scopedTasks.length === 0 ? (
@@ -286,9 +288,9 @@ export const GradingPage: React.FC = () => {
                       <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
                         <Check size={24} />
                       </div>
-                      <h4 style={{ fontSize: '1rem', marginBottom: '4px', fontWeight: 600 }}>All Submissions Evaluated</h4>
+                      <h4 style={{ fontSize: '1rem', marginBottom: '4px', fontWeight: 600 }}>{_ts('all_submissions_evaluated_abad32')}</h4>
                       <p className="text-secondary text-xs" style={{ maxWidth: '360px', margin: '0 auto', lineHeight: 1.5 }}>
-                        There are currently no student assessment submissions awaiting AI evaluation or instructor sign-off in your active grading queue.
+                        {_ts('there_are_currently_no_student_a_2fe5ce')}
                       </p>
                     </td>
                   </tr>
@@ -319,7 +321,7 @@ export const GradingPage: React.FC = () => {
                               {t.learnerName}
                             </div>
                             <div className="text-muted text-xs" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              ID: {t.learnerRollNo || t.submissionId || 'STU-ID'}
+                              {_ts('id_e0f0b0')} {t.learnerRollNo || t.submissionId || 'STU-ID'}
                             </div>
                           </div>
                         </div>
@@ -338,7 +340,7 @@ export const GradingPage: React.FC = () => {
                         </div>
                       </td>
                       <td style={{ whiteSpace: 'nowrap', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        {t.submittedAt ? new Date(t.submittedAt).toLocaleDateString() : 'Recent'}
+                        {t.submittedAt ? new Date(t.submittedAt).toLocaleDateString() : _ts('recent_dae52b')}
                       </td>
                       <td>
                         {t.aiPreliminaryScore !== undefined || t.aiSuggestion ? (() => {
@@ -355,17 +357,17 @@ export const GradingPage: React.FC = () => {
                           );
                         })() : (t.evaluationStatus as string) === 'unsupported_type' || (t.assessmentType as string) === 'unsupported_type' ? (
                           <span className="badge badge-secondary text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 5px' }}>
-                            Manual
+                            {_ts('manual_e1ba15')}
                           </span>
                         ) : (
                           <span className="badge badge-warning text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 5px' }}>
-                            AI Review
+                            {_ts('ai_review_45cba6')}
                           </span>
                         )}
                       </td>
                       <td>
                         <span className={`badge ${t.status === 'completed' ? 'badge-completed' : 'badge-draft'} text-xs`} style={{ padding: '2px 6px' }}>
-                          {t.status === 'completed' ? 'Completed' : t.status.replace('_', ' ')}
+                          {t.status === 'completed' ? _ts('completed_07ca50') : t.status.replace('_', ' ')}
                         </span>
                       </td>
                       <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
@@ -375,7 +377,7 @@ export const GradingPage: React.FC = () => {
                             style={{ padding: '4px 7px', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: '3px' }}
                             onClick={() => handleReEvaluate(t)}
                             disabled={reEvaluatingTaskId === t.id}
-                            title="Re-run AI evaluation on student submission"
+                            title={_ts('re_run_ai_evaluation_on_student__8909c8')}
                           >
                             <RotateCcw size={11} className={reEvaluatingTaskId === t.id ? 'animate-spin' : ''} />
                           </button>
@@ -383,10 +385,10 @@ export const GradingPage: React.FC = () => {
                             className="btn btn-primary btn-sm"
                             style={{ padding: '4px 10px', fontSize: '0.74rem', gap: '4px', fontWeight: 600, whiteSpace: 'nowrap' }}
                             onClick={() => handleOpenAttemptModalFromTask(t)}
-                            title={t.status === 'completed' ? 'Review & Edit Grade' : 'Review AI Evaluation'}
+                            title={t.status === 'completed' ? _ts('review_edit_grade_695dcd') : _ts('review_ai_evaluation_77c3bc')}
                           >
                             <Sparkles size={11} />
-                            Review
+                            {_ts('review_457dd5')}
                           </button>
                         </div>
                       </td>

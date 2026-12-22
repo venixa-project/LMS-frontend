@@ -4,8 +4,10 @@ import { apiClient } from '../../lib/apiClient';
 import {
   CheckCircle, Eye, EyeOff, Building, Check
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const AcceptInvitePage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') || '';
   const tenantId = searchParams.get('tenantId') || '';
@@ -97,9 +99,9 @@ export const AcceptInvitePage: React.FC = () => {
               <CheckCircle size={36} />
             </div>
 
-            <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>Your account is ready</h2>
+            <h2 style={{ fontSize: '1.4rem', marginBottom: '8px' }}>{_ts('your_account_is_ready_d36fbb')}</h2>
             <p className="text-secondary text-sm" style={{ marginBottom: '24px', lineHeight: 1.5 }}>
-              Your password was created successfully. Sign in with your work or student email and the password you just set.
+              {_ts('your_password_was_created_succes_37b8a4')}
             </p>
 
             <button
@@ -107,7 +109,7 @@ export const AcceptInvitePage: React.FC = () => {
               style={{ width: '100%', padding: '12px' }}
               onClick={() => navigate('/login')}
             >
-              Go to Student Sign In
+              {_ts('go_to_student_sign_in_f0c314')}
             </button>
           </div>
         ) : (
@@ -126,8 +128,8 @@ export const AcceptInvitePage: React.FC = () => {
                 <Building size={20} />
               </div>
               <div>
-                <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Create your portal password</h2>
-                <p className="text-muted text-xs">Your institution approved your account access</p>
+                <h2 style={{ fontSize: '1.25rem', margin: 0 }}>{_ts('create_your_portal_password_de60c8')}</h2>
+                <p className="text-muted text-xs">{_ts('your_institution_approved_your_a_b6fc0a')}</p>
               </div>
             </div>
 
@@ -142,24 +144,24 @@ export const AcceptInvitePage: React.FC = () => {
               justifyContent: 'space-between'
             }}>
               <div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Account access</div>
-                <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>VeniLearn Portal</div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('account_access_592040')}</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('venilearn_portal_aa8304')}</div>
               </div>
-              <span className="badge badge-active">Approved</span>
+              <span className="badge badge-active">{_ts('approved_6f8063')}</span>
             </div>
 
             <form onSubmit={handleSubmit}>
-              {!token && <div className="form-error" role="alert">Invitation token is missing. Ask your administrator to send a new link.</div>}
+              {!token && <div className="form-error" role="alert">{_ts('invitation_token_is_missing_ask__5b4b0c')}</div>}
               {error && <div className="form-error" role="alert" style={{ marginBottom: '12px' }}>{error}</div>}
 
               <div className="form-group">
-                <label className="form-label">Create Password</label>
+                <label className="form-label">{_ts('create_password_1308eb')}</label>
                 <div style={{ position: 'relative' }}>
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
                     className="form-input"
-                    placeholder="Enter new password"
+                    placeholder={_ts('enter_new_password_9da5eb')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     style={{ paddingRight: '40px' }}
@@ -181,12 +183,12 @@ export const AcceptInvitePage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Confirm Password</label>
+                <label className="form-label">{_ts('confirm_password_887f7d')}</label>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   className="form-input"
-                  placeholder="Confirm password"
+                  placeholder={_ts('confirm_password_4c231e')}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                 />
@@ -205,7 +207,7 @@ export const AcceptInvitePage: React.FC = () => {
                 fontSize: '0.75rem'
               }}>
                 <span style={{ color: hasMinLength ? 'var(--success)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Check size={12} /> At least 8 characters
+                  <Check size={12} /> {_ts('at_least_8_characters_f641d7')}
                 </span>
                 <span style={{ color: hasUpper ? 'var(--success)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <Check size={12} /> 1 uppercase letter
@@ -227,7 +229,7 @@ export const AcceptInvitePage: React.FC = () => {
                     style={{ accentColor: 'var(--primary)', marginTop: '3px' }}
                   />
                   <span>
-                    I accept the Organization Terms of Service and acknowledge the Proctoring and Data Privacy Disclosure.
+                    {_ts('i_accept_the_organization_terms__c70881')}
                   </span>
                 </label>
               </div>
@@ -238,7 +240,7 @@ export const AcceptInvitePage: React.FC = () => {
                 className="btn btn-primary"
                 style={{ width: '100%', padding: '12px' }}
               >
-                {isLoading ? 'Setting up account...' : 'Complete Account Setup'}
+                {isLoading ? _ts('setting_up_account_1ff280') : _ts('complete_account_setup_f7bf93')}
               </button>
             </form>
           </div>

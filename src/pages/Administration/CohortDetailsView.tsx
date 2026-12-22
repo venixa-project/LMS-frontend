@@ -11,6 +11,7 @@ import {
   CheckCircle2, Clock, Check, AlertTriangle, X, GraduationCap,
   Sparkles, Layers, UserMinus, UserPlus
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   cohort: Cohort;
@@ -25,6 +26,7 @@ export const CohortDetailsView: React.FC<Props> = ({
   onUpdateCohort,
   isFacultyViewer = false
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const {
     removeTrainerFromCohort,
     assignTrainerToCohort,
@@ -367,7 +369,7 @@ export const CohortDetailsView: React.FC<Props> = ({
           className="btn btn-secondary btn-sm"
           style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
         >
-          <ArrowLeft size={15} /> Back to Cohort Directory
+          <ArrowLeft size={15} /> {_ts('back_to_cohort_directory_375bd1')}
         </button>
 
         {!isFacultyViewer && (
@@ -384,7 +386,7 @@ export const CohortDetailsView: React.FC<Props> = ({
               }}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <Edit2 size={14} /> Edit Batch Info
+              <Edit2 size={14} /> {_ts('edit_batch_info_d2fd2d')}
             </button>
 
             {assignedTrainer ? (
@@ -397,15 +399,15 @@ export const CohortDetailsView: React.FC<Props> = ({
                   }}
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  <ShieldCheck size={14} /> Change Trainer
+                  <ShieldCheck size={14} /> {_ts('change_trainer_8b18e8')}
                 </button>
                 <button
                   className="btn btn-secondary btn-sm"
                   onClick={() => setShowRemoveTrainerConfirm(true)}
                   style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--danger)', borderColor: 'var(--danger-border)' }}
-                  title="Remove trainer from this cohort only"
+                  title={_ts('remove_trainer_from_this_cohort__c8db2c')}
                 >
-                  <UserMinus size={14} /> Remove Trainer
+                  <UserMinus size={14} /> {_ts('remove_trainer_9a31b6')}
                 </button>
               </>
             ) : (
@@ -417,7 +419,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                 }}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
-                <UserPlus size={14} /> Assign Faculty Lead
+                <UserPlus size={14} /> {_ts('assign_faculty_lead_5b6461')}
               </button>
             )}
 
@@ -429,10 +431,10 @@ export const CohortDetailsView: React.FC<Props> = ({
                 setIsAddStudentsModalOpen(true);
               }}
               disabled={remainingSeats <= 0}
-              title={remainingSeats <= 0 ? 'Batch is at maximum capacity' : 'Enroll more students'}
+              title={remainingSeats <= 0 ? _ts('batch_is_at_maximum_capacity_24d591') : _ts('enroll_more_students_521c51')}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <Plus size={14} /> Enroll Students
+              <Plus size={14} /> {_ts('enroll_students_5c7b50')}
             </button>
           </div>
         )}
@@ -458,7 +460,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                 {cohort.status}
               </span>
               <span className="text-muted text-xs">
-                Academic Section
+                {_ts('academic_section_dc91c2')}
               </span>
             </div>
             <h1 style={{ fontSize: '1.75rem', margin: '0 0 6px 0' }}>
@@ -481,7 +483,7 @@ export const CohortDetailsView: React.FC<Props> = ({
               {currentCount} / {currentCapacity}
             </div>
             <div className="text-muted text-xs font-semibold">
-              Enrolled Learners ({remainingSeats} Open Seats)
+              {_ts('enrolled_learners_33fef1')}{remainingSeats} {_ts('open_seats_8a7b76')}
             </div>
           </div>
         </div>
@@ -507,9 +509,9 @@ export const CohortDetailsView: React.FC<Props> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <AlertTriangle size={20} style={{ flexShrink: 0 }} />
             <div>
-              <strong style={{ fontSize: '0.9rem' }}>No Lead Faculty Assigned</strong>
+              <strong style={{ fontSize: '0.9rem' }}>{_ts('no_lead_faculty_assigned_2cc8ee')}</strong>
               <div style={{ fontSize: '0.8rem', marginTop: '2px' }}>
-                This cohort currently has no assigned instructor. Lectures, evaluations, and grading cannot proceed until a trainer is appointed.
+                {_ts('this_cohort_currently_has_no_ass_6f403d')}
               </div>
             </div>
           </div>
@@ -520,7 +522,7 @@ export const CohortDetailsView: React.FC<Props> = ({
               setIsChangeTrainerModalOpen(true);
             }}
           >
-            <UserPlus size={14} /> Assign Faculty Now
+            <UserPlus size={14} /> {_ts('assign_faculty_now_abdf42')}
           </button>
         </div>
       )}
@@ -535,11 +537,11 @@ export const CohortDetailsView: React.FC<Props> = ({
         {/* KPI 1: Enrollment Capacity */}
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span className="text-muted text-xs font-semibold">CAPACITY ALLOCATION</span>
+            <span className="text-muted text-xs font-semibold">{_ts('capacity_allocation_b209a5')}</span>
             <UsersRound size={16} color="var(--primary)" />
           </div>
           <div style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '6px' }}>
-            {capacityPercent}% Filled
+            {capacityPercent}{_ts('filled_01ec7a')}
           </div>
           <div className="progress-bar-bg" style={{ height: '6px', marginBottom: '6px' }}>
             <div
@@ -555,15 +557,15 @@ export const CohortDetailsView: React.FC<Props> = ({
             />
           </div>
           <div className="text-muted text-xs">
-            {currentCount} of {currentCapacity} maximum seats taken
+            {currentCount} {_ts('of_8bf885')} {currentCapacity} {_ts('maximum_seats_taken_5c22a5')}
           </div>
         </div>
 
         {/* KPI 2: Assigned Trainer */}
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span className="text-muted text-xs font-semibold">ASSIGNED FACULTY</span>
-            <ShieldCheck size={16} color={assignedTrainer ? 'var(--success)' : 'var(--warning)'} />
+            <span className="text-muted text-xs font-semibold">{_ts('assigned_faculty_dba35d')}</span>
+            <ShieldCheck size={16} color={assignedTrainer ? _ts('var_success_ad364d') : _ts('var_warning_083e9b')} />
           </div>
           {assignedTrainer ? (
             <>
@@ -571,17 +573,17 @@ export const CohortDetailsView: React.FC<Props> = ({
                 {assignedTrainer.displayName}
               </div>
               <div className="text-muted text-xs">
-                {useDepartmentStore.getState().departments.find(d => d.id === assignedTrainer.departmentId)?.name || 'Engineering'} &bull;{' '}
+                {useDepartmentStore.getState().departments.find(d => d.id === assignedTrainer.departmentId)?.name || 'Engineering'} {_ts('bull_8d0ebc')}{' '}
                 <code style={{ color: 'var(--text-main)' }}>{assignedTrainer.id}</code>
               </div>
             </>
           ) : (
             <>
               <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--danger)', marginBottom: '2px' }}>
-                No Trainer Assigned
+                {_ts('no_trainer_assigned_bf2d80')}
               </div>
               <div className="text-muted text-xs">
-                Click "Assign Lead Faculty" above
+                {_ts('click_assign_lead_faculty_above_4555a5')}
               </div>
             </>
           )}
@@ -590,29 +592,29 @@ export const CohortDetailsView: React.FC<Props> = ({
         {/* KPI 3: Associated Course */}
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span className="text-muted text-xs font-semibold">CURRICULUM TRACK</span>
+            <span className="text-muted text-xs font-semibold">{_ts('curriculum_track_397fee')}</span>
             <BookOpen size={16} color="var(--accent-cyan)" />
           </div>
           <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {associatedCourse?.title || 'Course Curriculum'}
           </div>
           <div className="text-muted text-xs">
-            {associatedCourse?.category || 'General'} &bull; {associatedCourse?.modules?.length || 3} Modules
+            {associatedCourse?.category || 'General'} {_ts('bull_8d0ebc')} {associatedCourse?.modules?.length || 3} {_ts('modules_bf17ac')}
           </div>
         </div>
 
         {/* KPI 4: Academic Period */}
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span className="text-muted text-xs font-semibold">ACADEMIC PERIOD</span>
+            <span className="text-muted text-xs font-semibold">{_ts('academic_period_dbc529')}</span>
             <Calendar size={16} color="var(--accent-purple)" />
           </div>
           <div style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '2px' }}>
-            {new Date(cohort.startDate).toLocaleDateString([], { month: 'short', year: 'numeric' })} &ndash;{' '}
+            {new Date(cohort.startDate).toLocaleDateString([], { month: 'short', year: 'numeric' })} {_ts('ndash_47a744')}{' '}
             {new Date(cohort.endDate).toLocaleDateString([], { month: 'short', year: 'numeric' })}
           </div>
           <div className="text-muted text-xs">
-            Status: <span style={{ textTransform: 'capitalize' }}>{cohort.status}</span>
+            {_ts('status_24a23d')} <span style={{ textTransform: 'capitalize' }}>{cohort.status}</span>
           </div>
         </div>
       </div>
@@ -638,18 +640,18 @@ export const CohortDetailsView: React.FC<Props> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h3 style={{ fontSize: '1.1rem', margin: 0 }}>
-                  {assignedTrainer ? assignedTrainer.displayName : 'No Lead Instructor Assigned'}
+                  {assignedTrainer ? assignedTrainer.displayName : _ts('no_lead_instructor_assigned_548eca')}
                 </h3>
                 {assignedTrainer && (
                   <span className="badge badge-active" style={{ fontSize: '0.65rem' }}>
-                    Lead Faculty
+                    {_ts('lead_faculty_68d9a6')}
                   </span>
                 )}
               </div>
               <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
                 {assignedTrainer ? (
                   <>
-                    {useDepartmentStore.getState().departments.find(d => d.id === assignedTrainer.departmentId)?.name || 'General Department'} &bull;{' '}
+                    {useDepartmentStore.getState().departments.find(d => d.id === assignedTrainer.departmentId)?.name || 'General Department'} {_ts('bull_8d0ebc')}{' '}
                     {assignedTrainer.email}
                   </>
                 ) : (
@@ -670,15 +672,15 @@ export const CohortDetailsView: React.FC<Props> = ({
                       setIsChangeTrainerModalOpen(true);
                     }}
                   >
-                    <ShieldCheck size={13} /> Change Trainer
+                    <ShieldCheck size={13} /> {_ts('change_trainer_8b18e8')}
                   </button>
                   <button
                     className="btn btn-secondary btn-sm"
                     onClick={() => setShowRemoveTrainerConfirm(true)}
                     style={{ color: 'var(--danger)', borderColor: 'var(--danger-border)' }}
-                    title="Remove trainer from this cohort only"
+                    title={_ts('remove_trainer_from_this_cohort__c8db2c')}
                   >
-                    <UserMinus size={13} /> Remove Trainer
+                    <UserMinus size={13} /> {_ts('remove_trainer_9a31b6')}
                   </button>
                 </>
               ) : (
@@ -689,7 +691,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                     setIsChangeTrainerModalOpen(true);
                   }}
                 >
-                  <UserPlus size={13} /> Assign Trainer
+                  <UserPlus size={13} /> {_ts('assign_trainer_61f1a8')}
                 </button>
               )}
             </div>
@@ -704,12 +706,12 @@ export const CohortDetailsView: React.FC<Props> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <GraduationCap size={20} color="var(--primary)" />
               <h2 style={{ fontSize: '1.2rem', margin: 0 }}>
-                Enrolled Students Roster
+                {_ts('enrolled_students_roster_fe6e12')}
               </h2>
-              <span className="badge badge-primary">{enrolledStudents.length} Students</span>
+              <span className="badge badge-primary">{enrolledStudents.length} {_ts('students_aba064')}</span>
             </div>
             <p className="text-muted text-xs" style={{ margin: '4px 0 0 0' }}>
-              Students actively enrolled in this cohort batch across institution departments
+              {_ts('students_actively_enrolled_in_th_360af2')}
             </p>
           </div>
 
@@ -729,7 +731,7 @@ export const CohortDetailsView: React.FC<Props> = ({
             <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
               type="text"
-              placeholder="Search enrolled students by name, email, roll no, or ID..."
+              placeholder={_ts('search_enrolled_students_by_name_d2b274')}
               className="form-input"
               style={{ paddingLeft: '36px' }}
               value={enrolledSearch}
@@ -743,7 +745,7 @@ export const CohortDetailsView: React.FC<Props> = ({
               value={enrolledDeptFilter}
               onChange={(e) => setEnrolledDeptFilter(e.target.value)}
             >
-              <option value="all">All Departments ({enrolledStudents.length})</option>
+              <option value="all">{_ts('all_departments_5d1f7c')}{enrolledStudents.length})</option>
               {useDepartmentStore.getState().departments.map(d => {
                 const count = enrolledStudents.filter(s => s.departmentId === d.id).length;
                 return (
@@ -761,12 +763,12 @@ export const CohortDetailsView: React.FC<Props> = ({
           <table className="table">
             <thead>
               <tr>
-                <th>Student Scholar</th>
-                <th>Student ID / Roll No</th>
-                <th>Department</th>
-                <th>Institutional Email</th>
-                <th>Academic Status</th>
-                {!isFacultyViewer && <th>Actions</th>}
+                <th>{_ts('student_scholar_5a9db0')}</th>
+                <th>{_ts('student_id_roll_no_27a76f')}</th>
+                <th>{_ts('department_1d17cb')}</th>
+                <th>{_ts('institutional_email_7400ae')}</th>
+                <th>{_ts('academic_status_99ab93')}</th>
+                {!isFacultyViewer && <th>{_ts('actions_06df33')}</th>}
               </tr>
             </thead>
             <tbody>
@@ -775,10 +777,10 @@ export const CohortDetailsView: React.FC<Props> = ({
                   <td colSpan={isFacultyViewer ? 5 : 6} style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                       <UsersRound size={28} />
-                      <span style={{ fontWeight: 600 }}>No students found matching your search.</span>
+                      <span style={{ fontWeight: 600 }}>{_ts('no_students_found_matching_your__73ffc6')}</span>
                       {enrolledStudents.length === 0 && (
                         <p style={{ margin: 0, fontSize: '0.8rem' }}>
-                          This batch is currently empty. Click "Enroll Students" to add students across departments.
+                          {_ts('this_batch_is_currently_empty_cl_afcb97')}
                         </p>
                       )}
                     </div>
@@ -833,9 +835,9 @@ export const CohortDetailsView: React.FC<Props> = ({
                             className="btn btn-secondary btn-sm"
                             onClick={() => setStudentToRemove(st)}
                             style={{ color: 'var(--danger)', borderColor: 'var(--danger-border)' }}
-                            title="Remove student from this cohort only"
+                            title={_ts('remove_student_from_this_cohort__382877')}
                           >
-                            <Trash2 size={13} /> Remove from Cohort
+                            <Trash2 size={13} /> {_ts('remove_from_cohort_0345a2')}
                           </button>
                         </td>
                       )}
@@ -855,10 +857,10 @@ export const CohortDetailsView: React.FC<Props> = ({
             <div className="modal-header">
               <div>
                 <h3 style={{ fontSize: '1.15rem', margin: 0 }}>
-                  {assignedTrainer ? 'Reassign Lead Faculty' : 'Appoint Lead Faculty'} for {cohort.name}
+                  {assignedTrainer ? _ts('reassign_lead_faculty_276c40') : _ts('appoint_lead_faculty_6f46fa')} {_ts('for_d55669')} {cohort.name}
                 </h3>
                 <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                  Select an eligible faculty member to take over instruction of this cohort batch
+                  {_ts('select_an_eligible_faculty_membe_113285')}
                 </p>
               </div>
               <button onClick={() => setIsChangeTrainerModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
@@ -873,7 +875,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                   value={trainerDeptFilter}
                   onChange={(e) => setTrainerDeptFilter(e.target.value)}
                 >
-                  <option value="all">All Departments</option>
+                  <option value="all">{_ts('all_departments_148940')}</option>
                   {useDepartmentStore.getState().departments.map(d => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
@@ -881,7 +883,7 @@ export const CohortDetailsView: React.FC<Props> = ({
 
                 <input
                   type="text"
-                  placeholder="Search faculty by name or ID..."
+                  placeholder={_ts('search_faculty_by_name_or_id_410bf9')}
                   className="form-input"
                   value={trainerSearch}
                   onChange={(e) => setTrainerSearch(e.target.value)}
@@ -927,10 +929,10 @@ export const CohortDetailsView: React.FC<Props> = ({
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{trainer.displayName}</span>
                             <span className="badge badge-secondary" style={{ fontSize: '0.65rem' }}>{trainer.activeRole || 'Faculty'}</span>
-                            {isCurrent && <span className="badge badge-draft">Current Lead</span>}
+                            {isCurrent && <span className="badge badge-draft">{_ts('current_lead_f5b3b2')}</span>}
                           </div>
                           <div className="text-muted text-xs">
-                            {dept?.name || 'General'} &bull; {trainer.specialization || trainer.email}
+                            {dept?.name || 'General'} {_ts('bull_8d0ebc')} {trainer.specialization || trainer.email}
                           </div>
                         </div>
                       </div>
@@ -939,7 +941,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                         type="button"
                         className={`btn btn-sm ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
                       >
-                        {isSelected ? <Check size={14} /> : 'Select'}
+                        {isSelected ? <Check size={14} /> : _ts('select_e06262')}
                       </button>
                     </div>
                   );
@@ -953,7 +955,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                 className="btn btn-secondary"
                 onClick={() => setIsChangeTrainerModalOpen(false)}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
@@ -961,7 +963,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                 disabled={!selectedTrainerIdToAssign}
                 onClick={handleConfirmChangeTrainer}
               >
-                Confirm Appointment
+                {_ts('confirm_appointment_a5869b')}
               </button>
             </div>
           </div>
@@ -986,10 +988,10 @@ export const CohortDetailsView: React.FC<Props> = ({
               <UserMinus size={22} />
             </div>
             <h4 style={{ margin: '0 0 8px 0', fontSize: '1.15rem' }}>
-              Remove Assigned Trainer?
+              {_ts('remove_assigned_trainer_0ad44b')}
             </h4>
             <p className="text-secondary text-sm" style={{ margin: '0 0 20px 0' }}>
-              Are you sure you want to remove <strong>{assignedTrainer.displayName}</strong> (ID: {assignedTrainer.id}) from cohort <strong>{cohort.name} ({cohort.code})</strong>?
+              {_ts('are_you_sure_you_want_to_remove_accb09')} <strong>{assignedTrainer.displayName}</strong> {_ts('id_816c02')} {assignedTrainer.id}{_ts('from_cohort_5bcf60')} <strong>{cohort.name} ({cohort.code})</strong>?
             </p>
             <div style={{
               background: 'var(--bg-input)',
@@ -1001,14 +1003,14 @@ export const CohortDetailsView: React.FC<Props> = ({
               marginBottom: '20px',
               textAlign: 'left'
             }}>
-              <strong>Account Safety:</strong> The trainer's user account, faculty privileges, and assignments in other courses or cohorts will not be deleted or affected.
+              <strong>{_ts('account_safety_214b49')}</strong> {_ts('the_trainer_s_user_account_facul_953884')}
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
               <button className="btn btn-secondary" onClick={() => setShowRemoveTrainerConfirm(false)}>
-                Keep Trainer
+                {_ts('keep_trainer_59eb08')}
               </button>
               <button className="btn btn-danger" onClick={handleConfirmRemoveTrainer}>
-                Yes, Remove Trainer
+                {_ts('yes_remove_trainer_9d41ee')}
               </button>
             </div>
           </div>
@@ -1021,9 +1023,9 @@ export const CohortDetailsView: React.FC<Props> = ({
           <div className="modal-card" style={{ maxWidth: '720px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div>
-                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>Enroll Students into {cohort.name}</h3>
+                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('enroll_students_into_4ecca4')} {cohort.name}</h3>
                 <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                  Available Section Capacity: <strong>{remainingSeats} seats remaining</strong> (Max: {currentCapacity})
+                  {_ts('available_section_capacity_981f13')} <strong>{remainingSeats} {_ts('seats_remaining_f3fb24')}</strong> {_ts('max_233efb')} {currentCapacity})
                 </p>
               </div>
               <button onClick={() => setIsAddStudentsModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
@@ -1051,7 +1053,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                   value={addStudentDeptFilter}
                   onChange={(e) => setAddStudentDeptFilter(e.target.value)}
                 >
-                  <option value="all">All Departments</option>
+                  <option value="all">{_ts('all_departments_148940')}</option>
                   {useDepartmentStore.getState().departments.map(d => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
@@ -1059,7 +1061,7 @@ export const CohortDetailsView: React.FC<Props> = ({
 
                 <input
                   type="text"
-                  placeholder="Search scholars by name, roll no, or ID..."
+                  placeholder={_ts('search_scholars_by_name_roll_no__ec2918')}
                   className="form-input"
                   value={addStudentSearch}
                   onChange={(e) => setAddStudentSearch(e.target.value)}
@@ -1070,18 +1072,18 @@ export const CohortDetailsView: React.FC<Props> = ({
                 <table className="table">
                   <thead>
                     <tr>
-                      <th style={{ width: '40px' }}>Select</th>
-                      <th>Scholar</th>
-                      <th>Student ID</th>
-                      <th>Department</th>
-                      <th>Status</th>
+                      <th style={{ width: '40px' }}>{_ts('select_e06262')}</th>
+                      <th>{_ts('scholar_25f6d4')}</th>
+                      <th>{_ts('student_id_d40041')}</th>
+                      <th>{_ts('department_1d17cb')}</th>
+                      <th>{_ts('status_ec53a8')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {candidateStudentsForAdd.length === 0 ? (
                       <tr>
                         <td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                          No eligible non-enrolled students found for this department.
+                          {_ts('no_eligible_non_enrolled_student_3c40e3')}
                         </td>
                       </tr>
                     ) : (
@@ -1133,7 +1135,7 @@ export const CohortDetailsView: React.FC<Props> = ({
 
               <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
                 <span className="text-muted text-xs">
-                  Selected: <strong>{newlySelectedStudentIds.length}</strong> / Max Allowed: <strong>{remainingSeats}</strong>
+                  {_ts('selected_e8418a')} <strong>{newlySelectedStudentIds.length}</strong> {_ts('max_allowed_41b0c2')} <strong>{remainingSeats}</strong>
                 </span>
 
                 <div style={{ display: 'flex', gap: '10px' }}>
@@ -1142,7 +1144,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                     className="btn btn-secondary"
                     onClick={() => setIsAddStudentsModalOpen(false)}
                   >
-                    Cancel
+                    {_ts('cancel_ea4788')}
                   </button>
                   <button
                     type="button"
@@ -1150,7 +1152,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                     disabled={newlySelectedStudentIds.length === 0}
                     onClick={handleConfirmAddStudents}
                   >
-                    Enroll {newlySelectedStudentIds.length} Student(s)
+                    {_ts('enroll_ede34d')} {newlySelectedStudentIds.length} {_ts('student_s_fe2631')}
                   </button>
                 </div>
               </div>
@@ -1164,7 +1166,7 @@ export const CohortDetailsView: React.FC<Props> = ({
         <div className="modal-overlay" onClick={() => setIsEditCohortModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '540px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1.15rem', margin: 0 }}>Edit Cohort Information</h3>
+              <h3 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('edit_cohort_information_8986dd')}</h3>
               <button onClick={() => setIsEditCohortModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={18} />
               </button>
@@ -1186,7 +1188,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                 )}
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Cohort Name <span className="required">*</span></label>
+                  <label className="form-label">{_ts('cohort_name_fbe06f')} <span className="required">*</span></label>
                   <input
                     type="text"
                     required
@@ -1197,7 +1199,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Batch Code <span className="required">*</span></label>
+                  <label className="form-label">{_ts('batch_code_b4bd22')} <span className="required">*</span></label>
                   <input
                     type="text"
                     readOnly
@@ -1211,12 +1213,12 @@ export const CohortDetailsView: React.FC<Props> = ({
                       color: 'var(--text-primary)',
                     }}
                   />
-                  <span className="form-helper">Automatically generated unique code for this organization (cannot be modified).</span>
+                  <span className="form-helper">{_ts('automatically_generated_unique_c_ce2ca1')}</span>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   <div className="form-group" style={{ margin: 0 }}>
-                    <label className="form-label">Start Date</label>
+                    <label className="form-label">{_ts('start_date_db3794')}</label>
                     <input
                       type="date"
                       required
@@ -1227,7 +1229,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                   </div>
 
                   <div className="form-group" style={{ margin: 0 }}>
-                    <label className="form-label">End Date</label>
+                    <label className="form-label">{_ts('end_date_3c1429')}</label>
                     <input
                       type="date"
                       required
@@ -1239,7 +1241,7 @@ export const CohortDetailsView: React.FC<Props> = ({
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Seat Capacity Limit</label>
+                  <label className="form-label">{_ts('seat_capacity_limit_97820b')}</label>
                   <input
                     type="number"
                     min={currentCount}
@@ -1248,17 +1250,17 @@ export const CohortDetailsView: React.FC<Props> = ({
                     onChange={(e) => setEditCapacity(parseInt(e.target.value, 10) || currentCount)}
                   />
                   <span className="form-helper">
-                    Cannot be set lower than currently enrolled students ({currentCount}).
+                    {_ts('cannot_be_set_lower_than_current_57858a')}{currentCount}).
                   </span>
                 </div>
               </div>
 
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setIsEditCohortModalOpen(false)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary">
-                  Save Changes
+                  {_ts('save_changes_f5d604')}
                 </button>
               </div>
             </form>
@@ -1284,10 +1286,10 @@ export const CohortDetailsView: React.FC<Props> = ({
               <Trash2 size={20} />
             </div>
             <h4 style={{ margin: '0 0 6px 0', fontSize: '1.1rem' }}>
-              Remove Student from Batch?
+              {_ts('remove_student_from_batch_f063af')}
             </h4>
             <p className="text-secondary text-xs" style={{ margin: '0 0 16px 0' }}>
-              Are you sure you want to remove <strong>{studentToRemove.displayName}</strong> (Student ID: {studentToRemove.rollNo || studentToRemove.id}) from cohort <strong>{cohort.name} ({cohort.code})</strong>?
+              {_ts('are_you_sure_you_want_to_remove_accb09')} <strong>{studentToRemove.displayName}</strong> {_ts('student_id_2fba7d')} {studentToRemove.rollNo || studentToRemove.id}{_ts('from_cohort_5bcf60')} <strong>{cohort.name} ({cohort.code})</strong>?
             </p>
             <div style={{
               background: 'var(--bg-input)',
@@ -1299,14 +1301,14 @@ export const CohortDetailsView: React.FC<Props> = ({
               marginBottom: '20px',
               textAlign: 'left'
             }}>
-              <strong>Account Safety:</strong> This student will be removed from this cohort only. Their account, grades in other courses, and other cohort memberships will remain intact.
+              <strong>{_ts('account_safety_214b49')}</strong> {_ts('this_student_will_be_removed_fro_11b8f7')}
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
               <button className="btn btn-secondary" onClick={() => setStudentToRemove(null)}>
-                Keep Student
+                {_ts('keep_student_8c3050')}
               </button>
               <button className="btn btn-danger" onClick={handleConfirmRemoveStudent}>
-                Yes, Remove Student
+                {_ts('yes_remove_student_331fe9')}
               </button>
             </div>
           </div>

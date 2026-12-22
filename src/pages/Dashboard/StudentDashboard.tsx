@@ -14,6 +14,7 @@ import { useCohortStore } from '../../lib/cohortStore';
 import { usePeopleStore } from '../../lib/peopleStore';
 // Authenticated database-driven student dashboard
 import type { Course, Enrollment, Cohort } from '../../types';
+import { useTranslation } from 'react-i18next';
 
 interface StudentDashboardData {
   stats: {
@@ -331,6 +332,7 @@ function getEmptyDashboardData(): StudentDashboardData {
 }
 
 export const StudentDashboard: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const user = useAuthStore((state) => state.user);
   const fetchNotifications = useAuthStore((state) => state.fetchNotifications);
   const courses = useCourseStore((state) => state.courses);
@@ -515,7 +517,7 @@ export const StudentDashboard: React.FC = () => {
       <div role="status" aria-live="polite" style={{ display: 'grid', placeItems: 'center', minHeight: '50vh' }}>
         <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
           <div className="pulse-indicator" style={{ width: 14, height: 14, margin: '0 auto 12px' }} />
-          Loading your learning dashboard...
+          {_ts('loading_your_learning_dashboard_e0c131')}
         </div>
       </div>
     );
@@ -524,10 +526,10 @@ export const StudentDashboard: React.FC = () => {
   if (error || !data) {
     return (
       <div className="card" role="alert" style={{ maxWidth: 680, margin: '48px auto', textAlign: 'center' }}>
-        <h2>Dashboard unavailable</h2>
+        <h2>{_ts('dashboard_unavailable_40777e')}</h2>
         <p className="text-secondary">{error || 'Your dashboard data could not be loaded.'}</p>
         <button type="button" className="btn btn-primary" onClick={() => void loadDashboard()}>
-          <RefreshCw size={15} /> Try again
+          <RefreshCw size={15} /> {_ts('try_again_f915a9')}
         </button>
       </div>
     );
@@ -569,10 +571,10 @@ export const StudentDashboard: React.FC = () => {
   const upcomingActivities = data.upcomingActivities || [];
 
   const metricCards = [
-    { label: 'Enrolled Courses', value: data.stats.enrolledCourses, suffix: '', detail: `${data.stats.inProgressCourses} in progress`, icon: BookOpen, color: '#2563EB', bgTint: 'linear-gradient(145deg, rgba(37, 99, 235, 0.08) 0%, var(--bg-card) 65%)', iconBg: 'rgba(37, 99, 235, 0.14)', borderColor: 'rgba(37, 99, 235, 0.28)' },
-    { label: 'In-Progress Courses', value: data.stats.inProgressCourses, suffix: '', detail: 'Active curriculum tracks', icon: Clock, color: '#06B6D4', bgTint: 'linear-gradient(145deg, rgba(6, 182, 212, 0.08) 0%, var(--bg-card) 65%)', iconBg: 'rgba(6, 182, 212, 0.14)', borderColor: 'rgba(6, 182, 212, 0.28)' },
-    { label: 'Completed Courses', value: data.stats.completedCourses, suffix: '', detail: `${data.stats.completedCertificates} ${data.stats.completedCertificates === 1 ? 'certificate' : 'certificates'} earned`, icon: Award, color: '#10B981', bgTint: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 65%)', iconBg: 'rgba(16, 185, 129, 0.14)', borderColor: 'rgba(16, 185, 129, 0.28)' },
-    { label: 'Curriculum Progress', value: data.stats.curriculumProgressPercentage, suffix: '%', detail: `${data.stats.completedLessons} of ${data.stats.totalLessons} lessons completed`, icon: Activity, color: '#8B5CF6', bgTint: 'linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, var(--bg-card) 65%)', iconBg: 'rgba(139, 92, 246, 0.14)', borderColor: 'rgba(139, 92, 246, 0.28)' },
+    { label: _ts('enrolled_courses_f1f0a2'), value: data.stats.enrolledCourses, suffix: '', detail: `${data.stats.inProgressCourses} in progress`, icon: BookOpen, color: '#2563EB', bgTint: 'linear-gradient(145deg, rgba(37, 99, 235, 0.08) 0%, var(--bg-card) 65%)', iconBg: 'rgba(37, 99, 235, 0.14)', borderColor: 'rgba(37, 99, 235, 0.28)' },
+    { label: _ts('in_progress_courses_35da25'), value: data.stats.inProgressCourses, suffix: '', detail: 'Active curriculum tracks', icon: Clock, color: '#06B6D4', bgTint: 'linear-gradient(145deg, rgba(6, 182, 212, 0.08) 0%, var(--bg-card) 65%)', iconBg: 'rgba(6, 182, 212, 0.14)', borderColor: 'rgba(6, 182, 212, 0.28)' },
+    { label: _ts('completed_courses_96dc7b'), value: data.stats.completedCourses, suffix: '', detail: `${data.stats.completedCertificates} ${data.stats.completedCertificates === 1 ? 'certificate' : 'certificates'} earned`, icon: Award, color: '#10B981', bgTint: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 65%)', iconBg: 'rgba(16, 185, 129, 0.14)', borderColor: 'rgba(16, 185, 129, 0.28)' },
+    { label: _ts('curriculum_progress_a768f1'), value: data.stats.curriculumProgressPercentage, suffix: '%', detail: `${data.stats.completedLessons} of ${data.stats.totalLessons} lessons completed`, icon: Activity, color: '#8B5CF6', bgTint: 'linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, var(--bg-card) 65%)', iconBg: 'rgba(139, 92, 246, 0.14)', borderColor: 'rgba(139, 92, 246, 0.28)' },
   ];
 
   return (
@@ -600,16 +602,16 @@ export const StudentDashboard: React.FC = () => {
             <span style={{ background: 'rgba(255, 255, 255, 0.2)', color: '#FFFFFF', padding: '3px 10px', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 700 }}>
               {data.gamification.rank}
             </span>
-            {isDemoPreview && <span className="badge badge-warning">Demo Preview</span>}
+            {isDemoPreview && <span className="badge badge-warning">{_ts('demo_preview_74ff8a')}</span>}
             <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', color: '#FFE066', fontWeight: 700, fontSize: '0.8rem' }}>
-              <Flame size={15} /> {data.gamification.streakDays} Day Streak
+              <Flame size={15} /> {data.gamification.streakDays} {_ts('day_streak_1efacf')}
             </span>
           </div>
           <h1 id="student-dashboard-title" style={{ margin: '0 0 4px', fontSize: '1.9rem', fontWeight: 800, color: '#FFFFFF' }}>
-            Welcome back, {firstName}!
+            {_ts('welcome_back_a6b205')} {firstName}!
           </h1>
           <p style={{ margin: 0, fontSize: '0.88rem', color: 'rgba(255, 255, 255, 0.92)' }}>
-            Overview of your active cohort batches, coursework, and milestones.
+            {_ts('overview_of_your_active_cohort_b_32c7f7')}
           </p>
         </div>
 
@@ -619,25 +621,25 @@ export const StudentDashboard: React.FC = () => {
               <Trophy size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />
               {data.gamification.leaderboardRank ? `#${data.gamification.leaderboardRank}` : '—'}
             </strong>
-            <span className="text-muted text-xs">Leaderboard Rank</span>
+            <span className="text-muted text-xs">{_ts('leaderboard_rank_7df3d4')}</span>
           </Link>
           <div className="card" style={{ minWidth: 110, padding: '10px 16px', textAlign: 'center' }}>
             <strong style={{ display: 'block', fontSize: '1.25rem', color: 'var(--primary)' }}>
               {data.gamification.totalPoints}
             </strong>
-            <span className="text-muted text-xs">Total Points</span>
+            <span className="text-muted text-xs">{_ts('total_points_cd1288')}</span>
           </div>
           <div className="card" style={{ minWidth: 110, padding: '10px 16px', textAlign: 'center' }}>
             <strong style={{ display: 'block', fontSize: '1.25rem', color: 'var(--success)' }}>
               {data.gamification.badges.length}
             </strong>
-            <span className="text-muted text-xs">Badges Earned</span>
+            <span className="text-muted text-xs">{_ts('badges_earned_5fdf21')}</span>
           </div>
         </div>
       </section>
 
       {/* 2. Key Metrics Row */}
-      <section aria-label="Learning statistics" className="grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+      <section aria-label={_ts('learning_statistics_49b55a')} className="grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
         {metricCards.map(({ label, value, suffix, detail, icon: Icon, color, bgTint, iconBg, borderColor }, idx) => (
           <article
             className="stat-card kpi-card-animated"
@@ -683,18 +685,18 @@ export const StudentDashboard: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <UsersRound size={18} color="var(--primary)" />
-                <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>My Enrolled Cohorts & Classes</h2>
+                <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>{_ts('my_enrolled_cohorts_classes_811ebd')}</h2>
               </div>
               <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
-                {displayCohorts.length} Active {displayCohorts.length === 1 ? 'Batch' : 'Batches'}
+                {displayCohorts.length} {_ts('active_4d3d76')} {displayCohorts.length === 1 ? _ts('batch_51ffe9') : _ts('batches_3c12e6')}
               </span>
             </div>
 
             {data?.academicClass && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, padding: '8px 12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.78rem' }}>
                 <strong style={{ color: 'var(--primary)' }}>{data.academicClass.name}</strong>
-                {data.section && <span className="text-secondary">&bull; Section {data.section.name}</span>}
-                {data.section?.facultyName && <span className="text-muted">&bull; Lead: {data.section.facultyName}</span>}
+                {data.section && <span className="text-secondary">{_ts('bull_section_bdb48d')} {data.section.name}</span>}
+                {data.section?.facultyName && <span className="text-muted">{_ts('bull_lead_4b261a')} {data.section.facultyName}</span>}
               </div>
             )}
 
@@ -735,7 +737,7 @@ export const StudentDashboard: React.FC = () => {
                             {co.name}
                           </strong>
                         </div>
-                        <span className="badge badge-active" style={{ fontSize: '0.62rem' }}>Enrolled</span>
+                        <span className="badge badge-active" style={{ fontSize: '0.62rem' }}>{_ts('enrolled_a5b739')}</span>
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
@@ -745,7 +747,7 @@ export const StudentDashboard: React.FC = () => {
                           </span>
                         )}
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          <UserCheck size={12} color="var(--success)" /> Faculty: {trainerName}
+                          <UserCheck size={12} color="var(--success)" /> {_ts('faculty_4ae773')} {trainerName}
                         </span>
                         {co.startDate && (
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -761,23 +763,23 @@ export const StudentDashboard: React.FC = () => {
             ) : (
               <div style={{ padding: '24px 16px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)', textAlign: 'center', margin: 'auto 0' }}>
                 <UsersRound size={26} color="var(--text-muted)" style={{ margin: '0 auto 8px', opacity: 0.6 }} />
-                <p style={{ margin: '0 0 4px', fontSize: '0.875rem', fontWeight: 600 }}>No active cohort batches assigned</p>
+                <p style={{ margin: '0 0 4px', fontSize: '0.875rem', fontWeight: 600 }}>{_ts('no_active_cohort_batches_assigne_8b96ab')}</p>
                 <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                  Once your institution allocates you to an academic batch, your schedule and assigned faculty will appear here.
+                  {_ts('once_your_institution_allocates__33d53d')}
                 </p>
               </div>
             )}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
-            <span className="text-muted text-xs">Assigned cohorts sync automatically</span>
+            <span className="text-muted text-xs">{_ts('assigned_cohorts_sync_automatica_961253')}</span>
             {displayCohorts.length > 0 && displayCohorts[0].courseId ? (
               <Link
                 to={`/course-player/${displayCohorts[0].courseId}`}
                 className="btn btn-primary btn-sm"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.78rem' }}
               >
-                <Play size={12} /> Open Batch Course
+                <Play size={12} /> {_ts('open_batch_course_09b443')}
               </Link>
             ) : null}
           </div>
@@ -789,10 +791,10 @@ export const StudentDashboard: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Clock size={18} color="var(--accent-cyan)" />
-                <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>Upcoming Schedule & Tasks</h2>
+                <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>{_ts('upcoming_schedule_tasks_d6cc6f')}</h2>
               </div>
               <span className="badge badge-secondary" style={{ fontSize: '0.72rem' }}>
-                {upcomingActivities.length > 0 || nextAssessment || nextSession ? 'Action Required' : 'All Caught Up'}
+                {upcomingActivities.length > 0 || nextAssessment || nextSession ? _ts('action_required_86ff42') : _ts('all_caught_up_91c59c')}
               </span>
             </div>
 
@@ -847,16 +849,16 @@ export const StudentDashboard: React.FC = () => {
               <div style={{ padding: '12px 14px', borderRadius: 'var(--radius-md)', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', marginBottom: nextSession ? 10 : 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                   <span className="badge badge-warning" style={{ fontSize: '0.65rem', fontWeight: 700 }}>
-                    EXAM &bull; {nextAssessment.attemptsRemaining} ATTEMPT LEFT
+                    {_ts('exam_bull_a611e9')} {nextAssessment.attemptsRemaining} {_ts('attempt_left_16e292')}
                   </span>
-                  <span className="text-muted text-xs">{nextAssessment.durationMinutes} mins</span>
+                  <span className="text-muted text-xs">{nextAssessment.durationMinutes} {_ts('mins_1442a7')}</span>
                 </div>
                 <h3 style={{ fontSize: '0.95rem', margin: '0 0 6px 0', lineHeight: 1.35 }}>
                   {nextAssessment.title}
                 </h3>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   <span>{nextAssessment.course?.title || 'Core Assessment'}</span>
-                  <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>Pass: {nextAssessment.passingPercentage}%</span>
+                  <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>{_ts('pass_1a1793')} {nextAssessment.passingPercentage}%</span>
                 </div>
               </div>
             ) : nextSession ? (
@@ -864,7 +866,7 @@ export const StudentDashboard: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Video size={13} color="var(--accent-cyan)" />
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-cyan)' }}>Live Class</span>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-cyan)' }}>{_ts('live_class_c50f9c')}</span>
                   </div>
                   <MeetingProviderBadge provider={nextSession.provider} size="sm" />
                 </div>
@@ -877,9 +879,9 @@ export const StudentDashboard: React.FC = () => {
             ) : (
               <div style={{ padding: '24px 16px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)', textAlign: 'center', margin: 'auto 0' }}>
                 <CheckCircle2 size={26} color="var(--success)" style={{ margin: '0 auto 8px', opacity: 0.8 }} />
-                <p style={{ margin: '0 0 4px', fontSize: '0.875rem', fontWeight: 600 }}>All assessments & classes up to date</p>
+                <p style={{ margin: '0 0 4px', fontSize: '0.875rem', fontWeight: 600 }}>{_ts('all_assessments_classes_up_to_da_a2352a')}</p>
                 <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                  No pending exams or scheduled live sessions at this time.
+                  {_ts('no_pending_exams_or_scheduled_li_d14c42')}
                 </p>
               </div>
             )}
@@ -887,10 +889,10 @@ export const StudentDashboard: React.FC = () => {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
             <Link to="/weekly-timetable" className="text-secondary text-xs font-medium" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              My Timetable <ArrowRight size={12} />
+              {_ts('my_timetable_bccd14')} <ArrowRight size={12} />
             </Link>
             <Link to="/my-assessments" className="btn btn-secondary btn-sm" style={{ fontSize: '0.78rem' }}>
-              View Assessments
+              {_ts('view_assessments_ecaafc')}
             </Link>
           </div>
         </article>
@@ -901,9 +903,9 @@ export const StudentDashboard: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Play size={18} color="var(--primary)" />
-                <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>Continue Learning</h2>
+                <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>{_ts('continue_learning_23a4f1')}</h2>
               </div>
-              <span className="badge badge-active" style={{ fontSize: '0.72rem' }}>In Progress</span>
+              <span className="badge badge-active" style={{ fontSize: '0.72rem' }}>{_ts('in_progress_c9413d')}</span>
             </div>
 
             {activeCourse ? (
@@ -959,7 +961,7 @@ export const StudentDashboard: React.FC = () => {
                         border: '1px solid rgba(255, 255, 255, 0.3)',
                       }}
                     >
-                      Active Syllabus Track
+                      {_ts('active_syllabus_track_879d3c')}
                     </span>
                     <span
                       style={{
@@ -981,9 +983,9 @@ export const StudentDashboard: React.FC = () => {
 
                 <div style={{ marginBottom: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 6, fontSize: '0.78rem' }}>
-                    <span className="text-secondary font-medium">Syllabus Progress</span>
+                    <span className="text-secondary font-medium">{_ts('syllabus_progress_eb90dc')}</span>
                     <strong style={{ color: 'var(--text-main)' }}>
-                      {activeCourse.completedLessons} of {activeCourse.totalLessons} lessons ({activeCourse.progressPercentage}%)
+                      {activeCourse.completedLessons} {_ts('of_8bf885')} {activeCourse.totalLessons} {_ts('lessons_51b8fe')}{activeCourse.progressPercentage}%)
                     </strong>
                   </div>
                   <div className="progress-bar-bg" role="progressbar" aria-valuenow={activeCourse.progressPercentage} aria-valuemin={0} aria-valuemax={100} style={{ height: 7, borderRadius: 4 }}>
@@ -993,22 +995,22 @@ export const StudentDashboard: React.FC = () => {
 
                 {activeCourse.nextLesson && (
                   <div style={{ padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Up next: <strong style={{ color: 'var(--text-main)' }}>{activeCourse.nextLesson.title}</strong>
+                    {_ts('up_next_13cfc0')} <strong style={{ color: 'var(--text-main)' }}>{activeCourse.nextLesson.title}</strong>
                   </div>
                 )}
               </>
             ) : (
               <div style={{ padding: '24px 16px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)', textAlign: 'center', margin: 'auto 0' }}>
                 <BookOpen size={26} color="var(--text-muted)" style={{ margin: '0 auto 8px', opacity: 0.6 }} />
-                <p style={{ margin: '0 0 4px', fontSize: '0.875rem', fontWeight: 600 }}>No active courses in progress</p>
-                <p className="text-secondary text-xs" style={{ margin: 0 }}>Enroll in a course below to kickstart your learning journey.</p>
+                <p style={{ margin: '0 0 4px', fontSize: '0.875rem', fontWeight: 600 }}>{_ts('no_active_courses_in_progress_dc801f')}</p>
+                <p className="text-secondary text-xs" style={{ margin: 0 }}>{_ts('enroll_in_a_course_below_to_kick_577ec2')}</p>
               </div>
             )}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
             <Link to="/my-learning" className="text-secondary text-xs font-medium" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              My Learning <ArrowRight size={12} />
+              {_ts('my_learning_30adb9')} <ArrowRight size={12} />
             </Link>
             {activeCourse ? (
               <Link
@@ -1016,11 +1018,11 @@ export const StudentDashboard: React.FC = () => {
                 className="btn btn-primary btn-sm"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.78rem' }}
               >
-                <Play size={12} /> Resume Lesson
+                <Play size={12} /> {_ts('resume_lesson_07de48')}
               </Link>
             ) : (
               <Link to="/courses" className="btn btn-primary btn-sm" style={{ fontSize: '0.78rem' }}>
-                Explore Courses
+                {_ts('explore_courses_0d2d0c')}
               </Link>
             )}
           </div>
@@ -1032,10 +1034,10 @@ export const StudentDashboard: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Layers size={18} color="var(--accent-purple)" />
-                <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>My Enrolled Courses</h2>
+                <h2 style={{ fontSize: '1.1rem', margin: 0, fontWeight: 700 }}>{_ts('my_enrolled_courses_9e54f4')}</h2>
               </div>
               <span className="badge badge-secondary" style={{ fontSize: '0.72rem' }}>
-                {data.courses.length} {data.courses.length === 1 ? 'Track' : 'Tracks'}
+                {data.courses.length} {data.courses.length === 1 ? _ts('track_92ea73') : _ts('tracks_259e64')}
               </span>
             </div>
 
@@ -1112,18 +1114,18 @@ export const StudentDashboard: React.FC = () => {
             ) : (
               <div style={{ padding: '24px 16px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)', textAlign: 'center', margin: 'auto 0' }}>
                 <BookOpen size={26} color="var(--text-muted)" style={{ margin: '0 auto 8px', opacity: 0.6 }} />
-                <p style={{ margin: '0 0 4px', fontSize: '0.875rem', fontWeight: 600 }}>No enrolled courses</p>
-                <p className="text-secondary text-xs" style={{ margin: 0 }}>Discover courses and programs in the catalog.</p>
+                <p style={{ margin: '0 0 4px', fontSize: '0.875rem', fontWeight: 600 }}>{_ts('no_enrolled_courses_342337')}</p>
+                <p className="text-secondary text-xs" style={{ margin: 0 }}>{_ts('discover_courses_and_programs_in_bef335')}</p>
               </div>
             )}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
             <Link to="/courses" className="text-secondary text-xs font-medium" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              Full Catalog <ArrowRight size={12} />
+              {_ts('full_catalog_079053')} <ArrowRight size={12} />
             </Link>
             <Link to="/my-learning" className="btn btn-secondary btn-sm" style={{ fontSize: '0.78rem' }}>
-              View All Enrolled
+              {_ts('view_all_enrolled_f79db5')}
             </Link>
           </div>
         </article>
@@ -1135,18 +1137,18 @@ export const StudentDashboard: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
               <span className="badge badge-primary" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Sparkles size={12} /> Recommended For You
+                <Sparkles size={12} /> {_ts('recommended_for_you_dd6aba')}
               </span>
               <span className="badge badge-warning" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Flame size={12} /> Popular Courses
+                <Flame size={12} /> {_ts('popular_courses_7ef22b')}
               </span>
               <span className="text-muted text-xs" style={{ fontWeight: 600 }}>
-                ({filteredRecommendedCourses.length} Courses)
+                ({filteredRecommendedCourses.length} {_ts('courses_01b775')}
               </span>
             </div>
-            <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Recommended & Trending Courses</h2>
+            <h2 style={{ fontSize: '1.25rem', margin: 0 }}>{_ts('recommended_trending_courses_e77568')}</h2>
             <p className="text-secondary text-xs" style={{ margin: '4px 0 0 0' }}>
-              Explore top-rated courses and trending specializations curated for your learning path
+              {_ts('explore_top_rated_courses_and_tr_6fd73d')}
             </p>
           </div>
 
@@ -1154,11 +1156,11 @@ export const StudentDashboard: React.FC = () => {
             {/* Category Filter Pills */}
             <div style={{ display: 'flex', gap: '6px', background: 'var(--bg-input)', padding: '4px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', flexWrap: 'wrap' }}>
               {([
-                { id: 'all', label: 'All Tracks' },
-                { id: 'web', label: 'Web Dev' },
-                { id: 'data', label: 'Data Science' },
-                { id: 'cloud', label: 'Cloud & DevOps' },
-                { id: 'ai', label: 'AI & ML' },
+                { id: 'all', label: _ts('all_tracks_2601f5') },
+                { id: 'web', label: _ts('web_dev_e038f9') },
+                { id: 'data', label: _ts('data_science_c78e2a') },
+                { id: 'cloud', label: _ts('cloud_devops_63081b') },
+                { id: 'ai', label: _ts('ai_ml_d9033e') },
               ] as const).map((cat) => (
                 <button
                   key={cat.id}
@@ -1191,8 +1193,8 @@ export const StudentDashboard: React.FC = () => {
                 className="slider-nav-btn"
                 onClick={() => handleSliderScroll('left')}
                 disabled={!canScrollLeft}
-                title="Slide left"
-                aria-label="Previous courses"
+                title={_ts('slide_left_251796')}
+                aria-label={_ts('previous_courses_c14d2d')}
               >
                 <ChevronLeft size={16} />
               </button>
@@ -1201,15 +1203,15 @@ export const StudentDashboard: React.FC = () => {
                 className="slider-nav-btn"
                 onClick={() => handleSliderScroll('right')}
                 disabled={!canScrollRight}
-                title="Slide right"
-                aria-label="Next courses"
+                title={_ts('slide_right_0eca8e')}
+                aria-label={_ts('next_courses_d11992')}
               >
                 <ChevronRight size={16} />
               </button>
             </div>
 
             <Link to="/courses" className="btn btn-secondary btn-sm" style={{ gap: '6px' }}>
-              Explore Catalog <ArrowRight size={14} />
+              {_ts('explore_catalog_819304')} <ArrowRight size={14} />
             </Link>
           </div>
         </div>
@@ -1318,20 +1320,20 @@ export const StudentDashboard: React.FC = () => {
 
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <BookOpen size={12} color="var(--primary)" /> {course.learnersCount} enrolled
+                        <BookOpen size={12} color="var(--primary)" /> {course.learnersCount} {_ts('enrolled_ff7af2')}
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <Clock size={12} /> {course.duration}
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Activity size={12} /> {course.modulesCount} modules
+                        <Activity size={12} /> {course.modulesCount} {_ts('modules_0eb9b3')}
                       </span>
                     </div>
                   </div>
 
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid var(--border-subtle)', marginBottom: '12px', fontSize: '0.75rem' }}>
-                      <span className="text-muted text-xs">Instructor: <strong style={{ color: 'var(--text-main)' }}>{course.instructor}</strong></span>
+                      <span className="text-muted text-xs">{_ts('instructor_0fe086')} <strong style={{ color: 'var(--text-main)' }}>{course.instructor}</strong></span>
                       <span className="badge badge-secondary" style={{ fontSize: '0.68rem' }}>{course.level}</span>
                     </div>
 
@@ -1341,7 +1343,7 @@ export const StudentDashboard: React.FC = () => {
                         className="btn btn-secondary btn-sm"
                         style={{ textAlign: 'center', justifyContent: 'center', fontSize: '0.75rem' }}
                       >
-                        Syllabus
+                        {_ts('syllabus_2edb33')}
                       </Link>
                       <button
                         className="btn btn-primary btn-sm"
@@ -1357,7 +1359,7 @@ export const StudentDashboard: React.FC = () => {
                           setTimeout(() => setEnrolledNotice(null), 5000);
                         }}
                       >
-                        Quick Enroll
+                        {_ts('quick_enroll_5e4446')}
                       </button>
                     </div>
                   </div>

@@ -14,8 +14,10 @@ import {
   Calendar, Building2, Printer, Copy, Check, ExternalLink,
   Lock, ArrowLeft, AlertCircle, FileCheck
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const VerifyCertificatePage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { certId: paramCertId } = useParams<{ certId?: string }>();
   const [searchParams] = useSearchParams();
   const queryParamCertId = searchParams.get('id') || searchParams.get('certId');
@@ -97,14 +99,14 @@ export const VerifyCertificatePage: React.FC = () => {
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '8px' }}>
           <span className="badge badge-primary" style={{ letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-            Official Credential Verification Registry
+            {_ts('official_credential_verification_5cfae4')}
           </span>
         </div>
         <h1 style={{ fontSize: '1.9rem', fontWeight: 800, margin: '6px 0 8px' }}>
-          Verify Academic Credentials & Diplomas
+          {_ts('verify_academic_credentials_dipl_ece1ee')}
         </h1>
         <p className="text-secondary text-sm" style={{ maxWidth: '580px', margin: '0 auto' }}>
-          Enter a VeniLearn Credential ID or cryptographic verification hash to instantly confirm validity, issuing authority, and qualification details.
+          {_ts('enter_a_venilearn_credential_id__c8d2eb')}
         </p>
       </div>
 
@@ -119,19 +121,19 @@ export const VerifyCertificatePage: React.FC = () => {
             <input
               type="text"
               className="form-input"
-              placeholder="Enter Certificate ID (e.g. cert-001) or SHA-256 Hash..."
+              placeholder={_ts('enter_certificate_id_e_g_cert_00_494f2d')}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               style={{ paddingLeft: '42px', fontSize: '0.95rem' }}
             />
           </div>
           <button type="submit" className="btn btn-primary" style={{ gap: '8px', padding: '10px 24px', fontWeight: 700 }}>
-            <ShieldCheck size={18} /> Verify Credential
+            <ShieldCheck size={18} /> {_ts('verify_credential_8832ee')}
           </button>
         </form>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '14px', fontSize: '0.78rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-          <span>Try quick sample:</span>
+          <span>{_ts('try_quick_sample_f91d28')}</span>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -142,7 +144,7 @@ export const VerifyCertificatePage: React.FC = () => {
               setResult(verifyCertificate('cert-001'));
             }}
           >
-            cert-001 (Alex Thompson)
+            {_ts('cert_001_alex_thompson_11d229')}
           </button>
           <button
             type="button"
@@ -154,7 +156,7 @@ export const VerifyCertificatePage: React.FC = () => {
               setResult(verifyCertificate('cert-002'));
             }}
           >
-            cert-002 (David Kim)
+            {_ts('cert_002_david_kim_5da786')}
           </button>
           <button
             type="button"
@@ -166,7 +168,7 @@ export const VerifyCertificatePage: React.FC = () => {
               setResult(verifyCertificate('cert-004'));
             }}
           >
-            cert-004 (Marcus Vance)
+            {_ts('cert_004_marcus_vance_d88312')}
           </button>
         </div>
       </div>
@@ -211,12 +213,12 @@ export const VerifyCertificatePage: React.FC = () => {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ fontWeight: 800, fontSize: '1.1rem', color: 'var(--success)' }}>
-                    OFFICIALLY VERIFIED CREDENTIAL
+                    {_ts('officially_verified_credential_1cc2ef')}
                   </span>
-                  <span className="badge badge-active">Active &bull; Valid</span>
+                  <span className="badge badge-active">{_ts('active_bull_valid_01b90a')}</span>
                 </div>
                 <div className="text-secondary text-xs">
-                  Cryptographically registered in the official VeniLearn credential repository
+                  {_ts('cryptographically_registered_in__9c3676')}
                 </div>
               </div>
             </div>
@@ -228,14 +230,14 @@ export const VerifyCertificatePage: React.FC = () => {
                 style={{ gap: '6px' }}
               >
                 {copied ? <Check size={14} color="var(--success)" /> : <Copy size={14} />}
-                {copied ? 'Link Copied!' : 'Copy Verification Link'}
+                {copied ? _ts('link_copied_d70720') : _ts('copy_verification_link_754437')}
               </button>
               <button
                 className="btn btn-primary btn-sm"
                 onClick={handlePrint}
                 style={{ gap: '6px' }}
               >
-                <Printer size={14} /> Print / Download
+                <Printer size={14} /> {_ts('print_download_fe635e')}
               </button>
             </div>
           </div>
@@ -250,51 +252,51 @@ export const VerifyCertificatePage: React.FC = () => {
             }}>
               <div>
                 <div className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', marginBottom: '4px' }}>
-                  Conferred Recipient
+                  {_ts('conferred_recipient_c441bd')}
                 </div>
                 <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)', fontFamily: 'Georgia, serif' }}>
                   {result.learnerName}
                 </div>
                 <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                  Identity verified through institution authentication
+                  {_ts('identity_verified_through_instit_f5da84')}
                 </div>
               </div>
 
               <div>
                 <div className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', marginBottom: '4px' }}>
-                  Certified Course / Curriculum
+                  {_ts('certified_course_curriculum_9cf08c')}
                 </div>
                 <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--primary)' }}>
                   {result.courseTitle}
                 </div>
                 <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                  Demonstrating comprehensive subject mastery
+                  {_ts('demonstrating_comprehensive_subj_164984')}
                 </div>
               </div>
 
               <div>
                 <div className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', marginBottom: '4px' }}>
-                  Issuing Organization
+                  {_ts('issuing_organization_39078c')}
                 </div>
                 <div style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Building2 size={16} color="var(--text-muted)" />
                   {result.issuingOrganization}
                 </div>
                 <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                  Accredited Enterprise & Academic Tenant
+                  {_ts('accredited_enterprise_academic_t_a21c64')}
                 </div>
               </div>
 
               <div>
                 <div className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', marginBottom: '4px' }}>
-                  Issue & Validity Timeline
+                  {_ts('issue_validity_timeline_7432c8')}
                 </div>
                 <div style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Calendar size={16} color="var(--text-muted)" />
                   {new Date(result.issueDate || '').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </div>
                 <div className="text-muted text-xs" style={{ marginTop: '2px' }}>
-                  {result.expiryDate ? `Expires: ${new Date(result.expiryDate).toLocaleDateString()}` : 'Lifetime validity (No expiry)'}
+                  {result.expiryDate ? `Expires: ${new Date(result.expiryDate).toLocaleDateString()}` : _ts('lifetime_validity_no_expiry_e9af17')}
                 </div>
               </div>
             </div>
@@ -311,21 +313,21 @@ export const VerifyCertificatePage: React.FC = () => {
               fontSize: '0.8rem'
             }}>
               <div>
-                <span className="text-muted text-xs font-semibold">Credential ID:</span>
+                <span className="text-muted text-xs font-semibold">{_ts('credential_id_6bd3f2')}</span>
                 <div style={{ fontWeight: 700, marginTop: '2px' }}>
                   <code>{result.certificateId}</code>
                 </div>
               </div>
 
               <div>
-                <span className="text-muted text-xs font-semibold">Primary Academic Signatory:</span>
+                <span className="text-muted text-xs font-semibold">{_ts('primary_academic_signatory_36205a')}</span>
                 <div style={{ fontWeight: 700, marginTop: '2px' }}>
-                  {result.authorizedSignerName} &bull; <span className="text-muted font-normal">{result.authorizedSignerTitle}</span>
+                  {result.authorizedSignerName} {_ts('bull_8d0ebc')} <span className="text-muted font-normal">{result.authorizedSignerTitle}</span>
                 </div>
               </div>
 
               <div style={{ gridColumn: '1 / -1' }}>
-                <span className="text-muted text-xs font-semibold">Cryptographic Ledger Proof (SHA-256):</span>
+                <span className="text-muted text-xs font-semibold">{_ts('cryptographic_ledger_proof_sha_2_d8d7e2')}</span>
                 <div style={{
                   fontFamily: 'monospace',
                   fontSize: '0.78rem',
@@ -352,7 +354,7 @@ export const VerifyCertificatePage: React.FC = () => {
             }}>
               <Lock size={14} color="var(--primary)" />
               <span>
-                <strong>Privacy Protected:</strong> Public verification displays only credential authenticity. Personal contact info, private grades, and proctoring telemetry remain confidential.
+                <strong>{_ts('privacy_protected_582830')}</strong> {_ts('public_verification_displays_onl_9c30be')}
               </span>
             </div>
           </div>
@@ -387,13 +389,13 @@ export const VerifyCertificatePage: React.FC = () => {
             <ShieldAlert size={32} />
           </div>
           <span className="badge badge-inactive" style={{ marginBottom: '8px', background: 'var(--danger)', color: '#fff' }}>
-            STATUS: REVOKED
+            {_ts('status_revoked_d03548')}
           </span>
           <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '6px 0 10px', color: 'var(--danger)' }}>
-            This Credential Has Been Officially Revoked
+            {_ts('this_credential_has_been_officia_bb514b')}
           </h2>
           <p className="text-secondary text-sm" style={{ maxWidth: '540px', margin: '0 auto 16px' }}>
-            Certificate <strong>#{result.certificateId}</strong> issued to <strong>{result.learnerName}</strong> for <strong>{result.courseTitle}</strong> is no longer recognized as an active credential.
+            {_ts('certificate_eb0f48')} <strong>#{result.certificateId}</strong> {_ts('issued_to_835ab8')} <strong>{result.learnerName}</strong> {_ts('for_d55669')} <strong>{result.courseTitle}</strong> {_ts('is_no_longer_recognized_as_an_ac_aef0e6')}
           </p>
           <div style={{
             background: 'var(--bg-input)',
@@ -405,11 +407,11 @@ export const VerifyCertificatePage: React.FC = () => {
             textAlign: 'left',
             fontSize: '0.82rem'
           }}>
-            <div><strong>Revocation Date:</strong> {result.revokedAt ? new Date(result.revokedAt).toLocaleString() : 'Recorded'}</div>
-            <div style={{ marginTop: '4px' }}><strong>Administrative Reason:</strong> {result.revocationReason}</div>
+            <div><strong>{_ts('revocation_date_f6e450')}</strong> {result.revokedAt ? new Date(result.revokedAt).toLocaleString() : _ts('recorded_5b6352')}</div>
+            <div style={{ marginTop: '4px' }}><strong>{_ts('administrative_reason_04c0e8')}</strong> {result.revocationReason}</div>
           </div>
           <p className="text-muted text-xs">
-            For questions regarding this record, contact the institution academic governance registry at <strong>admin@acmelearning.com</strong>.
+            {_ts('for_questions_regarding_this_rec_25295a')} <strong>{_ts('admin_acmelearning_com_c2595a')}</strong>.
           </p>
         </div>
       )}
@@ -428,13 +430,13 @@ export const VerifyCertificatePage: React.FC = () => {
         >
           <AlertCircle size={44} color="var(--warning)" style={{ margin: '0 auto 12px' }} />
           <h3 style={{ fontSize: '1.3rem', fontWeight: 700, margin: '0 0 8px' }}>
-            No Matching Certificate Record Found
+            {_ts('no_matching_certificate_record_f_456bde')}
           </h3>
           <p className="text-secondary text-sm" style={{ maxWidth: '520px', margin: '0 auto 16px' }}>
-            We could not locate an official issued certificate corresponding to <strong>"{searchedQuery}"</strong> in the VeniLearn registry.
+            {_ts('we_could_not_locate_an_official__8901f6')} <strong>"{searchedQuery}"</strong> {_ts('in_the_venilearn_registry_400cf7')}
           </p>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', maxWidth: '460px', margin: '0 auto' }}>
-            Please check the spelling of the Certificate ID (e.g. <code>cert-001</code>) or verify the link provided on the recipient's diploma.
+            {_ts('please_check_the_spelling_of_the_de364d')} <code>{_ts('cert_001_ad0a9b')}</code>{_ts('or_verify_the_link_provided_on_t_65fde5')}
           </div>
         </div>
       )}
@@ -442,7 +444,7 @@ export const VerifyCertificatePage: React.FC = () => {
       {/* Return to LMS Link */}
       <div style={{ textAlign: 'center', marginTop: '32px' }}>
         <Link to="/certificates" className="btn btn-secondary btn-sm" style={{ gap: '6px' }}>
-          <ArrowLeft size={14} /> Back to LMS Certificates Dashboard
+          <ArrowLeft size={14} /> {_ts('back_to_lms_certificates_dashboa_9340c9')}
         </Link>
       </div>
     </div>

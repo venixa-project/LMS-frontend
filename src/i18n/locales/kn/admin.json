@@ -1,0 +1,18 @@
+{
+  "title": "ಸಂಸ್ಥೆಯ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+  "totalStudents": "ಒಟ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು",
+  "enrolledStudents": "ದಾಖಲಾದ ವಿದ್ಯಾರ್ಥಿಗಳು",
+  "totalFaculty": "ಒಟ್ಟು ಅಧ್ಯಾಪಕರು",
+  "activeCourses": "ಸಕ್ರಿಯ ಕೋರ್ಸ್‌ಗಳು",
+  "learningVelocity": "ಕಲಿಕೆಯ ವೇಗ",
+  "retentionRate": "ಧಾರಣ ದರ",
+  "peopleDirectory": "ಜನರು ಮತ್ತು ಅಧ್ಯಾಪಕರು",
+  "onboardPerson": "ವ್ಯಕ್ತಿಯನ್ನು ಸೇರಿಸಿ",
+  "enrollStudent": "ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಸೇರಿಸಿ",
+  "createCourse": "ಹೊಸ ಕೋರ್ಸ್ ಸೇರಿಸಿ",
+  "createCohort": "ಬ್ಯಾಚ್ ರಚಿಸಿ",
+  "scheduleLive": "ಲೈವ್ ಸೆಷನ್ ನಿಗದಿಪಡಿಸಿ",
+  "publishAnnouncement": "ಪ್ರಕಟಣೆ ಪ್ರಕಟಿಸಿ",
+  "reportsAnalytics": "ಸಂಸ್ಥೆಯ ವರದಿಗಳು",
+  "companyProfile": "ಕಂಪನಿ ಪ್ರೊಫೈಲ್"
+}

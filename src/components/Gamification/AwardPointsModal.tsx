@@ -6,6 +6,7 @@ import {
 import { GAMIFICATION_CONFIG, getRankForPoints } from '../../lib/gamificationConfig';
 import { useGamificationStore } from '../../lib/gamificationStore';
 import { RankBadge } from './RankBadge';
+import { useTranslation } from 'react-i18next';
 
 interface StudentOption {
   id: string;
@@ -36,6 +37,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
   awardingUserName = 'Authorized Faculty',
   onAwardSuccess,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { profiles, awardAcademicPoints } = useGamificationStore();
 
   const [studentId, setStudentId] = useState(preselectedStudentId || '');
@@ -195,7 +197,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#fff' }}>
-                Award Learning Points
+                {_ts('award_learning_points_d9cd2e')}
               </h3>
               <span
                 style={{
@@ -209,11 +211,11 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                   border: awardingRole === 'admin' ? '1px solid rgba(245, 158, 11, 0.3)' : '1px solid rgba(129, 140, 248, 0.3)',
                 }}
               >
-                {awardingRole === 'admin' ? 'Admin Action' : 'Trainer Action'}
+                {awardingRole === 'admin' ? _ts('admin_action_e1f16e') : _ts('trainer_action_901c70')}
               </span>
             </div>
             <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: 'var(--text-muted, #94a3b8)' }}>
-              Official academic points directly recorded into scholar audit history
+              {_ts('official_academic_points_directl_38531d')}
             </p>
           </div>
         </div>
@@ -224,7 +226,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
             {/* Student Selector */}
             <div style={{ marginBottom: '16px' }}>
               <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary, #cbd5e1)', marginBottom: '6px' }}>
-                Recipient Student
+                {_ts('recipient_student_f5b6a7')}
               </label>
               {authorizedStudents.length > 0 && !preselectedStudentId ? (
                 <select
@@ -278,7 +280,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                         {displayName}
                       </div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted, #94a3b8)' }}>
-                        ID: {studentId}
+                        {_ts('id_e0f0b0')} {studentId}
                       </div>
                     </div>
                   </div>
@@ -287,7 +289,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <RankBadge tier={currentRankTier} size="xs" />
                     <span style={{ fontSize: '0.8rem', fontWeight: 800, color: currentRankTier.color }}>
-                      {targetProfile.totalPoints.toLocaleString()} XP
+                      {targetProfile.totalPoints.toLocaleString()} {_ts('xp_9b57db')}
                     </span>
                   </div>
                 </div>
@@ -298,10 +300,10 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
             <div style={{ marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <label style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary, #cbd5e1)' }}>
-                  Points to Award
+                  {_ts('points_to_award_098f14')}
                 </label>
                 <span style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: 600 }}>
-                  Projected: {projectedPoints.toLocaleString()} XP ({projectedRankTier.name})
+                  {_ts('projected_44c027')} {projectedPoints.toLocaleString()} {_ts('xp_ea2342')}{projectedRankTier.name})
                 </span>
               </div>
 
@@ -324,7 +326,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                       transition: 'all 0.2s ease',
                     }}
                   >
-                    +{val} pts
+                    +{val} {_ts('pts_8c9a70')}
                   </button>
                 ))}
               </div>
@@ -346,14 +348,14 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                   fontSize: '0.95rem',
                   fontWeight: 700,
                 }}
-                placeholder="Enter custom points amount"
+                placeholder={_ts('enter_custom_points_amount_d2bae2')}
               />
             </div>
 
             {/* Academic Reason Selector */}
             <div style={{ marginBottom: '16px' }}>
               <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary, #cbd5e1)', marginBottom: '6px' }}>
-                Academic Reason / Recognition
+                {_ts('academic_reason_recognition_cba806')}
               </label>
               <select
                 value={reason}
@@ -379,13 +381,13 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
             {/* Optional Note */}
             <div style={{ marginBottom: '20px' }}>
               <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary, #cbd5e1)', marginBottom: '6px' }}>
-                Faculty Note / Details <span style={{ color: 'var(--text-muted)' }}>(Optional)</span>
+                {_ts('faculty_note_details_f5903d')} <span style={{ color: 'var(--text-muted)' }}>{_ts('optional_d9e6f3')}</span>
               </label>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
-                placeholder="e.g. Demonstrated exceptional leadership during the Week 4 capstone sprint presentation."
+                placeholder={_ts('e_g_demonstrated_exceptional_lea_b54f28')}
                 className="input"
                 style={{
                   width: '100%',
@@ -428,7 +430,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                 className="btn btn-secondary"
                 style={{ borderRadius: '10px', padding: '10px 18px' }}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="submit"
@@ -442,7 +444,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                   fontWeight: 700,
                 }}
               >
-                Review & Confirm <ArrowRight size={15} />
+                {_ts('review_confirm_4eec24')} <ArrowRight size={15} />
               </button>
             </div>
           </form>
@@ -461,34 +463,34 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
               }}
             >
               <h4 style={{ margin: '0 0 14px 0', fontSize: '0.95rem', fontWeight: 800, color: '#fff' }}>
-                Award Summary
+                {_ts('award_summary_38adb6')}
               </h4>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.82rem' }}>
                 <div>
                   <span style={{ color: 'var(--text-muted, #94a3b8)', display: 'block', fontSize: '0.72rem' }}>
-                    STUDENT
+                    {_ts('student_d0c872')}
                   </span>
                   <strong style={{ color: '#fff' }}>{displayName}</strong>
                 </div>
 
                 <div>
                   <span style={{ color: 'var(--text-muted, #94a3b8)', display: 'block', fontSize: '0.72rem' }}>
-                    POINTS TO AWARD
+                    {_ts('points_to_award_2d0482')}
                   </span>
-                  <strong style={{ color: '#ffd700', fontSize: '1.05rem' }}>+{points} Learning Points</strong>
+                  <strong style={{ color: '#ffd700', fontSize: '1.05rem' }}>+{points} {_ts('learning_points_fd432d')}</strong>
                 </div>
 
                 <div>
                   <span style={{ color: 'var(--text-muted, #94a3b8)', display: 'block', fontSize: '0.72rem' }}>
-                    REASON
+                    {_ts('reason_36eddf')}
                   </span>
                   <span style={{ color: 'var(--text-secondary, #cbd5e1)' }}>{reason}</span>
                 </div>
 
                 <div>
                   <span style={{ color: 'var(--text-muted, #94a3b8)', display: 'block', fontSize: '0.72rem' }}>
-                    AWARDING AUTHORITY
+                    {_ts('awarding_authority_eba848')}
                   </span>
                   <span style={{ color: '#818cf8', fontWeight: 700 }}>
                     {awardingUserName} ({awardingRole.toUpperCase()})
@@ -498,7 +500,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                 {note && (
                   <div style={{ gridColumn: 'span 2' }}>
                     <span style={{ color: 'var(--text-muted, #94a3b8)', display: 'block', fontSize: '0.72rem' }}>
-                      NOTE
+                      {_ts('note_10de4b')}
                     </span>
                     <span style={{ color: 'var(--text-secondary, #cbd5e1)', fontStyle: 'italic' }}>
                       "{note}"
@@ -519,11 +521,11 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                 }}
               >
                 <div>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>CURRENT RANK</span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{_ts('current_rank_7b8652')}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <RankBadge tier={currentRankTier} size="xs" />
                     <span style={{ fontSize: '0.85rem', fontWeight: 700, color: currentRankTier.color }}>
-                      {currentRankTier.name} ({targetProfile.totalPoints} pts)
+                      {currentRankTier.name} ({targetProfile.totalPoints} {_ts('pts_7c4cea')}
                     </span>
                   </div>
                 </div>
@@ -531,11 +533,11 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                 <ArrowRight size={16} color="var(--text-muted)" />
 
                 <div style={{ textAlign: 'right' }}>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>NEW PROJECTED</span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{_ts('new_projected_45a5aa')}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <RankBadge tier={projectedRankTier} size="xs" />
                     <span style={{ fontSize: '0.85rem', fontWeight: 700, color: projectedRankTier.color }}>
-                      {projectedRankTier.name} ({projectedPoints} pts)
+                      {projectedRankTier.name} ({projectedPoints} {_ts('pts_7c4cea')}
                     </span>
                   </div>
                 </div>
@@ -558,7 +560,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                   }}
                 >
                   <Sparkles size={14} />
-                  Awarding these points will promote {displayName} from {currentRankTier.name} to {projectedRankTier.name}!
+                  {_ts('awarding_these_points_will_promo_f820f6')} {displayName} {_ts('from_d98a07')} {currentRankTier.name} {_ts('to_01b6e2')} {projectedRankTier.name}!
                 </div>
               )}
             </div>
@@ -570,7 +572,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                 className="btn btn-secondary"
                 style={{ borderRadius: '10px', padding: '10px 18px' }}
               >
-                Back to Edit
+                {_ts('back_to_edit_d8d444')}
               </button>
               <button
                 type="button"
@@ -586,7 +588,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                   gap: '6px',
                 }}
               >
-                <CheckCircle2 size={16} /> Confirm & Record Award
+                <CheckCircle2 size={16} /> {_ts('confirm_record_award_17c59b')}
               </button>
             </div>
           </div>
@@ -613,10 +615,10 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
             </div>
 
             <h3 style={{ margin: '0 0 6px 0', fontSize: '1.25rem', fontWeight: 800, color: '#fff' }}>
-              Points Successfully Awarded!
+              {_ts('points_successfully_awarded_e08374')}
             </h3>
             <p style={{ margin: '0 0 20px 0', fontSize: '0.85rem', color: 'var(--text-secondary, #cbd5e1)' }}>
-              +{points} learning points have been recorded in {displayName}'s official record.
+              +{points} {_ts('learning_points_have_been_record_b0e308')} {displayName}{_ts('s_official_record_b994ec')}
             </p>
 
             <div
@@ -629,12 +631,12 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
                 border: '1px solid rgba(255, 255, 255, 0.08)',
               }}
             >
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Updated Scholar Standing</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('updated_scholar_standing_e47fba')}</div>
               <div style={{ fontSize: '1.4rem', fontWeight: 900, color: '#ffd700', margin: '4px 0' }}>
-                {awardedResult.newPoints.toLocaleString()} Total XP
+                {awardedResult.newPoints.toLocaleString()} {_ts('total_xp_a43252')}
               </div>
               <div style={{ fontSize: '0.82rem', color: '#818cf8', fontWeight: 700 }}>
-                Current Rank: {awardedResult.newRank.toUpperCase()}
+                {_ts('current_rank_00ab2d')} {awardedResult.newRank.toUpperCase()}
               </div>
             </div>
 
@@ -643,7 +645,7 @@ export const AwardPointsModal: React.FC<AwardPointsModalProps> = ({
               className="btn btn-primary"
               style={{ borderRadius: '12px', padding: '10px 30px', fontWeight: 800 }}
             >
-              Done
+              {_ts('done_f92965')}
             </button>
           </div>
         )}

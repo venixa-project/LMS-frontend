@@ -28,6 +28,7 @@ import {
 } from '../../../lib/videoService';
 import { formatTimeCode } from '../../../lib/videoProcessingService';
 import { VideoCropModal } from '../../../components/video/VideoCropModal';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -48,6 +49,7 @@ export const VideoUploadModal: React.FC<Props> = ({
   initialTitle = '',
   initialVideo,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const isExistingExternal =
     initialVideo?.sourceType === 'youtube' ||
     initialVideo?.sourceType === 'vimeo' ||
@@ -334,10 +336,10 @@ export const VideoUploadModal: React.FC<Props> = ({
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
-                Configure Video Lesson
+                {_ts('configure_video_lesson_77d3d6')}
               </h3>
               <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary, #64748b)' }}>
-                Upload an MP4/WebM video file or embed a YouTube / Vimeo stream
+                {_ts('upload_an_mp4_webm_video_file_or_275984')}
               </p>
             </div>
           </div>
@@ -385,14 +387,14 @@ export const VideoUploadModal: React.FC<Props> = ({
           {/* Lesson Title */}
           <div>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
-              Video Lesson Title <span style={{ color: '#ef4444' }}>*</span>
+              {_ts('video_lesson_title_bedd15')} <span style={{ color: '#ef4444' }}>*</span>
             </label>
             <input
               type="text"
               className="form-input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Introduction to Distributed Messaging"
+              placeholder={_ts('e_g_introduction_to_distributed__d4374b')}
               style={{ width: '100%', padding: '10px 12px', fontSize: '0.9rem' }}
             />
           </div>
@@ -400,14 +402,14 @@ export const VideoUploadModal: React.FC<Props> = ({
           {/* Description (Optional) */}
           <div>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
-              Lesson Description or Overview <span className="text-muted" style={{ fontWeight: 400 }}>(Optional)</span>
+              {_ts('lesson_description_or_overview_0c5fd9')} <span className="text-muted" style={{ fontWeight: 400 }}>{_ts('optional_d9e6f3')}</span>
             </label>
             <textarea
               className="form-input"
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Summary of topics covered in this video lecture..."
+              placeholder={_ts('summary_of_topics_covered_in_thi_2cf7cd')}
               style={{ width: '100%', padding: '8px 12px', fontSize: '0.85rem', resize: 'vertical' }}
             />
           </div>
@@ -415,7 +417,7 @@ export const VideoUploadModal: React.FC<Props> = ({
           {/* Source Selection Tabs */}
           <div>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px' }}>
-              Video Source
+              {_ts('video_source_559512')}
             </label>
             <div
               style={{
@@ -447,7 +449,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                   transition: 'all 0.15s ease',
                 }}
               >
-                <Upload size={16} /> Upload Video File
+                <Upload size={16} /> {_ts('upload_video_file_d207a8')}
               </button>
               <button
                 type="button"
@@ -469,7 +471,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                   transition: 'all 0.15s ease',
                 }}
               >
-                <Globe size={16} /> Video URL (YouTube / Vimeo)
+                <Globe size={16} /> {_ts('video_url_youtube_vimeo_6d44c2')}
               </button>
             </div>
           </div>
@@ -524,11 +526,11 @@ export const VideoUploadModal: React.FC<Props> = ({
                     <Upload size={22} />
                   </div>
                   <div style={{ fontWeight: 600, fontSize: '0.95rem', marginBottom: '4px' }}>
-                    Drag & Drop your video file here, or{' '}
-                    <span style={{ color: 'var(--primary, #4f46e5)', textDecoration: 'underline' }}>Browse</span>
+                    {_ts('drag_drop_your_video_file_here_o_d4f1b9')}{' '}
+                    <span style={{ color: 'var(--primary, #4f46e5)', textDecoration: 'underline' }}>{_ts('browse_1b9abf')}</span>
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary, #64748b)' }}>
-                    Supported formats: MP4, WebM, MOV &bull; Max file size: 500 MB
+                    {_ts('supported_formats_mp4_webm_mov_b_22f076')}
                   </p>
                 </div>
               )}
@@ -586,7 +588,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                           }}
                         >
                           <span>{formatVideoFileSize(selectedFile?.size || initialVideo?.fileSize)}</span>
-                          &bull;
+                          {_ts('bull_8d0ebc')}
                           <span>
                             <Clock size={12} style={{ display: 'inline', marginRight: '3px', verticalAlign: '-1px' }} />
                             {detectedDurationSecs
@@ -613,9 +615,9 @@ export const VideoUploadModal: React.FC<Props> = ({
                           alignItems: 'center',
                           gap: '4px',
                         }}
-                        title="Crop aspect ratio, trim duration, and compress video"
+                        title={_ts('crop_aspect_ratio_trim_duration__608345')}
                       >
-                        <Scissors size={13} /> Edit / Crop
+                        <Scissors size={13} /> {_ts('edit_crop_e18476')}
                       </button>
                       <button
                         type="button"
@@ -624,7 +626,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: '0.78rem', padding: '5px 10px' }}
                       >
-                        <RefreshCw size={12} style={{ marginRight: '4px' }} /> Replace
+                        <RefreshCw size={12} style={{ marginRight: '4px' }} /> {_ts('replace_0ebe6d')}
                       </button>
                       <button
                         type="button"
@@ -670,7 +672,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                         border: '1px solid rgba(56, 189, 248, 0.3)',
                       }}
                     >
-                      <Sliders size={11} /> Auto-Compress: 420p SD Stream
+                      <Sliders size={11} /> {_ts('auto_compress_420p_sd_stream_546285')}
                     </span>
 
                     {currentCropMetadata?.isCropped ? (
@@ -688,7 +690,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                           border: '1px solid rgba(16, 185, 129, 0.3)',
                         }}
                       >
-                        <CheckCircle2 size={11} /> Cropped (
+                        <CheckCircle2 size={11} /> {_ts('cropped_5a9096')}
                         {formatTimeCode(currentCropMetadata.startTime || 0)} -{' '}
                         {formatTimeCode(currentCropMetadata.endTime || detectedDurationSecs)}
                         {currentCropMetadata.aspectRatio && currentCropMetadata.aspectRatio !== 'original' ? ` • ${currentCropMetadata.aspectRatio}` : ''}
@@ -696,7 +698,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                       </span>
                     ) : (
                       <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                        Original Framing &bull; Click "Edit / Crop" to trim or adjust aspect ratio
+                        {_ts('original_framing_bull_click_edit_0be97b')}
                       </span>
                     )}
                   </div>
@@ -714,7 +716,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                           color: 'var(--primary, #4f46e5)',
                         }}
                       >
-                        <span>Uploading video to storage...</span>
+                        <span>{_ts('uploading_video_to_storage_1b2582')}</span>
                         <span>{uploadProgress}%</span>
                       </div>
                       <div
@@ -742,7 +744,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                   {previewBlobUrl && (
                     <div style={{ marginTop: '6px' }}>
                       <div style={{ fontSize: '0.78rem', fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)' }}>
-                        Playback Preview:
+                        {_ts('playback_preview_8c2a95')}
                       </div>
                       <video
                         src={previewBlobUrl}
@@ -767,7 +769,7 @@ export const VideoUploadModal: React.FC<Props> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
-                  Video URL (YouTube or Vimeo) <span style={{ color: '#ef4444' }}>*</span>
+                  {_ts('video_url_youtube_or_vimeo_8d787d')} <span style={{ color: '#ef4444' }}>*</span>
                 </label>
                 <div style={{ position: 'relative' }}>
                   <input
@@ -804,7 +806,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                   {urlInput ? (
                     normalizedUrl.isValid ? (
                       <span style={{ color: '#059669', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <CheckCircle2 size={13} /> Valid {normalizedUrl.sourceType === 'youtube' ? 'YouTube' : normalizedUrl.sourceType === 'vimeo' ? 'Vimeo' : 'Direct Stream'} video link
+                        <CheckCircle2 size={13} /> {_ts('valid_3ac705')} {normalizedUrl.sourceType === 'youtube' ? _ts('youtube_8dd1ba') : normalizedUrl.sourceType === 'vimeo' ? 'Vimeo' : 'Direct Stream'} {_ts('video_link_aba6cf')}
                       </span>
                     ) : (
                       <span style={{ color: '#dc2626', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -813,11 +815,11 @@ export const VideoUploadModal: React.FC<Props> = ({
                     )
                   ) : (
                     <div style={{ color: 'var(--text-secondary, #64748b)', lineHeight: 1.5 }}>
-                      Supported formats:
+                      {_ts('supported_formats_b5c007')}
                       <br />
-                      &bull; YouTube: <code>https://www.youtube.com/watch?v=...</code> or <code>https://youtu.be/...</code>
+                      {_ts('bull_youtube_0d3b3c')} <code>https://www.youtube.com/watch?v=...</code> {_ts('or_e81c4e')} <code>https://youtu.be/...</code>
                       <br />
-                      &bull; Vimeo: <code>https://vimeo.com/...</code>
+                      {_ts('bull_vimeo_dd84bd')} <code>https://vimeo.com/...</code>
                     </div>
                   )}
                 </div>
@@ -826,7 +828,7 @@ export const VideoUploadModal: React.FC<Props> = ({
               {/* Duration Setting for URL */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Clock size={16} color="var(--primary, #4f46e5)" />
-                <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Estimated Video Duration:</label>
+                <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>{_ts('estimated_video_duration_2a4150')}</label>
                 <input
                   type="number"
                   min="1"
@@ -841,14 +843,14 @@ export const VideoUploadModal: React.FC<Props> = ({
                     fontSize: '0.85rem',
                   }}
                 />
-                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>minutes</span>
+                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{_ts('minutes_640fd0')}</span>
               </div>
 
               {/* Live Embed Preview */}
               {normalizedUrl.isValid && normalizedUrl.embedUrl && (
                 <div style={{ marginTop: '8px' }}>
                   <div style={{ fontSize: '0.78rem', fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)' }}>
-                    Live Player Preview:
+                    {_ts('live_player_preview_61b80e')}
                   </div>
                   <div
                     style={{
@@ -863,7 +865,7 @@ export const VideoUploadModal: React.FC<Props> = ({
                   >
                     <iframe
                       src={normalizedUrl.embedUrl}
-                      title="Video Preview"
+                      title={_ts('video_preview_408141')}
                       style={{
                         position: 'absolute',
                         top: 0,
@@ -900,7 +902,7 @@ export const VideoUploadModal: React.FC<Props> = ({
             onClick={onClose}
             disabled={isUploading}
           >
-            Cancel
+            {_ts('cancel_ea4788')}
           </button>
           <button
             type="button"
@@ -925,7 +927,7 @@ export const VideoUploadModal: React.FC<Props> = ({
               </>
             ) : (
               <>
-                <CheckCircle2 size={16} /> Save Video Lesson
+                <CheckCircle2 size={16} /> {_ts('save_video_lesson_90d9b1')}
               </>
             )}
           </button>

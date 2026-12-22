@@ -16,8 +16,10 @@ import {
   Layers,
   Sparkles,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const TeamsHierarchyView: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { currentCompany, departments, employees, showToast } = useHRMS();
 
   const companyEmployees = employees.filter(
@@ -131,30 +133,30 @@ export const TeamsHierarchyView: React.FC = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
         <div style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '14px', border: '1px solid var(--border-subtle, #e2e8f0)', padding: '1.25rem' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>
-            ACTIVE SQUADS & PODS
+            {_ts('active_squads_pods_af26d8')}
           </span>
-          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f172a' }}>{teams.length} Teams</div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--brand-blue, #2563EB)', fontWeight: 600 }}>Cross-functional agile units</span>
+          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f172a' }}>{teams.length} {_ts('teams_1fe1b6')}</div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--brand-blue, #2563EB)', fontWeight: 600 }}>{_ts('cross_functional_agile_units_bab04d')}</span>
         </div>
 
         <div style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '14px', border: '1px solid var(--border-subtle, #e2e8f0)', padding: '1.25rem' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>
-            ASSIGNED STAFF
+            {_ts('assigned_staff_fe3c35')}
           </span>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--brand-blue, #2563EB)' }}>
-            {new Set(teams.flatMap((t) => t.memberIds)).size} Specialists
+            {new Set(teams.flatMap((t) => t.memberIds)).size} {_ts('specialists_321b06')}
           </div>
-          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Allocated across core projects</span>
+          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{_ts('allocated_across_core_projects_0a5e06')}</span>
         </div>
 
         <div style={{ background: 'var(--bg-card, #ffffff)', borderRadius: '14px', border: '1px solid var(--border-subtle, #e2e8f0)', padding: '1.25rem' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>
-            ORGANIZATION SQUADS
+            {_ts('organization_squads_fc300c')}
           </span>
           <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
-            {new Set(teams.map((t) => t.departmentId)).size} Departments
+            {new Set(teams.map((t) => t.departmentId)).size} {_ts('departments_c8cf2b')}
           </div>
-          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Functional squad alignments</span>
+          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{_ts('functional_squad_alignments_f323dd')}</span>
         </div>
       </div>
 
@@ -166,7 +168,7 @@ export const TeamsHierarchyView: React.FC = () => {
               <Search size={15} style={{ position: 'absolute', left: '10px', top: '10px', color: 'var(--text-placeholder)' }} />
               <input
                 type="text"
-                placeholder="Search teams, objectives..."
+                placeholder={_ts('search_teams_objectives_d42390')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="lms-form-input"
@@ -187,7 +189,7 @@ export const TeamsHierarchyView: React.FC = () => {
                 color: 'var(--text-main)',
               }}
             >
-              <option value="All">All Departments</option>
+              <option value="All">{_ts('all_departments_148940')}</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.name}>{d.name}</option>
               ))}
@@ -212,7 +214,7 @@ export const TeamsHierarchyView: React.FC = () => {
               boxShadow: '0 2px 4px rgba(37, 99, 235, 0.25)',
             }}
           >
-            <PlusCircle size={15} /> Create Team / Pod
+            <PlusCircle size={15} /> {_ts('create_team_pod_0a7578')}
           </button>
         </div>
 
@@ -232,9 +234,9 @@ export const TeamsHierarchyView: React.FC = () => {
               justifyContent: 'center',
             }}>
               <Users size={36} style={{ color: 'var(--text-muted)', marginBottom: '0.75rem' }} />
-              <h4 style={{ margin: '0 0 0.35rem 0', color: 'var(--text-main)', fontSize: '1rem', fontWeight: 700 }}>No Teams or Pods Configured</h4>
+              <h4 style={{ margin: '0 0 0.35rem 0', color: 'var(--text-main)', fontSize: '1rem', fontWeight: 700 }}>{_ts('no_teams_or_pods_configured_d04fdf')}</h4>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.825rem', maxWidth: '420px' }}>
-                Organize your organization into agile squads, pods, and functional teams. Click "Create Team / Pod" to get started.
+                {_ts('organize_your_organization_into__37785e')}
               </p>
             </div>
           ) : (
@@ -308,14 +310,14 @@ export const TeamsHierarchyView: React.FC = () => {
                 <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '0.85rem' }}>
                   {/* Lead */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.65rem' }}>
-                    <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)' }}>LEAD:</span>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)' }}>{_ts('lead_a1710d')}</span>
                     {lead ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                         <img src={lead.avatar} alt={lead.firstName} style={{ width: '20px', height: '20px', borderRadius: '50%' }} />
                         <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-main)' }}>{lead.firstName} {lead.lastName}</span>
                       </div>
                     ) : (
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Unassigned</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('unassigned_3476bf')}</span>
                     )}
                   </div>
 
@@ -360,7 +362,7 @@ export const TeamsHierarchyView: React.FC = () => {
                     </div>
 
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                      {team.memberIds.length} Squad Members
+                      {team.memberIds.length} {_ts('squad_members_62d8de')}
                     </span>
                   </div>
                 </div>
@@ -400,7 +402,7 @@ export const TeamsHierarchyView: React.FC = () => {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border-subtle)' }}>
               <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
-                {editingTeam ? 'Edit Team / Pod' : 'Create Functional Squad / Pod'}
+                {editingTeam ? _ts('edit_team_pod_39b2d3') : _ts('create_functional_squad_pod_aae05a')}
               </h3>
               <button
                 type="button"
@@ -413,11 +415,11 @@ export const TeamsHierarchyView: React.FC = () => {
 
             <form onSubmit={handleSaveTeam} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Pod / Squad Name *</label>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>{_ts('pod_squad_name_d2d8bd')}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Identity Architecture Pod"
+                  placeholder={_ts('e_g_identity_architecture_pod_dee19c')}
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
                   className="lms-form-input"
@@ -427,7 +429,7 @@ export const TeamsHierarchyView: React.FC = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Department Alignment *</label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>{_ts('department_alignment_53e953')}</label>
                   <select
                     value={teamDept}
                     onChange={(e) => setTeamDept(e.target.value)}
@@ -441,22 +443,22 @@ export const TeamsHierarchyView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Pod Status</label>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>{_ts('pod_status_59d9c8')}</label>
                   <select
                     value={teamStatus}
                     onChange={(e) => setTeamStatus(e.target.value as any)}
                     className="form-select"
                     style={{ width: '100%', padding: '0.55rem', borderRadius: '8px', border: '1px solid var(--border-subtle)', fontSize: '0.85rem', background: 'var(--bg-input)', color: 'var(--text-main)' }}
                   >
-                    <option value="Active">Active</option>
-                    <option value="Formulating">Formulating</option>
-                    <option value="Completed">Completed</option>
+                    <option value="Active">{_ts('active_4d3d76')}</option>
+                    <option value="Formulating">{_ts('formulating_9eca3e')}</option>
+                    <option value="Completed">{_ts('completed_07ca50')}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Team / Technical Lead *</label>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>{_ts('team_technical_lead_95ba21')}</label>
                 <select
                   value={teamLeadId}
                   onChange={(e) => setTeamLeadId(e.target.value)}
@@ -473,7 +475,7 @@ export const TeamsHierarchyView: React.FC = () => {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                  Assign Squad Members ({selectedMemberIds.length} selected)
+                  {_ts('assign_squad_members_0fcaef')}{selectedMemberIds.length} {_ts('selected_c8c72a')}
                 </label>
                 <div style={{ maxHeight: '160px', overflowY: 'auto', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '0.5rem', background: 'var(--bg-input)' }}>
                   {companyEmployees.map((e) => {
@@ -511,10 +513,10 @@ export const TeamsHierarchyView: React.FC = () => {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Mission & Strategic Objective</label>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>{_ts('mission_strategic_objective_52b5a9')}</label>
                 <textarea
                   rows={2}
-                  placeholder="Define deliverables, milestone target, and KPIs..."
+                  placeholder={_ts('define_deliverables_milestone_ta_25e918')}
                   value={teamObjective}
                   onChange={(e) => setTeamObjective(e.target.value)}
                   className="lms-form-input"
@@ -528,13 +530,13 @@ export const TeamsHierarchyView: React.FC = () => {
                   onClick={() => setIsModalOpen(false)}
                   style={{ padding: '0.55rem 1rem', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--bg-card-subtle)', color: 'var(--text-secondary)', fontSize: '0.85rem', cursor: 'pointer' }}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button
                   type="submit"
                   style={{ padding: '0.55rem 1.25rem', borderRadius: '8px', border: 'none', background: 'var(--brand-blue, #2563EB)', color: '#fff', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer', boxShadow: '0 2px 4px rgba(37, 99, 235, 0.25)' }}
                 >
-                  {editingTeam ? 'Save Pod Settings' : 'Create Squad Pod'}
+                  {editingTeam ? _ts('save_pod_settings_ead869') : _ts('create_squad_pod_8c0b38')}
                 </button>
               </div>
             </form>

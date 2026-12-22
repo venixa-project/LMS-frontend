@@ -1,0 +1,17 @@
+{
+  "title": "Trainer Dashboard",
+  "assignedCourses": "Assigned Courses",
+  "assignedClasses": "Assigned Classes",
+  "assignedStudents": "Assigned Students",
+  "pendingEvaluations": "Pending Evaluations",
+  "upcomingLive": "Upcoming Live Sessions",
+  "myCourses": "My Courses",
+  "allCourses": "All Courses",
+  "addNewCourse": "Add New Course",
+  "createAssignment": "Create Assignment",
+  "createAssessment": "Create Assessment",
+  "gradingQueue": "Grading Queue",
+  "markAttendance": "Mark Attendance",
+  "studentProgress": "Student Progress",
+  "courseAnnouncements": "Course Announcements"
+}

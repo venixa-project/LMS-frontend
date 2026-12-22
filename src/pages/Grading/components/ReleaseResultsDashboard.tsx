@@ -23,6 +23,7 @@ import {
   Check,
   FileText,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface ReleaseResultsDashboardProps {
   onOpenSubmissionModal: (attemptId: string) => void;
@@ -35,6 +36,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
   authorizedCourseIds,
   isFaculty,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const isAdmin = user?.activeRole === 'platform_admin' || user?.activeRole === 'org_admin' || user?.activeRole === 'lms_admin';
 
@@ -369,61 +371,61 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
       >
         <div className="card" style={{ padding: '18px 20px', margin: 0 }}>
           <div className="text-secondary text-xs" style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Total Assessed
+            {_ts('total_assessed_896d96')}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '4px', color: 'var(--text-main)' }}>
             {stats.total}
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            Submissions evaluated by AI/Human
+            {_ts('submissions_evaluated_by_ai_huma_1c2964')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '18px 20px', margin: 0, borderLeft: '4px solid #f59e0b' }}>
           <div className="text-secondary text-xs" style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Awaiting Release
+            {_ts('awaiting_release_4f321b')}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '4px', color: '#f59e0b' }}>
             {stats.awaiting}
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            Scores ready pending batch publish
+            {_ts('scores_ready_pending_batch_publi_e67842')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '18px 20px', margin: 0, borderLeft: '4px solid #ef4444' }}>
           <div className="text-secondary text-xs" style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Scores Stopped
+            {_ts('scores_stopped_a95761')}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '4px', color: '#ef4444' }}>
             {stats.withheld}
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            Withheld from release by instructor
+            {_ts('withheld_from_release_by_instruc_c63fc0')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '18px 20px', margin: 0, borderLeft: '4px solid #10b981' }}>
           <div className="text-secondary text-xs" style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Published to Students
+            {_ts('published_to_students_f42123')}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '4px', color: '#10b981' }}>
             {stats.published}
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            Released & student notified
+            {_ts('released_student_notified_9f54bd')}
           </div>
         </div>
 
         <div className="card" style={{ padding: '18px 20px', margin: 0, borderLeft: '4px solid #6366f1' }}>
           <div className="text-secondary text-xs" style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Cohort Average Score
+            {_ts('cohort_average_score_9a7c8c')}
           </div>
           <div style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '4px', color: '#6366f1' }}>
             {stats.avgScore}%
           </div>
           <div className="text-muted text-xs" style={{ marginTop: '4px' }}>
-            Across all verified submissions
+            {_ts('across_all_verified_submissions_294841')}
           </div>
         </div>
       </div>
@@ -466,7 +468,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
               }}
             >
               <FileText size={14} />
-              Assessments to Publish ({groupedAssessments.length})
+              {_ts('assessments_to_publish_36fb45')}{groupedAssessments.length})
             </button>
             <button
               onClick={() => setViewMode('students')}
@@ -482,7 +484,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
               }}
             >
               <Users size={14} />
-              All Submissions ({releaseQueue.length})
+              {_ts('all_submissions_6d874e')}{releaseQueue.length})
             </button>
           </div>
 
@@ -502,8 +504,8 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
               type="text"
               placeholder={
                 viewMode === 'assessments'
-                  ? 'Search assessment or course...'
-                  : 'Search student, roll no, assessment...'
+                  ? _ts('search_assessment_or_course_a605df')
+                  : _ts('search_student_roll_no_assessmen_f37ca9')
               }
               className="form-control form-control-sm"
               style={{ paddingLeft: '32px', fontSize: '0.82rem' }}
@@ -519,10 +521,10 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value as any)}
           >
-            <option value="all">All Release States</option>
-            <option value="awaiting_release">Awaiting Release ({stats.awaiting})</option>
-            <option value="withheld">Scores Stopped ({stats.withheld})</option>
-            <option value="published">Published ({stats.published})</option>
+            <option value="all">{_ts('all_release_states_d28323')}</option>
+            <option value="awaiting_release">{_ts('awaiting_release_a2f4f4')}{stats.awaiting})</option>
+            <option value="withheld">{_ts('scores_stopped_e4bcfe')}{stats.withheld})</option>
+            <option value="published">{_ts('published_0b37c5')}{stats.published})</option>
           </select>
 
           {viewMode === 'students' && (
@@ -532,10 +534,10 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
               value={selectedAssessmentId}
               onChange={(e) => setSelectedAssessmentId(e.target.value)}
             >
-              <option value="all">All Assessments ({assessmentsList.length})</option>
+              <option value="all">{_ts('all_assessments_6456de')}{assessmentsList.length})</option>
               {assessmentsList.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.title} ({a.unreleasedCount} unreleased)
+                  {a.title} ({a.unreleasedCount} {_ts('unreleased_d22097')}
                 </option>
               ))}
             </select>
@@ -545,11 +547,11 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
             onClick={() => fetchReleaseQueue()}
             disabled={isLoadingReleaseQueue}
             className="btn btn-secondary btn-sm"
-            title="Reload release records"
+            title={_ts('reload_release_records_0b4dbc')}
             style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem' }}
           >
             <RefreshCw size={13} className={isLoadingReleaseQueue ? 'animate-spin' : ''} />
-            Refresh
+            {_ts('refresh_63a6a8')}
           </button>
         </div>
       </div>
@@ -561,12 +563,12 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
             <table className="table" style={{ fontSize: '0.84rem' }}>
               <thead>
                 <tr>
-                  <th>Assessment & Course</th>
-                  <th>Total Candidates</th>
-                  <th>Publication Status</th>
-                  <th>Cohort Average</th>
-                  <th>Pass Rate</th>
-                  <th style={{ textAlign: 'right', minWidth: '220px' }}>Actions</th>
+                  <th>{_ts('assessment_course_b77ce7')}</th>
+                  <th>{_ts('total_candidates_f826e0')}</th>
+                  <th>{_ts('publication_status_7a9e7c')}</th>
+                  <th>{_ts('cohort_average_686697')}</th>
+                  <th>{_ts('pass_rate_308ab2')}</th>
+                  <th style={{ textAlign: 'right', minWidth: '220px' }}>{_ts('actions_06df33')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -574,7 +576,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: '36px' }}>
                       <RefreshCw size={24} className="animate-spin text-primary" style={{ margin: '0 auto 8px' }} />
-                      <div className="text-muted text-xs">Loading assessment results from database...</div>
+                      <div className="text-muted text-xs">{_ts('loading_assessment_results_from__3ac35f')}</div>
                     </td>
                   </tr>
                 ) : groupedAssessments.length === 0 ? (
@@ -595,9 +597,9 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                       >
                         <CheckCircle2 size={24} />
                       </div>
-                      <h4 style={{ fontSize: '1rem', marginBottom: '4px', fontWeight: 600 }}>No Assessments Found</h4>
+                      <h4 style={{ fontSize: '1rem', marginBottom: '4px', fontWeight: 600 }}>{_ts('no_assessments_found_152b25')}</h4>
                       <p className="text-secondary text-xs" style={{ maxWidth: '360px', margin: '0 auto', lineHeight: 1.5 }}>
-                        No assessments currently match your criteria or are waiting for release.
+                        {_ts('no_assessments_currently_match_y_b7885d')}
                       </p>
                     </td>
                   </tr>
@@ -621,7 +623,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                               className="badge badge-info text-xs"
                               style={{ fontSize: '0.68rem', padding: '1px 6px', marginTop: '2px' }}
                             >
-                              Created by You
+                              {_ts('created_by_you_b09428')}
                             </span>
                           )}
                         </td>
@@ -629,7 +631,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                         {/* Total Candidates & Breakdown */}
                         <td>
                           <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                            {group.totalCount} {group.totalCount === 1 ? 'Student' : 'Students'}
+                            {group.totalCount} {group.totalCount === 1 ? _ts('student_f5c0a1') : _ts('students_aba064')}
                           </div>
                           <div
                             style={{
@@ -642,17 +644,17 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                           >
                             {group.awaitingCount > 0 && (
                               <span style={{ color: '#f59e0b', fontWeight: 600 }}>
-                                {group.awaitingCount} Awaiting
+                                {group.awaitingCount} {_ts('awaiting_c7bece')}
                               </span>
                             )}
                             {group.withheldCount > 0 && (
                               <span style={{ color: '#ef4444', fontWeight: 600 }}>
-                                • {group.withheldCount} Stopped
+                                • {group.withheldCount} {_ts('stopped_c23e2b')}
                               </span>
                             )}
                             {group.publishedCount > 0 && (
                               <span style={{ color: '#10b981', fontWeight: 600 }}>
-                                • {group.publishedCount} Published
+                                • {group.publishedCount} {_ts('published_9b9d8a')}
                               </span>
                             )}
                           </div>
@@ -665,24 +667,24 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                               className="badge badge-completed text-xs"
                               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px' }}
                             >
-                              <CheckCircle2 size={12} /> All Published
+                              <CheckCircle2 size={12} /> {_ts('all_published_7c1fc4')}
                             </span>
                           ) : group.awaitingCount > 0 ? (
                             <span
                               className="badge badge-warning text-xs"
                               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px' }}
                             >
-                              <Clock size={12} /> {group.awaitingCount} Ready to Publish
+                              <Clock size={12} /> {group.awaitingCount} {_ts('ready_to_publish_aa1ffe')}
                             </span>
                           ) : group.withheldCount > 0 ? (
                             <span
                               className="badge badge-failed text-xs"
                               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px' }}
                             >
-                              <StopCircle size={12} /> All Remaining Stopped
+                              <StopCircle size={12} /> {_ts('all_remaining_stopped_52b41a')}
                             </span>
                           ) : (
-                            <span className="badge badge-neutral text-xs">No Submissions</span>
+                            <span className="badge badge-neutral text-xs">{_ts('no_submissions_2bd545')}</span>
                           )}
                         </td>
 
@@ -691,7 +693,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                           <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#6366f1' }}>
                             {group.avgScore}%
                           </div>
-                          <div className="text-muted text-xs">Based on {group.attempts.length} attempts</div>
+                          <div className="text-muted text-xs">{_ts('based_on_3e61af')} {group.attempts.length} {_ts('attempts_79845f')}</div>
                         </td>
 
                         {/* Pass Rate */}
@@ -705,7 +707,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                           >
                             {group.passRate}%
                           </div>
-                          <div className="text-muted text-xs">Passing score &ge; 60%</div>
+                          <div className="text-muted text-xs">{_ts('passing_score_ge_60_c45d12')}</div>
                         </td>
 
                         {/* Actions: View Students & Publish Results */}
@@ -727,10 +729,10 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                 setModalSearch('');
                                 setModalFilter('all');
                               }}
-                              title="View students and their scores, stop specific scores from release"
+                              title={_ts('view_students_and_their_scores_s_4f64e2')}
                             >
                               <Eye size={13} />
-                              View Students ({group.totalCount})
+                              {_ts('view_students_5109c3')}{group.totalCount})
                             </button>
 
                             {/* PUBLISH BUTTON */}
@@ -750,19 +752,19 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                 onClick={() => setBatchConfirmAssessmentId(group.assessment.id)}
                                 title={
                                   !canPublish
-                                    ? 'Only the creator trainer or institution administrator can publish results'
+                                    ? _ts('only_the_creator_trainer_or_inst_f70c3b')
                                     : `Publish results for ${group.awaitingCount} students (excluding stopped scores)`
                                 }
                               >
                                 <Send size={13} />
-                                Publish Results
+                                {_ts('publish_results_5944c4')}
                               </button>
                             ) : isAllPublished ? (
                               <span
                                 className="text-muted text-xs"
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '0 6px' }}
                               >
-                                <CheckCircle2 size={14} color="#10b981" /> Published
+                                <CheckCircle2 size={14} color="#10b981" /> {_ts('published_9b9d8a')}
                               </span>
                             ) : null}
                           </div>
@@ -784,13 +786,13 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
             <table className="table" style={{ fontSize: '0.84rem' }}>
               <thead>
                 <tr>
-                  <th>Student</th>
-                  <th>Assessment & Course</th>
-                  <th>Submitted Date</th>
-                  <th>Verified Score</th>
-                  <th>AI & Evaluator Context</th>
-                  <th>Release Status</th>
-                  <th style={{ textAlign: 'right' }}>Action</th>
+                  <th>{_ts('student_f5c0a1')}</th>
+                  <th>{_ts('assessment_course_b77ce7')}</th>
+                  <th>{_ts('submitted_date_0db01e')}</th>
+                  <th>{_ts('verified_score_4a5d5f')}</th>
+                  <th>{_ts('ai_evaluator_context_d83060')}</th>
+                  <th>{_ts('release_status_ae9f93')}</th>
+                  <th style={{ textAlign: 'right' }}>{_ts('action_004bf6')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -798,7 +800,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                   <tr>
                     <td colSpan={7} style={{ textAlign: 'center', padding: '36px' }}>
                       <RefreshCw size={24} className="animate-spin text-primary" style={{ margin: '0 auto 8px' }} />
-                      <div className="text-muted text-xs">Loading release records from PostgreSQL database...</div>
+                      <div className="text-muted text-xs">{_ts('loading_release_records_from_pos_53c218')}</div>
                     </td>
                   </tr>
                 ) : filteredQueue.length === 0 ? (
@@ -819,9 +821,9 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                       >
                         <CheckCircle2 size={24} />
                       </div>
-                      <h4 style={{ fontSize: '1rem', marginBottom: '4px', fontWeight: 600 }}>No Submissions Found</h4>
+                      <h4 style={{ fontSize: '1rem', marginBottom: '4px', fontWeight: 600 }}>{_ts('no_submissions_found_90fb50')}</h4>
                       <p className="text-secondary text-xs" style={{ maxWidth: '360px', margin: '0 auto', lineHeight: 1.5 }}>
-                        No evaluation records match your filter criteria.
+                        {_ts('no_evaluation_records_match_your_d1ab06')}
                       </p>
                     </td>
                   </tr>
@@ -851,7 +853,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                         {/* Student Info */}
                         <td>
                           <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{item.learner.displayName}</div>
-                          <div className="text-muted text-xs">ID: {item.learner.rollNo || `STU-${item.learner.id.slice(-4)}`}</div>
+                          <div className="text-muted text-xs">{_ts('id_e0f0b0')} {item.learner.rollNo || `STU-${item.learner.id.slice(-4)}`}</div>
                           {item.learner.email && <div className="text-muted text-xs">{item.learner.email}</div>}
                         </td>
 
@@ -861,14 +863,14 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                           <div className="text-muted text-xs">{item.assessment.course?.title || 'Enrolled Course'}</div>
                           {item.assessment.createdBy === user?.id && (
                             <span className="badge badge-info text-xs" style={{ fontSize: '0.68rem', padding: '1px 6px', marginTop: '2px' }}>
-                              Created by You
+                              {_ts('created_by_you_b09428')}
                             </span>
                           )}
                         </td>
 
                         {/* Submitted Date */}
                         <td>
-                          {item.submittedAt ? new Date(item.submittedAt).toLocaleDateString() : 'Recent'}
+                          {item.submittedAt ? new Date(item.submittedAt).toLocaleDateString() : _ts('recent_dae52b')}
                           <div className="text-muted text-xs">
                             {item.submittedAt ? new Date(item.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                           </div>
@@ -886,11 +888,11 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                 className={`badge ${isPass ? 'badge-passed' : 'badge-failed'} text-xs`}
                                 style={{ width: 'fit-content', padding: '1px 7px', fontSize: '0.7rem' }}
                               >
-                                {isPass ? 'Pass' : 'Retake Required'}
+                                {isPass ? _ts('pass_b9b57a') : _ts('retake_required_0840f7')}
                               </span>
                             </div>
                           ) : (
-                            <span className="badge badge-warning text-xs">Pending Score Entry</span>
+                            <span className="badge badge-warning text-xs">{_ts('pending_score_entry_81cd6c')}</span>
                           )}
                         </td>
 
@@ -902,12 +904,12 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                 <UserCheck size={12} color="#10b981" /> {item.evaluatedBy}
                               </span>
                             ) : (
-                              <span className="text-muted">Awaiting Evaluator Sign-off</span>
+                              <span className="text-muted">{_ts('awaiting_evaluator_sign_off_02990d')}</span>
                             )}
                           </div>
                           {item.aiSuggestion && (
                             <div className="text-muted text-xs" style={{ display: 'flex', alignItems: 'center', gap: '3px', marginTop: '3px' }}>
-                              <Sparkles size={11} color="#6366f1" /> AI: {item.aiSuggestion.score} ({Math.round(Number(item.aiSuggestion.confidence || 0.9) * 100)}%)
+                              <Sparkles size={11} color="#6366f1" /> {_ts('ai_bbeb4d')} {item.aiSuggestion.score} ({Math.round(Number(item.aiSuggestion.confidence || 0.9) * 100)}%)
                             </div>
                           )}
                         </td>
@@ -917,11 +919,11 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                           {isPublished ? (
                             <div>
                               <span className="badge badge-completed text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px' }}>
-                                <CheckCircle2 size={12} /> Published to Student
+                                <CheckCircle2 size={12} /> {_ts('published_to_student_f95987')}
                               </span>
                               {item.evaluatedAt && (
                                 <div className="text-muted text-xs" style={{ marginTop: '3px' }}>
-                                  Released on {new Date(item.evaluatedAt).toLocaleDateString()}
+                                  {_ts('released_on_61ae1a')} {new Date(item.evaluatedAt).toLocaleDateString()}
                                 </div>
                               )}
                             </div>
@@ -930,11 +932,11 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                               className="badge badge-failed text-xs"
                               style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px' }}
                             >
-                              <StopCircle size={12} /> Score Stopped
+                              <StopCircle size={12} /> {_ts('score_stopped_b8fa63')}
                             </span>
                           ) : (
                             <span className="badge badge-warning text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 8px' }}>
-                              <Clock size={12} /> Ready to Release
+                              <Clock size={12} /> {_ts('ready_to_release_99cbc9')}
                             </span>
                           )}
                         </td>
@@ -946,9 +948,9 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                               className="btn btn-secondary btn-sm"
                               style={{ padding: '4px 8px', fontSize: '0.75rem' }}
                               onClick={() => onOpenSubmissionModal(item.id)}
-                              title="Inspect detailed answers, rubric scores and AI rationale"
+                              title={_ts('inspect_detailed_answers_rubric__dcec3e')}
                             >
-                              Inspect
+                              {_ts('inspect_35a9db')}
                             </button>
 
                             {/* STOP / RESUME BUTTON */}
@@ -967,19 +969,19 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                 onClick={() => handleToggleHold(item, !isWithheld)}
                                 title={
                                   isWithheld
-                                    ? 'Resume score release for this student'
-                                    : 'Stop/withhold this student score from being published'
+                                    ? _ts('resume_score_release_for_this_st_39ad04')
+                                    : _ts('stop_withhold_this_student_score_742c98')
                                 }
                               >
                                 {isWithheld ? (
                                   <>
                                     <PlayCircle size={12} />
-                                    Resume
+                                    {_ts('resume_f1cefe')}
                                   </>
                                 ) : (
                                   <>
                                     <StopCircle size={12} />
-                                    Stop
+                                    {_ts('stop_11a755')}
                                   </>
                                 )}
                               </button>
@@ -1000,12 +1002,12 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                 onClick={() => handleReleaseSingle(item)}
                                 title={
                                   !canRelease
-                                    ? 'Only the creator trainer or an institution administrator can release this result'
-                                    : 'Release score and send real-time notification to student'
+                                    ? _ts('only_the_creator_trainer_or_an_i_564df4')
+                                    : _ts('release_score_and_send_real_time_5b1034')
                                 }
                               >
                                 <Send size={12} className={isReleasing ? 'animate-spin' : ''} />
-                                {isReleasing ? 'Releasing...' : 'Release'}
+                                {isReleasing ? 'Releasing...' : _ts('release_b8e7b4')}
                               </button>
                             ) : null}
                           </div>
@@ -1066,11 +1068,11 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                     {activeModalGroup.assessment.title}
                   </h3>
                   <span className="badge badge-info text-xs">
-                    {activeModalGroup.totalCount} {activeModalGroup.totalCount === 1 ? 'Student' : 'Students'}
+                    {activeModalGroup.totalCount} {activeModalGroup.totalCount === 1 ? _ts('student_f5c0a1') : _ts('students_aba064')}
                   </span>
                 </div>
                 <p className="text-secondary text-xs" style={{ margin: '4px 0 0 0' }}>
-                  Course: {activeModalGroup.assessment.course?.title || 'Enrolled Course'} • Review scores and stop any individual student score before publishing.
+                  {_ts('course_a3ba97')} {activeModalGroup.assessment.course?.title || 'Enrolled Course'} {_ts('review_scores_and_stop_any_indiv_1f725e')}
                 </p>
               </div>
 
@@ -1110,7 +1112,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                   />
                   <input
                     type="text"
-                    placeholder="Search candidate name or ID..."
+                    placeholder={_ts('search_candidate_name_or_id_b71ea9')}
                     className="form-control form-control-sm"
                     style={{ paddingLeft: '32px', fontSize: '0.8rem' }}
                     value={modalSearch}
@@ -1124,35 +1126,35 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                     className={`btn btn-sm ${modalFilter === 'all' ? 'btn-secondary' : 'btn-ghost'}`}
                     style={{ fontSize: '0.74rem', padding: '3px 8px' }}
                   >
-                    All ({activeModalGroup.totalCount})
+                    {_ts('all_c49d0d')}{activeModalGroup.totalCount})
                   </button>
                   <button
                     onClick={() => setModalFilter('ready')}
                     className={`btn btn-sm ${modalFilter === 'ready' ? 'btn-secondary' : 'btn-ghost'}`}
                     style={{ fontSize: '0.74rem', padding: '3px 8px', color: '#f59e0b' }}
                   >
-                    Ready ({activeModalGroup.awaitingCount})
+                    {_ts('ready_c17158')}{activeModalGroup.awaitingCount})
                   </button>
                   <button
                     onClick={() => setModalFilter('stopped')}
                     className={`btn btn-sm ${modalFilter === 'stopped' ? 'btn-secondary' : 'btn-ghost'}`}
                     style={{ fontSize: '0.74rem', padding: '3px 8px', color: '#ef4444' }}
                   >
-                    Stopped ({activeModalGroup.withheldCount})
+                    {_ts('stopped_a32460')}{activeModalGroup.withheldCount})
                   </button>
                   <button
                     onClick={() => setModalFilter('published')}
                     className={`btn btn-sm ${modalFilter === 'published' ? 'btn-secondary' : 'btn-ghost'}`}
                     style={{ fontSize: '0.74rem', padding: '3px 8px', color: '#10b981' }}
                   >
-                    Published ({activeModalGroup.publishedCount})
+                    {_ts('published_0b37c5')}{activeModalGroup.publishedCount})
                   </button>
                 </div>
               </div>
 
               {/* Status summary pill */}
               <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                Avg Score: <strong style={{ color: '#6366f1' }}>{activeModalGroup.avgScore}%</strong> • Pass Rate:{' '}
+                {_ts('avg_score_40b84f')} <strong style={{ color: '#6366f1' }}>{activeModalGroup.avgScore}%</strong> {_ts('pass_rate_98490f')}{' '}
                 <strong style={{ color: activeModalGroup.passRate >= 60 ? '#10b981' : '#ef4444' }}>
                   {activeModalGroup.passRate}%
                 </strong>
@@ -1164,18 +1166,18 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
               <table className="table" style={{ fontSize: '0.82rem', margin: 0 }}>
                 <thead style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--bg-card)' }}>
                   <tr>
-                    <th>Candidate</th>
-                    <th>Submitted</th>
-                    <th>Score & Performance</th>
-                    <th>Release State</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
+                    <th>{_ts('candidate_25befe')}</th>
+                    <th>{_ts('submitted_5c835c')}</th>
+                    <th>{_ts('score_performance_3d8b0b')}</th>
+                    <th>{_ts('release_state_b8063e')}</th>
+                    <th style={{ textAlign: 'right' }}>{_ts('actions_06df33')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {modalCandidates.length === 0 ? (
                     <tr>
                       <td colSpan={5} style={{ textAlign: 'center', padding: '36px' }}>
-                        <div className="text-muted text-xs">No candidates match your search or filter.</div>
+                        <div className="text-muted text-xs">{_ts('no_candidates_match_your_search__623c52')}</div>
                       </td>
                     </tr>
                   ) : (
@@ -1219,7 +1221,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                           {/* Submitted */}
                           <td>
                             <div style={{ fontSize: '0.78rem' }}>
-                              {c.submittedAt ? new Date(c.submittedAt).toLocaleDateString() : 'Recent'}
+                              {c.submittedAt ? new Date(c.submittedAt).toLocaleDateString() : _ts('recent_dae52b')}
                             </div>
                             <div className="text-muted text-xs">
                               {c.submittedAt
@@ -1239,11 +1241,11 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                   className={`badge ${isPass ? 'badge-passed' : 'badge-failed'} text-xs`}
                                   style={{ padding: '1px 6px', fontSize: '0.68rem' }}
                                 >
-                                  {isPass ? 'Pass' : 'Retake'}
+                                  {isPass ? _ts('pass_b9b57a') : _ts('retake_84cf27')}
                                 </span>
                               </div>
                             ) : (
-                              <span className="badge badge-warning text-xs">Pending Score</span>
+                              <span className="badge badge-warning text-xs">{_ts('pending_score_db3816')}</span>
                             )}
                           </td>
 
@@ -1254,7 +1256,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                 className="badge badge-completed text-xs"
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px' }}
                               >
-                                <CheckCircle2 size={11} /> Published
+                                <CheckCircle2 size={11} /> {_ts('published_9b9d8a')}
                               </span>
                             ) : isWithheld ? (
                               <span
@@ -1270,14 +1272,14 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                   fontWeight: 700,
                                 }}
                               >
-                                <StopCircle size={11} /> Score Stopped
+                                <StopCircle size={11} /> {_ts('score_stopped_b8fa63')}
                               </span>
                             ) : (
                               <span
                                 className="badge badge-warning text-xs"
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px' }}
                               >
-                                <Clock size={11} /> Ready to Publish
+                                <Clock size={11} /> {_ts('ready_to_publish_aa1ffe')}
                               </span>
                             )}
                           </td>
@@ -1289,9 +1291,9 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                 className="btn btn-secondary btn-sm"
                                 style={{ padding: '3px 8px', fontSize: '0.72rem' }}
                                 onClick={() => onOpenSubmissionModal(c.id)}
-                                title="Inspect submission details"
+                                title={_ts('inspect_submission_details_a90e91')}
                               >
-                                Inspect
+                                {_ts('inspect_35a9db')}
                               </button>
 
                               {!isPublished && (
@@ -1311,19 +1313,19 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                                   onClick={() => handleToggleHold(c, !isWithheld)}
                                   title={
                                     isWithheld
-                                      ? 'Allow score to be released when publishing'
-                                      : 'Stop score from being released to this student'
+                                      ? _ts('allow_score_to_be_released_when__9d8057')
+                                      : _ts('stop_score_from_being_released_t_efb394')
                                   }
                                 >
                                   {isWithheld ? (
                                     <>
                                       <PlayCircle size={12} />
-                                      Resume
+                                      {_ts('resume_f1cefe')}
                                     </>
                                   ) : (
                                     <>
                                       <StopCircle size={12} />
-                                      Stop
+                                      {_ts('stop_11a755')}
                                     </>
                                   )}
                                 </button>
@@ -1350,18 +1352,17 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
               }}
             >
               <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                <strong style={{ color: '#f59e0b' }}>{activeModalGroup.awaitingCount} ready</strong> to publish
+                <strong style={{ color: '#f59e0b' }}>{activeModalGroup.awaitingCount} {_ts('ready_b2fdab')}</strong> {_ts('to_publish_72bd60')}
                 {activeModalGroup.withheldCount > 0 && (
                   <span>
                     {' '}
-                    • <strong style={{ color: '#ef4444' }}>{activeModalGroup.withheldCount} stopped</strong> (will not
-                    be published)
+                    • <strong style={{ color: '#ef4444' }}>{activeModalGroup.withheldCount} {_ts('stopped_f0a0bf')}</strong> {_ts('will_not_be_published_86a77e')}
                   </span>
                 )}
                 {activeModalGroup.publishedCount > 0 && (
                   <span>
                     {' '}
-                    • <strong style={{ color: '#10b981' }}>{activeModalGroup.publishedCount} already published</strong>
+                    • <strong style={{ color: '#10b981' }}>{activeModalGroup.publishedCount} {_ts('already_published_ba8009')}</strong>
                   </span>
                 )}
               </div>
@@ -1372,7 +1373,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                   className="btn btn-secondary btn-sm"
                   onClick={() => setViewModalAssessmentId(null)}
                 >
-                  Close
+                  {_ts('close_d3d2e6')}
                 </button>
 
                 {activeModalGroup.awaitingCount > 0 && (
@@ -1393,7 +1394,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                     }}
                   >
                     <Send size={13} />
-                    Publish Now ({activeModalGroup.awaitingCount} Students)
+                    {_ts('publish_now_9ed535')}{activeModalGroup.awaitingCount} {_ts('students_ba4567')}
                   </button>
                 )}
               </div>
@@ -1450,17 +1451,17 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                       <Send size={20} />
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>Publish Assessment Results</h3>
+                      <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>{_ts('publish_assessment_results_475c02')}</h3>
                       <p className="text-secondary text-xs" style={{ margin: 0 }}>
-                        Official academic grade publication & learner alert
+                        {_ts('official_academic_grade_publicat_375d7f')}
                       </p>
                     </div>
                   </div>
 
                   <p style={{ fontSize: '0.86rem', color: 'var(--text-main)', lineHeight: 1.5, marginBottom: '16px' }}>
-                    You are publishing official verified examination results for{' '}
-                    <strong>{targetGroup?.assessment.title || 'this assessment'}</strong> to{' '}
-                    <strong>{awaitingCount} students</strong>.
+                    {_ts('you_are_publishing_official_veri_bd9412')}{' '}
+                    <strong>{targetGroup?.assessment.title || 'this assessment'}</strong> {_ts('to_01b6e2')}{' '}
+                    <strong>{awaitingCount} {_ts('students_75d37c')}</strong>.
                   </p>
 
                   {stoppedCount > 0 && (
@@ -1480,13 +1481,13 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                     >
                       <StopCircle size={16} />
                       <span>
-                        <strong>{stoppedCount} student score(s) are stopped/withheld</strong> and will NOT be released.
+                        <strong>{stoppedCount} {_ts('student_score_s_are_stopped_with_35a1ca')}</strong> {_ts('and_will_not_be_released_3387aa')}
                       </span>
                     </div>
                   )}
 
                   <p className="text-secondary text-xs" style={{ marginBottom: '20px', lineHeight: 1.5 }}>
-                    Students will immediately receive in-app notifications and see their verified score, percentage, and pass/retake status.
+                    {_ts('students_will_immediately_receiv_b00581')}
                   </p>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -1496,7 +1497,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                       onClick={() => setBatchConfirmAssessmentId(null)}
                       disabled={isBatchReleasing}
                     >
-                      Cancel
+                      {_ts('cancel_ea4788')}
                     </button>
                     <button
                       type="button"
@@ -1505,7 +1506,7 @@ export const ReleaseResultsDashboard: React.FC<ReleaseResultsDashboardProps> = (
                       disabled={isBatchReleasing || awaitingCount === 0}
                       style={{ fontWeight: 700 }}
                     >
-                      {isBatchReleasing ? 'Publishing & Notifying...' : `Confirm & Publish (${awaitingCount} Students)`}
+                      {isBatchReleasing ? _ts('publishing_notifying_2fe736') : `Confirm & Publish (${awaitingCount} Students)`}
                     </button>
                   </div>
                 </>

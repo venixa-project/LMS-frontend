@@ -20,8 +20,10 @@ import {
   AddQuestionsResult
 } from '../../lib/questionBankStorage';
 import { useDomainStore } from '../../lib/domainStore';
+import { useTranslation } from 'react-i18next';
 
 export const QuestionBanksPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { fetchDomains, getAllCategoryNames } = useDomainStore();
   useEffect(() => {
     fetchDomains();
@@ -508,8 +510,8 @@ export const QuestionBanksPage: React.FC = () => {
       {/* Top Header Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>Question Banks & Authoring</h1>
-          <p className="text-secondary text-sm">Reusable question pools, Bloom taxonomy difficulties, answer keys, and rubric scoring</p>
+          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>{_ts('question_banks_authoring_0f5e56')}</h1>
+          <p className="text-secondary text-sm">{_ts('reusable_question_pools_bloom_ta_189e4b')}</p>
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -519,7 +521,7 @@ export const QuestionBanksPage: React.FC = () => {
             onClick={() => setIsBulkUploadOpen(true)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <Upload size={14} /> Bulk Upload
+            <Upload size={14} /> {_ts('bulk_upload_c5783f')}
           </button>
 
           {/* 2. Export Bank */}
@@ -528,7 +530,7 @@ export const QuestionBanksPage: React.FC = () => {
             onClick={handleExportBank}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <Download size={14} /> Export Bank (.csv)
+            <Download size={14} /> {_ts('export_bank_csv_2ac881')}
           </button>
 
           {/* 3. Add Question */}
@@ -537,7 +539,7 @@ export const QuestionBanksPage: React.FC = () => {
             onClick={handleOpenAddQuestion}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <Plus size={16} /> Add Question
+            <Plus size={16} /> {_ts('add_question_e3bb2c')}
           </button>
         </div>
       </div>
@@ -546,13 +548,13 @@ export const QuestionBanksPage: React.FC = () => {
         {/* Left: Question Banks List */}
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <h3 style={{ fontSize: '1rem', margin: 0, fontWeight: 700 }}>Question Repositories</h3>
+            <h3 style={{ fontSize: '1rem', margin: 0, fontWeight: 700 }}>{_ts('question_repositories_c47aff')}</h3>
             <button
               className="btn btn-secondary btn-sm"
               onClick={() => setIsNewBankModalOpen(true)}
               style={{ padding: '3px 8px', fontSize: '0.75rem' }}
             >
-              <Plus size={13} /> New Bank
+              <Plus size={13} /> {_ts('new_bank_daca02')}
             </button>
           </div>
 
@@ -579,7 +581,7 @@ export const QuestionBanksPage: React.FC = () => {
                       {b.name}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                      <span className="badge badge-primary">{count} Qs</span>
+                      <span className="badge badge-primary">{count} {_ts('qs_f2d5be')}</span>
                       <button
                         type="button"
                         title={`Delete "${b.name}"`}
@@ -607,7 +609,7 @@ export const QuestionBanksPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="text-muted text-xs">
-                    Subject: {b.subject} &bull; v{b.version}
+                    {_ts('subject_47a0be')} {b.subject} {_ts('bull_v_deaed7')}{b.version}
                   </div>
                 </div>
               );
@@ -621,11 +623,11 @@ export const QuestionBanksPage: React.FC = () => {
             <div>
               <h2 style={{ fontSize: '1.25rem', margin: '0 0 4px', fontWeight: 700 }}>{selectedBank.name}</h2>
               <p className="text-muted text-xs" style={{ margin: 0 }}>
-                Subject: <strong>{selectedBank.subject}</strong> &bull; {bankQuestions.length} Questions in repository pool
+                {_ts('subject_47a0be')} <strong>{selectedBank.subject}</strong> {_ts('bull_8d0ebc')} {bankQuestions.length} {_ts('questions_in_repository_pool_afe413')}
               </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="badge badge-published">Active Pool</span>
+              <span className="badge badge-published">{_ts('active_pool_740519')}</span>
             </div>
           </div>
 
@@ -645,7 +647,7 @@ export const QuestionBanksPage: React.FC = () => {
               onClick={() => setActiveBankTab('questions')}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
-              <FileQuestion size={14} /> Questions ({bankQuestions.length})
+              <FileQuestion size={14} /> {_ts('questions_c62ffe')}{bankQuestions.length})
             </button>
             <button
               type="button"
@@ -655,7 +657,7 @@ export const QuestionBanksPage: React.FC = () => {
             >
               <BookOpen size={14} />
               <span>
-                Lesson Materials ({lessonMaterialCounts.lessons} {lessonMaterialCounts.lessons === 1 ? 'Lesson' : 'Lessons'} &bull; {lessonMaterialCounts.pdfs} {lessonMaterialCounts.pdfs === 1 ? 'PDF' : 'PDFs'})
+                {_ts('lesson_materials_96996f')}{lessonMaterialCounts.lessons} {lessonMaterialCounts.lessons === 1 ? _ts('lesson_c88f4d') : _ts('lessons_454723')} {_ts('bull_8d0ebc')} {lessonMaterialCounts.pdfs} {lessonMaterialCounts.pdfs === 1 ? 'PDF' : _ts('pdfs_76663c')})
               </span>
             </button>
           </div>
@@ -688,7 +690,7 @@ export const QuestionBanksPage: React.FC = () => {
                 type="text"
                 className="form-input"
                 style={{ paddingLeft: '32px' }}
-                placeholder="Search questions by prompt or tag..."
+                placeholder={_ts('search_questions_by_prompt_or_ta_c8b59d')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -700,10 +702,10 @@ export const QuestionBanksPage: React.FC = () => {
               value={filterDifficulty}
               onChange={(e) => setFilterDifficulty(e.target.value as any)}
             >
-              <option value="all">All Difficulties</option>
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
+              <option value="all">{_ts('all_difficulties_1aca31')}</option>
+              <option value="easy">{_ts('easy_7f9439')}</option>
+              <option value="medium">{_ts('medium_87f8a6')}</option>
+              <option value="hard">{_ts('hard_365618')}</option>
             </select>
 
             <select
@@ -712,12 +714,12 @@ export const QuestionBanksPage: React.FC = () => {
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
             >
-              <option value="all">All Types</option>
-              <option value="single_choice">Single Choice (MCQ)</option>
-              <option value="multiple_choice">Multiple Select</option>
-              <option value="true_false">True / False</option>
-              <option value="short_text">Short Response</option>
-              <option value="long_text">Essay / Descriptive</option>
+              <option value="all">{_ts('all_types_90b2f7')}</option>
+              <option value="single_choice">{_ts('single_choice_mcq_f65e7d')}</option>
+              <option value="multiple_choice">{_ts('multiple_select_dce99f')}</option>
+              <option value="true_false">{_ts('true_false_4b0a1c')}</option>
+              <option value="short_text">{_ts('short_response_34961d')}</option>
+              <option value="long_text">{_ts('essay_descriptive_e5bb43')}</option>
             </select>
           </div>
 
@@ -726,20 +728,20 @@ export const QuestionBanksPage: React.FC = () => {
             <div style={{ textAlign: 'center', padding: '48px 16px', color: 'var(--text-muted)' }}>
               <FileQuestion size={40} style={{ opacity: 0.4, margin: '0 auto 12px' }} />
               <div style={{ fontWeight: 600, fontSize: '0.95rem', marginBottom: '4px' }}>
-                {bankQuestions.length === 0 ? 'No questions in this repository yet' : 'No matching questions found'}
+                {bankQuestions.length === 0 ? _ts('no_questions_in_this_repository__f30ddb') : _ts('no_matching_questions_found_6ba713')}
               </div>
               <p className="text-xs" style={{ margin: '0 0 16px' }}>
                 {bankQuestions.length === 0
-                  ? 'Use Bulk Upload to import from Excel/CSV/PDF or click Add Question to create one manually.'
-                  : 'Try adjusting your search keywords or difficulty filters.'}
+                  ? _ts('use_bulk_upload_to_import_from_e_b286bc')
+                  : _ts('try_adjusting_your_search_keywor_1c2887')}
               </p>
               {bankQuestions.length === 0 && (
                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
                   <button className="btn btn-secondary btn-sm" onClick={() => setIsBulkUploadOpen(true)}>
-                    <Upload size={13} /> Bulk Upload
+                    <Upload size={13} /> {_ts('bulk_upload_c5783f')}
                   </button>
                   <button className="btn btn-primary btn-sm" onClick={handleOpenAddQuestion}>
-                    <Plus size={13} /> Add Question
+                    <Plus size={13} /> {_ts('add_question_e3bb2c')}
                   </button>
                 </div>
               )}
@@ -771,7 +773,7 @@ export const QuestionBanksPage: React.FC = () => {
                       <span className={`badge badge-${q.difficulty === 'hard' ? 'failed' : q.difficulty === 'medium' ? 'warning' : 'active'}`}>
                         {q.difficulty}
                       </span>
-                      <span className="text-muted text-xs font-semibold">{q.points} Points</span>
+                      <span className="text-muted text-xs font-semibold">{q.points} {_ts('points_75dd5f')}</span>
                     </div>
 
                     <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '8px' }}>
@@ -800,13 +802,13 @@ export const QuestionBanksPage: React.FC = () => {
 
                     {q.type === 'short_answer' && q.correctAnswer && (
                       <div style={{ fontSize: '0.8rem', color: 'var(--success)', fontWeight: 600, marginTop: '4px' }}>
-                        Answer Key: {q.correctAnswer}
+                        {_ts('answer_key_d373d7')} {q.correctAnswer}
                       </div>
                     )}
 
                     {q.explanation && (
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '8px', fontStyle: 'italic' }}>
-                        Explanation: {q.explanation}
+                        {_ts('explanation_0bf1d6')} {q.explanation}
                       </div>
                     )}
                   </div>
@@ -815,22 +817,22 @@ export const QuestionBanksPage: React.FC = () => {
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => setPreviewQuestion(q)}
-                      title="Learner Preview"
+                      title={_ts('learner_preview_7f4554')}
                     >
-                      <Eye size={13} /> Preview
+                      <Eye size={13} /> {_ts('preview_31fde7')}
                     </button>
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => handleOpenEditQuestion(q)}
-                      title="Edit Question"
+                      title={_ts('edit_question_17c75b')}
                     >
                       <Edit2 size={13} />
                     </button>
                     <button
                       className="btn btn-sm"
                       onClick={() => requestDeleteQuestion(q)}
-                      title="Delete Question"
-                      aria-label="Delete Question"
+                      title={_ts('delete_question_4c39be')}
+                      aria-label={_ts('delete_question_4c39be')}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -848,7 +850,7 @@ export const QuestionBanksPage: React.FC = () => {
                       }}
                     >
                       <Trash2 size={13} style={{ strokeWidth: 2.2 }} />
-                      <span>Delete</span>
+                      <span>{_ts('delete_f2a6c4')}</span>
                     </button>
                   </div>
                 </div>
@@ -878,7 +880,7 @@ export const QuestionBanksPage: React.FC = () => {
           <div className="modal-card" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3 style={{ fontSize: '1.1rem', margin: 0 }}>
-                {editingQuestion ? 'Edit Question' : `Add Question to ${selectedBank.name}`}
+                {editingQuestion ? _ts('edit_question_17c75b') : `Add Question to ${selectedBank.name}`}
               </h3>
               <button onClick={() => setIsQuestionModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -889,22 +891,22 @@ export const QuestionBanksPage: React.FC = () => {
               <div className="modal-body">
                 <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '12px' }}>
                   <div className="form-group">
-                    <label className="form-label">Question Type</label>
+                    <label className="form-label">{_ts('question_type_a7bf45')}</label>
                     <select
                       className="form-select"
                       value={qType}
                       onChange={(e) => setQType(e.target.value as any)}
                     >
-                      <option value="single_choice">Single Choice (Radio)</option>
-                      <option value="multiple_choice">Multiple Select (Checkbox)</option>
-                      <option value="true_false">True / False</option>
-                      <option value="short_text">Short Response</option>
-                      <option value="long_text">Long Essay / Descriptive</option>
+                      <option value="single_choice">{_ts('single_choice_radio_4f44f4')}</option>
+                      <option value="multiple_choice">{_ts('multiple_select_checkbox_7ffa51')}</option>
+                      <option value="true_false">{_ts('true_false_4b0a1c')}</option>
+                      <option value="short_text">{_ts('short_response_34961d')}</option>
+                      <option value="long_text">{_ts('long_essay_descriptive_fdebc6')}</option>
                     </select>
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">Points</label>
+                    <label className="form-label">{_ts('points_75dd5f')}</label>
                     <input
                       type="number"
                       min="1"
@@ -915,25 +917,25 @@ export const QuestionBanksPage: React.FC = () => {
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">Difficulty</label>
+                    <label className="form-label">{_ts('difficulty_7b29ca')}</label>
                     <select
                       className="form-select"
                       value={qDifficulty}
                       onChange={(e) => setQDifficulty(e.target.value as any)}
                     >
-                      <option value="easy">Easy</option>
-                      <option value="medium">Medium</option>
-                      <option value="hard">Hard</option>
+                      <option value="easy">{_ts('easy_7f9439')}</option>
+                      <option value="medium">{_ts('medium_87f8a6')}</option>
+                      <option value="hard">{_ts('hard_365618')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Question Prompt <span className="required">*</span></label>
+                  <label className="form-label">{_ts('question_prompt_3b0128')} <span className="required">*</span></label>
                   <textarea
                     required
                     rows={3}
-                    placeholder="Enter the question problem statement or code snippet..."
+                    placeholder={_ts('enter_the_question_problem_state_8ed79f')}
                     className="form-textarea"
                     value={qPrompt}
                     onChange={(e) => setQPrompt(e.target.value)}
@@ -942,7 +944,7 @@ export const QuestionBanksPage: React.FC = () => {
 
                 {(qType === 'single_choice' || qType === 'multiple_choice') && (
                   <div className="form-group">
-                    <label className="form-label">Answer Choices (Select radio for correct key)</label>
+                    <label className="form-label">{_ts('answer_choices_select_radio_for__55ca72')}</label>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       {qOptions.map((opt, idx) => (
                         <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -971,7 +973,7 @@ export const QuestionBanksPage: React.FC = () => {
 
                 {qType === 'true_false' && (
                   <div className="form-group">
-                    <label className="form-label">Correct Answer</label>
+                    <label className="form-label">{_ts('correct_answer_e0c843')}</label>
                     <div style={{ display: 'flex', gap: '16px' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                         <input
@@ -982,7 +984,7 @@ export const QuestionBanksPage: React.FC = () => {
                           onChange={() => setQCorrectAnswer('true')}
                           style={{ accentColor: 'var(--primary)' }}
                         />
-                        <span>True</span>
+                        <span>{_ts('true_f827cf')}</span>
                       </label>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                         <input
@@ -993,7 +995,7 @@ export const QuestionBanksPage: React.FC = () => {
                           onChange={() => setQCorrectAnswer('false')}
                           style={{ accentColor: 'var(--primary)' }}
                         />
-                        <span>False</span>
+                        <span>{_ts('false_f8320b')}</span>
                       </label>
                     </div>
                   </div>
@@ -1001,10 +1003,10 @@ export const QuestionBanksPage: React.FC = () => {
 
                 {qType === 'short_text' && (
                   <div className="form-group">
-                    <label className="form-label">Expected Answer Key</label>
+                    <label className="form-label">{_ts('expected_answer_key_4283ca')}</label>
                     <input
                       type="text"
-                      placeholder="Expected string or phrase for automated matching..."
+                      placeholder={_ts('expected_string_or_phrase_for_au_914189')}
                       className="form-input"
                       value={qCorrectAnswer}
                       onChange={(e) => setQCorrectAnswer(e.target.value)}
@@ -1013,10 +1015,10 @@ export const QuestionBanksPage: React.FC = () => {
                 )}
 
                 <div className="form-group">
-                  <label className="form-label">Feedback / Solution Explanation</label>
+                  <label className="form-label">{_ts('feedback_solution_explanation_b59e8d')}</label>
                   <input
                     type="text"
-                    placeholder="Shown to learners after assessment results release..."
+                    placeholder={_ts('shown_to_learners_after_assessme_0fb510')}
                     className="form-input"
                     value={qExplanation}
                     onChange={(e) => setQExplanation(e.target.value)}
@@ -1026,10 +1028,10 @@ export const QuestionBanksPage: React.FC = () => {
 
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setIsQuestionModalOpen(false)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary">
-                  {editingQuestion ? 'Update Question' : 'Save Question'}
+                  {editingQuestion ? _ts('update_question_79911a') : _ts('save_question_16bec4')}
                 </button>
               </div>
             </form>
@@ -1042,7 +1044,7 @@ export const QuestionBanksPage: React.FC = () => {
         <div className="modal-overlay" onClick={() => setIsNewBankModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '480px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Create Question Repository</h3>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('create_question_repository_18141d')}</h3>
               <button onClick={() => setIsNewBankModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
               </button>
@@ -1051,23 +1053,23 @@ export const QuestionBanksPage: React.FC = () => {
             <form onSubmit={handleCreateNewBankSubmit}>
               <div className="modal-body">
                 <div className="form-group">
-                  <label className="form-label">Repository Name <span className="required">*</span></label>
+                  <label className="form-label">{_ts('repository_name_f433dc')} <span className="required">*</span></label>
                   <input
                     type="text"
                     required
                     className="form-input"
-                    placeholder="e.g. Cloud Architecture Question Pool"
+                    placeholder={_ts('e_g_cloud_architecture_question__fb6711')}
                     value={newBankName}
                     onChange={(e) => setNewBankName(e.target.value)}
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Subject / Discipline</label>
+                  <label className="form-label">{_ts('subject_discipline_7e4dec')}</label>
                   <input
                     type="text"
                     list="qb-domain-suggestions"
                     className="form-input"
-                    placeholder="e.g. Cloud Computing"
+                    placeholder={_ts('e_g_cloud_computing_08ef51')}
                     value={newBankSubject}
                     onChange={(e) => setNewBankSubject(e.target.value)}
                   />
@@ -1081,10 +1083,10 @@ export const QuestionBanksPage: React.FC = () => {
 
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setIsNewBankModalOpen(false)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary">
-                  Create Repository
+                  {_ts('create_repository_6d75e3')}
                 </button>
               </div>
             </form>
@@ -1097,9 +1099,9 @@ export const QuestionBanksPage: React.FC = () => {
         isOpen={Boolean(bankToDelete)}
         onCancel={() => setBankToDelete(null)}
         onConfirm={() => void handleConfirmDeleteBank()}
-        title="Delete Question Bank"
+        title={_ts('delete_question_bank_b00b6e')}
         message={`Are you sure you want to delete "${bankToDelete?.name || ''}"? All questions, lessons, and uploaded PDFs inside this repository will be removed.`}
-        confirmLabel={isDeletingBank ? 'Deleting...' : 'Delete Bank'}
+        confirmLabel={isDeletingBank ? 'Deleting...' : _ts('delete_bank_db2e61')}
       />
 
       {/* Learner Preview Modal */}
@@ -1107,7 +1109,7 @@ export const QuestionBanksPage: React.FC = () => {
         <div className="modal-overlay" onClick={() => setPreviewQuestion(null)}>
           <div className="modal-card" style={{ maxWidth: '540px' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 style={{ fontSize: '1rem', margin: 0 }}>Learner View Simulation</h3>
+              <h3 style={{ fontSize: '1rem', margin: 0 }}>{_ts('learner_view_simulation_7e69a6')}</h3>
               <button onClick={() => setPreviewQuestion(null)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
               </button>
@@ -1142,20 +1144,20 @@ export const QuestionBanksPage: React.FC = () => {
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Type your response here..."
+                  placeholder={_ts('type_your_response_here_bb6d10')}
                   disabled
                 />
               )}
             </div>
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => setPreviewQuestion(null)}>Close</button>
+              <button className="btn btn-secondary" onClick={() => setPreviewQuestion(null)}>{_ts('close_d3d2e6')}</button>
             </div>
           </div>
         </div>
       )}
           <ConfirmationModal
         isOpen={isClearBankModalOpen}
-        title="Clear All Questions"
+        title={_ts('clear_all_questions_5256bd')}
         message={`Are you sure you want to delete all ${bankQuestions.length} questions in "${selectedBank.name}"? This action cannot be undone.`}
         confirmLabel="Clear Questions"
         cancelLabel="Cancel"
@@ -1165,7 +1167,7 @@ export const QuestionBanksPage: React.FC = () => {
       />
       <ConfirmationModal
         isOpen={Boolean(questionToDelete)}
-        title="Delete Question"
+        title={_ts('delete_question_4c39be')}
         message={`Are you sure you want to remove this question from "${selectedBank.name}"? "${questionToDelete?.prompt?.slice(0, 90)}..." This action cannot be undone.`}
         confirmLabel="Delete Question"
         cancelLabel="Cancel"

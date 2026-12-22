@@ -10,6 +10,7 @@ import {
   parseCsvLines, validateParsedRow, rowToQuizQuestionItem,
   RawParsedQuestionRow
 } from './csvTemplateUtils';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   existingQuestions: QuizQuestionItem[];
@@ -22,6 +23,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
   onImportQuestions,
   courseTitle
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [rawRows, setRawRows] = useState<RawParsedQuestionRow[]>([]);
@@ -248,10 +250,10 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
           </div>
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-              Bulk Question Import from Spreadsheet
+              {_ts('bulk_question_import_from_spread_5cc1cd')}
             </div>
             <p className="text-secondary text-xs" style={{ margin: '2px 0 0' }}>
-              Import single-choice, multiple-choice, true/false, and short-answer questions in bulk using Excel or CSV.
+              {_ts('import_single_choice_multiple_ch_1ef57d')}
             </p>
           </div>
         </div>
@@ -263,7 +265,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
             onClick={handleDownloadCsv}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem' }}
           >
-            <Download size={13} /> Download CSV Template
+            <Download size={13} /> {_ts('download_csv_template_d1d33b')}
           </button>
           <button
             type="button"
@@ -271,7 +273,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
             onClick={handleDownloadExcel}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem' }}
           >
-            <Download size={13} /> Download Excel Template
+            <Download size={13} /> {_ts('download_excel_template_b89fae')}
           </button>
         </div>
       </div>
@@ -325,10 +327,10 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
           </div>
 
           <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '4px' }}>
-            Click to upload or drag & drop your Excel or CSV file
+            {_ts('click_to_upload_or_drag_drop_you_00489b')}
           </div>
           <p className="text-secondary text-xs" style={{ margin: 0 }}>
-            Supports <strong>.csv</strong>, <strong>.xlsx</strong>, and <strong>.xls</strong> up to 10MB
+            {_ts('supports_e91342')} <strong>.csv</strong>, <strong>.xlsx</strong>{_ts('and_8a0e2b')} <strong>.xls</strong> {_ts('up_to_10mb_6df6ba')}
           </p>
 
           <div
@@ -346,7 +348,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
             }}
           >
             <Info size={13} />
-            <span>Expected columns: Question Text, Question Type, Option A-D, Correct Answer, Marks, Difficulty</span>
+            <span>{_ts('expected_columns_question_text_q_5710da')}</span>
           </div>
         </div>
       )}
@@ -375,7 +377,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
       {isParsing && (
         <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
           <RefreshCw size={24} className="spin" style={{ margin: '0 auto 8px', animation: 'spin 1s linear infinite' }} />
-          <div>Parsing spreadsheet data and evaluating question rules...</div>
+          <div>{_ts('parsing_spreadsheet_data_and_eva_72cfb9')}</div>
         </div>
       )}
 
@@ -399,19 +401,19 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span className="text-sm font-semibold">{file.name}</span>
               <span className="badge badge-secondary" style={{ fontSize: '0.75rem' }}>
-                {totalCount} Total Rows
+                {totalCount} {_ts('total_rows_366d4d')}
               </span>
               <span className="badge badge-success" style={{ fontSize: '0.75rem' }}>
-                <Check size={11} style={{ marginRight: '3px' }} /> {validRows.length} Valid
+                <Check size={11} style={{ marginRight: '3px' }} /> {validRows.length} {_ts('valid_3ac705')}
               </span>
               {invalidRows.length > 0 && (
                 <span className="badge badge-danger" style={{ fontSize: '0.75rem' }}>
-                  <AlertCircle size={11} style={{ marginRight: '3px' }} /> {invalidRows.length} Invalid
+                  <AlertCircle size={11} style={{ marginRight: '3px' }} /> {invalidRows.length} {_ts('invalid_4bbb8f')}
                 </span>
               )}
               {duplicateRows.length > 0 && (
                 <span className="badge badge-warning" style={{ fontSize: '0.75rem' }}>
-                  <AlertTriangle size={11} style={{ marginRight: '3px' }} /> {duplicateRows.length} Duplicate(s)
+                  <AlertTriangle size={11} style={{ marginRight: '3px' }} /> {duplicateRows.length} {_ts('duplicate_s_b0ebca')}
                 </span>
               )}
             </div>
@@ -431,7 +433,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                   cursor: 'pointer'
                 }}
               >
-                All ({totalCount})
+                {_ts('all_c49d0d')}{totalCount})
               </button>
               <button
                 type="button"
@@ -446,7 +448,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                   cursor: 'pointer'
                 }}
               >
-                Valid ({validRows.length})
+                {_ts('valid_9c3c9c')}{validRows.length})
               </button>
               <button
                 type="button"
@@ -461,7 +463,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                   cursor: 'pointer'
                 }}
               >
-                Errors ({invalidRows.length})
+                {_ts('errors_4497af')}{invalidRows.length})
               </button>
               <button
                 type="button"
@@ -471,9 +473,9 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                   setRawRows([]);
                 }}
                 style={{ fontSize: '0.75rem', padding: '4px 8px' }}
-                title="Clear spreadsheet and upload a different file"
+                title={_ts('clear_spreadsheet_and_upload_a_d_e827c3')}
               >
-                Change File
+                {_ts('change_file_eeaf4a')}
               </button>
             </div>
           </div>
@@ -481,7 +483,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
           {/* Inline Edit Notice */}
           <div className="text-muted text-xs" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Edit2 size={12} />
-            <span>You can click and edit any cell directly below to correct errors before confirming the import.</span>
+            <span>{_ts('you_can_click_and_edit_any_cell__374e0e')}</span>
           </div>
 
           {/* Table Container */}
@@ -498,14 +500,14 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
               <thead>
                 <tr style={{ background: 'var(--bg-input)', position: 'sticky', top: 0, zIndex: 1, borderBottom: '1px solid var(--border-subtle)' }}>
                   <th style={{ width: '45px', padding: '8px', textAlign: 'center' }}>#</th>
-                  <th style={{ width: '85px', padding: '8px' }}>Status</th>
-                  <th style={{ minWidth: '220px', padding: '8px' }}>Question Text</th>
-                  <th style={{ width: '120px', padding: '8px' }}>Type</th>
-                  <th style={{ width: '130px', padding: '8px' }}>Options / Answers</th>
-                  <th style={{ width: '100px', padding: '8px' }}>Correct Key</th>
-                  <th style={{ width: '60px', padding: '8px', textAlign: 'center' }}>Marks</th>
-                  <th style={{ width: '90px', padding: '8px' }}>Difficulty</th>
-                  <th style={{ width: '50px', padding: '8px', textAlign: 'center' }}>Action</th>
+                  <th style={{ width: '85px', padding: '8px' }}>{_ts('status_ec53a8')}</th>
+                  <th style={{ minWidth: '220px', padding: '8px' }}>{_ts('question_text_87889e')}</th>
+                  <th style={{ width: '120px', padding: '8px' }}>{_ts('type_a1fa27')}</th>
+                  <th style={{ width: '130px', padding: '8px' }}>{_ts('options_answers_fb167f')}</th>
+                  <th style={{ width: '100px', padding: '8px' }}>{_ts('correct_key_4d653c')}</th>
+                  <th style={{ width: '60px', padding: '8px', textAlign: 'center' }}>{_ts('marks_b6e4b1')}</th>
+                  <th style={{ width: '90px', padding: '8px' }}>{_ts('difficulty_7b29ca')}</th>
+                  <th style={{ width: '50px', padding: '8px', textAlign: 'center' }}>{_ts('action_004bf6')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -530,16 +532,16 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                         <td style={{ padding: '8px' }}>
                           {row.isValid ? (
                             <span className="badge badge-success" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
-                              Valid
+                              {_ts('valid_3ac705')}
                             </span>
                           ) : (
                             <span className="badge badge-danger" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
-                              Error
+                              {_ts('error_902b0d')}
                             </span>
                           )}
                           {row.isDuplicate && (
                             <span className="badge badge-warning" style={{ fontSize: '0.65rem', padding: '1px 4px', marginTop: '2px', display: 'block' }}>
-                              Duplicate
+                              {_ts('duplicate_ed7571')}
                             </span>
                           )}
                         </td>
@@ -563,29 +565,29 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                             className="form-select"
                             style={{ padding: '4px 6px', fontSize: '0.78rem' }}
                           >
-                            <option value="single_choice">Single Choice</option>
-                            <option value="multiple_choice">Multiple Select</option>
-                            <option value="true_false">True / False</option>
-                            <option value="short_answer">Short Answer</option>
+                            <option value="single_choice">{_ts('single_choice_cb13b7')}</option>
+                            <option value="multiple_choice">{_ts('multiple_select_dce99f')}</option>
+                            <option value="true_false">{_ts('true_false_4b0a1c')}</option>
+                            <option value="short_answer">{_ts('short_answer_15f539')}</option>
                           </select>
                         </td>
                         <td style={{ padding: '6px 8px' }}>
                           {row.type === 'true_false' ? (
-                            <span className="text-muted text-xs">True / False</span>
+                            <span className="text-muted text-xs">{_ts('true_false_4b0a1c')}</span>
                           ) : row.type === 'short_answer' ? (
-                            <span className="text-muted text-xs">Direct Answer</span>
+                            <span className="text-muted text-xs">{_ts('direct_answer_408bb6')}</span>
                           ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                               <input
                                 type="text"
-                                placeholder="A: text"
+                                placeholder={_ts('a_text_afc88b')}
                                 value={row.optionA}
                                 onChange={(e) => handleCellChange(originalIndex, 'optionA', e.target.value)}
                                 style={{ padding: '2px 4px', fontSize: '0.72rem', borderRadius: '3px', border: '1px solid var(--border-subtle)', background: 'var(--bg-input)' }}
                               />
                               <input
                                 type="text"
-                                placeholder="B: text"
+                                placeholder={_ts('b_text_817642')}
                                 value={row.optionB}
                                 onChange={(e) => handleCellChange(originalIndex, 'optionB', e.target.value)}
                                 style={{ padding: '2px 4px', fontSize: '0.72rem', borderRadius: '3px', border: '1px solid var(--border-subtle)', background: 'var(--bg-input)' }}
@@ -597,7 +599,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                           <input
                             type="text"
                             value={row.correctAnswer}
-                            placeholder={row.type === 'true_false' ? 'True / False' : 'A, B...'}
+                            placeholder={row.type === 'true_false' ? _ts('true_false_4b0a1c') : 'A, B...'}
                             onChange={(e) => handleCellChange(originalIndex, 'correctAnswer', e.target.value)}
                             style={{
                               padding: '4px 6px',
@@ -634,9 +636,9 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                             className="form-select"
                             style={{ padding: '4px 6px', fontSize: '0.75rem' }}
                           >
-                            <option value="easy">Easy</option>
-                            <option value="medium">Medium</option>
-                            <option value="hard">Hard</option>
+                            <option value="easy">{_ts('easy_7f9439')}</option>
+                            <option value="medium">{_ts('medium_87f8a6')}</option>
+                            <option value="hard">{_ts('hard_365618')}</option>
                           </select>
                         </td>
                         <td style={{ padding: '6px 8px', textAlign: 'center' }}>
@@ -645,7 +647,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                             onClick={() => handleDeleteRow(originalIndex)}
                             className="btn-icon"
                             style={{ color: 'var(--danger, #ef4444)' }}
-                            title="Remove Row"
+                            title={_ts('remove_row_d312b9')}
                           >
                             <Trash2 size={13} />
                           </button>
@@ -685,7 +687,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
             }}
           >
             <div className="text-xs text-secondary">
-              Importing will append verified questions to the current assessment question set.
+              {_ts('importing_will_append_verified_q_747bbc')}
             </div>
 
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -697,7 +699,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                   disabled={validRows.length === 0}
                   style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}
                 >
-                  <CheckCircle2 size={15} /> Import {validRows.length} Valid Questions Only
+                  <CheckCircle2 size={15} /> {_ts('import_72d6d7')} {validRows.length} {_ts('valid_questions_only_62b27f')}
                 </button>
               )}
 
@@ -709,7 +711,7 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                   disabled={rawRows.length === 0}
                   style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}
                 >
-                  <CheckCircle2 size={15} /> Import All {rawRows.length} Questions
+                  <CheckCircle2 size={15} /> {_ts('import_all_95ca96')} {rawRows.length} {_ts('questions_6ce3bd')}
                 </button>
               )}
             </div>
@@ -751,13 +753,13 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                 <Layers size={18} />
               </div>
               <div>
-                <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>Confirm Bulk Import</h4>
-                <span className="text-muted text-xs">Target: {courseTitle}</span>
+                <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>{_ts('confirm_bulk_import_4ea199')}</h4>
+                <span className="text-muted text-xs">{_ts('target_f1a035')} {courseTitle}</span>
               </div>
             </div>
 
             <p className="text-secondary text-sm" style={{ margin: '0 0 16px' }}>
-              You are about to add <strong>{validRows.length} questions</strong> from <strong>{file?.name}</strong> directly into this assessment. Questions can be reviewed and edited at any time.
+              {_ts('you_are_about_to_add_1f4a3a')} <strong>{validRows.length} {_ts('questions_478669')}</strong> {_ts('from_d98a07')} <strong>{file?.name}</strong> {_ts('directly_into_this_assessment_qu_56c907')}
             </p>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -766,14 +768,14 @@ export const ExcelCsvImportTab: React.FC<Props> = ({
                 className="btn btn-secondary"
                 onClick={() => setShowConfirmLarge(false)}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => triggerImport(true)}
               >
-                Confirm & Import
+                {_ts('confirm_import_86b9a3')}
               </button>
             </div>
           </div>

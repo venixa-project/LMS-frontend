@@ -1,0 +1,17 @@
+{
+  "title": "பயிற்சியாளர் டாஷ்போர்டு",
+  "assignedCourses": "ஒதுக்கப்பட்ட பாடநெறிகள்",
+  "assignedClasses": "ஒதுக்கப்பட்ட வகுப்புகள்",
+  "assignedStudents": "மாணவர்கள்",
+  "pendingEvaluations": "நிலுவை மதிப்பீடுகள்",
+  "upcomingLive": "வரவிருக்கும் நேரலைகள்",
+  "myCourses": "எனது பாடநெறிகள்",
+  "allCourses": "அனைத்து பாடநெறிகள்",
+  "addNewCourse": "புதிய பாடநெறி சேர்",
+  "createAssignment": "பணி உருவாக்கு",
+  "createAssessment": "தேர்வு உருவாக்கு",
+  "gradingQueue": "மதிப்பீட்டு வரிசை",
+  "markAttendance": "வருகை பதிவு செய்",
+  "studentProgress": "மாணவர் முன்னேற்றம்",
+  "courseAnnouncements": "பாடநெறி அறிவிப்புகள்"
+}

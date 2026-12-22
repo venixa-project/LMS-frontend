@@ -1,0 +1,14 @@
+{
+  "title": "VeniLearn LMS உதவியாளர்",
+  "subtitle": "உள் LMS உதவி & கேள்விகள்",
+  "welcome": "வணக்கம்! நான் உங்கள் VeniLearn LMS உதவியாளர். VeniLearn LMS பயன்பாடு குறித்து எதையும் கேளுங்கள்.",
+  "suggestedQuestions": "பரிந்துரைக்கப்பட்ட கேள்விகள்",
+  "placeholder": "VeniLearn LMS பற்றி கேளுங்கள்...",
+  "send": "அனுப்பு",
+  "clearHistory": "அரட்டையை அழி",
+  "clearConfirm": "உரையாடல் வரலாற்றை அழிக்கவா?",
+  "typing": "உதவியாளர் தட்டச்சு செய்கிறார்...",
+  "lmsOnlyBadge": "LMS-மட்டும் உதவியாளர்",
+  "emptyHistory": "கீழே உள்ள கேள்வியைத் தட்டவும் அல்லது LMS பற்றி கேளுங்கள்.",
+  "errorReply": "LMS உதவியாளரை இப்போது தொடர்பு கொள்ள முடியவில்லை."
+}

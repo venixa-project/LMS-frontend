@@ -1,0 +1,14 @@
+{
+  "title": "VeniLearn LMS सहायक",
+  "subtitle": "आंतरिक LMS सहायता और प्रश्नोत्तर",
+  "welcome": "नमस्ते! मैं आपका VeniLearn LMS सहायक हूँ। अपनी भूमिका के अनुसार LMS से जुड़ा कोई भी प्रश्न पूछें।",
+  "suggestedQuestions": "सुझाए गए प्रश्न",
+  "placeholder": "VeniLearn LMS के बारे में पूछें...",
+  "send": "भेजें",
+  "clearHistory": "चैट साफ़ करें",
+  "clearConfirm": "बातचीत का इतिहास साफ़ करें?",
+  "typing": "सहायक लिख रहा है...",
+  "lmsOnlyBadge": "केवल LMS सहायक",
+  "emptyHistory": "नीचे दिए गए प्रश्न चुनें या VeniLearn LMS के बारे में पूछें।",
+  "errorReply": "अभी LMS सहायक से संपर्क नहीं हो पा रहा है। कृपया पुनः प्रयास करें।"
+}

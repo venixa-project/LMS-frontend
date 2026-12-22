@@ -13,10 +13,12 @@ import {
   Trash2, ShieldCheck, CheckCircle2, AlertTriangle, Layers,
   GraduationCap, Sparkles, X, UserPlus, Filter
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 type WizardStep = 'details' | 'trainer' | 'students' | 'review';
 
 export const CohortCreatePage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { departments, fetchDepartments } = useDepartmentStore();
 
   useEffect(() => {
@@ -335,21 +337,21 @@ export const CohortCreatePage: React.FC = () => {
           className="btn btn-secondary btn-sm"
           style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
         >
-          <ArrowLeft size={15} /> Back to Classes & Cohorts
+          <ArrowLeft size={15} /> {_ts('back_to_classes_cohorts_2c37a9')}
         </Link>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="badge badge-primary">Organisation Management</span>
+          <span className="badge badge-primary">{_ts('organisation_management_c4f008')}</span>
         </div>
       </div>
 
       {/* Page Header */}
       <div style={{ marginBottom: '28px' }}>
         <h1 style={{ fontSize: '2rem', margin: '0 0 6px 0', fontWeight: 800 }}>
-          Create New Cohort
+          {_ts('create_new_cohort_a5c95f')}
         </h1>
         <p className="text-secondary text-sm" style={{ margin: 0 }}>
-          Configure class structure, appoint certified lead faculty, and enroll students across academic departments.
+          {_ts('configure_class_structure_appoin_399b28')}
         </p>
       </div>
 
@@ -386,9 +388,9 @@ export const CohortCreatePage: React.FC = () => {
             </div>
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: 700, color: currentStep === 'details' ? 'var(--primary)' : 'var(--text-main)' }}>
-                Basic Details
+                {_ts('basic_details_04c6c8')}
               </div>
-              <div className="text-muted text-xs">Name, Code, Course & Capacity</div>
+              <div className="text-muted text-xs">{_ts('name_code_course_capacity_af90eb')}</div>
             </div>
           </div>
 
@@ -428,10 +430,10 @@ export const CohortCreatePage: React.FC = () => {
             </div>
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: 700, color: currentStep === 'trainer' ? 'var(--primary)' : 'var(--text-main)' }}>
-                Assign Trainer
+                {_ts('assign_trainer_61f1a8')}
               </div>
               <div className="text-muted text-xs">
-                {assignedTrainer ? assignedTrainer.displayName : 'Faculty Assignment'}
+                {assignedTrainer ? assignedTrainer.displayName : _ts('faculty_assignment_2212e8')}
               </div>
             </div>
           </div>
@@ -472,10 +474,10 @@ export const CohortCreatePage: React.FC = () => {
             </div>
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: 700, color: currentStep === 'students' ? 'var(--primary)' : 'var(--text-main)' }}>
-                Select Students
+                {_ts('select_students_c4354b')}
               </div>
               <div className="text-muted text-xs">
-                {selectedStudentIds.length} / {capacity} Enrolled
+                {selectedStudentIds.length} / {capacity} {_ts('enrolled_a5b739')}
               </div>
             </div>
           </div>
@@ -512,9 +514,9 @@ export const CohortCreatePage: React.FC = () => {
             </div>
             <div>
               <div style={{ fontSize: '0.875rem', fontWeight: 700, color: currentStep === 'review' ? 'var(--primary)' : 'var(--text-main)' }}>
-                Review & Confirm
+                {_ts('review_confirm_4eec24')}
               </div>
-              <div className="text-muted text-xs">Final Validation</div>
+              <div className="text-muted text-xs">{_ts('final_validation_d50d07')}</div>
             </div>
           </div>
         </div>
@@ -548,9 +550,9 @@ export const CohortCreatePage: React.FC = () => {
               <Layers size={20} />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Step 1: Basic Cohort & Batch Details</h2>
+              <h2 style={{ fontSize: '1.25rem', margin: 0 }}>{_ts('step_1_basic_cohort_batch_detail_8e013d')}</h2>
               <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                Define class identifiers, curriculum track, academic duration, and student seat capacity.
+                {_ts('define_class_identifiers_curricu_a6b7a6')}
               </p>
             </div>
           </div>
@@ -560,11 +562,11 @@ export const CohortCreatePage: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1.2fr)', gap: '18px' }}>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">
-                  Cohort / Class Name <span className="required">*</span>
+                  {_ts('cohort_class_name_14e2f5')} <span className="required">*</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Spring 2027 Full-Stack Engineering Cohort"
+                  placeholder={_ts('e_g_spring_2027_full_stack_engin_34029b')}
                   className={`form-input ${step1Errors.name ? 'input-error' : ''}`}
                   value={name}
                   onChange={(e) => {
@@ -577,19 +579,19 @@ export const CohortCreatePage: React.FC = () => {
                     {step1Errors.name}
                   </span>
                 ) : (
-                  <span className="form-helper">The descriptive title shown on student timetables and faculty portals.</span>
+                  <span className="form-helper">{_ts('the_descriptive_title_shown_on_s_39e3be')}</span>
                 )}
               </div>
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">
-                  Unique Batch Code <span className="required">*</span>
+                  {_ts('unique_batch_code_06de7a')} <span className="required">*</span>
                 </label>
                 <input
                   type="text"
                   readOnly
                   aria-readonly="true"
-                  placeholder={isLoadingCode ? 'Generating unique batch code...' : 'BATCH-ORG-2026-0001'}
+                  placeholder={isLoadingCode ? _ts('generating_unique_batch_code_462493') : 'BATCH-ORG-2026-0001'}
                   className={`form-input ${step1Errors.code ? 'input-error' : ''}`}
                   value={code}
                   style={{
@@ -606,7 +608,7 @@ export const CohortCreatePage: React.FC = () => {
                     {step1Errors.code}
                   </span>
                 ) : (
-                  <span className="form-helper">Automatically generated unique code for this organization.</span>
+                  <span className="form-helper">{_ts('automatically_generated_unique_c_eb0063')}</span>
                 )}
               </div>
             </div>
@@ -614,7 +616,7 @@ export const CohortCreatePage: React.FC = () => {
             {/* Course Program Selection */}
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label">
-                Associated Course Program <span className="required">*</span>
+                {_ts('associated_course_program_29cca3')} <span className="required">*</span>
               </label>
               <select
                 className="form-select"
@@ -623,7 +625,7 @@ export const CohortCreatePage: React.FC = () => {
               >
                 {useCourseStore.getState().courses.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.title} &bull; {c.category} ({c.status.toUpperCase()})
+                    {c.title} {_ts('bull_8d0ebc')} {c.category} ({c.status.toUpperCase()})
                   </option>
                 ))}
               </select>
@@ -653,7 +655,7 @@ export const CohortCreatePage: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '18px' }}>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">
-                  Start Date <span className="required">*</span>
+                  {_ts('start_date_db3794')} <span className="required">*</span>
                 </label>
                 <input
                   type="date"
@@ -673,7 +675,7 @@ export const CohortCreatePage: React.FC = () => {
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">
-                  End Date <span className="required">*</span>
+                  {_ts('end_date_3c1429')} <span className="required">*</span>
                 </label>
                 <input
                   type="date"
@@ -693,7 +695,7 @@ export const CohortCreatePage: React.FC = () => {
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">
-                  Maximum Seat Capacity <span className="required">*</span>
+                  {_ts('maximum_seat_capacity_02323a')} <span className="required">*</span>
                 </label>
                 <input
                   type="number"
@@ -711,7 +713,7 @@ export const CohortCreatePage: React.FC = () => {
                     {step1Errors.capacity}
                   </span>
                 ) : (
-                  <span className="form-helper">Limit student enrollments for section governance.</span>
+                  <span className="form-helper">{_ts('limit_student_enrollments_for_se_7feca4')}</span>
                 )}
               </div>
             </div>
@@ -720,7 +722,7 @@ export const CohortCreatePage: React.FC = () => {
           {/* Action Footer */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '32px', paddingTop: '20px', borderTop: '1px solid var(--border-subtle)' }}>
             <Link to="/cohorts" className="btn btn-secondary">
-              Cancel
+              {_ts('cancel_ea4788')}
             </Link>
 
             <button
@@ -729,7 +731,7 @@ export const CohortCreatePage: React.FC = () => {
               onClick={handleProceedFromStep1}
               style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 24px' }}
             >
-              Next: Assign Lead Trainer <ChevronRight size={16} />
+              {_ts('next_assign_lead_trainer_7db7ef')} <ChevronRight size={16} />
             </button>
           </div>
         </div>
@@ -746,16 +748,16 @@ export const CohortCreatePage: React.FC = () => {
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Step 2: Assign Lead Faculty / Trainer</h2>
+                <h2 style={{ fontSize: '1.25rem', margin: 0 }}>{_ts('step_2_assign_lead_faculty_train_53a03d')}</h2>
                 <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                  Filter instructors by department or search certified faculty to conduct live lectures & evaluations.
+                  {_ts('filter_instructors_by_department_874bdd')}
                 </p>
               </div>
             </div>
 
             {assignedTrainer && (
               <span className="badge badge-active" style={{ fontSize: '0.8rem', padding: '6px 12px' }}>
-                Assigned: {assignedTrainer.displayName}
+                {_ts('assigned_302406')} {assignedTrainer.displayName}
               </span>
             )}
           </div>
@@ -768,7 +770,7 @@ export const CohortCreatePage: React.FC = () => {
                 value={trainerDeptFilter}
                 onChange={(e) => setTrainerDeptFilter(e.target.value)}
               >
-                <option value="all">All Departments ({allFaculty.length} Instructors)</option>
+                <option value="all">{_ts('all_departments_5d1f7c')}{allFaculty.length} {_ts('instructors_e1c974')}</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -781,7 +783,7 @@ export const CohortCreatePage: React.FC = () => {
               <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 type="text"
-                placeholder="Search trainers by name, ID, or specialization..."
+                placeholder={_ts('search_trainers_by_name_id_or_sp_d4d87d')}
                 className="form-input"
                 style={{ paddingLeft: '38px' }}
                 value={trainerSearch}
@@ -835,12 +837,12 @@ export const CohortCreatePage: React.FC = () => {
                       </span>
                       {isSelected && (
                         <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>
-                          Selected
+                          {_ts('selected_91b442')}
                         </span>
                       )}
                     </div>
                     <div className="text-muted text-xs" style={{ margin: '2px 0' }}>
-                      {dept?.name || 'General Department'} &bull; {faculty.email}
+                      {dept?.name || 'General Department'} {_ts('bull_8d0ebc')} {faculty.email}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                       {faculty.specialization || 'Certified Academic Faculty'}
@@ -859,7 +861,7 @@ export const CohortCreatePage: React.FC = () => {
               onClick={() => setCurrentStep('details')}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <ChevronLeft size={16} /> Back: Basic Details
+              <ChevronLeft size={16} /> {_ts('back_basic_details_ec53f8')}
             </button>
 
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -871,7 +873,7 @@ export const CohortCreatePage: React.FC = () => {
                   setCurrentStep('students');
                 }}
               >
-                Skip Trainer Assignment
+                {_ts('skip_trainer_assignment_24cf00')}
               </button>
 
               <button
@@ -880,7 +882,7 @@ export const CohortCreatePage: React.FC = () => {
                 onClick={() => setCurrentStep('students')}
                 style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 24px' }}
               >
-                Next: Select Students <ChevronRight size={16} />
+                {_ts('next_select_students_86d32a')} <ChevronRight size={16} />
               </button>
             </div>
           </div>
@@ -898,9 +900,9 @@ export const CohortCreatePage: React.FC = () => {
                 <GraduationCap size={20} />
               </div>
               <div>
-                <h2 style={{ fontSize: '1.25rem', margin: 0 }}>Step 3: Student Selection & Multi-Department Roster</h2>
+                <h2 style={{ fontSize: '1.25rem', margin: 0 }}>{_ts('step_3_student_selection_multi_d_97ba3a')}</h2>
                 <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                  Filter students by department, verify roll numbers, and populate section roster within the {capacity}-seat limit.
+                  {_ts('filter_students_by_department_ve_e8e82b')} {capacity}{_ts('seat_limit_46a553')}
                 </p>
               </div>
             </div>
@@ -916,7 +918,7 @@ export const CohortCreatePage: React.FC = () => {
                 {selectedStudentIds.length} / {capacity}
               </span>
               <span className="text-muted text-xs" style={{ display: 'block' }}>
-                Seats Allocated ({Math.max(0, capacity - selectedStudentIds.length)} Open)
+                {_ts('seats_allocated_4f696a')}{Math.max(0, capacity - selectedStudentIds.length)} {_ts('open_47e3fe')}
               </span>
             </div>
           </div>
@@ -944,7 +946,7 @@ export const CohortCreatePage: React.FC = () => {
           {selectedStudentsByDepartment.length > 0 && (
             <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
               <span className="text-muted text-xs font-semibold" style={{ alignSelf: 'center' }}>
-                Roster Distribution:
+                {_ts('roster_distribution_1ccc14')}
               </span>
               {selectedStudentsByDepartment.map(dept => (
                 <span key={dept.departmentName} className="badge badge-draft" style={{ fontSize: '0.75rem' }}>
@@ -962,7 +964,7 @@ export const CohortCreatePage: React.FC = () => {
                 value={studentDeptFilter}
                 onChange={(e) => setStudentDeptFilter(e.target.value)}
               >
-                <option value="all">All Departments ({allStudents.length} Scholars)</option>
+                <option value="all">{_ts('all_departments_5d1f7c')}{allStudents.length} {_ts('scholars_e821c2')}</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
@@ -973,7 +975,7 @@ export const CohortCreatePage: React.FC = () => {
               <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 type="text"
-                placeholder="Search scholars by name, roll no, or ID..."
+                placeholder={_ts('search_scholars_by_name_roll_no__ec2918')}
                 className="form-input"
                 style={{ paddingLeft: '36px' }}
                 value={studentSearch}
@@ -987,14 +989,14 @@ export const CohortCreatePage: React.FC = () => {
               onClick={handleSelectAllVisibleInDept}
               disabled={selectedStudentIds.length >= capacity}
             >
-              Select All Visible
+              {_ts('select_all_visible_b8f966')}
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={handleDeselectAllVisibleInDept}
             >
-              Deselect All Visible
+              {_ts('deselect_all_visible_51b4de')}
             </button>
           </div>
 
@@ -1003,19 +1005,19 @@ export const CohortCreatePage: React.FC = () => {
             <table className="table">
               <thead>
                 <tr>
-                  <th style={{ width: '40px' }}>Select</th>
-                  <th>Student Scholar</th>
-                  <th>Student ID / Roll No</th>
-                  <th>Department</th>
-                  <th>Institutional Email</th>
-                  <th>Academic Status</th>
+                  <th style={{ width: '40px' }}>{_ts('select_e06262')}</th>
+                  <th>{_ts('student_scholar_5a9db0')}</th>
+                  <th>{_ts('student_id_roll_no_27a76f')}</th>
+                  <th>{_ts('department_1d17cb')}</th>
+                  <th>{_ts('institutional_email_7400ae')}</th>
+                  <th>{_ts('academic_status_99ab93')}</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredStudents.length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
-                      No scholars found matching the selected department filter.
+                      {_ts('no_scholars_found_matching_the_s_b3faad')}
                     </td>
                   </tr>
                 ) : (
@@ -1087,7 +1089,7 @@ export const CohortCreatePage: React.FC = () => {
               onClick={() => setCurrentStep('trainer')}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <ChevronLeft size={16} /> Back: Assign Trainer
+              <ChevronLeft size={16} /> {_ts('back_assign_trainer_9a3df2')}
             </button>
 
             <button
@@ -1096,7 +1098,7 @@ export const CohortCreatePage: React.FC = () => {
               onClick={() => setCurrentStep('review')}
               style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 24px' }}
             >
-              Next: Final Review & Confirmation <ChevronRight size={16} />
+              {_ts('next_final_review_confirmation_ccb165')} <ChevronRight size={16} />
             </button>
           </div>
         </div>
@@ -1122,13 +1124,13 @@ export const CohortCreatePage: React.FC = () => {
                   <span className="badge badge-primary" style={{ fontFamily: 'var(--font-mono)' }}>
                     {code.toUpperCase()}
                   </span>
-                  <span className="badge badge-active">Ready for Activation</span>
+                  <span className="badge badge-active">{_ts('ready_for_activation_9f8130')}</span>
                 </div>
                 <h2 style={{ fontSize: '1.75rem', margin: '0 0 6px 0' }}>
                   {name}
                 </h2>
                 <p className="text-secondary text-sm" style={{ margin: 0 }}>
-                  Associated with <strong>{selectedCourse?.title}</strong> ({selectedCourse?.category})
+                  {_ts('associated_with_bdf4f1')} <strong>{selectedCourse?.title}</strong> ({selectedCourse?.category})
                 </p>
               </div>
 
@@ -1143,7 +1145,7 @@ export const CohortCreatePage: React.FC = () => {
                   {selectedStudentIds.length} / {capacity}
                 </div>
                 <div className="text-muted text-xs font-semibold">
-                  Initial Enrolled Scholars
+                  {_ts('initial_enrolled_scholars_43bb68')}
                 </div>
               </div>
             </div>
@@ -1155,24 +1157,24 @@ export const CohortCreatePage: React.FC = () => {
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
                 <Calendar size={18} color="var(--primary)" />
-                <h3 style={{ fontSize: '1.05rem', margin: 0 }}>Cohort Academic Timeline</h3>
+                <h3 style={{ fontSize: '1.05rem', margin: 0 }}>{_ts('cohort_academic_timeline_f014b4')}</h3>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.85rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '6px' }}>
-                  <span className="text-muted">Start Date:</span>
+                  <span className="text-muted">{_ts('start_date_a9e97e')}</span>
                   <strong>{new Date(startDate).toLocaleDateString([], { dateStyle: 'medium' })}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '6px' }}>
-                  <span className="text-muted">End Date:</span>
+                  <span className="text-muted">{_ts('end_date_24b142')}</span>
                   <strong>{new Date(endDate).toLocaleDateString([], { dateStyle: 'medium' })}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '6px' }}>
-                  <span className="text-muted">Maximum Seats:</span>
-                  <strong>{capacity} Students</strong>
+                  <span className="text-muted">{_ts('maximum_seats_6ced80')}</span>
+                  <strong>{capacity} {_ts('students_aba064')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Curriculum Modules:</span>
-                  <strong>{selectedCourse?.modules?.length || 3} Instructional Modules</strong>
+                  <span className="text-muted">{_ts('curriculum_modules_242eeb')}</span>
+                  <strong>{selectedCourse?.modules?.length || 3} {_ts('instructional_modules_ea628c')}</strong>
                 </div>
               </div>
             </div>
@@ -1181,7 +1183,7 @@ export const CohortCreatePage: React.FC = () => {
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
                 <ShieldCheck size={18} color="var(--success)" />
-                <h3 style={{ fontSize: '1.05rem', margin: 0 }}>Lead Faculty Instructor</h3>
+                <h3 style={{ fontSize: '1.05rem', margin: 0 }}>{_ts('lead_faculty_instructor_ed18ba')}</h3>
               </div>
               {assignedTrainer ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -1202,7 +1204,7 @@ export const CohortCreatePage: React.FC = () => {
                   <div>
                     <div style={{ fontWeight: 700, fontSize: '1rem' }}>{assignedTrainer.displayName}</div>
                     <div className="text-muted text-xs">
-                      {departments.find(d => d.id === assignedTrainer.departmentId)?.name || 'General Department'} &bull; {assignedTrainer.email}
+                      {departments.find(d => d.id === assignedTrainer.departmentId)?.name || 'General Department'} {_ts('bull_8d0ebc')} {assignedTrainer.email}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
                       {assignedTrainer.specialization || 'Lead Instructor'}
@@ -1218,7 +1220,7 @@ export const CohortCreatePage: React.FC = () => {
                   borderRadius: 'var(--radius-sm)',
                   fontSize: '0.85rem'
                 }}>
-                  No faculty appointed yet. You can assign a certified trainer later from the cohort management view.
+                  {_ts('no_faculty_appointed_yet_you_can_4af572')}
                 </div>
               )}
             </div>
@@ -1230,7 +1232,7 @@ export const CohortCreatePage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <UsersRound size={18} color="var(--primary)" />
                 <h3 style={{ fontSize: '1.05rem', margin: 0 }}>
-                  Enrolled Students Summary ({selectedStudentIds.length} of {capacity})
+                  {_ts('enrolled_students_summary_766f4a')}{selectedStudentIds.length} {_ts('of_8bf885')} {capacity})
                 </h3>
               </div>
               <button
@@ -1238,20 +1240,20 @@ export const CohortCreatePage: React.FC = () => {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setCurrentStep('students')}
               >
-                Modify Student List
+                {_ts('modify_student_list_1283f5')}
               </button>
             </div>
 
             {selectedStudentsList.length === 0 ? (
               <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                No students enrolled in this initial draft. You can add students at any time from the cohort details page.
+                {_ts('no_students_enrolled_in_this_ini_ae1451')}
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {selectedStudentsByDepartment.map(dept => (
                   <div key={dept.departmentName} style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '8px', color: 'var(--primary)' }}>
-                      {dept.departmentName} ({dept.students.length} Students)
+                      {dept.departmentName} ({dept.students.length} {_ts('students_ba4567')}
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                       {dept.students.map(st => (
@@ -1303,7 +1305,7 @@ export const CohortCreatePage: React.FC = () => {
               <AlertCircle size={20} color="#ef4444" style={{ flexShrink: 0 }} />
               <div>
                 <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#ef4444' }}>
-                  Creation Failed
+                  {_ts('creation_failed_3d0686')}
                 </div>
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                   {submitError}
@@ -1320,12 +1322,12 @@ export const CohortCreatePage: React.FC = () => {
               onClick={() => setCurrentStep('students')}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <ChevronLeft size={16} /> Back: Edit Students
+              <ChevronLeft size={16} /> {_ts('back_edit_students_37a33f')}
             </button>
 
             <div style={{ display: 'flex', gap: '12px' }}>
               <Link to="/cohorts" className="btn btn-secondary">
-                Cancel
+                {_ts('cancel_ea4788')}
               </Link>
               <button
                 type="button"
@@ -1341,7 +1343,7 @@ export const CohortCreatePage: React.FC = () => {
                 }}
               >
                 <CheckCircle2 size={16} />
-                {isSubmitting ? 'Creating Cohort...' : 'Confirm & Create Cohort'}
+                {isSubmitting ? _ts('creating_cohort_020d74') : _ts('confirm_create_cohort_639b15')}
               </button>
             </div>
           </div>

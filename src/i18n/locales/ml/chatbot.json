@@ -1,0 +1,14 @@
+{
+  "title": "VeniLearn LMS സഹായി",
+  "subtitle": "ആന്തരിക LMS സഹായവും FAQ-കളും",
+  "welcome": "നമസ്കാരം! ഞാൻ നിങ്ങളുടെ VeniLearn LMS സഹായിയാണ്. VeniLearn LMS-നെ കുറിച്ച് ചോദിക്കൂ.",
+  "suggestedQuestions": "നിർദ്ദേശിച്ച ചോദ്യങ്ങൾ",
+  "placeholder": "VeniLearn LMS-നെ കുറിച്ച് ചോദിക്കൂ...",
+  "send": "അയയ്ക്കുക",
+  "clearHistory": "ചാറ്റ് മായ്ക്കുക",
+  "clearConfirm": "സംഭാഷണ ചരിത്രം മായ്ക്കണോ?",
+  "typing": "സഹായി ടൈപ്പ് ചെയ്യുന്നു...",
+  "lmsOnlyBadge": "LMS-മാത്ര സഹായി",
+  "emptyHistory": "താഴെയുള്ള ചോദ്യം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ LMS-നെ കുറിച്ച് ചോദിക്കുക.",
+  "errorReply": "ഇപ്പോൾ LMS സഹായിയുമായി ബന്ധപ്പെടാൻ കഴിയുന്നില്ല."
+}

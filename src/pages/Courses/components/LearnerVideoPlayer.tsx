@@ -31,6 +31,7 @@ import {
   getActiveVideoFile,
   registerVideoFile,
 } from '../../../lib/videoService';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   videoInfo?: VideoLessonInfo;
@@ -49,6 +50,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
   onComplete,
   onProgressUpdate,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -342,7 +344,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
               {videoInfo?.fileName || lessonTitle}
             </span>
             <span style={{ color: '#94a3b8', fontSize: '0.74rem', flexShrink: 0 }}>
-              &bull; {duration > 0 ? formatVideoDuration(duration) : isAudioFile ? 'Audio Lecture Stream' : 'Interactive Lecture Stream'}
+              {_ts('bull_8d0ebc')} {duration > 0 ? formatVideoDuration(duration) : isAudioFile ? 'Audio Lecture Stream' : 'Interactive Lecture Stream'}
             </span>
             {videoInfo?.cropMetadata && (
               <span
@@ -361,7 +363,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
                 }}
                 title={`Trimmed: ${videoInfo.cropMetadata.startTime || 0}s to ${videoInfo.cropMetadata.endTime || 'end'}s`}
               >
-                <Scissors size={10} /> Cropped
+                <Scissors size={10} /> {_ts('cropped_85a4f1')}
               </span>
             )}
             {videoInfo?.qualities && (
@@ -379,7 +381,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
                   fontWeight: 600,
                   flexShrink: 0,
                 }}
-                title="Automatically optimized and compressed to 420p SD standard"
+                title={_ts('automatically_optimized_and_comp_28570e')}
               >
                 <CheckCircle size={10} /> 420p Stream
               </span>
@@ -405,9 +407,9 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
             transition: 'all 0.15s ease',
             flexShrink: 0,
           }}
-          title="Upload or select a video or audio file from your computer"
+          title={_ts('upload_or_select_a_video_or_audi_db84eb')}
         >
-          <Upload size={12} /> Choose Media File
+          <Upload size={12} /> {_ts('choose_media_file_ef35e3')}
         </button>
       </div>
 
@@ -540,7 +542,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
             {videoInfo?.fileName || lessonTitle}
           </div>
           <div style={{ color: '#94a3b8', fontSize: '0.8rem' }}>
-            {isPlaying ? 'Audio Track Playing • Click to Pause' : 'Audio Track Loaded • Click to Play'}
+            {isPlaying ? _ts('audio_track_playing_click_to_pau_89b3d7') : _ts('audio_track_loaded_click_to_play_0803a2')}
           </div>
         </div>
       )}
@@ -581,13 +583,13 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
         >
           <AlertCircle size={38} color="#f59e0b" style={{ marginBottom: '10px' }} />
           <div style={{ fontWeight: 600, fontSize: '1rem', marginBottom: '4px' }}>
-            Lecture Playback Standby
+            {_ts('lecture_playback_standby_8693be')}
           </div>
           <p style={{ fontSize: '0.82rem', color: '#94a3b8', maxWidth: '400px', margin: '0 0 8px', lineHeight: 1.5 }}>
-            {videoInfo?.fileName ? `Target Video: "${videoInfo.fileName}"` : 'Uploaded video lecture stream'}
+            {videoInfo?.fileName ? `Target Video: "${videoInfo.fileName}"` : _ts('uploaded_video_lecture_stream_401cf1')}
           </p>
           <p style={{ fontSize: '0.78rem', color: '#64748b', maxWidth: '380px', margin: '0 0 18px', lineHeight: 1.4 }}>
-            Direct network stream is currently unavailable. Choose a local video file from your computer or load the verified course lecture stream.
+            {_ts('direct_network_stream_is_current_e802e9')}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
             <button
@@ -604,7 +606,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
               }}
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
             >
-              <Play size={13} /> Load Curriculum Lecture
+              <Play size={13} /> {_ts('load_curriculum_lecture_19e4f0')}
             </button>
             <button
               type="button"
@@ -612,7 +614,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
               onClick={() => fileInputRef.current?.click()}
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
             >
-              <Upload size={13} /> Choose Video from Device
+              <Upload size={13} /> {_ts('choose_video_from_device_5d2739')}
             </button>
             <button
               type="button"
@@ -626,7 +628,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
               }}
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
             >
-              <RotateCcw size={13} /> Retry
+              <RotateCcw size={13} /> {_ts('retry_6327b4')}
             </button>
           </div>
         </div>
@@ -783,7 +785,7 @@ export const LearnerVideoPlayer: React.FC<Props> = ({
                 alignItems: 'center',
                 gap: '4px',
               }}
-              title="Automatically encoded and streamed in 420p Standard SD"
+              title={_ts('automatically_encoded_and_stream_6a41a6')}
             >
               420p SD
             </span>

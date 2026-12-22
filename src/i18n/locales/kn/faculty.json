@@ -1,0 +1,17 @@
+{
+  "title": "ತರಬೇತುದಾರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+  "assignedCourses": "ನಿಯೋಜಿತ ಕೋರ್ಸ್‌ಗಳು",
+  "assignedClasses": "ನಿಯೋಜಿತ ತರಗತಿಗಳು",
+  "assignedStudents": "ವಿದ್ಯಾರ್ಥಿಗಳು",
+  "pendingEvaluations": "ಬಾಕಿ ಮೌಲ್ಯಮಾಪನಗಳು",
+  "upcomingLive": "ಮುಂಬರುವ ಲೈವ್ ಸೆಷನ್‌ಗಳು",
+  "myCourses": "ನನ್ನ ಕೋರ್ಸ್‌ಗಳು",
+  "allCourses": "ಎಲ್ಲಾ ಕೋರ್ಸ್‌ಗಳು",
+  "addNewCourse": "ಹೊಸ ಕೋರ್ಸ್ ಸೇರಿಸಿ",
+  "createAssignment": "ಅಸೈನ್‌ಮೆಂಟ್ ರಚಿಸಿ",
+  "createAssessment": "ಪರೀಕ್ಷೆ ರಚಿಸಿ",
+  "gradingQueue": "ಗ್ರೇಡಿಂಗ್ ಸರತಿ",
+  "markAttendance": "ಹಾಜರಾತಿ ಗುರುತಿಸಿ",
+  "studentProgress": "ವಿದ್ಯಾರ್ಥಿ ಪ್ರಗತಿ",
+  "courseAnnouncements": "ಕೋರ್ಸ್ ಪ್ರಕಟಣೆಗಳು"
+}

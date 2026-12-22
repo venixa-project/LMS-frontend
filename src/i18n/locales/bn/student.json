@@ -1,0 +1,20 @@
+{
+  "title": "শিক্ষার্থী ড্যাশবোর্ড",
+  "enrolledCourses": "আমার কোর্স",
+  "courseCatalogue": "কোর্স ক্যাটালগ",
+  "learningPaths": "লার্নিং পাথ",
+  "learningMomentum": "লার্নিং মোমেন্টাম",
+  "leaderboard": "লিডারবোর্ড",
+  "myTimetable": "আমার সময়সূচী",
+  "liveSessions": "লাইভ সেশন",
+  "recordedClasses": "রেকর্ডেড ক্লাস",
+  "myAssignments": "আমার অ্যাসাইনমেন্ট",
+  "quizzesExams": "কুইজ ও পরীক্ষা",
+  "resultsGrades": "ফলাফল ও গ্রেড",
+  "proctoringReports": "প্রক্টরিং রিপোর্ট",
+  "myCertificates": "আমার সার্টিফিকেট",
+  "askToJoin": "যোগদানের অনুরোধ",
+  "submitAssignment": "জমা দিন",
+  "watchReplay": "রিপ্লে দেখুন",
+  "continueLearning": "শেখা চালিয়ে যান"
+}

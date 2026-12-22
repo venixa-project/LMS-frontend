@@ -20,6 +20,7 @@ import { exportQuestionsToCsv } from './csvTemplateUtils';
 import { createAssessmentApi, updateAssessmentApi, mapConfigToBackendPayload } from '../../../api/assessment.api';
 import { fetchAIProviderStatus, generateAssessmentQuestionsViaGateway, AIProviderStatus } from '../../../lib/aiAssessmentService';
 import { ConfirmationModal } from './ConfirmationModal';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   isOpen: boolean;
@@ -54,6 +55,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
   onSave,
   onClose,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   // Active view tab
   const [activeTab, setActiveTab] = useState<TabType>(
     (initialConfig?.creationMode as TabType) || 'excel_csv'
@@ -481,15 +483,15 @@ export const AssessmentConfigModal: React.FC<Props> = ({
   const scopeBadge =
     scope === 'lesson_quiz' ? (
       <span className="badge badge-warning" style={{ fontSize: '0.72rem' }}>
-        Lesson Quiz
+        {_ts('lesson_quiz_143122')}
       </span>
     ) : scope === 'module_assessment' ? (
       <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
-        Module Assessment
+        {_ts('module_assessment_9e7d02')}
       </span>
     ) : (
       <span className="badge badge-success" style={{ fontSize: '0.72rem' }}>
-        Final Course Assessment
+        {_ts('final_course_assessment_81d846')}
       </span>
     );
 
@@ -557,7 +559,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>
                   {scope === 'final_assessment'
-                    ? 'Configure Final Course Assessment'
+                    ? _ts('configure_final_course_assessmen_2ad6be')
                     : scope === 'module_assessment'
                     ? 'Configure Module Assessment'
                     : 'Configure Lesson Quiz'}
@@ -703,7 +705,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               whiteSpace: 'nowrap'
             }}
           >
-            <Database size={15} /> Question Bank
+            <Database size={15} /> {_ts('question_bank_968f59')}
           </button>
 
           {/* Settings */}
@@ -725,13 +727,13 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               whiteSpace: 'nowrap'
             }}
           >
-            <Sliders size={15} /> Assessment Settings
+            <Sliders size={15} /> {_ts('assessment_settings_e13d7e')}
           </button>
 
           {/* Real-time stats chip */}
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', paddingRight: '4px' }}>
             <span className="badge badge-secondary" style={{ fontWeight: 600 }}>
-              {questions.length} Questions &bull; {totalMarks} Marks
+              {questions.length} {_ts('questions_bull_a1beae')} {totalMarks} {_ts('marks_b6e4b1')}
             </span>
           </div>
         </div>
@@ -796,10 +798,10 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                 <Sparkles size={20} color="var(--primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-                    AI Curriculum & Document-Aware Question Generator
+                    {_ts('ai_curriculum_document_aware_que_07bced')}
                   </div>
                   <p className="text-secondary text-xs" style={{ margin: '2px 0 0', lineHeight: 1.4 }}>
-                    Synthesizes questions based on lessons, learning materials, and bloom taxonomy difficulties. Review, edit, or regenerate before saving.
+                    {_ts('synthesizes_questions_based_on_l_615d73')}
                   </p>
                   <div
                     style={{
@@ -827,7 +829,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                       }}
                     />
                     <span>
-                      Live AI Gateway: {aiProviderInfo?.name || 'Google Gemini 1.5 Flash (Cloud AI)'}
+                      {_ts('live_ai_gateway_e80be2')} {aiProviderInfo?.name || 'Google Gemini 1.5 Flash (Cloud AI)'}
                     </span>
                   </div>
                 </div>
@@ -837,7 +839,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                    Content Generation Source
+                    {_ts('content_generation_source_b722a4')}
                   </label>
                   <select
                     className="form-select"
@@ -845,16 +847,16 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                     onChange={(e) => setAiSource(e.target.value as any)}
                     style={{ fontSize: '0.82rem' }}
                   >
-                    <option value="documents">Uploaded Learning Documents</option>
-                    <option value="lessons">Course Lessons & Units</option>
-                    <option value="modules">Selected Module Syllabi</option>
-                    <option value="question_bank">Question Bank Repository Pool</option>
+                    <option value="documents">{_ts('uploaded_learning_documents_92d9c1')}</option>
+                    <option value="lessons">{_ts('course_lessons_units_185ced')}</option>
+                    <option value="modules">{_ts('selected_module_syllabi_7c882d')}</option>
+                    <option value="question_bank">{_ts('question_bank_repository_pool_ca1fb3')}</option>
                   </select>
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                    Target Difficulty
+                    {_ts('target_difficulty_7742b5')}
                   </label>
                   <select
                     className="form-select"
@@ -862,15 +864,15 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                     onChange={(e) => setAiDifficulty(e.target.value as any)}
                     style={{ fontSize: '0.82rem' }}
                   >
-                    <option value="easy">Easy (Foundational & Definitions)</option>
-                    <option value="medium">Medium (Application & Analysis)</option>
-                    <option value="hard">Hard (Architecture & Synthesis)</option>
+                    <option value="easy">{_ts('easy_foundational_definitions_ead7d3')}</option>
+                    <option value="medium">{_ts('medium_application_analysis_d27e63')}</option>
+                    <option value="hard">{_ts('hard_architecture_synthesis_94006f')}</option>
                   </select>
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                    Number of Questions
+                    {_ts('number_of_questions_3692db')}
                   </label>
                   <select
                     className="form-select"
@@ -888,7 +890,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                    Marks per Question
+                    {_ts('marks_per_question_e4d0b3')}
                   </label>
                   <input
                     type="number"
@@ -906,7 +908,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               {aiSource === 'documents' && (
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                    Select Learning Documents to Reference:
+                    {_ts('select_learning_documents_to_ref_0a369d')}
                   </label>
                   {availableDocuments.length > 0 ? (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '4px' }}>
@@ -940,7 +942,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                     </div>
                   ) : (
                     <p className="text-muted text-xs" style={{ margin: '4px 0 0' }}>
-                      No documents uploaded yet in this unit. The AI will synthesize questions from syllabus topics.
+                      {_ts('no_documents_uploaded_yet_in_thi_032173')}
                     </p>
                   )}
                 </div>
@@ -950,7 +952,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem', marginBottom: '6px' }}>
-                    Included Question Types:
+                    {_ts('included_question_types_cd1a4e')}
                   </label>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                     {(['single_choice', 'multiple_choice', 'true_false', 'short_answer'] as const).map((type) => (
@@ -969,7 +971,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                           fontWeight: aiQuestionTypes.includes(type) ? 600 : 400
                         }}
                       >
-                        {type === 'single_choice' ? 'Single Choice' : type === 'multiple_choice' ? 'Multiple Select' : type === 'true_false' ? 'True / False' : 'Short Answer'}
+                        {type === 'single_choice' ? _ts('single_choice_cb13b7') : type === 'multiple_choice' ? 'Multiple Select' : type === 'true_false' ? 'True / False' : 'Short Answer'}
                       </button>
                     ))}
                   </div>
@@ -982,7 +984,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                     onChange={(e) => setAiIncludeExplanations(e.target.checked)}
                     style={{ accentColor: 'var(--primary)' }}
                   />
-                  <span>Include answer explanations for candidates</span>
+                  <span>{_ts('include_answer_explanations_for__2371b6')}</span>
                 </label>
               </div>
 
@@ -990,12 +992,12 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
                 <div style={{ flex: 1 }}>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                    Optional Custom Topic Focus Prompt
+                    {_ts('optional_custom_topic_focus_prom_d3079d')}
                   </label>
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="e.g. Focus on partition rebalancing and outbox idempotence failure cases"
+                    placeholder={_ts('e_g_focus_on_partition_rebalanci_a233d2')}
                     value={customFocusPrompt}
                     onChange={(e) => setCustomFocusPrompt(e.target.value)}
                     style={{ fontSize: '0.82rem' }}
@@ -1020,14 +1022,14 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                     <>
                       <RefreshCw size={14} className="spin" style={{ animation: 'spin 1s linear infinite' }} />
                       {generatingStep === 1
-                        ? 'Reading context...'
+                        ? _ts('reading_context_f25f58')
                         : generatingStep === 2
                         ? 'Formulating items...'
                         : 'Generating distractors...'}
                     </>
                   ) : (
                     <>
-                      <Sparkles size={15} /> Generate Questions
+                      <Sparkles size={15} /> {_ts('generate_questions_b0778d')}
                     </>
                   )}
                 </button>
@@ -1049,10 +1051,10 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div>
                       <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                        Generated Questions Preview ({generatedPreviewQuestions.length})
+                        {_ts('generated_questions_preview_af9f43')}{generatedPreviewQuestions.length})
                       </span>
                       <p className="text-muted text-xs" style={{ margin: '2px 0 0' }}>
-                        Review, edit, or deselect items before adding to the assessment.
+                        {_ts('review_edit_or_deselect_items_be_ac7212')}
                       </p>
                     </div>
 
@@ -1062,7 +1064,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                       onClick={handleAddGeneratedToAssessment}
                       style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                     >
-                      <Plus size={13} /> Add Selected to Assessment
+                      <Plus size={13} /> {_ts('add_selected_to_assessment_fcc380')}
                     </button>
                   </div>
 
@@ -1105,7 +1107,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                               {q.difficulty}
                             </span>
                             <span className="badge badge-primary" style={{ fontSize: '0.68rem' }}>
-                              {q.points} Marks
+                              {q.points} {_ts('marks_b6e4b1')}
                             </span>
                           </div>
 
@@ -1171,11 +1173,11 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                             transition: 'all 0.15s ease',
                             flexShrink: 0,
                           }}
-                          title="Delete Question"
-                          aria-label="Delete Question"
+                          title={_ts('delete_question_4c39be')}
+                          aria-label={_ts('delete_question_4c39be')}
                         >
                           <Trash2 size={12} style={{ strokeWidth: 2.2 }} />
-                          <span>Delete</span>
+                          <span>{_ts('delete_f2a6c4')}</span>
                         </button>
                       </div>
                     ))}
@@ -1197,18 +1199,18 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                 }}
               >
                 <h4 style={{ fontSize: '0.92rem', fontWeight: 700, margin: '0 0 12px' }}>
-                  Compose Question Manually
+                  {_ts('compose_question_manually_95aa12')}
                 </h4>
 
                 <form onSubmit={handleAddManualQuestion}>
                   <div className="form-group" style={{ marginBottom: '12px' }}>
                     <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                      Question Prompt <span style={{ color: 'var(--danger)' }}>*</span>
+                      {_ts('question_prompt_3b0128')} <span style={{ color: 'var(--danger)' }}>*</span>
                     </label>
                     <textarea
                       rows={2}
                       className="form-textarea"
-                      placeholder="Enter the question text or problem statement..."
+                      placeholder={_ts('enter_the_question_text_or_probl_c3c00f')}
                       value={newQuestionPrompt}
                       onChange={(e) => setNewQuestionPrompt(e.target.value)}
                       style={{ fontSize: '0.85rem' }}
@@ -1218,7 +1220,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                        Question Type
+                        {_ts('question_type_a7bf45')}
                       </label>
                       <select
                         className="form-select"
@@ -1240,16 +1242,16 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                         }}
                         style={{ fontSize: '0.82rem' }}
                       >
-                        <option value="single_choice">Single Choice (1 Correct)</option>
-                        <option value="multiple_choice">Multiple Select (Many Correct)</option>
-                        <option value="true_false">True / False</option>
-                        <option value="short_answer">Short Answer</option>
+                        <option value="single_choice">{_ts('single_choice_1_correct_c38eee')}</option>
+                        <option value="multiple_choice">{_ts('multiple_select_many_correct_8bdd61')}</option>
+                        <option value="true_false">{_ts('true_false_4b0a1c')}</option>
+                        <option value="short_answer">{_ts('short_answer_15f539')}</option>
                       </select>
                     </div>
 
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                        Difficulty
+                        {_ts('difficulty_7b29ca')}
                       </label>
                       <select
                         className="form-select"
@@ -1257,15 +1259,15 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                         onChange={(e) => setNewQuestionDifficulty(e.target.value as any)}
                         style={{ fontSize: '0.82rem' }}
                       >
-                        <option value="easy">Easy</option>
-                        <option value="medium">Medium</option>
-                        <option value="hard">Hard</option>
+                        <option value="easy">{_ts('easy_7f9439')}</option>
+                        <option value="medium">{_ts('medium_87f8a6')}</option>
+                        <option value="hard">{_ts('hard_365618')}</option>
                       </select>
                     </div>
 
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                        Points / Marks
+                        {_ts('points_marks_5377d0')}
                       </label>
                       <input
                         type="number"
@@ -1280,11 +1282,11 @@ export const AssessmentConfigModal: React.FC<Props> = ({
 
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                        Topic / Tag (Optional)
+                        {_ts('topic_tag_optional_40c2d5')}
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. Distributed Tracing"
+                        placeholder={_ts('e_g_distributed_tracing_e5f1fa')}
                         className="form-input"
                         value={newQuestionTopic}
                         onChange={(e) => setNewQuestionTopic(e.target.value)}
@@ -1297,12 +1299,12 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                   {newQuestionType === 'short_answer' && (
                     <div className="form-group" style={{ marginBottom: '12px' }}>
                       <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                        Expected Correct Answer <span style={{ color: 'var(--danger)' }}>*</span>
+                        {_ts('expected_correct_answer_543c0e')} <span style={{ color: 'var(--danger)' }}>*</span>
                       </label>
                       <input
                         type="text"
                         className="form-input"
-                        placeholder="e.g. Saga Pattern"
+                        placeholder={_ts('e_g_saga_pattern_fc4ba1')}
                         value={newQuestionCorrectText}
                         onChange={(e) => setNewQuestionCorrectText(e.target.value)}
                         style={{ fontSize: '0.85rem' }}
@@ -1315,7 +1317,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                     <div style={{ marginBottom: '12px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                         <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem', margin: 0 }}>
-                          Answer Options & Correctness:
+                          {_ts('answer_options_correctness_cad5c1')}
                         </label>
                         {newQuestionType !== 'true_false' && (
                           <button
@@ -1329,7 +1331,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                             className="btn btn-secondary btn-sm"
                             style={{ fontSize: '0.72rem', padding: '2px 8px' }}
                           >
-                            + Add Option
+                            {_ts('add_option_364357')}
                           </button>
                         )}
                       </div>
@@ -1355,7 +1357,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                                 }
                               }}
                               style={{ accentColor: 'var(--primary)', cursor: 'pointer' }}
-                              title="Mark as correct answer"
+                              title={_ts('mark_as_correct_answer_e3271b')}
                             />
                             <input
                               type="text"
@@ -1389,12 +1391,12 @@ export const AssessmentConfigModal: React.FC<Props> = ({
 
                   <div className="form-group" style={{ marginBottom: '14px' }}>
                     <label className="form-label" style={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                      Answer Explanation / Rationale
+                      {_ts('answer_explanation_rationale_54b0f3')}
                     </label>
                     <input
                       type="text"
                       className="form-input"
-                      placeholder="Explanation displayed to student during post-exam review..."
+                      placeholder={_ts('explanation_displayed_to_student_bc72bd')}
                       value={newQuestionExplanation}
                       onChange={(e) => setNewQuestionExplanation(e.target.value)}
                       style={{ fontSize: '0.82rem' }}
@@ -1407,7 +1409,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                       className="btn btn-primary btn-sm"
                       style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                     >
-                      <Plus size={14} /> Add Question to Assessment
+                      <Plus size={14} /> {_ts('add_question_to_assessment_fb4063')}
                     </button>
                   </div>
                 </form>
@@ -1474,13 +1476,13 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {isQuestionsExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 <h4 style={{ fontSize: '0.95rem', fontWeight: 700, margin: 0 }}>
-                  Current Assessment Questions ({questions.length})
+                  {_ts('current_assessment_questions_f971ef')}{questions.length})
                 </h4>
                 <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
-                  {totalMarks} Total Marks
+                  {totalMarks} {_ts('total_marks_cda39a')}
                 </span>
                 <span className="badge badge-secondary" style={{ fontSize: '0.72rem' }}>
-                  Pass: {passingPercentage}%
+                  {_ts('pass_1a1793')} {passingPercentage}%
                 </span>
               </div>
 
@@ -1492,11 +1494,11 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                     onClick={() => exportQuestionsToCsv(questions, `${title.toLowerCase().replace(/[^a-z0-9]/g, '_')}_questions.csv`)}
                     style={{ fontSize: '0.75rem', padding: '3px 8px', display: 'flex', alignItems: 'center', gap: '4px' }}
                   >
-                    <Download size={12} /> Export CSV
+                    <Download size={12} /> {_ts('export_csv_c04f1e')}
                   </button>
                 )}
                 <span className="text-muted text-xs" style={{ alignSelf: 'center' }}>
-                  {isQuestionsExpanded ? 'Click to collapse' : 'Click to expand'}
+                  {isQuestionsExpanded ? _ts('click_to_collapse_1b6aca') : _ts('click_to_expand_e3cfcd')}
                 </span>
               </div>
             </div>
@@ -1516,9 +1518,9 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                     }}
                   >
                     <HelpCircle size={22} style={{ margin: '0 auto 6px', opacity: 0.5 }} />
-                    <div style={{ fontWeight: 600 }}>No questions added to this assessment yet.</div>
+                    <div style={{ fontWeight: 600 }}>{_ts('no_questions_added_to_this_asses_0241f0')}</div>
                     <p className="text-xs" style={{ marginTop: '4px' }}>
-                      Import questions via Excel/CSV, PDF/Word, AI generation, Manual mode, or the Question Bank above.
+                      {_ts('import_questions_via_excel_csv_p_c619a7')}
                     </p>
                   </div>
                 ) : (
@@ -1588,7 +1590,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                                 disabled={idx === 0}
                                 className="btn-icon"
                                 style={{ padding: 0, opacity: idx === 0 ? 0.3 : 1 }}
-                                title="Move up"
+                                title={_ts('move_up_f77af7')}
                               >
                                 <ArrowUp size={11} />
                               </button>
@@ -1598,7 +1600,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                                 disabled={idx === questions.length - 1}
                                 className="btn-icon"
                                 style={{ padding: 0, opacity: idx === questions.length - 1 ? 0.3 : 1 }}
-                                title="Move down"
+                                title={_ts('move_down_dd9f0c')}
                               >
                                 <ArrowDown size={11} />
                               </button>
@@ -1653,7 +1655,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                                 )}
                                 {q.topic && (
                                   <span className="text-muted text-xs" style={{ wordBreak: 'break-word' }}>
-                                    Topic: {q.topic}
+                                    {_ts('topic_bf4c5a')} {q.topic}
                                   </span>
                                 )}
                               </div>
@@ -1691,14 +1693,14 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                                   background: 'var(--bg-surface)',
                                 }}
                               />
-                              <span className="text-xs text-muted">pts</span>
+                              <span className="text-xs text-muted">{_ts('pts_8c9a70')}</span>
                             </div>
 
                             <button
                               type="button"
                               onClick={() => setEditingAssessmentQuestionId(isEditing ? null : q.id)}
                               className="btn-icon"
-                              title={isEditing ? 'Done' : 'Edit question prompt'}
+                              title={isEditing ? _ts('done_f92965') : _ts('edit_question_prompt_31409a')}
                               style={{ color: isEditing ? 'var(--primary)' : 'var(--text-muted)' }}
                             >
                               <Edit2 size={13} />
@@ -1723,11 +1725,11 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                                 transition: 'all 0.15s ease',
                                 flexShrink: 0,
                               }}
-                              title="Delete Question"
-                              aria-label="Delete Question"
+                              title={_ts('delete_question_4c39be')}
+                              aria-label={_ts('delete_question_4c39be')}
                             >
                               <Trash2 size={12} style={{ strokeWidth: 2.2 }} />
-                              <span>Delete</span>
+                              <span>{_ts('delete_f2a6c4')}</span>
                             </button>
                           </div>
                         </div>
@@ -1784,7 +1786,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
                               maxWidth: '100%',
                             }}
                           >
-                            Expected Answer: <strong style={{ color: 'var(--success)' }}>{q.correctAnswerText}</strong>
+                            {_ts('expected_answer_80fd2d')} <strong style={{ color: 'var(--success)' }}>{q.correctAnswerText}</strong>
                           </div>
                         )}
                       </div>
@@ -1812,10 +1814,10 @@ export const AssessmentConfigModal: React.FC<Props> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span className="text-sm font-semibold">{title}</span>
             <span className="badge badge-primary">
-              {questions.length} Questions &bull; {totalMarks} Total Marks
+              {questions.length} {_ts('questions_bull_a1beae')} {totalMarks} {_ts('total_marks_cda39a')}
             </span>
             <span className="badge badge-secondary">
-              Pass: {passingPercentage}% &bull; Time: {timeLimitMinutes}m
+              {_ts('pass_1a1793')} {passingPercentage}{_ts('bull_time_7444bf')} {timeLimitMinutes}m
             </span>
           </div>
 
@@ -1826,7 +1828,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               onClick={onClose}
               style={{ fontSize: '0.85rem' }}
             >
-              Cancel
+              {_ts('cancel_ea4788')}
             </button>
             <button
               type="button"
@@ -1845,11 +1847,11 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               {isSavingToDb ? (
                 <>
                   <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" style={{ width: '14px', height: '14px', border: '2px solid #fff', borderRightColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.75s linear infinite' }} />
-                  Saving to PostgreSQL...
+                  {_ts('saving_to_postgresql_4a9082')}
                 </>
               ) : (
                 <>
-                  <CheckCircle2 size={16} /> Save Assessment ({questions.length} Questions, {totalMarks} Marks)
+                  <CheckCircle2 size={16} /> {_ts('save_assessment_00880d')}{questions.length} {_ts('questions_64fc4c')} {totalMarks} {_ts('marks_28cc41')}
                 </>
               )}
             </button>
@@ -1857,7 +1859,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
               {/* Question Delete Confirmation Dialog */}
       <ConfirmationModal
         isOpen={Boolean(questionToDelete)}
-        title="Delete Question"
+        title={_ts('delete_question_4c39be')}
         message={`Are you sure you want to permanently delete this question? "${questionToDelete?.prompt?.slice(0, 90)}..." This action cannot be undone.`}
         confirmLabel="Delete Question"
         cancelLabel="Cancel"

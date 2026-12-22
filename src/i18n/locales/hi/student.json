@@ -1,0 +1,20 @@
+{
+  "title": "छात्र डैशबोर्ड",
+  "enrolledCourses": "मेरे नामांकित कोर्स",
+  "courseCatalogue": "कोर्स कैटलॉग",
+  "learningPaths": "लर्निंग पाथ",
+  "learningMomentum": "लर्निंग मोमेंटम",
+  "leaderboard": "शैक्षणिक लीडरबोर्ड",
+  "myTimetable": "मेरी समय सारणी",
+  "liveSessions": "लाइव सेशन",
+  "recordedClasses": "रिकॉर्ड की गई कक्षाएं",
+  "myAssignments": "मेरे असाइनमेंट",
+  "quizzesExams": "क्विज़ और समयबद्ध परीक्षा",
+  "resultsGrades": "परिणाम और ग्रेड",
+  "proctoringReports": "प्रॉक्टरिंग रिपोर्ट",
+  "myCertificates": "मेरे प्रमाणपत्र",
+  "askToJoin": "जुड़ने का अनुरोध करें",
+  "submitAssignment": "असाइनमेंट सबमिट करें",
+  "watchReplay": "रीप्ले देखें",
+  "continueLearning": "सीखना जारी रखें"
+}

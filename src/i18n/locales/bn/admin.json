@@ -1,0 +1,18 @@
+{
+  "title": "প্রতিষ্ঠান ড্যাশবোর্ড",
+  "totalStudents": "মোট শিক্ষার্থী",
+  "enrolledStudents": "ভর্তিকৃত শিক্ষার্থী",
+  "totalFaculty": "মোট অনুষদ",
+  "activeCourses": "সক্রিয় কোর্স",
+  "learningVelocity": "শেখার গতি",
+  "retentionRate": "ধরে রাখার হার",
+  "peopleDirectory": "ব্যক্তি ও অনুষদ",
+  "onboardPerson": "ব্যক্তি যোগ করুন",
+  "enrollStudent": "শিক্ষার্থী ভর্তি করুন",
+  "createCourse": "নতুন কোর্স যোগ করুন",
+  "createCohort": "ব্যাচ তৈরি করুন",
+  "scheduleLive": "লাইভ সেশন নির্ধারণ করুন",
+  "publishAnnouncement": "ঘোষণা প্রকাশ করুন",
+  "reportsAnalytics": "রিপোর্ট ও বিশ্লেষণ",
+  "companyProfile": "প্রতিষ্ঠানের প্রোফাইল"
+}

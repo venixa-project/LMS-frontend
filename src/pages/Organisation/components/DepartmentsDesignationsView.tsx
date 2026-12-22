@@ -21,8 +21,10 @@ import {
   Trash2,
   Loader2,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const DepartmentsDesignationsView: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const {
     currentCompany,
     departments: contextDepts,
@@ -429,11 +431,11 @@ export const DepartmentsDesignationsView: React.FC = () => {
               letterSpacing: '0.04em',
             }}
           >
-            DEPARTMENT HIERARCHY
+            {_ts('department_hierarchy_bc02f2')}
           </span>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)' }}>
             {departments.length}{' '}
-            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>Units</span>
+            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>{_ts('units_e5771a')}</span>
           </div>
           <div
             style={{
@@ -445,9 +447,9 @@ export const DepartmentsDesignationsView: React.FC = () => {
               marginTop: '0.2rem',
             }}
           >
-            <span>{totalMainCount} Main</span>
+            <span>{totalMainCount} {_ts('main_a02c83')}</span>
             <span>•</span>
-            <span>{totalSubCount} Sub-Departments</span>
+            <span>{totalSubCount} {_ts('sub_departments_0ccf1a')}</span>
           </div>
         </div>
 
@@ -470,14 +472,14 @@ export const DepartmentsDesignationsView: React.FC = () => {
               letterSpacing: '0.04em',
             }}
           >
-            MAIN DIVISIONS
+            {_ts('main_divisions_397f3f')}
           </span>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)' }}>
             {totalMainCount}{' '}
-            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>Departments</span>
+            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-muted)' }}>{_ts('departments_c8cf2b')}</span>
           </div>
           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Primary operational organizational branches
+            {_ts('primary_operational_organization_94eb79')}
           </span>
         </div>
 
@@ -500,12 +502,12 @@ export const DepartmentsDesignationsView: React.FC = () => {
               letterSpacing: '0.04em',
             }}
           >
-            ORGANIZATION HEADCOUNT
+            {_ts('organization_headcount_60518e')}
           </span>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--brand-indigo)' }}>
-            {allMembers.length} Members
+            {allMembers.length} {_ts('members_ef5353')}
           </div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Active workforce allocation</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{_ts('active_workforce_allocation_5e23db')}</span>
         </div>
       </div>
 
@@ -550,7 +552,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
-                  Departments & Hierarchy
+                  {_ts('departments_hierarchy_bf0749')}
                 </h3>
                 <span
                   style={{
@@ -563,11 +565,11 @@ export const DepartmentsDesignationsView: React.FC = () => {
                     border: '1px solid var(--border-subtle)',
                   }}
                 >
-                  {departments.length} Units
+                  {departments.length} {_ts('units_e5771a')}
                 </span>
               </div>
               <p style={{ margin: '0.15rem 0 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Manage main divisions, nested sub-departments, and reporting lines
+                {_ts('manage_main_divisions_nested_sub_ac8329')}
               </p>
             </div>
           </div>
@@ -577,9 +579,9 @@ export const DepartmentsDesignationsView: React.FC = () => {
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => openAddDeptModal(undefined, 'sub')}
-              title="Add a nested sub-department under a parent"
+              title={_ts('add_a_nested_sub_department_unde_072d2d')}
             >
-              <GitFork size={14} color="var(--brand-indigo)" /> + Sub-Department
+              <GitFork size={14} color="var(--brand-indigo)" /> {_ts('sub_department_cb71eb')}
             </button>
 
             <button
@@ -587,7 +589,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
               className="btn btn-primary btn-sm"
               onClick={() => openAddDeptModal(undefined, 'main')}
             >
-              <PlusCircle size={15} /> Create Department
+              <PlusCircle size={15} /> {_ts('create_department_bef544')}
             </button>
           </div>
         </div>
@@ -610,7 +612,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
             />
             <input
               type="text"
-              placeholder="Search department name, code, or hierarchy..."
+              placeholder={_ts('search_department_name_code_or_h_29c63f')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
@@ -663,17 +665,17 @@ export const DepartmentsDesignationsView: React.FC = () => {
             >
               {allParentsExpanded ? (
                 <>
-                  <ChevronRight size={13} /> Collapse All
+                  <ChevronRight size={13} /> {_ts('collapse_all_b56c3b')}
                 </>
               ) : (
                 <>
-                  <ChevronDown size={13} /> Expand All
+                  <ChevronDown size={13} /> {_ts('expand_all_5ffd7a')}
                 </>
               )}
             </button>
 
             <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Showing <strong>{matchingMainDepts.length}</strong> main divisions
+              {_ts('showing_b4e610')} <strong>{matchingMainDepts.length}</strong> {_ts('main_divisions_2426e9')}
             </span>
           </div>
         </div>
@@ -684,22 +686,22 @@ export const DepartmentsDesignationsView: React.FC = () => {
               <thead>
                 <tr>
                   <th style={{ minWidth: '300px' }}>
-                    DEPARTMENT & HIERARCHY
+                    {_ts('department_hierarchy_2e800f')}
                   </th>
                   <th style={{ width: '130px' }}>
-                    TYPE
+                    {_ts('type_948495')}
                   </th>
                   <th style={{ minWidth: '220px' }}>
-                    HEAD OF DEPARTMENT
+                    {_ts('head_of_department_9ac285')}
                   </th>
                   <th style={{ width: '140px' }}>
-                    HEADCOUNT
+                    {_ts('headcount_0b10bd')}
                   </th>
                   <th style={{ width: '110px' }}>
-                    STATUS
+                    {_ts('status_5f241c')}
                   </th>
                   <th style={{ textAlign: 'right', minWidth: '160px' }}>
-                    ACTIONS
+                    {_ts('actions_ff5222')}
                   </th>
                 </tr>
               </thead>
@@ -712,10 +714,10 @@ export const DepartmentsDesignationsView: React.FC = () => {
                     >
                       <Building size={32} color="var(--border-light)" style={{ marginBottom: '0.5rem' }} />
                       <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
-                        No departments found matching "{searchTerm}"
+                        {_ts('no_departments_found_matching_2d79dc')}{searchTerm}"
                       </div>
                       <p style={{ fontSize: '0.78rem', marginTop: '0.25rem', color: 'var(--text-muted)' }}>
-                        Try clearing your search or create a new department above.
+                        {_ts('try_clearing_your_search_or_crea_12dbe5')}
                       </p>
                     </td>
                   </tr>
@@ -748,7 +750,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => toggleExpand(mainDept.id)}
-                                  title={isExpanded ? 'Collapse sub-departments' : 'Expand sub-departments'}
+                                  title={isExpanded ? _ts('collapse_sub_departments_d0ea60') : _ts('expand_sub_departments_d8c7a4')}
                                   style={{
                                     marginTop: '2px',
                                     padding: '0.2rem',
@@ -853,7 +855,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                 border: '1px solid rgba(37, 99, 235, 0.18)',
                               }}
                             >
-                              <Layers size={12} color="var(--brand-blue)" /> Main Dept
+                              <Layers size={12} color="var(--brand-blue)" /> {_ts('main_dept_36b5f7')}
                             </span>
                           </td>
 
@@ -880,7 +882,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                 </div>
                               </div>
                             ) : (
-                              <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>Unassigned</span>
+                              <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>{_ts('unassigned_3476bf')}</span>
                             )}
                           </td>
 
@@ -895,11 +897,11 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                   color: 'var(--text-main)',
                                 }}
                               >
-                                <Users size={14} color="var(--text-muted)" /> {direct} Direct
+                                <Users size={14} color="var(--text-muted)" /> {direct} {_ts('direct_fd1dd0')}
                               </span>
                               {subCount > 0 && (
                                 <span style={{ fontSize: '0.68rem', color: 'var(--brand-indigo)', fontWeight: 600 }}>
-                                  ({total} across division)
+                                  ({total} {_ts('across_division_069cdf')}
                                 </span>
                               )}
                             </div>
@@ -928,7 +930,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                   background: 'var(--success)',
                                 }}
                               />
-                              Active
+                              {_ts('active_4d3d76')}
                             </span>
                           </td>
 
@@ -944,7 +946,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => openAddDeptModal(mainDept.id)}
-                                title="Add a sub-department under this main department"
+                                title={_ts('add_a_sub_department_under_this__6b3d39')}
                                 style={{
                                   padding: '0.35rem 0.6rem',
                                   borderRadius: '6px',
@@ -959,7 +961,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                   gap: '0.25rem',
                                 }}
                               >
-                                <Plus size={12} /> Sub-dept
+                                <Plus size={12} /> {_ts('sub_dept_139dc7')}
                               </button>
 
                               <button
@@ -979,7 +981,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                   gap: '0.3rem',
                                 }}
                               >
-                                <Edit size={12} /> Edit
+                                <Edit size={12} /> {_ts('edit_7dce12')}
                               </button>
 
                               <button
@@ -988,7 +990,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                   setDeletingDept(mainDept);
                                   setDeleteError(null);
                                 }}
-                                title="Delete department"
+                                title={_ts('delete_department_04c3d5')}
                                 style={{
                                   padding: '0.35rem 0.65rem',
                                   borderRadius: '6px',
@@ -1004,7 +1006,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                   transition: 'all 0.15s ease',
                                 }}
                               >
-                                <Trash2 size={12} /> Delete
+                                <Trash2 size={12} /> {_ts('delete_f2a6c4')}
                               </button>
                             </div>
                           </td>
@@ -1087,7 +1089,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                           gap: '0.35rem',
                                         }}
                                       >
-                                        <span>Parent:</span>
+                                        <span>{_ts('parent_f18807')}</span>
                                         <strong style={{ color: 'var(--text-secondary)' }}>{mainDept.name}</strong>
                                       </div>
 
@@ -1122,7 +1124,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                       border: '1px solid rgba(84, 71, 255, 0.22)',
                                     }}
                                   >
-                                    <GitFork size={11} /> Sub-Unit
+                                    <GitFork size={11} /> {_ts('sub_unit_408278')}
                                   </span>
                                 </td>
 
@@ -1150,7 +1152,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                     </div>
                                   ) : (
                                     <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
-                                      Unassigned
+                                      {_ts('unassigned_3476bf')}
                                     </span>
                                   )}
                                 </td>
@@ -1165,7 +1167,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                       color: 'var(--text-main)',
                                     }}
                                   >
-                                    <Users size={13} color="var(--text-muted)" /> {subStaffCount} Members
+                                    <Users size={13} color="var(--text-muted)" /> {subStaffCount} {_ts('members_ef5353')}
                                   </span>
                                 </td>
 
@@ -1192,7 +1194,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                         background: 'var(--success)',
                                       }}
                                     />
-                                    Active
+                                    {_ts('active_4d3d76')}
                                   </span>
                                 </td>
 
@@ -1215,7 +1217,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                         gap: '0.25rem',
                                       }}
                                     >
-                                      <Edit size={11} /> Edit
+                                      <Edit size={11} /> {_ts('edit_7dce12')}
                                     </button>
 
                                     <button
@@ -1224,7 +1226,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                         setDeletingDept(subDept);
                                         setDeleteError(null);
                                       }}
-                                      title="Delete sub-department"
+                                      title={_ts('delete_sub_department_14f133')}
                                       style={{
                                         padding: '0.25rem 0.55rem',
                                         borderRadius: '5px',
@@ -1240,7 +1242,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                         transition: 'all 0.15s ease',
                                       }}
                                     >
-                                      <Trash2 size={11} /> Delete
+                                      <Trash2 size={11} /> {_ts('delete_f2a6c4')}
                                     </button>
                                   </div>
                                 </td>
@@ -1367,7 +1369,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                       letterSpacing: '0.04em',
                     }}
                   >
-                    Select Department Mode *
+                    {_ts('select_department_mode_ee1cfb')}
                   </label>
                   <div
                     style={{
@@ -1413,8 +1415,8 @@ export const DepartmentsDesignationsView: React.FC = () => {
                             fontSize: '0.85rem',
                           }}
                         >
-                          <Building size={16} color={deptMode === 'main' ? 'var(--brand-blue)' : 'var(--text-muted)'} />
-                          Create Main Department
+                          <Building size={16} color={deptMode === 'main' ? _ts('var_brand_blue_9d296a') : _ts('var_text_muted_6ad669')} />
+                          {_ts('create_main_department_4c9cfe')}
                         </div>
                         {deptMode === 'main' && (
                           <CheckCircle2 size={16} color="var(--brand-blue)" />
@@ -1428,7 +1430,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                           lineHeight: 1.3,
                         }}
                       >
-                        Top-level division. Does not require a parent.
+                        {_ts('top_level_division_does_not_requ_f806e6')}
                       </p>
                     </button>
 
@@ -1470,8 +1472,8 @@ export const DepartmentsDesignationsView: React.FC = () => {
                             fontSize: '0.85rem',
                           }}
                         >
-                          <GitFork size={16} color={deptMode === 'sub' ? 'var(--brand-indigo)' : 'var(--text-muted)'} />
-                          Create Sub-Department
+                          <GitFork size={16} color={deptMode === 'sub' ? _ts('var_brand_indigo_d89b5f') : _ts('var_text_muted_6ad669')} />
+                          {_ts('create_sub_department_396132')}
                         </div>
                         {deptMode === 'sub' && (
                           <CheckCircle2 size={16} color="var(--brand-indigo)" />
@@ -1485,7 +1487,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                           lineHeight: 1.3,
                         }}
                       >
-                        Nested branch linked to a parent division.
+                        {_ts('nested_branch_linked_to_a_parent_5b1a13')}
                       </p>
                     </button>
                   </div>
@@ -1511,13 +1513,13 @@ export const DepartmentsDesignationsView: React.FC = () => {
                       <Layers size={16} color="var(--brand-blue)" />
                     )}
                     <span style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                      Current Classification:{' '}
-                      <strong>{deptMode === 'sub' ? 'Sub-Department' : 'Main Department'}</strong>
+                      {_ts('current_classification_f2e6d6')}{' '}
+                      <strong>{deptMode === 'sub' ? 'Sub-Department' : _ts('main_department_ae8372')}</strong>
                     </span>
                   </div>
                   {deptMode === 'sub' && (
                     <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                      You can modify its parent below
+                      {_ts('you_can_modify_its_parent_below_09eb5e')}
                     </span>
                   )}
                 </div>
@@ -1556,7 +1558,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                         gap: '0.35rem',
                       }}
                     >
-                      <FolderTree size={14} color="var(--brand-blue)" /> Parent Department *
+                      <FolderTree size={14} color="var(--brand-blue)" /> {_ts('parent_department_117b9b')}
                     </label>
 
                     {/* Back option to return to main department mode */}
@@ -1580,7 +1582,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                           padding: 0,
                         }}
                       >
-                        <ArrowLeft size={12} /> Switch to Main Department Mode
+                        <ArrowLeft size={12} /> {_ts('switch_to_main_department_mode_5d4143')}
                       </button>
                     )}
                   </div>
@@ -1602,8 +1604,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                     >
                       <AlertCircle size={16} />
                       <div style={{ flex: 1 }}>
-                        <strong>No Main Departments exist yet.</strong> You must create a Main
-                        Department first before creating any sub-departments.
+                        <strong>{_ts('no_main_departments_exist_yet_4f1bcb')}</strong> {_ts('you_must_create_a_main_departmen_6592ab')}
                       </div>
                       <button
                         type="button"
@@ -1619,7 +1620,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                           cursor: 'pointer',
                         }}
                       >
-                        Create Main Dept
+                        {_ts('create_main_dept_f4fb78')}
                       </button>
                     </div>
                   ) : (
@@ -1638,7 +1639,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                           />
                           <input
                             type="text"
-                            placeholder="Filter parent departments by name or code..."
+                            placeholder={_ts('filter_parent_departments_by_nam_8e5807')}
                             value={parentSearchTerm}
                             onChange={(e) => setParentSearchTerm(e.target.value)}
                             style={{
@@ -1677,7 +1678,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                           color: 'var(--text-main)',
                         }}
                       >
-                        <option value="">-- Choose a Parent Department --</option>
+                        <option value="">{_ts('choose_a_parent_department_28bbbe')}</option>
                         {filteredParentCandidates.map((parent) => (
                           <option key={parent.id} value={parent.id}>
                             {parent.name} ({parent.code})
@@ -1715,7 +1716,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                         }}
                       >
                         <span style={{ color: 'var(--brand-blue, #2563EB)', fontWeight: 600 }}>
-                          Hierarchy Path:
+                          {_ts('hierarchy_path_47e5f0')}
                         </span>
                         <span
                           style={{
@@ -1723,7 +1724,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                             color: selectedParentDept ? 'var(--brand-blue-sky)' : 'var(--text-muted)',
                           }}
                         >
-                          {selectedParentDept ? selectedParentDept.name : '[Select Parent]'}
+                          {selectedParentDept ? selectedParentDept.name : _ts('select_parent_206b4d')}
                         </span>
                         <span style={{ color: 'var(--brand-indigo, #5447FF)', fontWeight: 800 }}>→</span>
                         <span
@@ -1757,15 +1758,15 @@ export const DepartmentsDesignationsView: React.FC = () => {
                       marginBottom: '0.3rem',
                     }}
                   >
-                    {deptMode === 'sub' ? 'Sub-Department Name *' : 'Department Name *'}
+                    {deptMode === 'sub' ? _ts('sub_department_name_63cb2b') : _ts('department_name_4f8aaf')}
                   </label>
                   <input
                     type="text"
                     required
                     placeholder={
                       deptMode === 'sub'
-                        ? 'e.g. Frontend Architecture, QA Automation, PR'
-                        : 'e.g. Engineering & Product, Sales & Growth'
+                        ? _ts('e_g_frontend_architecture_qa_aut_1b2de8')
+                        : _ts('e_g_engineering_product_sales_gr_3984c6')
                     }
                     value={deptName}
                     onChange={(e) => {
@@ -1813,12 +1814,12 @@ export const DepartmentsDesignationsView: React.FC = () => {
                       marginBottom: '0.3rem',
                     }}
                   >
-                    {deptMode === 'sub' ? 'Sub-Department Code *' : 'Department Code *'}
+                    {deptMode === 'sub' ? _ts('sub_department_code_1c6e6d') : _ts('department_code_160d97')}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder={deptMode === 'sub' ? 'e.g. ENG-FE' : 'e.g. ENG'}
+                    placeholder={deptMode === 'sub' ? _ts('e_g_eng_fe_87e4cd') : _ts('e_g_eng_2ed6de')}
                     value={deptCode}
                     onChange={(e) => {
                       setDeptCode(e.target.value.toUpperCase());
@@ -1867,8 +1868,8 @@ export const DepartmentsDesignationsView: React.FC = () => {
                     }}
                   >
                     {deptMode === 'sub'
-                      ? 'Sub-Department Head (optional)'
-                      : 'Head of Department (HOD, optional)'}
+                      ? _ts('sub_department_head_optional_954e02')
+                      : _ts('head_of_department_hod_optional_be8e58')}
                   </label>
                   <select
                     value={deptHeadId}
@@ -1884,7 +1885,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                     }}
                   >
                     <option value="">
-                      {deptMode === 'sub' ? 'Select Sub-Unit Lead' : 'Select Department Leader'}
+                      {deptMode === 'sub' ? _ts('select_sub_unit_lead_9ae61b') : _ts('select_department_leader_d814fd')}
                     </option>
                     {companyEmployees
                       .filter((emp: any) => {
@@ -1910,11 +1911,11 @@ export const DepartmentsDesignationsView: React.FC = () => {
                       marginBottom: '0.3rem',
                     }}
                   >
-                    Objective / Description <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>(optional)</span>
+                    {_ts('objective_description_d03d23')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{_ts('optional_f53d1c')}</span>
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Outline specific responsibilities, mandates, and scope..."
+                    placeholder={_ts('outline_specific_responsibilitie_07751d')}
                     value={deptDescription}
                     onChange={(e) => setDeptDescription(e.target.value)}
                     style={{
@@ -1955,7 +1956,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button
                   type="submit"
@@ -2047,10 +2048,10 @@ export const DepartmentsDesignationsView: React.FC = () => {
               </div>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                  Delete {deletingDept.parentId ? 'Sub-Department' : 'Department'}
+                  {_ts('delete_f2a6c4')} {deletingDept.parentId ? 'Sub-Department' : _ts('department_1d17cb')}
                 </h3>
                 <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  Are you sure you want to remove <strong>{deletingDept.name}</strong> ({deletingDept.code})?
+                  {_ts('are_you_sure_you_want_to_remove_accb09')} <strong>{deletingDept.name}</strong> ({deletingDept.code})?
                 </p>
               </div>
             </div>
@@ -2077,7 +2078,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
             )}
 
             <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 1.5rem 0' }}>
-              This action will permanently archive this department. Deletion will be rejected if active students, faculty, or sub-departments report to it.
+              {_ts('this_action_will_permanently_arc_6585cc')}
             </p>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
@@ -2096,7 +2097,7 @@ export const DepartmentsDesignationsView: React.FC = () => {
                   cursor: isDeleting ? 'not-allowed' : 'pointer',
                 }}
               >
-                Cancel
+                {_ts('cancel_ea4788')}
               </button>
               <button
                 type="button"

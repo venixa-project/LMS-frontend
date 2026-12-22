@@ -3,6 +3,7 @@ import { Crown, Trophy, Sparkles, Award, Zap, Star } from 'lucide-react';
 import { LeaderboardMember, computeMemberBadges } from '../leaderboardData';
 import { AnimatedAvatar } from '../../../components/AnimatedAvatar';
 import { useThemeStore } from '../../../lib/themeStore';
+import { useTranslation } from 'react-i18next';
 
 interface PodiumProps {
   firstPlace: LeaderboardMember | null;
@@ -19,6 +20,7 @@ export const Podium: React.FC<PodiumProps> = ({
   onSelectMember,
   timeframeLabel,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { resolvedTheme } = useThemeStore();
   const isLight = resolvedTheme === 'light';
 
@@ -124,13 +126,13 @@ export const Podium: React.FC<PodiumProps> = ({
           }}
         >
           <Sparkles size={13} color={isLight ? '#B45309' : '#ffd700'} />
-          <span>Top 3 Academic Podium &bull; {timeframeLabel}</span>
+          <span>{_ts('top_3_academic_podium_bull_a7755a')} {timeframeLabel}</span>
         </div>
         <h2 style={{ fontSize: '1.4rem', fontWeight: 900, margin: 0, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
-          Hall of Fame: Top 3 Scholars
+          {_ts('hall_of_fame_top_3_scholars_7dcb12')}
         </h2>
         <p className="text-secondary text-xs" style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-          Recognizing the top learners demonstrating exceptional course mastery, speed, and learning momentum
+          {_ts('recognizing_the_top_learners_dem_e23bf3')}
         </p>
       </div>
 
@@ -164,7 +166,7 @@ export const Podium: React.FC<PodiumProps> = ({
               cursor: 'pointer',
             }}
             onClick={() => onSelectMember(secondPlace)}
-            title="Click to inspect scholar details"
+            title={_ts('click_to_inspect_scholar_details_42a49d')}
           >
             {/* Avatar & Silver Medal Indicator */}
             <div style={{ position: 'relative', marginBottom: '8px' }}>
@@ -205,7 +207,7 @@ export const Podium: React.FC<PodiumProps> = ({
             {/* Member Info */}
             <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-main)', marginBottom: '2px' }}>
               {secondPlace.name.replace(' (You)', '')}
-              {secondPlace.isCurrentUser && <span className="badge badge-primary" style={{ marginLeft: '6px', fontSize: '0.6rem' }}>YOU</span>}
+              {secondPlace.isCurrentUser && <span className="badge badge-primary" style={{ marginLeft: '6px', fontSize: '0.6rem' }}>{_ts('you_bba78e')}</span>}
             </div>
             <div className="text-secondary text-xs" style={{ marginBottom: '8px', color: 'var(--text-muted)', fontSize: '0.74rem' }}>
               {secondPlace.cohort}
@@ -259,10 +261,10 @@ export const Podium: React.FC<PodiumProps> = ({
 
               <div>
                 <div style={{ fontSize: '1.2rem', fontWeight: 900, color: isLight ? '#0F172A' : '#f1f5f9' }}>
-                  {secondPlace.points.toLocaleString()} XP
+                  {secondPlace.points.toLocaleString()} {_ts('xp_9b57db')}
                 </div>
                 <div style={{ fontSize: '0.7rem', color: isLight ? '#475569' : '#cbd5e1', marginTop: '2px', fontWeight: 700 }}>
-                  {secondPlace.coursesCompleted} Courses &bull; {secondPlace.certificates} Diplomas
+                  {secondPlace.coursesCompleted} {_ts('courses_bull_a06aff')} {secondPlace.certificates} {_ts('diplomas_0cc900')}
                 </div>
               </div>
             </div>
@@ -285,7 +287,7 @@ export const Podium: React.FC<PodiumProps> = ({
               cursor: 'pointer',
             }}
             onClick={() => onSelectMember(firstPlace)}
-            title="Click to inspect champion details"
+            title={_ts('click_to_inspect_champion_detail_af6e86')}
           >
             {/* Animated Crown above Champion */}
             <div className="champion-crown" style={{ animation: 'championCrownFloat 3.5s ease-in-out infinite', marginBottom: '-2px' }}>
@@ -331,7 +333,7 @@ export const Podium: React.FC<PodiumProps> = ({
             {/* Champion Name & Badge */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
               <span style={{ fontWeight: 900, fontSize: '1.05rem', color: 'var(--text-main)' }}>{firstPlace.name.replace(' (You)', '')}</span>
-              {firstPlace.isCurrentUser && <span className="badge badge-primary" style={{ fontSize: '0.62rem' }}>YOU</span>}
+              {firstPlace.isCurrentUser && <span className="badge badge-primary" style={{ fontSize: '0.62rem' }}>{_ts('you_bba78e')}</span>}
             </div>
 
             <div
@@ -349,7 +351,7 @@ export const Podium: React.FC<PodiumProps> = ({
                 boxShadow: isLight ? '0 2px 6px rgba(245, 158, 11, 0.3)' : 'none',
               }}
             >
-              <Trophy size={10} /> CHAMPION
+              <Trophy size={10} /> {_ts('champion_a431a3')}
             </div>
 
             {/* Badges preview */}
@@ -401,10 +403,10 @@ export const Podium: React.FC<PodiumProps> = ({
               <div>
                 <div style={{ fontSize: '1.65rem', fontWeight: 900, color: isLight ? '#78350F' : '#ffd700', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                   <Zap size={20} color={isLight ? '#92400E' : '#ffd700'} />
-                  {firstPlace.points.toLocaleString()} XP
+                  {firstPlace.points.toLocaleString()} {_ts('xp_9b57db')}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: isLight ? '#78350F' : '#fef3c7', marginTop: '4px', fontWeight: 800 }}>
-                  {firstPlace.coursesCompleted} Courses &bull; {firstPlace.certificates} Diplomas (100%)
+                  {firstPlace.coursesCompleted} {_ts('courses_bull_a06aff')} {firstPlace.certificates} {_ts('diplomas_100_d93545')}
                 </div>
               </div>
             </div>
@@ -426,7 +428,7 @@ export const Podium: React.FC<PodiumProps> = ({
               cursor: 'pointer',
             }}
             onClick={() => onSelectMember(thirdPlace)}
-            title="Click to inspect scholar details"
+            title={_ts('click_to_inspect_scholar_details_42a49d')}
           >
             {/* Avatar & Bronze Medal Indicator */}
             <div style={{ position: 'relative', marginBottom: '8px' }}>
@@ -467,7 +469,7 @@ export const Podium: React.FC<PodiumProps> = ({
             {/* Member Info */}
             <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-main)', marginBottom: '2px' }}>
               {thirdPlace.name.replace(' (You)', '')}
-              {thirdPlace.isCurrentUser && <span className="badge badge-primary" style={{ marginLeft: '6px', fontSize: '0.6rem' }}>YOU</span>}
+              {thirdPlace.isCurrentUser && <span className="badge badge-primary" style={{ marginLeft: '6px', fontSize: '0.6rem' }}>{_ts('you_bba78e')}</span>}
             </div>
             <div className="text-secondary text-xs" style={{ marginBottom: '8px', color: 'var(--text-muted)', fontSize: '0.74rem' }}>
               {thirdPlace.cohort}
@@ -521,10 +523,10 @@ export const Podium: React.FC<PodiumProps> = ({
 
               <div>
                 <div style={{ fontSize: '1.15rem', fontWeight: 900, color: isLight ? '#7C2D12' : '#fed7aa' }}>
-                  {thirdPlace.points.toLocaleString()} XP
+                  {thirdPlace.points.toLocaleString()} {_ts('xp_9b57db')}
                 </div>
                 <div style={{ fontSize: '0.7rem', color: isLight ? '#9A3412' : '#fdba74', marginTop: '2px', fontWeight: 700 }}>
-                  {thirdPlace.coursesCompleted} Courses &bull; {thirdPlace.certificates} Diplomas
+                  {thirdPlace.coursesCompleted} {_ts('courses_bull_a06aff')} {thirdPlace.certificates} {_ts('diplomas_0cc900')}
                 </div>
               </div>
             </div>

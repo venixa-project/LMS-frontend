@@ -20,6 +20,7 @@ import {
   Upload, Printer, RefreshCw, Info
 } from 'lucide-react';
 import { getActiveDocumentFile, registerDocumentFile } from '../../lib/videoService';
+import { useTranslation } from 'react-i18next';
 
 // Universal reliable browser file download helper (works with Blob, URL, DataURL, and String content)
 export function downloadContentFile(
@@ -71,6 +72,7 @@ export function downloadContentFile(
 }
 
 export const LearnerCoursePlayerPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const { courses, fetchCourses, isLoading: isCoursesLoading } = useCourseStore();
   const { issueCourseCertificate, getCertificatesByLearner } = useCertificateStore();
@@ -208,9 +210,9 @@ export const LearnerCoursePlayerPage: React.FC = () => {
       }}>
         <RefreshCw className="animate-spin" size={32} color="var(--primary)" style={{ marginBottom: '16px' }} />
         <h3 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-main)', marginBottom: '8px' }}>
-          Loading Course...
+          {_ts('loading_course_56c6ee')}
         </h3>
-        <p style={{ color: 'var(--text-secondary)' }}>Retrieving course curriculum from PostgreSQL database.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>{_ts('retrieving_course_curriculum_fro_76ad59')}</p>
       </div>
     );
   }
@@ -232,13 +234,13 @@ export const LearnerCoursePlayerPage: React.FC = () => {
       }}>
         <HelpCircle size={48} color="var(--primary)" style={{ marginBottom: '16px' }} />
         <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '8px', color: 'var(--text-main)' }}>
-          Course Not Found
+          {_ts('course_not_found_b02676')}
         </h2>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '24px', maxWidth: '420px' }}>
-          This course could not be found or has not been loaded. Please select an available course.
+          {_ts('this_course_could_not_be_found_o_4fea17')}
         </p>
         <Link to="/courses" className="btn btn-primary">
-          Return to Courses
+          {_ts('return_to_courses_1f19de')}
         </Link>
       </div>
     );
@@ -671,15 +673,15 @@ public final class CourseDataService {
         </div>
 
         <span className="badge badge-secondary" style={{ marginBottom: '12px' }}>
-          Course Access Scheduled
+          {_ts('course_access_scheduled_5f08ef')}
         </span>
 
         <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '10px' }}>
-          This Course is Not Yet Open
+          {_ts('this_course_is_not_yet_open_6a25e2')}
         </h1>
 
         <p className="text-secondary" style={{ fontSize: '1.05rem', marginBottom: '24px', lineHeight: 1.5 }}>
-          This course will be available from <strong>{new Date(course.startDate!).toLocaleString()}</strong> ({user?.timezone || 'America/New_York'}).
+          {_ts('this_course_will_be_available_fr_f02251')} <strong>{new Date(course.startDate!).toLocaleString()}</strong> ({user?.timezone || 'America/New_York'}).
         </p>
 
         <div style={{
@@ -693,13 +695,13 @@ public final class CourseDataService {
           color: 'var(--text-secondary)'
         }}>
           <div style={{ fontWeight: 700, marginBottom: '4px', color: 'var(--text-main)' }}>
-            Course: {course.title}
+            {_ts('course_a3ba97')} {course.title}
           </div>
-          <div>Students cannot start lessons, view quizzes, or submit work before the official scheduled start date and time. Please check back when access opens.</div>
+          <div>{_ts('students_cannot_start_lessons_vi_0409de')}</div>
         </div>
 
         <Link to={exitLink} className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 24px' }}>
-          <ArrowLeft size={16} /> Return to My Learning
+          <ArrowLeft size={16} /> {_ts('return_to_my_learning_103524')}
         </Link>
       </div>
     );
@@ -759,7 +761,7 @@ public final class CourseDataService {
       {/* Top Banner Navigation */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <Link to={exitLink} className="btn btn-secondary btn-sm" style={{ gap: '6px' }}>
-          <ArrowLeft size={14} /> Exit to Courses
+          <ArrowLeft size={14} /> {_ts('exit_to_courses_acee45')}
         </Link>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
@@ -780,12 +782,12 @@ public final class CourseDataService {
                 fontWeight: 600
               }}
             >
-              <Award size={15} /> View Earned Certificate
+              <Award size={15} /> {_ts('view_earned_certificate_c58df5')}
             </button>
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '180px' }}>
-            <span className="text-muted text-xs font-semibold">{progressPercent}% Completed</span>
+            <span className="text-muted text-xs font-semibold">{progressPercent}{_ts('completed_32ad05')}</span>
             <div className="progress-bar-bg" style={{ height: '8px', flex: 1 }}>
               <div className="progress-bar-fill" style={{ width: `${progressPercent}%` }} />
             </div>
@@ -796,7 +798,7 @@ public final class CourseDataService {
             onClick={() => setIsBookmarked(!isBookmarked)}
             style={{ gap: '6px' }}
           >
-            <Bookmark size={14} /> {isBookmarked ? 'Saved' : 'Bookmark'}
+            <Bookmark size={14} /> {isBookmarked ? _ts('saved_248336') : _ts('bookmark_38afb4')}
           </button>
         </div>
       </div>
@@ -816,9 +818,9 @@ public final class CourseDataService {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Clock size={16} color="var(--primary)" />
-            <span><strong>Admin / Creator Preview:</strong> This course is scheduled to open for students on <strong>{new Date(course.startDate!).toLocaleString()}</strong> ({user?.timezone || 'America/New_York'}). Students cannot access it yet.</span>
+            <span><strong>{_ts('admin_creator_preview_4cdbce')}</strong> {_ts('this_course_is_scheduled_to_open_343295')} <strong>{new Date(course.startDate!).toLocaleString()}</strong> ({user?.timezone || 'America/New_York'}{_ts('students_cannot_access_it_yet_53d709')}</span>
           </div>
-          <span className="badge badge-primary">Preview Mode</span>
+          <span className="badge badge-primary">{_ts('preview_mode_551547')}</span>
         </div>
       )}
 
@@ -837,9 +839,9 @@ public final class CourseDataService {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Lock size={16} color="var(--warning)" />
-            <span><strong>Course access period has ended ({new Date(course.endDate!).toLocaleString()}):</strong> Content is in read-only review mode. Lesson progress modifications and submissions are disabled.</span>
+            <span><strong>{_ts('course_access_period_has_ended_a38b39')}{new Date(course.endDate!).toLocaleString()}):</strong> {_ts('content_is_in_read_only_review_m_51480c')}</span>
           </div>
-          <span className="badge badge-warning">Read-Only</span>
+          <span className="badge badge-warning">{_ts('read_only_3cf4ec')}</span>
         </div>
       )}
 
@@ -932,9 +934,9 @@ public final class CourseDataService {
               color: 'var(--text-muted)',
             }}>
               <BookOpen size={36} style={{ margin: '0 auto 12px', opacity: 0.6 }} />
-              <h3 style={{ margin: '0 0 6px', color: 'var(--text-main)' }}>No Lessons Published Yet</h3>
+              <h3 style={{ margin: '0 0 6px', color: 'var(--text-main)' }}>{_ts('no_lessons_published_yet_4c7725')}</h3>
               <p style={{ margin: 0, fontSize: '0.9rem' }}>
-                This course does not have any published lessons yet. Check back soon or explore another module.
+                {_ts('this_course_does_not_have_any_pu_801eaa')}
               </p>
             </div>
           ) : (
@@ -952,10 +954,10 @@ public final class CourseDataService {
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                       <span className="badge badge-primary" style={{ fontSize: '0.72rem', padding: '3px 8px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <BookOpen size={12} /> Reading Material &bull; {currentModule?.title || 'Core Curriculum'}
+                        <BookOpen size={12} /> {_ts('reading_material_bull_b94041')} {currentModule?.title || 'Core Curriculum'}
                       </span>
                       <span className="text-muted text-xs" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Clock size={12} /> {currentLesson?.durationMinutes || 20} mins reading
+                        <Clock size={12} /> {currentLesson?.durationMinutes || 20} {_ts('mins_reading_8147da')}
                       </span>
                     </div>
                     <h2 style={{ fontSize: '1.4rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
@@ -966,7 +968,7 @@ public final class CourseDataService {
                         <FileText size={12} color="var(--accent-cyan)" />
                         <span>{activeDoc.name}</span>
                         {activeDoc.size ? (
-                          <span>&bull; {activeDoc.size < 1024 * 1024 ? `${(activeDoc.size / 1024).toFixed(1)} KB` : `${(activeDoc.size / (1024 * 1024)).toFixed(1)} MB`}</span>
+                          <span>{_ts('bull_8d0ebc')} {activeDoc.size < 1024 * 1024 ? `${(activeDoc.size / 1024).toFixed(1)} KB` : `${(activeDoc.size / (1024 * 1024)).toFixed(1)} MB`}</span>
                         ) : null}
                       </div>
                     )}
@@ -981,9 +983,9 @@ public final class CourseDataService {
                         rel="noopener noreferrer"
                         className="btn btn-secondary btn-sm"
                         style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', textDecoration: 'none' }}
-                        title="Open document in a new tab"
+                        title={_ts('open_document_in_a_new_tab_66bc85')}
                       >
-                        <ExternalLink size={13} /> Fullscreen
+                        <ExternalLink size={13} /> {_ts('fullscreen_0829ea')}
                       </a>
                     )}
                     <button
@@ -991,9 +993,9 @@ public final class CourseDataService {
                       className="btn btn-primary btn-sm"
                       style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
                       onClick={handleDownloadActiveDoc}
-                      title="Download curriculum document"
+                      title={_ts('download_curriculum_document_7eba78')}
                     >
-                      <Download size={13} /> Download Document
+                      <Download size={13} /> {_ts('download_document_ac18b6')}
                     </button>
                     {!isCompleted && !isAfterEnd && (
                       <button
@@ -1002,12 +1004,12 @@ public final class CourseDataService {
                         onClick={toggleComplete}
                         style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', borderColor: 'var(--accent-cyan)' }}
                       >
-                        <Check size={14} color="var(--accent-cyan)" /> Mark as Completed
+                        <Check size={14} color="var(--accent-cyan)" /> {_ts('mark_as_completed_04218c')}
                       </button>
                     )}
                     {isCompleted && (
                       <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '0.78rem' }}>
-                        <CheckCircle2 size={14} /> Completed
+                        <CheckCircle2 size={14} /> {_ts('completed_07ca50')}
                       </span>
                     )}
                   </div>
@@ -1051,7 +1053,7 @@ public final class CourseDataService {
               disabled={currentLessonIndex === 0}
               style={{ gap: '6px' }}
             >
-              <ChevronLeft size={16} /> Previous Lesson
+              <ChevronLeft size={16} /> {_ts('previous_lesson_f8dcce')}
             </button>
 
             {/* Central Dedicated Lesson Completion Toggle */}
@@ -1085,12 +1087,12 @@ public final class CourseDataService {
               {isCompleted ? (
                 <>
                   <CheckCircle2 size={18} color="#10b981" />
-                  <span>Lesson Completed</span>
+                  <span>{_ts('lesson_completed_b4b052')}</span>
                 </>
               ) : (
                 <>
                   <Circle size={18} />
-                  <span>Mark Lesson as Completed</span>
+                  <span>{_ts('mark_lesson_as_completed_0b9e0d')}</span>
                 </>
               )}
             </button>
@@ -1100,7 +1102,7 @@ public final class CourseDataService {
                 className="badge badge-secondary"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', fontSize: '0.75rem' }}
               >
-                <Lock size={14} /> Course Ended &bull; Read-Only
+                <Lock size={14} /> {_ts('course_ended_bull_read_only_b80330')}
               </span>
             )}
 
@@ -1118,7 +1120,7 @@ public final class CourseDataService {
                 }
                 style={{ gap: '6px', fontWeight: 600, opacity: isCurrentLessonLockedForCompletion ? 0.55 : 1 }}
               >
-                Next Lesson <ChevronRight size={16} />
+                {_ts('next_lesson_46efda')} <ChevronRight size={16} />
               </button>
             ) : (
               <button
@@ -1141,7 +1143,7 @@ public final class CourseDataService {
                   opacity: isCurrentLessonLockedForCompletion ? 0.55 : 1,
                 }}
               >
-                <Award size={16} /> Complete Course & Claim Certificate &rarr;
+                <Award size={16} /> {_ts('complete_course_claim_certificat_7a11f2')}
               </button>
             )}
           </div>
@@ -1152,9 +1154,9 @@ public final class CourseDataService {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <FileText size={18} color="var(--primary)" />
-                  <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>Curriculum Materials & Lesson Notes</h3>
+                  <h3 style={{ fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>{_ts('curriculum_materials_lesson_note_3768f0')}</h3>
                 </div>
-                <span className="text-muted text-xs">Synchronized with course progress</span>
+                <span className="text-muted text-xs">{_ts('synchronized_with_course_progres_595f0e')}</span>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', marginBottom: '20px' }}>
@@ -1187,7 +1189,7 @@ public final class CourseDataService {
                             ? activeDoc.size < 1024 * 1024
                               ? `${(activeDoc.size / 1024).toFixed(1)} KB`
                               : `${(activeDoc.size / (1024 * 1024)).toFixed(1)} MB`
-                            : '2.4 MB'} &bull; Uploaded Curriculum Doc
+                            : '2.4 MB'} {_ts('bull_uploaded_curriculum_doc_25d802')}
                         </div>
                       </div>
                     </div>
@@ -1197,7 +1199,7 @@ public final class CourseDataService {
                       style={{ fontSize: '0.75rem', padding: '4px 10px', flexShrink: 0 }}
                       onClick={handleDownloadActiveDoc}
                     >
-                      <Download size={13} /> Download
+                      <Download size={13} /> {_ts('download_801ab2')}
                     </button>
                   </div>
                 )}
@@ -1239,7 +1241,7 @@ public final class CourseDataService {
                       downloadContentFile(notes, `${currentLesson.title.replace(/\s+/g, '_')}_StudyGuide.md`, 'text/markdown;charset=utf-8');
                     }}
                   >
-                    <Download size={13} /> Download
+                    <Download size={13} /> {_ts('download_801ab2')}
                   </button>
                 </div>
 
@@ -1281,7 +1283,7 @@ public final class CourseDataService {
                       );
                     }}
                   >
-                    <Download size={13} /> Download
+                    <Download size={13} /> {_ts('download_801ab2')}
                   </button>
                 </div>
               </div>
@@ -1295,15 +1297,15 @@ public final class CourseDataService {
           <div className="card" style={{ padding: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                Personal Study Notes ({currentLesson.title})
+                {_ts('personal_study_notes_fd7baf')}{currentLesson.title})
               </label>
-              <span className="text-muted text-xs">Auto-saved to your profile</span>
+              <span className="text-muted text-xs">{_ts('auto_saved_to_your_profile_39e0e1')}</span>
             </div>
             <textarea
               rows={2}
               className="form-textarea"
               style={{ width: '100%', fontSize: '0.85rem', resize: 'vertical' }}
-              placeholder="Jot down key takeaways or thoughts for this lesson..."
+              placeholder={_ts('jot_down_key_takeaways_or_though_63cdbc')}
               value={lessonNotes[currentLesson.id] || ''}
               onChange={(e) => handleSaveNote(e.target.value)}
             />
@@ -1326,10 +1328,10 @@ public final class CourseDataService {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <BookOpen size={16} color="var(--primary)" />
-              <h3 style={{ fontSize: '0.98rem', margin: 0, fontWeight: 700 }}>Curriculum Playlist</h3>
+              <h3 style={{ fontSize: '0.98rem', margin: 0, fontWeight: 700 }}>{_ts('curriculum_playlist_1f7c0f')}</h3>
             </div>
             <span className="badge badge-secondary" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
-              {completedLessonIds.length}/{allLessons.length} Done
+              {completedLessonIds.length}/{allLessons.length} {_ts('done_f92965')}
             </span>
           </div>
 
@@ -1391,7 +1393,7 @@ public final class CourseDataService {
                         <button
                           type="button"
                           onClick={(e) => toggleLessonCompletion(lesson.id, e)}
-                          title={isDone ? 'Marked complete' : 'Click to toggle completion'}
+                          title={isDone ? _ts('marked_complete_b3180a') : _ts('click_to_toggle_completion_2e81e0')}
                           style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                         >
                           {isDone ? (
@@ -1419,7 +1421,7 @@ public final class CourseDataService {
                             ) : (
                               <FileText size={10} color="var(--accent-cyan)" />
                             )}
-                            <span>{durationVal} mins</span>
+                            <span>{durationVal} {_ts('mins_1442a7')}</span>
                           </div>
                         </div>
                       </div>
@@ -1470,7 +1472,7 @@ public final class CourseDataService {
                         {module.assessment.title || `Module ${mIdx + 1} Assessment`}
                       </div>
                       <div className="text-muted text-xs" style={{ fontSize: '0.7rem' }}>
-                        {module.assessment.questions?.length || 0} Questions &bull; Checkpoint
+                        {module.assessment.questions?.length || 0} {_ts('questions_bull_checkpoint_f905b5')}
                       </div>
                     </div>
                   </div>
@@ -1491,7 +1493,7 @@ public final class CourseDataService {
                     letterSpacing: '0.04em',
                   }}
                 >
-                  Certification Final Exam
+                  {_ts('certification_final_exam_881a7d')}
                 </div>
                 <div
                   onClick={() =>
@@ -1524,7 +1526,7 @@ public final class CourseDataService {
                       {course.finalAssessment.title || 'Comprehensive Final Assessment'}
                     </div>
                     <div className="text-muted text-xs" style={{ fontSize: '0.72rem' }}>
-                      {course.finalAssessment.questions?.length || 0} Questions &bull; Pass{' '}
+                      {course.finalAssessment.questions?.length || 0} {_ts('questions_bull_pass_3107bf')}{' '}
                       {course.finalAssessment.passingPercentage || 70}%
                     </div>
                   </div>
@@ -1554,8 +1556,8 @@ public final class CourseDataService {
         }}>
           <Award size={24} />
           <div>
-            <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>+10 XP Points Earned!</div>
-            <div style={{ fontSize: '0.8rem', opacity: 0.9 }}>Lesson completed. Progress updated automatically.</div>
+            <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>{_ts('10_xp_points_earned_5c1504')}</div>
+            <div style={{ fontSize: '0.8rem', opacity: 0.9 }}>{_ts('lesson_completed_progress_update_a0dfd1')}</div>
           </div>
         </div>
       )}
@@ -1583,13 +1585,13 @@ public final class CourseDataService {
               </div>
 
               <span className="badge badge-active" style={{ marginBottom: '8px' }}>
-                Course Completed &bull; 100% Progress
+                {_ts('course_completed_bull_100_progre_177202')}
               </span>
               <h2 style={{ fontSize: '1.6rem', fontWeight: 800, margin: '8px 0 6px' }}>
-                Congratulations, {user?.displayName || 'Learner'}!
+                {_ts('congratulations_d03f7e')} {user?.displayName || 'Learner'}!
               </h2>
               <p className="text-secondary text-sm" style={{ maxWidth: '440px', margin: '0 auto 16px' }}>
-                You have satisfied all academic curriculum requirements for <strong>{course.title}</strong>. Your official verified certificate has been recorded.
+                {_ts('you_have_satisfied_all_academic__87e4e5')} <strong>{course.title}</strong>{_ts('your_official_verified_certifica_003249')}
               </p>
 
               <div style={{
@@ -1604,16 +1606,16 @@ public final class CourseDataService {
                 textAlign: 'left'
               }}>
                 <div>
-                  <span className="text-muted text-xs">Credential ID:</span>
+                  <span className="text-muted text-xs">{_ts('credential_id_6bd3f2')}</span>
                   <div style={{ fontWeight: 700 }}>{unlockedCert.id}</div>
                 </div>
                 <div>
-                  <span className="text-muted text-xs">Issued By:</span>
+                  <span className="text-muted text-xs">{_ts('issued_by_9c0894')}</span>
                   <div style={{ fontWeight: 600 }}>{unlockedCert.issuingOrganization || 'Acme Learning Corp'}</div>
                 </div>
                 <div>
-                  <span className="text-muted text-xs">Status:</span>
-                  <div style={{ color: 'var(--success)', fontWeight: 700 }}>Verified &bull; Active</div>
+                  <span className="text-muted text-xs">{_ts('status_24a23d')}</span>
+                  <div style={{ color: 'var(--success)', fontWeight: 700 }}>{_ts('verified_bull_active_f80fe9')}</div>
                 </div>
               </div>
 
@@ -1633,13 +1635,13 @@ public final class CourseDataService {
                   }}
                   style={{ gap: '8px' }}
                 >
-                  <Download size={16} /> {downloadingCert ? 'Generating PDF...' : 'Download Verified PDF'}
+                  <Download size={16} /> {downloadingCert ? _ts('generating_pdf_5d443f') : _ts('download_verified_pdf_debdf7')}
                 </button>
                 <Link to="/my-certificates" className="btn btn-secondary" style={{ gap: '8px' }}>
-                  <ExternalLink size={16} /> View in My Certificates
+                  <ExternalLink size={16} /> {_ts('view_in_my_certificates_47cc06')}
                 </Link>
                 <button className="btn btn-secondary" onClick={() => setShowCertModal(false)}>
-                  Continue Learning
+                  {_ts('continue_learning_23a4f1')}
                 </button>
               </div>
             </div>

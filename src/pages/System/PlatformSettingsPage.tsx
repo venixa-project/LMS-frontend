@@ -8,8 +8,10 @@ import {
   Server, CheckCircle2, AlertTriangle, Save, Sliders, History,
   Building2, GraduationCap, Calendar, Clock, Globe, Mail, Phone, MapPin, Check
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const PlatformSettingsPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
 
   // Unified Platform Admin tabs
@@ -75,12 +77,12 @@ export const PlatformSettingsPage: React.FC = () => {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span className="badge badge-error">Global Platform Scope</span>
-            <span className="badge badge-primary">Platform Administrator</span>
+            <span className="badge badge-error">{_ts('global_platform_scope_117573')}</span>
+            <span className="badge badge-primary">{_ts('platform_administrator_2f5582')}</span>
           </div>
-          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>Platform Settings & System Telemetry</h1>
+          <h1 style={{ fontSize: '1.75rem', marginBottom: '4px' }}>{_ts('platform_settings_system_telemet_651fd4')}</h1>
           <p className="text-secondary text-sm">
-            Unified governance console: security controls, AI & proctoring policies, multi-tenant institutional profile, academic calendars, and live telemetry.
+            {_ts('unified_governance_console_secur_0dfe1b')}
           </p>
         </div>
 
@@ -108,57 +110,57 @@ export const PlatformSettingsPage: React.FC = () => {
           onClick={() => setPlatformTab('general')}
         >
           <Sliders size={16} />
-          Global Security & AI
+          {_ts('global_security_ai_5bc7d5')}
         </button>
         <button
           className={`tab-btn ${platformTab === 'institution' ? 'active' : ''}`}
           onClick={() => setPlatformTab('institution')}
         >
           <Building2 size={16} />
-          Institution Profile
+          {_ts('institution_profile_1e75db')}
         </button>
         <button
           className={`tab-btn ${platformTab === 'academic' ? 'active' : ''}`}
           onClick={() => setPlatformTab('academic')}
         >
           <GraduationCap size={16} />
-          Academic Calendar & Policies
+          {_ts('academic_calendar_policies_57f91a')}
         </button>
         <button
           className={`tab-btn ${platformTab === 'status' ? 'active' : ''}`}
           onClick={() => setPlatformTab('status')}
         >
           <Activity size={16} />
-          System Health Telemetry
+          {_ts('system_health_telemetry_1b605d')}
         </button>
         <button
           className={`tab-btn ${platformTab === 'audit' ? 'active' : ''}`}
           onClick={() => setPlatformTab('audit')}
         >
           <History size={16} />
-          Security Audit Trail ({auditLogs.length})
+          {_ts('security_audit_trail_cceac2')}{auditLogs.length})
         </button>
       </div>
 
       {/* TAB 1: Global Security & AI */}
       {platformTab === 'general' && (
         <div className="card" style={{ maxWidth: '820px' }}>
-          <h3 style={{ fontSize: '1.15rem', marginBottom: '16px' }}>Platform Security & Policy Controls</h3>
+          <h3 style={{ fontSize: '1.15rem', marginBottom: '16px' }}>{_ts('platform_security_policy_control_176fe8')}</h3>
 
           <form onSubmit={handleSaveSettings}>
             <div className="form-group">
-              <label className="form-label">Platform Display Name</label>
+              <label className="form-label">{_ts('platform_display_name_e62026')}</label>
               <input
                 type="text"
                 className="form-input"
                 value={platformName}
                 onChange={(e) => setPlatformName(e.target.value)}
               />
-              <span className="text-muted text-xs">Shown in navbar, student portal headers, and automated communication digests.</span>
+              <span className="text-muted text-xs">{_ts('shown_in_navbar_student_portal_h_1caaf1')}</span>
             </div>
 
             <div className="form-group">
-              <label className="form-label">Admin Session Idle Timeout (Minutes)</label>
+              <label className="form-label">{_ts('admin_session_idle_timeout_minut_becba7')}</label>
               <input
                 type="number"
                 className="form-input"
@@ -167,7 +169,7 @@ export const PlatformSettingsPage: React.FC = () => {
                 min="15"
                 max="480"
               />
-              <span className="text-muted text-xs">Inactive browser sessions will require re-authentication.</span>
+              <span className="text-muted text-xs">{_ts('inactive_browser_sessions_will_r_65f231')}</span>
             </div>
 
             <div style={{
@@ -179,12 +181,12 @@ export const PlatformSettingsPage: React.FC = () => {
               gap: '14px',
               margin: '20px 0'
             }}>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Feature Gate Flags & Services</div>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{_ts('feature_gate_flags_services_172746')}</div>
 
               <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>Enable Student Gamification Engine</div>
-                  <div className="text-muted text-xs">XP point boosts, levels, scholar study streaks, and leaderboard awards</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('enable_student_gamification_engi_ebced4')}</div>
+                  <div className="text-muted text-xs">{_ts('xp_point_boosts_levels_scholar_s_c1151c')}</div>
                 </div>
                 <input
                   type="checkbox"
@@ -196,8 +198,8 @@ export const PlatformSettingsPage: React.FC = () => {
 
               <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>AI Learning & Grading Assistant</div>
-                  <div className="text-muted text-xs">Automated grading recommendations for Trainers, student study summaries, and AI help chatbot</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('ai_learning_grading_assistant_9e2bf7')}</div>
+                  <div className="text-muted text-xs">{_ts('automated_grading_recommendation_bfcaa6')}</div>
                 </div>
                 <input
                   type="checkbox"
@@ -209,8 +211,8 @@ export const PlatformSettingsPage: React.FC = () => {
 
               <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>Automated Assessment Proctoring Engine</div>
-                  <div className="text-muted text-xs">Webcam verification, tab-switch tracking, multi-face alerts, and incident review queue</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('automated_assessment_proctoring__3ca62e')}</div>
+                  <div className="text-muted text-xs">{_ts('webcam_verification_tab_switch_t_bb7122')}</div>
                 </div>
                 <input
                   type="checkbox"
@@ -222,7 +224,7 @@ export const PlatformSettingsPage: React.FC = () => {
             </div>
 
             <button type="submit" className="btn btn-primary">
-              <Save size={16} /> Save Security Policies
+              <Save size={16} /> {_ts('save_security_policies_0f3d79')}
             </button>
           </form>
         </div>
@@ -231,12 +233,12 @@ export const PlatformSettingsPage: React.FC = () => {
       {/* TAB 2: Institution Profile & Identity */}
       {platformTab === 'institution' && (
         <div className="card" style={{ maxWidth: '820px' }}>
-          <h3 style={{ fontSize: '1.15rem', marginBottom: '16px' }}>Multi-Tenant Institution Profile & Campus Info</h3>
+          <h3 style={{ fontSize: '1.15rem', marginBottom: '16px' }}>{_ts('multi_tenant_institution_profile_4e392f')}</h3>
 
           <form onSubmit={handleSaveSettings}>
             <div className="grid-2">
               <div className="form-group">
-                <label className="form-label">Institution / Campus Legal Name *</label>
+                <label className="form-label">{_ts('institution_campus_legal_name_43cb4f')}</label>
                 <input
                   type="text"
                   className="form-input"
@@ -247,7 +249,7 @@ export const PlatformSettingsPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Institution Code / Identifier *</label>
+                <label className="form-label">{_ts('institution_code_identifier_9be02c')}</label>
                 <input
                   type="text"
                   className="form-input"
@@ -260,7 +262,7 @@ export const PlatformSettingsPage: React.FC = () => {
 
             <div className="grid-2">
               <div className="form-group">
-                <label className="form-label">Primary Educational Domain *</label>
+                <label className="form-label">{_ts('primary_educational_domain_0d75fb')}</label>
                 <div style={{ position: 'relative' }}>
                   <Globe size={16} style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }} />
                   <input
@@ -275,7 +277,7 @@ export const PlatformSettingsPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Administrative Contact Email *</label>
+                <label className="form-label">{_ts('administrative_contact_email_c4f5ff')}</label>
                 <div style={{ position: 'relative' }}>
                   <Mail size={16} style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }} />
                   <input
@@ -292,7 +294,7 @@ export const PlatformSettingsPage: React.FC = () => {
 
             <div className="grid-2">
               <div className="form-group">
-                <label className="form-label">Helpline / Campus Phone</label>
+                <label className="form-label">{_ts('helpline_campus_phone_8cc78d')}</label>
                 <div style={{ position: 'relative' }}>
                   <Phone size={16} style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }} />
                   <input
@@ -306,23 +308,23 @@ export const PlatformSettingsPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Default Campus Timezone</label>
+                <label className="form-label">{_ts('default_campus_timezone_d5ad9a')}</label>
                 <select
                   className="form-select"
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
                 >
-                  <option value="America/New_York (EST)">America/New_York (EST / EDT)</option>
-                  <option value="America/Chicago (CST)">America/Chicago (CST / CDT)</option>
-                  <option value="America/Los_Angeles (PST)">America/Los_Angeles (PST / PDT)</option>
-                  <option value="Europe/London (GMT)">Europe/London (GMT / BST)</option>
-                  <option value="Asia/Kolkata (IST)">Asia/Kolkata (IST)</option>
+                  <option value="America/New_York (EST)">{_ts('america_new_york_est_edt_f52184')}</option>
+                  <option value="America/Chicago (CST)">{_ts('america_chicago_cst_cdt_583f61')}</option>
+                  <option value="America/Los_Angeles (PST)">{_ts('america_los_angeles_pst_pdt_de9a8f')}</option>
+                  <option value="Europe/London (GMT)">{_ts('europe_london_gmt_bst_e53e5a')}</option>
+                  <option value="Asia/Kolkata (IST)">{_ts('asia_kolkata_ist_a19990')}</option>
                 </select>
               </div>
             </div>
 
             <div className="form-group">
-              <label className="form-label">Campus Physical Address</label>
+              <label className="form-label">{_ts('campus_physical_address_7df0dc')}</label>
               <div style={{ position: 'relative' }}>
                 <MapPin size={16} style={{ position: 'absolute', left: '12px', top: '10px', color: 'var(--text-muted)' }} />
                 <input
@@ -337,10 +339,10 @@ export const PlatformSettingsPage: React.FC = () => {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
               <button type="button" className="btn btn-secondary" onClick={handleReset}>
-                Reset to Defaults
+                {_ts('reset_to_defaults_679597')}
               </button>
               <button type="submit" className="btn btn-primary">
-                <Save size={16} /> Save Institution Profile
+                <Save size={16} /> {_ts('save_institution_profile_2b4c20')}
               </button>
             </div>
           </form>
@@ -350,30 +352,30 @@ export const PlatformSettingsPage: React.FC = () => {
       {/* TAB 3: Academic Calendar & Policies */}
       {platformTab === 'academic' && (
         <div className="card" style={{ maxWidth: '820px' }}>
-          <h3 style={{ fontSize: '1.15rem', marginBottom: '16px' }}>Academic Calendar & Performance Thresholds</h3>
+          <h3 style={{ fontSize: '1.15rem', marginBottom: '16px' }}>{_ts('academic_calendar_performance_th_8be6e4')}</h3>
 
           <form onSubmit={handleSaveSettings}>
             <div className="grid-2">
               <div className="form-group">
-                <label className="form-label">Active Academic Year *</label>
+                <label className="form-label">{_ts('active_academic_year_ee98c5')}</label>
                 <input
                   type="text"
                   className="form-input"
                   value={academicYear}
                   onChange={(e) => setAcademicYear(e.target.value)}
-                  placeholder="e.g. AY 2026-2027"
+                  placeholder={_ts('e_g_ay_2026_2027_13e234')}
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">Current Term / Semester *</label>
+                <label className="form-label">{_ts('current_term_semester_00050c')}</label>
                 <input
                   type="text"
                   className="form-input"
                   value={activeTerm}
                   onChange={(e) => setActiveTerm(e.target.value)}
-                  placeholder="e.g. Fall Semester 2026"
+                  placeholder={_ts('e_g_fall_semester_2026_34191a')}
                   required
                 />
               </div>
@@ -381,7 +383,7 @@ export const PlatformSettingsPage: React.FC = () => {
 
             <div className="grid-2">
               <div className="form-group">
-                <label className="form-label">Term Start Date</label>
+                <label className="form-label">{_ts('term_start_date_245219')}</label>
                 <input
                   type="date"
                   className="form-input"
@@ -391,7 +393,7 @@ export const PlatformSettingsPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Term End Date</label>
+                <label className="form-label">{_ts('term_end_date_40d4fb')}</label>
                 <input
                   type="date"
                   className="form-input"
@@ -404,7 +406,7 @@ export const PlatformSettingsPage: React.FC = () => {
             <div className="grid-2" style={{ marginTop: '12px' }}>
               <div className="form-group">
                 <label className="form-label">
-                  Minimum Attendance for Exam Eligibility ({minAttendancePercent}%)
+                  {_ts('minimum_attendance_for_exam_elig_abcb3f')}{minAttendancePercent}%)
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <input
@@ -420,12 +422,12 @@ export const PlatformSettingsPage: React.FC = () => {
                     {minAttendancePercent}%
                   </span>
                 </div>
-                <span className="text-muted text-xs">Students below this threshold trigger automated at-risk warnings.</span>
+                <span className="text-muted text-xs">{_ts('students_below_this_threshold_tr_ff665a')}</span>
               </div>
 
               <div className="form-group">
                 <label className="form-label">
-                  Passing Grade Benchmark ({passingGradePercent}%)
+                  {_ts('passing_grade_benchmark_7f73fb')}{passingGradePercent}%)
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <input
@@ -441,7 +443,7 @@ export const PlatformSettingsPage: React.FC = () => {
                     {passingGradePercent}%
                   </span>
                 </div>
-                <span className="text-muted text-xs">Threshold required to earn completion certificates.</span>
+                <span className="text-muted text-xs">{_ts('threshold_required_to_earn_compl_d472bd')}</span>
               </div>
             </div>
 
@@ -457,13 +459,13 @@ export const PlatformSettingsPage: React.FC = () => {
               marginBottom: '20px'
             }}>
               <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                Institutional Academic Policies & Controls
+                {_ts('institutional_academic_policies__b67e04')}
               </div>
 
               <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>Trainer Attendance Self-Reporting</div>
-                  <div className="text-muted text-xs">Permit course trainers to submit and amend attendance rosters directly</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('trainer_attendance_self_reportin_5bb704')}</div>
+                  <div className="text-muted text-xs">{_ts('permit_course_trainers_to_submit_f615a6')}</div>
                 </div>
                 <input
                   type="checkbox"
@@ -475,8 +477,8 @@ export const PlatformSettingsPage: React.FC = () => {
 
               <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>Auto-Issue Verified Certificates on Course Completion</div>
-                  <div className="text-muted text-xs">Automatically generate digitally signed certificates when passing grade is reached</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('auto_issue_verified_certificates_4c926e')}</div>
+                  <div className="text-muted text-xs">{_ts('automatically_generate_digitally_c73fc2')}</div>
                 </div>
                 <input
                   type="checkbox"
@@ -488,8 +490,8 @@ export const PlatformSettingsPage: React.FC = () => {
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>Assessment Late Submission Grace Window</div>
-                  <div className="text-muted text-xs">Allow submission within a grace period with automatic late tag</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{_ts('assessment_late_submission_grace_d5e7e2')}</div>
+                  <div className="text-muted text-xs">{_ts('allow_submission_within_a_grace__6be42c')}</div>
                 </div>
                 <select
                   className="form-select"
@@ -507,10 +509,10 @@ export const PlatformSettingsPage: React.FC = () => {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
               <button type="button" className="btn btn-secondary" onClick={handleReset}>
-                Reset
+                {_ts('reset_526d68')}
               </button>
               <button type="submit" className="btn btn-primary">
-                <Save size={16} /> Save Academic Policies
+                <Save size={16} /> {_ts('save_academic_policies_a12303')}
               </button>
             </div>
           </form>
@@ -522,29 +524,29 @@ export const PlatformSettingsPage: React.FC = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="grid-4">
             <div className="stat-card">
-              <span className="stat-label">Core API Cluster</span>
+              <span className="stat-label">{_ts('core_api_cluster_3acf33')}</span>
               <span className="stat-val text-success">99.98%</span>
               <span className="text-muted text-xs">12 Pods Active (Multi-region)</span>
             </div>
             <div className="stat-card">
-              <span className="stat-label">Database Primary</span>
-              <span className="stat-val text-success">Operational</span>
-              <span className="text-muted text-xs">p99 Query Latency: 12ms</span>
+              <span className="stat-label">{_ts('database_primary_8734a9')}</span>
+              <span className="stat-val text-success">{_ts('operational_431acc')}</span>
+              <span className="text-muted text-xs">{_ts('p99_query_latency_12ms_08ea9b')}</span>
             </div>
             <div className="stat-card">
-              <span className="stat-label">Realtime WebSockets</span>
-              <span className="stat-val text-primary">Connected</span>
+              <span className="stat-label">{_ts('realtime_websockets_f47218')}</span>
+              <span className="stat-val text-primary">{_ts('connected_2ec0d1')}</span>
               <span className="text-muted text-xs">1,842 Active Sessions</span>
             </div>
             <div className="stat-card">
-              <span className="stat-label">AI Inference Engine</span>
-              <span className="stat-val text-warning">Degraded</span>
-              <span className="text-muted text-xs">Fallback queue operating</span>
+              <span className="stat-label">{_ts('ai_inference_engine_21d67c')}</span>
+              <span className="stat-val text-warning">{_ts('degraded_aa9566')}</span>
+              <span className="text-muted text-xs">{_ts('fallback_queue_operating_3f840a')}</span>
             </div>
           </div>
 
           <div className="card">
-            <h3 style={{ fontSize: '1.15rem', marginBottom: '16px' }}>Service Health Breakdown</h3>
+            <h3 style={{ fontSize: '1.15rem', marginBottom: '16px' }}>{_ts('service_health_breakdown_c2257b')}</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {[
                 { name: 'Auth & Identity Provider (OAuth2 / SAML)', latency: '34ms', uptime: '100%', status: 'Healthy' },
@@ -557,7 +559,7 @@ export const PlatformSettingsPage: React.FC = () => {
                 <div key={svc.name} className="stat-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{svc.name}</div>
-                    <div className="text-muted text-xs">Latency: {svc.latency} • Uptime: {svc.uptime}</div>
+                    <div className="text-muted text-xs">{_ts('latency_74d351')} {svc.latency} {_ts('uptime_ad5c39')} {svc.uptime}</div>
                   </div>
                   <span className={`badge ${svc.status === 'Healthy' ? 'badge-active' : 'badge-warning'}`}>
                     {svc.status}
@@ -574,13 +576,13 @@ export const PlatformSettingsPage: React.FC = () => {
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>Immutable Security Audit Trail</h3>
+              <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{_ts('immutable_security_audit_trail_046dc0')}</h3>
               <p className="text-secondary text-sm">
-                Chronological ledger of administrative mutations, role grants, grade submissions, and security authentications
+                {_ts('chronological_ledger_of_administ_62f4bb')}
               </p>
             </div>
             <button className="btn btn-secondary btn-sm" onClick={() => alert("Downloading audit log CSV archive...")}>
-              Export Audit Trail
+              {_ts('export_audit_trail_e34358')}
             </button>
           </div>
 
@@ -588,12 +590,12 @@ export const PlatformSettingsPage: React.FC = () => {
             <table className="table" style={{ fontSize: '0.825rem' }}>
               <thead>
                 <tr>
-                  <th>Timestamp</th>
-                  <th>Actor</th>
-                  <th>Action</th>
-                  <th>Resource Target</th>
-                  <th>Outcome</th>
-                  <th>Client IP / User Agent</th>
+                  <th>{_ts('timestamp_a3d5de')}</th>
+                  <th>{_ts('actor_1cc846')}</th>
+                  <th>{_ts('action_004bf6')}</th>
+                  <th>{_ts('resource_target_beab96')}</th>
+                  <th>{_ts('outcome_cf73bd')}</th>
+                  <th>{_ts('client_ip_user_agent_ba570b')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -616,7 +618,7 @@ export const PlatformSettingsPage: React.FC = () => {
                       <div className="text-muted text-xs font-mono">{entry.resourceId}</div>
                     </td>
                     <td>
-                      <span className="badge badge-active">SUCCESS</span>
+                      <span className="badge badge-active">{_ts('success_d0749a')}</span>
                     </td>
                     <td className="text-muted text-xs font-mono">
                       192.168.1.42 (Edge-SSL)

@@ -21,6 +21,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { apiClient } from '../../../lib/apiClient';
+import { useTranslation } from 'react-i18next';
 
 export interface LessonSummaryData {
   id: string;
@@ -88,6 +89,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
   isOpen,
   onToggle,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [summary, setSummary] = useState<LessonSummaryData | null>(null);
   const [loading, setLoading] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
@@ -191,7 +193,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
           }}
         >
           <Sparkles size={14} color="var(--accent-purple)" />
-          <span>{isOpen ? 'Hide AI Lesson Summary' : '✨ View AI Lesson Summary'}</span>
+          <span>{isOpen ? _ts('hide_ai_lesson_summary_bea695') : _ts('view_ai_lesson_summary_d14d46')}</span>
           <ChevronDown
             size={14}
             style={{
@@ -246,10 +248,10 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
               </div>
               <div>
                 <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--text-main)' }}>
-                  AI Lesson Summary: {lessonTitle}
+                  {_ts('ai_lesson_summary_643e71')} {lessonTitle}
                 </div>
                 <div className="text-muted text-xs" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
-                  <span>Explained in friendly, mentor-guided language</span>
+                  <span>{_ts('explained_in_friendly_mentor_gui_e84a40')}</span>
                   {summary?.sourceType && (
                     <span
                       style={{
@@ -262,7 +264,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                       }}
                     >
                       {summary.sourceType === 'curriculum_topic'
-                        ? '📘 Curriculum Topic'
+                        ? _ts('curriculum_topic_2f44af')
                         : summary.sourceType === 'document_text'
                         ? '📄 Document Notes'
                         : summary.sourceType === 'video_transcript'
@@ -283,7 +285,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                         color: 'var(--primary)',
                       }}
                     >
-                      {summary.aiModel.includes('gemini') ? '✨ Gemini AI' : '🧠 Grounded AI Teacher'}
+                      {summary.aiModel.includes('gemini') ? _ts('gemini_ai_d9f075') : _ts('grounded_ai_teacher_2fd590')}
                     </span>
                   )}
                 </div>
@@ -298,10 +300,10 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                   onClick={handleCopySummary}
                   className="btn btn-secondary btn-sm"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', padding: '6px 12px' }}
-                  title="Copy full summary formatted in Markdown"
+                  title={_ts('copy_full_summary_formatted_in_m_e4a783')}
                 >
                   {copied ? <Check size={13} color="var(--success)" /> : <Copy size={13} />}
-                  <span>{copied ? 'Copied!' : 'Copy Summary'}</span>
+                  <span>{copied ? _ts('copied_6d6db5') : _ts('copy_summary_fe551d')}</span>
                 </button>
               )}
 
@@ -311,10 +313,10 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                 disabled={regenerating || loading}
                 className="btn btn-secondary btn-sm"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', padding: '6px 12px' }}
-                title="Regenerate summary from latest lesson content"
+                title={_ts('regenerate_summary_from_latest_l_691162')}
               >
                 <RefreshCw size={13} className={regenerating ? 'spin-anim' : ''} />
-                <span>{regenerating ? 'Regenerating...' : 'Regenerate'}</span>
+                <span>{regenerating ? 'Regenerating...' : _ts('regenerate_b2326c')}</span>
               </button>
             </div>
           </div>
@@ -324,10 +326,10 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
             <div style={{ padding: '24px 0', textAlign: 'center' }}>
               <div className="pulse-indicator" style={{ width: 14, height: 14, margin: '0 auto 12px' }} />
               <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-main)', marginBottom: '4px' }}>
-                Analyzing lesson source material...
+                {_ts('analyzing_lesson_source_material_d04d6d')}
               </div>
               <p className="text-muted text-xs" style={{ margin: 0 }}>
-                Extracting lecture transcripts and synthesizing clear step-by-step mentor explanations.
+                {_ts('extracting_lecture_transcripts_a_38401b')}
               </p>
             </div>
           )}
@@ -348,7 +350,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
               <AlertCircle size={18} color="var(--danger)" style={{ flexShrink: 0, marginTop: '2px' }} />
               <div style={{ flex: 1 }}>
                 <strong style={{ color: 'var(--danger)', fontSize: '0.86rem', display: 'block', marginBottom: '3px' }}>
-                  Unable to Generate Summary
+                  {_ts('unable_to_generate_summary_284242')}
                 </strong>
                 <p style={{ margin: '0 0 10px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                   {error}
@@ -359,7 +361,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                   onClick={() => void fetchSummary(true)}
                   style={{ fontSize: '0.75rem', padding: '4px 12px' }}
                 >
-                  Retry Generation
+                  {_ts('retry_generation_d28ce8')}
                 </button>
               </div>
             </div>
@@ -381,7 +383,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
               <AlertCircle size={18} color="#f59e0b" style={{ flexShrink: 0, marginTop: '2px' }} />
               <div>
                 <strong style={{ color: '#f59e0b', fontSize: '0.88rem', display: 'block', marginBottom: '4px' }}>
-                  Lesson Content Currently Unavailable for AI Summary
+                  {_ts('lesson_content_currently_unavail_6f5942')}
                 </strong>
                 <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   {summary.overview ||
@@ -408,7 +410,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
               >
                 <div style={{ fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                   <Sparkles size={14} color="var(--primary)" />
-                  <span>🎯 Lesson Overview:</span>
+                  <span>{_ts('lesson_overview_7486fd')}</span>
                 </div>
                 <p style={{ margin: 0 }}>{summary.overview}</p>
               </div>
@@ -418,7 +420,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                 <div style={{ background: 'var(--bg-surface)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-main)', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <BookOpen size={14} color="var(--accent-cyan)" />
-                    <span>📚 What You Will Learn:</span>
+                    <span>{_ts('what_you_will_learn_a98ea6')}</span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '8px' }}>
                     {summary.learningObjectives.map((obj, idx) => (
@@ -458,7 +460,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <Lightbulb size={14} color="#ffd700" />
-                      <span>💡 Detailed Explanation in Simple Words:</span>
+                      <span>{_ts('detailed_explanation_in_simple_w_32228e')}</span>
                     </div>
                     {collapsedSections['detailed'] ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
                   </div>
@@ -492,7 +494,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                                 color: 'var(--text-main)',
                               }}
                             >
-                              <strong>🌟 Everyday Analogy:</strong> {item.analogy}
+                              <strong>{_ts('everyday_analogy_9b05a4')}</strong> {item.analogy}
                             </div>
                           )}
                         </div>
@@ -507,7 +509,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-main)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Layers size={14} color="var(--primary)" />
-                    <span>🔑 Important Concepts & Definitions:</span>
+                    <span>{_ts('important_concepts_definitions_fdc00c')}</span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
                     {summary.importantConcepts.map((c, idx) => (
@@ -552,7 +554,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-main)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Code2 size={14} color="var(--accent-purple)" />
-                    <span>🛠️ Practical Examples & Code Breakdown:</span>
+                    <span>{_ts('practical_examples_code_breakdow_392ee4')}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {summary.practicalExamples.map((ex, idx) => (
@@ -596,7 +598,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                         {ex.lineByLineExplanation && ex.lineByLineExplanation.length > 0 && (
                           <div style={{ marginBottom: '8px' }}>
                             <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                              Line-by-Line Breakdown:
+                              {_ts('line_by_line_breakdown_d477af')}
                             </span>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                               {ex.lineByLineExplanation.map((line, lIdx) => (
@@ -624,7 +626,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                             }}
                           >
                             <Terminal size={12} />
-                            <span>Output: {ex.expectedOutput}</span>
+                            <span>{_ts('output_b1282d')} {ex.expectedOutput}</span>
                           </div>
                         )}
                       </div>
@@ -638,7 +640,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-main)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <ListOrdered size={14} color="var(--primary)" />
-                    <span>🪜 Step-by-Step Procedure:</span>
+                    <span>{_ts('step_by_step_procedure_eb05f9')}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {summary.stepByStepProcess.map((step) => (
@@ -686,7 +688,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-main)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Award size={14} color="var(--success)" />
-                    <span>📌 Key Takeaways to Remember:</span>
+                    <span>{_ts('key_takeaways_to_remember_e9b273')}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {summary.keyTakeaways.map((point, idx) => (
@@ -724,7 +726,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                 >
                   <div style={{ fontWeight: 800, fontSize: '0.84rem', color: '#ffd700', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                     <Clock size={14} color="#ffd700" />
-                    <span>⚡ Quick Exam Revision (5-Minute Review):</span>
+                    <span>{_ts('quick_exam_revision_5_minute_rev_1159fe')}</span>
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: '#fef3c7', lineHeight: 1.55 }}>
                     {summary.quickRevision}
@@ -737,7 +739,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-main)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <HelpCircle size={14} color="var(--primary)" />
-                    <span>❓ Important Self-Test Questions:</span>
+                    <span>{_ts('important_self_test_questions_9716b9')}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {summary.importantQuestions.map((q, idx) => {
@@ -771,13 +773,13 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                                 flexShrink: 0,
                               }}
                             >
-                              {isRevealed ? 'Hide Answer' : 'Show Answer'}
+                              {isRevealed ? _ts('hide_answer_f785f7') : _ts('show_answer_d69eb9')}
                             </button>
                           </div>
 
                           {q.hint && !isRevealed && (
                             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px', fontStyle: 'italic' }}>
-                              Hint: {q.hint}
+                              {_ts('hint_b31ebf')} {q.hint}
                             </div>
                           )}
 
@@ -794,7 +796,7 @@ export const AILessonSummaryPanel: React.FC<AILessonSummaryPanelProps> = ({
                                 lineHeight: 1.45,
                               }}
                             >
-                              <strong>Mentor Answer:</strong> {q.answer}
+                              <strong>{_ts('mentor_answer_87cbbd')}</strong> {q.answer}
                             </div>
                           )}
                         </div>

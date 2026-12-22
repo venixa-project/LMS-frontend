@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   size?: number;
@@ -11,6 +12,7 @@ interface Props {
  * Complies with Google Meet brand guidelines (Green, Blue, Yellow, Red facets)
  */
 export const GoogleMeetIcon: React.FC<Props> = ({ size = 18, className, style }) => {
+  const { t: _ts } = useTranslation('screens');
   return (
     <svg
       width={size}
@@ -20,7 +22,7 @@ export const GoogleMeetIcon: React.FC<Props> = ({ size = 18, className, style })
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0, ...style }}
-      aria-label="Google Meet"
+      aria-label={_ts('google_meet_8ecf06')}
     >
       {/* Blue body left */}
       <path

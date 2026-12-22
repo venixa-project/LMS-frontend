@@ -1,0 +1,17 @@
+{
+  "title": "ട്രെയിനർ ഡാഷ്‌ബോർഡ്",
+  "assignedCourses": "അസൈൻ ചെയ്ത കോഴ്സുകൾ",
+  "assignedClasses": "ക്ലാസുകൾ",
+  "assignedStudents": "വിദ്യാർത്ഥികൾ",
+  "pendingEvaluations": "ബാക്കിയുള്ളവ",
+  "upcomingLive": "വരാനിരിക്കുന്ന ലൈവ്",
+  "myCourses": "എന്റെ കോഴ്സുകൾ",
+  "allCourses": "എല്ലാ കോഴ്സുകളും",
+  "addNewCourse": "പുതിയ കോഴ്സ്",
+  "createAssignment": "അസൈൻമെന്റ്",
+  "createAssessment": "പരീക്ഷ",
+  "gradingQueue": "ഗ്രേഡിംഗ് ക്യൂ",
+  "markAttendance": "ഹാജർ രേഖപ്പെടുത്തുക",
+  "studentProgress": "വിദ്യാർത്ഥി പുരോഗതി",
+  "courseAnnouncements": "പ്രഖ്യാപനങ്ങൾ"
+}

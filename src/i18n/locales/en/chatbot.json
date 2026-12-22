@@ -1,0 +1,14 @@
+{
+  "title": "VeniLearn LMS Assistant",
+  "subtitle": "Internal LMS Help & FAQs",
+  "welcome": "Hello! I am your VeniLearn LMS Assistant. Ask me anything about using VeniLearn LMS in your role.",
+  "suggestedQuestions": "Suggested Questions",
+  "placeholder": "Ask about VeniLearn LMS...",
+  "send": "Send",
+  "clearHistory": "Clear Chat",
+  "clearConfirm": "Clear conversation history?",
+  "typing": "Assistant is typing...",
+  "lmsOnlyBadge": "LMS-Only Assistant",
+  "emptyHistory": "Tap a suggested question below or type your question about VeniLearn LMS.",
+  "errorReply": "Unable to reach the LMS Assistant right now. Please try again."
+}

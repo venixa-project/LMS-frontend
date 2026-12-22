@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { useThemeStore } from '../lib/themeStore';
+import { useTranslation } from 'react-i18next';
 
 interface ThemeToggleSwitchProps {
   className?: string;
@@ -11,6 +12,7 @@ export const ThemeToggleSwitch: React.FC<ThemeToggleSwitchProps> = ({
   className = '',
   size = 'md',
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { preference, toggleTheme } = useThemeStore();
   const isDark = preference === 'dark';
 
@@ -78,8 +80,8 @@ export const ThemeToggleSwitch: React.FC<ThemeToggleSwitchProps> = ({
           fontSize: dimensions.text,
         }}
       >
-        <span>LIGHT</span>
-        <span>MODE</span>
+        <span>{_ts('light_f85898')}</span>
+        <span>{_ts('mode_b742db')}</span>
       </div>
 
       {/* Dark Mode Label (Visible on right when in Dark Mode) */}
@@ -103,8 +105,8 @@ export const ThemeToggleSwitch: React.FC<ThemeToggleSwitchProps> = ({
           fontSize: dimensions.text,
         }}
       >
-        <span>DARK</span>
-        <span>MODE</span>
+        <span>{_ts('dark_acaef5')}</span>
+        <span>{_ts('mode_b742db')}</span>
       </div>
 
       {/* 3D Convex Neumorphic Sliding Knob */}

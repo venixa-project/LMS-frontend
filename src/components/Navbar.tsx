@@ -10,6 +10,8 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useOrganisationBranding } from '../lib/useOrganisationBranding';
 import { AnimatedAvatar } from './AnimatedAvatar';
+import { LanguageSelector } from './LanguageSelector';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   onToggleSidebar: () => void;
@@ -26,6 +28,7 @@ export const Navbar: React.FC<Props> = ({
   isNotificationsOpen = false,
   onOpenSearch
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user, logout, unreadNotifications } = useAuthStore();
   const { preference, resolvedTheme, setTheme } = useThemeStore();
   const [selectedOrgId, setSelectedOrgId] = useState(() => sessionStorage.getItem('venilearn_active_org_id') || user?.organizationId || (typeof window !== 'undefined' ? localStorage.getItem('venilearn_active_tenant_id') : null) || 'org-001');
@@ -53,8 +56,8 @@ export const Navbar: React.FC<Props> = ({
           className="btn btn-secondary btn-sm"
           onClick={onToggleSidebar}
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px' }}
-          title="Toggle sidebar navigation (Ctrl+B)"
-          aria-label="Toggle sidebar navigation"
+          title={_ts('toggle_sidebar_navigation_ctrl_b_ac1d8a')}
+          aria-label={_ts('toggle_sidebar_navigation_bb5d24')}
         >
           <Menu size={18} />
         </button>
@@ -89,7 +92,7 @@ export const Navbar: React.FC<Props> = ({
           >
             <img
               src={isPlatformAdmin ? '/logo.png' : navbarLogoSrc}
-              alt={isPlatformAdmin ? 'VeniLearn Platform' : companyName}
+              alt={isPlatformAdmin ? _ts('venilearn_platform_be2bd5') : companyName}
               style={{
                 maxWidth: '100%',
                 maxHeight: '100%',
@@ -152,8 +155,8 @@ export const Navbar: React.FC<Props> = ({
         <button
           onClick={onOpenSearch}
           className="nav-search-btn"
-          title="Search"
-          aria-label="Search"
+          title={_ts('search_133484')}
+          aria-label={_ts('search_133484')}
         >
           <Search size={15} style={{ color: '#94A3B8', strokeWidth: 2, flexShrink: 0 }} />
           <span className="nav-search-text">Search...</span>
@@ -161,6 +164,9 @@ export const Navbar: React.FC<Props> = ({
 
         {/* Neumorphic Light / Dark Mode Toggle Switch */}
         <ThemeToggleSwitch size="md" />
+
+        {/* Multilingual Language Selector */}
+        <LanguageSelector />
 
         {/* Liquid Glass Notification Bell */}
         <button
@@ -189,8 +195,8 @@ export const Navbar: React.FC<Props> = ({
             color: isNotificationsOpen ? 'var(--brand-indigo-soft, #818CF8)' : 'var(--text-main)',
             cursor: 'pointer',
           }}
-          title={unreadNotifications > 0 ? `${unreadNotifications} unread notifications` : 'Notifications'}
-          aria-label={unreadNotifications > 0 ? `${unreadNotifications} unread notifications` : 'Notifications'}
+          title={unreadNotifications > 0 ? `${unreadNotifications} unread notifications` : _ts('notifications_a274f4')}
+          aria-label={unreadNotifications > 0 ? `${unreadNotifications} unread notifications` : _ts('notifications_a274f4')}
           aria-expanded={isNotificationsOpen}
           aria-haspopup="dialog"
         >
@@ -228,7 +234,7 @@ export const Navbar: React.FC<Props> = ({
             className="btn btn-primary btn-sm"
             style={{ fontWeight: 600, padding: '6px 14px' }}
           >
-            Log In
+            {_ts('log_in_3bbbad')}
           </Link>
         ) : (
           <div style={{ position: 'relative' }}>
@@ -316,11 +322,11 @@ export const Navbar: React.FC<Props> = ({
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <Shield size={15} />
-                      <span>Switch Role</span>
+                      <span>{_ts('switch_role_a2b26c')}</span>
                     </span>
                     <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                       {user?.activeRole === 'trainer' || user?.activeRole === 'instructor' || user?.activeRole === 'assessment_author' || user?.activeRole === 'grader'
-                        ? 'Trainer'
+                        ? _ts('trainer_6a637f')
                         : user?.activeRole === 'student' || user?.activeRole === 'learner'
                         ? 'Student'
                         : user?.activeRole === 'platform_admin'
@@ -345,7 +351,7 @@ export const Navbar: React.FC<Props> = ({
                   onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                 >
                   <User size={15} />
-                  <span>Profile & Security</span>
+                  <span>{_ts('profile_security_49702a')}</span>
                 </Link>
               </div>
 
@@ -367,7 +373,7 @@ export const Navbar: React.FC<Props> = ({
                   onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                 >
                   <LogOut size={15} />
-                  <span>Sign Out</span>
+                  <span>{_ts('sign_out_375e08')}</span>
                 </button>
               </div>
             </div>

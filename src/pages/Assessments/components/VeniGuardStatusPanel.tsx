@@ -6,6 +6,7 @@ import {
   Video, User, ExternalLink
 } from 'lucide-react';
 import { GoogleMeetIcon } from '../../../components/GoogleMeet';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   policy: ProctoringPolicy;
@@ -36,6 +37,7 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
   onOpenJitsi,
   onReportIncident,
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const [showSupportModal, setShowSupportModal] = useState(false);
 
   const formatRecDuration = (sec: number) => {
@@ -65,7 +67,7 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Shield size={16} color="#3B82F6" />
             <span style={{ fontWeight: 800, fontSize: '0.88rem', letterSpacing: '0.3px', color: 'var(--text-main)' }}>
-              VeniGuard
+              {_ts('veniguard_3287ef')}
             </span>
           </div>
 
@@ -88,7 +90,7 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
             </span>
             {candidateId && (
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.72rem', fontFamily: 'monospace' }}>
-                (ID: {candidateId})
+                {_ts('id_816c02')} {candidateId})
               </span>
             )}
           </div>
@@ -107,12 +109,12 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
                 color: isScreenSharing ? 'var(--text-main)' : 'var(--danger)',
                 fontWeight: 500,
               }}
-              title={isScreenSharing ? 'Screen capture active' : 'Screen share interrupted'}
+              title={isScreenSharing ? _ts('screen_capture_active_8915bf') : _ts('screen_share_interrupted_248ff4')}
             >
-              <Monitor size={14} color={isScreenSharing ? '#3B82F6' : 'var(--danger)'} />
-              <span>Screen:</span>
+              <Monitor size={14} color={isScreenSharing ? '#3B82F6' : _ts('var_danger_263e90')} />
+              <span>{_ts('screen_4e6faa')}</span>
               <span style={{ fontWeight: 700, color: isScreenSharing ? 'var(--success)' : 'var(--danger)' }}>
-                {isScreenSharing ? 'Active' : 'Offline'}
+                {isScreenSharing ? _ts('active_4d3d76') : _ts('offline_8d9da4')}
               </span>
             </div>
           )}
@@ -129,10 +131,10 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
                 fontWeight: 500,
               }}
             >
-              <Mic size={14} color={isMicActive ? '#818CF8' : 'var(--danger)'} />
-              <span>Mic:</span>
+              <Mic size={14} color={isMicActive ? '#818CF8' : _ts('var_danger_263e90')} />
+              <span>{_ts('mic_e90fc6')}</span>
               <span style={{ fontWeight: 700, color: isMicActive ? 'var(--success)' : 'var(--danger)' }}>
-                {isMicActive ? 'Active' : 'Offline'}
+                {isMicActive ? _ts('active_4d3d76') : _ts('offline_8d9da4')}
               </span>
             </div>
           )}
@@ -149,10 +151,10 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
                 fontWeight: 500,
               }}
             >
-              <Camera size={14} color={isWebcamActive ? '#EC4899' : 'var(--danger)'} />
-              <span>Cam:</span>
+              <Camera size={14} color={isWebcamActive ? '#EC4899' : _ts('var_danger_263e90')} />
+              <span>{_ts('cam_c79519')}</span>
               <span style={{ fontWeight: 700, color: isWebcamActive ? 'var(--success)' : 'var(--danger)' }}>
-                {isWebcamActive ? 'Active' : 'Offline'}
+                {isWebcamActive ? _ts('active_4d3d76') : _ts('offline_8d9da4')}
               </span>
             </div>
           )}
@@ -169,9 +171,9 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
             }}
           >
             {isOnline ? <Wifi size={14} color="var(--success)" /> : <WifiOff size={14} color="var(--danger)" />}
-            <span>Sync:</span>
+            <span>{_ts('sync_7ad69b')}</span>
             <span style={{ fontWeight: 700, color: isOnline ? 'var(--success)' : 'var(--danger)' }}>
-              {isOnline ? 'Online' : 'Reconnecting...'}
+              {isOnline ? _ts('online_54f664') : 'Reconnecting...'}
             </span>
           </div>
         </div>
@@ -202,7 +204,7 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
                 animation: 'pulse 1.5s infinite',
               }}
             />
-            <span>REC {formatRecDuration(recordingSeconds)}</span>
+            <span>{_ts('rec_d6d269')} {formatRecDuration(recordingSeconds)}</span>
           </div>
 
           {meetUrl && (
@@ -219,10 +221,10 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
                 color: '#fff',
                 textDecoration: 'none',
               }}
-              title="Open Google Meet Proctored Call"
+              title={_ts('open_google_meet_proctored_call_aa0bb7')}
             >
               <GoogleMeetIcon size={14} />
-              <span>Meet Call ↗</span>
+              <span>{_ts('meet_call_b7bd8e')}</span>
             </a>
           )}
 
@@ -232,7 +234,7 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
             style={{ fontSize: '0.72rem', padding: '4px 10px', gap: '5px' }}
           >
             <LifeBuoy size={13} color="#3B82F6" />
-            Technical Support
+            {_ts('technical_support_fec5f9')}
           </button>
         </div>
       </div>
@@ -244,7 +246,7 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
             <div className="modal-header">
               <h3 style={{ fontSize: '1.1rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <LifeBuoy size={18} color="#3B82F6" />
-                VeniGuard Technical Incident Support
+                {_ts('veniguard_technical_incident_sup_d59017')}
               </h3>
               <button onClick={() => setShowSupportModal(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={18} />
@@ -253,27 +255,27 @@ export const VeniGuardStatusPanel: React.FC<Props> = ({
             <div className="modal-body" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               <div style={{ background: 'var(--bg-input)', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '14px' }}>
                 <div style={{ fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>
-                  Your Answers are Protected
+                  {_ts('your_answers_are_protected_cab87e')}
                 </div>
-                VeniLearn continuously autosaves your selected answers locally and in the secure store. If your internet disconnects or your browser crashes, your answers will not be lost.
+                {_ts('venilearn_continuously_autosaves_b2537d')}
               </div>
 
               <div style={{ marginBottom: '12px' }}>
-                <strong>If you experience a technical interruption:</strong>
+                <strong>{_ts('if_you_experience_a_technical_in_b6705f')}</strong>
                 <ol style={{ margin: '6px 0 0 16px', padding: 0 }}>
-                  <li>Do not panic — accidental interruptions will not fail your exam.</li>
-                  <li>Click <em>Resume Screen Sharing</em> or <em>Test Connection</em> on the recovery screen.</li>
-                  <li>After submission, you can submit an explanation on your <strong>My Proctoring Report</strong> page.</li>
+                  <li>{_ts('do_not_panic_accidental_interrup_66391f')}</li>
+                  <li>{_ts('click_316853')} <em>{_ts('resume_screen_sharing_4cecbb')}</em> {_ts('or_e81c4e')} <em>{_ts('test_connection_49ab5a')}</em> {_ts('on_the_recovery_screen_7392b2')}</li>
+                  <li>{_ts('after_submission_you_can_submit__efbd85')} <strong>{_ts('my_proctoring_report_202f41')}</strong> page.</li>
                 </ol>
               </div>
 
               <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                Emergency Desk: <strong>support@venilearn.org</strong> (Ref: {policy.name})
+                {_ts('emergency_desk_3b9928')} <strong>{_ts('support_venilearn_org_c81852')}</strong> {_ts('ref_aacbd8')} {policy.name})
               </p>
             </div>
             <div className="modal-footer">
               <button className="btn btn-primary btn-sm" onClick={() => setShowSupportModal(false)}>
-                Return to Assessment
+                {_ts('return_to_assessment_e34bdc')}
               </button>
             </div>
           </div>

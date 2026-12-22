@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../../lib/store';
+import { useTranslation } from 'react-i18next';
+import { LanguageSelector } from '../../components/LanguageSelector';
 import { useOrganisationBranding } from '../../lib/useOrganisationBranding';
 import {
   Mail,
@@ -16,6 +18,8 @@ import {
 import { PRIVACY_POLICY, TERMS_AND_CONDITIONS, LegalDocument } from '../../data/legalPolicies';
 
 export const LoginPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
+  const { t } = useTranslation('common');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -48,9 +52,6 @@ export const LoginPage: React.FC = () => {
         }
         if (parsed?.email) {
           setEmail(parsed.email);
-          if (typeof parsed?.password === 'string' && parsed.password.length > 0) {
-            setPassword(parsed.password);
-          }
           setRememberMe(true);
         }
       }
@@ -622,23 +623,28 @@ export const LoginPage: React.FC = () => {
               }}
             />
             <div style={{ textAlign: 'left', lineHeight: 1.1 }}>
-              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1E1B4B', letterSpacing: '-0.02em' }}>VeniLearn</div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#312E81', letterSpacing: '0.04em' }}>AI-Enabled Learning Management System</div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1E1B4B', letterSpacing: '-0.02em' }}>{_ts('venilearn_f9c725')}</div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#312E81', letterSpacing: '0.04em' }}>{_ts('ai_enabled_learning_management_s_5e3cf1')}</div>
             </div>
           </div>
-          <div style={{ fontSize: '0.86rem', color: '#4F46E5', fontWeight: 700, marginTop: '2px' }}>Learn • Grow • Achieve</div>
+          <div style={{ fontSize: '0.86rem', color: '#4F46E5', fontWeight: 700, marginTop: '2px' }}>{_ts('learn_grow_achieve_6b70b5')}</div>
           <div className="campus-mobile-subtitle-row">
             <div className="campus-mobile-subtitle-line" />
             <span style={{ fontSize: '0.74rem', color: '#475569', fontWeight: 500, whiteSpace: 'nowrap' }}>
-              Your complete learning platform for a brighter future
+              {_ts('your_complete_learning_platform__1ede28')}
             </span>
             <div className="campus-mobile-subtitle-line" />
           </div>
         </div>
 
+        {/* Language Selector Bar */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
+          <LanguageSelector syncBackend={false} />
+        </div>
+
         {/* Card Title & Subtitle */}
-        <h1 className="venilearn-title">Welcome Back!</h1>
-        <p className="venilearn-subtitle">Sign in to continue your learning journey</p>
+        <h1 className="venilearn-title">{t('welcome', { defaultValue: 'Welcome Back!' })}</h1>
+        <p className="venilearn-subtitle">{t('signInSubtitle', { defaultValue: 'Sign in to continue your learning journey' })}</p>
 
         {/* Error Alert */}
         {error && (
@@ -651,12 +657,12 @@ export const LoginPage: React.FC = () => {
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} autoComplete="off" noValidate>
           {/* Email Address Field */}
           <div className="campus-field-group">
             <div className="campus-field-label-row">
               <Mail size={14} style={{ color: '#0F172A' }} />
-              <span>Email Address</span>
+              <span>{t('emailAddress', { defaultValue: 'Email Address' })}</span>
             </div>
             <div className="campus-input-container">
               <Mail size={19} className="campus-input-icon" />
@@ -664,8 +670,8 @@ export const LoginPage: React.FC = () => {
                 type="email"
                 required
                 data-allow-custom="true"
-                autoComplete="email"
-                placeholder="Email Address"
+                autoComplete="off"
+                placeholder={_ts('email_address_643a86')}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -680,7 +686,7 @@ export const LoginPage: React.FC = () => {
           <div className="campus-field-group">
             <div className="campus-field-label-row">
               <Lock size={14} style={{ color: '#0F172A' }} />
-              <span>Password</span>
+              <span>{_ts('password_dc647e')}</span>
             </div>
             <div className="campus-input-container">
               <Lock size={19} className="campus-input-icon" />
@@ -688,8 +694,8 @@ export const LoginPage: React.FC = () => {
                 type={showPassword ? 'text' : 'password'}
                 required
                 data-allow-custom="true"
-                autoComplete="current-password"
-                placeholder="Password"
+                autoComplete="new-password"
+                placeholder={_ts('password_dc647e')}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -700,7 +706,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? _ts('hide_password_3f5b7a') : _ts('show_password_a1cc7b')}
                 className="campus-eye-toggle"
               >
                 {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -717,11 +723,11 @@ export const LoginPage: React.FC = () => {
                 onChange={(e) => handleRememberMeChange(e.target.checked)}
                 className="campus-remember-checkbox"
               />
-              <span>Remember me</span>
+              <span>{_ts('remember_me_878530')}</span>
             </label>
 
             <Link to="/forgot-password" className="campus-forgot-link">
-              Forgot password?
+              {_ts('forgot_password_8458ba')}
             </Link>
           </div>
 
@@ -756,7 +762,7 @@ export const LoginPage: React.FC = () => {
                 }}
               />
               <span>
-                By signing in you agree to{' '}
+                {_ts('by_signing_in_you_agree_to_a8d522')}{' '}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -776,9 +782,9 @@ export const LoginPage: React.FC = () => {
                     fontFamily: 'inherit',
                   }}
                 >
-                  Privacy Policy
+                  {_ts('privacy_policy_fa2ead')}
                 </button>{' '}
-                and{' '}
+                {_ts('and_be5d5d')}{' '}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -798,7 +804,7 @@ export const LoginPage: React.FC = () => {
                     fontFamily: 'inherit',
                   }}
                 >
-                  Terms and Conditions
+                  {_ts('terms_and_conditions_97abaa')}
                 </button>
               </span>
             </label>
@@ -828,10 +834,10 @@ export const LoginPage: React.FC = () => {
             className="campus-signin-btn"
           >
             {isLoading ? (
-              <span>Signing in...</span>
+              <span>{_ts('signing_in_4381b6')}</span>
             ) : (
               <>
-                <span>Sign In</span>
+                <span>{t('signIn', { defaultValue: 'Sign In' })}</span>
                 <ArrowRight size={18} strokeWidth={2.4} />
               </>
             )}
@@ -840,15 +846,15 @@ export const LoginPage: React.FC = () => {
 
         {/* Footer: Sign Up Link */}
         <div className="campus-card-footer" style={{ marginTop: '22px' }}>
-          Don't have an account?{' '}
+          {_ts('don_t_have_an_account_a5f612')}{' '}
           <Link to="/register" className="campus-create-link">
-            Sign up
+            {_ts('sign_up_d9776f')}
           </Link>
         </div>
 
         {/* Mobile Curved Wave Footer */}
         <div className="campus-mobile-wave">
-          VeniLearn LMS - Educational Excellence
+          {_ts('venilearn_lms_educational_excell_cf6c3d')}
         </div>
       </div>
 
@@ -907,14 +913,14 @@ export const LoginPage: React.FC = () => {
                       {doc.title}
                     </h2>
                     <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>
-                      Effective Date: {doc.effectiveDate} &bull; Last Updated: {doc.lastUpdated} &bull; Venixa Private Limited, India
+                      {_ts('effective_date_60edb6')} {doc.effectiveDate} {_ts('bull_last_updated_204310')} {doc.lastUpdated} {_ts('bull_venixa_private_limited_indi_5b2e83')}
                     </div>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveLegalDoc(null)}
-                  aria-label="Close"
+                  aria-label={_ts('close_d3d2e6')}
                   style={{
                     background: 'rgba(255,255,255,0.2)',
                     border: 'none',
@@ -991,7 +997,7 @@ export const LoginPage: React.FC = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  Close
+                  {_ts('close_d3d2e6')}
                 </button>
                 <button
                   type="button"
@@ -1010,7 +1016,7 @@ export const LoginPage: React.FC = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  I Agree &amp; Continue
+                  {_ts('i_agree_amp_continue_e10559')}
                 </button>
               </div>
             </div>

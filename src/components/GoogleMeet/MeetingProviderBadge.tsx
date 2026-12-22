@@ -1,5 +1,6 @@
 import React from 'react';
 import { GoogleMeetIcon } from './GoogleMeetIcon';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   provider?: string;
@@ -22,6 +23,7 @@ export const MeetingProviderBadge: React.FC<Props> = ({
   style,
   className = '',
 }) => {
+  const { t: _ts } = useTranslation('screens');
   const configured = hasLink !== undefined ? hasLink : isConfigured;
   const iconSize = size === 'sm' ? 12 : size === 'lg' ? 16 : 13;
   const fontSize = size === 'sm' ? '0.68rem' : size === 'lg' ? '0.8rem' : '0.72rem';
@@ -69,7 +71,7 @@ export const MeetingProviderBadge: React.FC<Props> = ({
     >
       <GoogleMeetIcon size={iconSize} />
       {showLabel && <span>{provider || 'Google Meet'}</span>}
-      {!configured && <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>(No link)</span>}
+      {!configured && <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>{_ts('no_link_76c067')}</span>}
     </span>
   );
 };

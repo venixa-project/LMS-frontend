@@ -12,8 +12,10 @@ import {
   Award, Check, ExternalLink, Sparkles, Share2, Layers,
   AlertTriangle, FileText, ChevronRight, UserPlus
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const PublicCourseDetailsPage: React.FC = () => {
+  const { t: _ts } = useTranslation('screens');
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,7 +47,7 @@ export const PublicCourseDetailsPage: React.FC = () => {
       <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center' }}>
           <div className="pulse-indicator" style={{ width: '14px', height: '14px', margin: '0 auto 12px' }} />
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Loading course curriculum...</div>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{_ts('loading_course_curriculum_0e0050')}</div>
         </div>
       </div>
     );
@@ -75,16 +77,16 @@ export const PublicCourseDetailsPage: React.FC = () => {
           }}>
             <AlertCircle size={32} />
           </div>
-          <h2 style={{ fontSize: '1.4rem', margin: '0 0 8px 0' }}>Course Not Found</h2>
+          <h2 style={{ fontSize: '1.4rem', margin: '0 0 8px 0' }}>{_ts('course_not_found_b02676')}</h2>
           <p className="text-secondary text-sm" style={{ margin: '0 0 24px 0' }}>
-            The course identifier <code>{id}</code> does not exist or has been permanently removed. Please check the URL or browse available offerings in the curriculum catalog.
+            {_ts('the_course_identifier_7b2762')} <code>{id}</code> {_ts('does_not_exist_or_has_been_perma_6fbb89')}
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
             <Link to="/catalog" className="btn btn-primary">
-              <BookOpen size={15} /> Browse Course Catalog
+              <BookOpen size={15} /> {_ts('browse_course_catalog_e59e35')}
             </Link>
             <Link to="/" className="btn btn-secondary">
-              Go to Home
+              {_ts('go_to_home_d78de1')}
             </Link>
           </div>
         </div>
@@ -135,13 +137,13 @@ export const PublicCourseDetailsPage: React.FC = () => {
           }}>
             <AlertCircle size={32} />
           </div>
-          <h2 style={{ fontSize: '1.4rem', margin: '0 0 8px 0' }}>Course Unavailable</h2>
+          <h2 style={{ fontSize: '1.4rem', margin: '0 0 8px 0' }}>{_ts('course_unavailable_b0d189')}</h2>
           <p className="text-secondary text-sm" style={{ margin: '0 0 24px 0' }}>
-            This course is currently in draft or review status and is only accessible by its appointed instructor or institution administrator.
+            {_ts('this_course_is_currently_in_draf_ab70f3')}
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
             <Link to={isFaculty ? '/courses' : '/catalog'} className="btn btn-primary">
-              <BookOpen size={15} /> {isFaculty ? 'Back to My Courses' : 'Browse Course Catalog'}
+              <BookOpen size={15} /> {isFaculty ? _ts('back_to_my_courses_a04be6') : _ts('browse_course_catalog_e59e35')}
             </Link>
           </div>
         </div>
@@ -208,20 +210,20 @@ export const PublicCourseDetailsPage: React.FC = () => {
               className="btn btn-secondary btn-sm"
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <Share2 size={14} /> Share Course & Recipients
+              <Share2 size={14} /> {_ts('share_course_recipients_5c6eeb')}
             </Link>
           )}
 
           {isAuthenticated ? (
             <span className="badge badge-draft" style={{ fontSize: '0.75rem' }}>
-              Logged in: <strong>{user?.displayName}</strong> ({user?.activeRole})
+              {_ts('logged_in_6b05c4')} <strong>{user?.displayName}</strong> ({user?.activeRole})
             </span>
           ) : (
             <Link
               to={`/login?redirect=${encodeURIComponent(location.pathname)}`}
               className="btn btn-primary btn-sm"
             >
-              Sign In to Your Account
+              {_ts('sign_in_to_your_account_9c6947')}
             </Link>
           )}
         </div>
@@ -245,12 +247,12 @@ export const PublicCourseDetailsPage: React.FC = () => {
           <AlertTriangle size={20} style={{ flexShrink: 0 }} />
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-              Course Status: {course.status.toUpperCase()} &bull; Not Open for Public Enrollment
+              {_ts('course_status_9daeee')} {course.status.toUpperCase()} {_ts('bull_not_open_for_public_enrollm_c5cd8d')}
             </div>
             <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem' }}>
               {isTrainerOrAdmin
-                ? 'You are viewing an administrative preview of this curriculum. Learners cannot register until this course is Published.'
-                : 'This course is currently in authoring/review and is not accepting student registrations.'}
+                ? _ts('you_are_viewing_an_administrativ_8eceaf')
+                : _ts('this_course_is_currently_in_auth_835858')}
             </p>
           </div>
         </div>
@@ -271,9 +273,9 @@ export const PublicCourseDetailsPage: React.FC = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
               <span className="badge badge-primary">{course.category}</span>
-              <span className="badge badge-draft">{course.level || 'Intermediate'} Level</span>
+              <span className="badge badge-draft">{course.level || 'Intermediate'} {_ts('level_a0db49')}</span>
               <span className="badge badge-secondary">{course.language || 'English'}</span>
-              <span className="text-muted text-xs font-semibold">Track ID: {course.id}</span>
+              <span className="text-muted text-xs font-semibold">{_ts('track_id_ff2bed')} {course.id}</span>
             </div>
 
             <h1 style={{ fontSize: '2rem', margin: '0 0 12px 0', lineHeight: 1.25 }}>
@@ -295,15 +297,15 @@ export const PublicCourseDetailsPage: React.FC = () => {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Clock size={16} color="var(--primary)" />
-                <span><strong>{course.durationHours || 40} Hours</strong> Curriculum</span>
+                <span><strong>{course.durationHours || 40} {_ts('hours_6a7e73')}</strong> {_ts('curriculum_3b3590')}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Layers size={16} color="var(--accent-purple)" />
-                <span><strong>{course.modules?.length || 0} Modules</strong> &bull; {totalLessons} Lessons</span>
+                <span><strong>{course.modules?.length || 0} {_ts('modules_bf17ac')}</strong> {_ts('bull_8d0ebc')} {totalLessons} {_ts('lessons_454723')}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Award size={16} color="var(--success)" />
-                <span>Verified Certificate of Completion</span>
+                <span>{_ts('verified_certificate_of_completi_5fcadd')}</span>
               </div>
             </div>
           </div>
@@ -312,7 +314,7 @@ export const PublicCourseDetailsPage: React.FC = () => {
           <div className="card" style={{ padding: '24px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
               <ShieldCheck size={20} color="var(--primary)" />
-              <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Lead Course Instructor</h2>
+              <h2 style={{ fontSize: '1.2rem', margin: 0 }}>{_ts('lead_course_instructor_a183ce')}</h2>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -336,13 +338,13 @@ export const PublicCourseDetailsPage: React.FC = () => {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{leadTrainer?.displayName || 'Dr. James Wilson'}</h3>
-                  <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>Faculty Lead</span>
+                  <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>{_ts('faculty_lead_8489e7')}</span>
                 </div>
                 <div className="text-secondary text-sm" style={{ marginTop: '2px' }}>
-                  {trainerDept?.name || 'Academic Faculty'} &bull; {leadTrainer?.specialization || 'Curriculum Architect'}
+                  {trainerDept?.name || 'Academic Faculty'} {_ts('bull_8d0ebc')} {leadTrainer?.specialization || 'Curriculum Architect'}
                 </div>
                 <p className="text-muted text-xs" style={{ margin: '6px 0 0 0' }}>
-                  Institutional course supervisor responsible for syllabus delivery, evaluation design, and live session facilitation.
+                  {_ts('institutional_course_supervisor__a9e260')}
                 </p>
               </div>
             </div>
@@ -352,7 +354,7 @@ export const PublicCourseDetailsPage: React.FC = () => {
           <div className="card" style={{ padding: '24px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
               <Sparkles size={20} color="var(--primary)" />
-              <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Learning Outcomes & Key Competencies</h2>
+              <h2 style={{ fontSize: '1.2rem', margin: 0 }}>{_ts('learning_outcomes_key_competenci_d68baa')}</h2>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
@@ -390,10 +392,10 @@ export const PublicCourseDetailsPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <BookOpen size={20} color="var(--primary)" />
-                <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Curriculum Syllabus Outline</h2>
+                <h2 style={{ fontSize: '1.2rem', margin: 0 }}>{_ts('curriculum_syllabus_outline_3b5e17')}</h2>
               </div>
               <span className="text-muted text-xs">
-                {course.modules?.length || 0} Modules &bull; {totalLessons} Lessons
+                {course.modules?.length || 0} {_ts('modules_bull_14ca4b')} {totalLessons} {_ts('lessons_454723')}
               </span>
             </div>
 
@@ -417,10 +419,10 @@ export const PublicCourseDetailsPage: React.FC = () => {
                     justifyContent: 'space-between'
                   }}>
                     <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                      Module {mIdx + 1}: {mod.title}
+                      {_ts('module_e55f75')} {mIdx + 1}: {mod.title}
                     </span>
                     <span className="text-muted text-xs">
-                      {mod.lessons?.length || 0} Lessons
+                      {mod.lessons?.length || 0} {_ts('lessons_454723')}
                     </span>
                   </div>
 
@@ -446,9 +448,9 @@ export const PublicCourseDetailsPage: React.FC = () => {
                           <span
                             className="badge badge-draft"
                             style={{ fontSize: '0.675rem', display: 'flex', alignItems: 'center', gap: '3px' }}
-                            title="Enroll to unlock full lesson video and assignments"
+                            title={_ts('enroll_to_unlock_full_lesson_vid_5b809b')}
                           >
-                            <Lock size={10} /> Enrolled Only
+                            <Lock size={10} /> {_ts('enrolled_only_b97bd4')}
                           </span>
                         </div>
                       </div>
@@ -465,38 +467,38 @@ export const PublicCourseDetailsPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <HelpCircle size={20} color="var(--warning, #f59e0b)" />
-                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Course Assessments & Evaluations</h2>
+                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>{_ts('course_assessments_evaluations_fc4d8c')}</h2>
                 </div>
                 <span className="badge badge-warning" style={{ fontSize: '0.75rem' }}>
-                  Faculty Grading Scope
+                  {_ts('faculty_grading_scope_7b3dee')}
                 </span>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '16px' }}>
                 <div style={{ background: 'var(--bg-input)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '4px' }}>Lesson Quizzes & Practice</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '4px' }}>{_ts('lesson_quizzes_practice_1843ed')}</div>
                   <div className="text-secondary text-xs">
-                    {course.modules?.reduce((sum, m) => sum + (m.lessons?.filter(l => l.type === 'quiz').length || 0), 0) || 2} interactive formative checkpoints configured
+                    {course.modules?.reduce((sum, m) => sum + (m.lessons?.filter(l => l.type === 'quiz').length || 0), 0) || 2} {_ts('interactive_formative_checkpoint_6b00b0')}
                   </div>
                 </div>
 
                 <div style={{ background: 'var(--bg-input)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '4px' }}>Module Evaluations</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '4px' }}>{_ts('module_evaluations_31a81d')}</div>
                   <div className="text-secondary text-xs">
-                    {course.modules?.filter(m => m.assessment).length || 1} summative module examinations active
+                    {course.modules?.filter(m => m.assessment).length || 1} {_ts('summative_module_examinations_ac_3cc582')}
                   </div>
                 </div>
 
                 <div style={{ background: 'var(--bg-input)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '4px' }}>Final Course Capstone</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '4px' }}>{_ts('final_course_capstone_6876ab')}</div>
                   <div className="text-secondary text-xs">
-                    {course.finalAssessment ? 'Configured & required for completion certificate' : 'Standard comprehensive assessment'}
+                    {course.finalAssessment ? _ts('configured_required_for_completi_76bd68') : _ts('standard_comprehensive_assessmen_c4a520')}
                   </div>
                 </div>
               </div>
 
               <p className="text-muted text-xs" style={{ margin: 0 }}>
-                Assessments are evaluated automatically and factored into learner completion certificates according to institutional minimum score rules.
+                {_ts('assessments_are_evaluated_automa_a63e39')}
               </p>
             </div>
           )}
@@ -507,7 +509,7 @@ export const PublicCourseDetailsPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <Users size={20} color="var(--primary)" />
-                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Assigned Students & Enrollment Progress</h2>
+                  <h2 style={{ fontSize: '1.2rem', margin: 0 }}>{_ts('assigned_students_enrollment_pro_020e4e')}</h2>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <Link
@@ -515,14 +517,14 @@ export const PublicCourseDetailsPage: React.FC = () => {
                     className="btn btn-secondary btn-sm"
                     style={{ fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '5px' }}
                   >
-                    <UserPlus size={13} /> Assign Students
+                    <UserPlus size={13} /> {_ts('assign_students_28f35e')}
                   </Link>
                   <Link
                     to={`/enrollments?courseId=${course.id}`}
                     className="btn btn-primary btn-sm"
                     style={{ fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '5px' }}
                   >
-                    <Users size={13} /> View Full Roster
+                    <Users size={13} /> {_ts('view_full_roster_e1c62c')}
                   </Link>
                 </div>
               </div>
@@ -532,21 +534,21 @@ export const PublicCourseDetailsPage: React.FC = () => {
                   <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--primary)' }}>
                     {currentLearners}
                   </div>
-                  <div className="text-muted text-xs">Total Active Learners</div>
+                  <div className="text-muted text-xs">{_ts('total_active_learners_f40f35')}</div>
                 </div>
                 <div style={{ height: '32px', width: '1px', background: 'var(--border-subtle)' }} />
                 <div>
                   <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--success)' }}>
                     {course.completionRate || 42}%
                   </div>
-                  <div className="text-muted text-xs">Average Progress</div>
+                  <div className="text-muted text-xs">{_ts('average_progress_4c33a8')}</div>
                 </div>
                 <div style={{ height: '32px', width: '1px', background: 'var(--border-subtle)' }} />
                 <div>
                   <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)' }}>
                     {maxCapacity}
                   </div>
-                  <div className="text-muted text-xs">Course Capacity</div>
+                  <div className="text-muted text-xs">{_ts('course_capacity_0e1bae')}</div>
                 </div>
               </div>
 
@@ -554,10 +556,10 @@ export const PublicCourseDetailsPage: React.FC = () => {
                 <table className="table" style={{ fontSize: '0.82rem' }}>
                   <thead>
                     <tr>
-                      <th>Learner</th>
-                      <th>Class / Cohort</th>
-                      <th>Curriculum Progress</th>
-                      <th>Status</th>
+                      <th>{_ts('learner_642eff')}</th>
+                      <th>{_ts('class_cohort_cb0a83')}</th>
+                      <th>{_ts('curriculum_progress_a768f1')}</th>
+                      <th>{_ts('status_ec53a8')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -598,7 +600,7 @@ export const PublicCourseDetailsPage: React.FC = () => {
           <div className="card" style={{ padding: '24px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
               <GraduationCap size={20} color="var(--accent-purple)" />
-              <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Prerequisites & Enrollment Requirements</h2>
+              <h2 style={{ fontSize: '1.2rem', margin: 0 }}>{_ts('prerequisites_enrollment_require_ff9a16')}</h2>
             </div>
             <ul style={{ margin: 0, paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.7 }}>
               {(course.prerequisites && course.prerequisites.length > 0
@@ -665,34 +667,34 @@ export const PublicCourseDetailsPage: React.FC = () => {
                 color: '#fff',
                 fontWeight: 600
               }}>
-                {course.durationHours || 40} Hours
+                {course.durationHours || 40} {_ts('hours_6a7e73')}
               </div>
             </div>
 
             {/* Access Status & Availability */}
             <div style={{ marginBottom: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span className="text-muted text-xs font-semibold">ENROLLMENT STATUS</span>
+                <span className="text-muted text-xs font-semibold">{_ts('enrollment_status_4b5dcd')}</span>
                 {alreadyEnrolled ? (
-                  <span className="badge badge-active">Already Enrolled</span>
+                  <span className="badge badge-active">{_ts('already_enrolled_135f52')}</span>
                 ) : !isPublished ? (
-                  <span className="badge badge-warning">Unpublished</span>
+                  <span className="badge badge-warning">{_ts('unpublished_0774e1')}</span>
                 ) : isLinkDeactivated ? (
-                  <span className="badge badge-danger">Link Deactivated</span>
+                  <span className="badge badge-danger">{_ts('link_deactivated_e05b0a')}</span>
                 ) : isDeadlinePassed ? (
-                  <span className="badge badge-danger">Deadline Expired</span>
+                  <span className="badge badge-danger">{_ts('deadline_expired_3c5894')}</span>
                 ) : isCapacityFull ? (
-                  <span className="badge badge-warning">Capacity Full</span>
+                  <span className="badge badge-warning">{_ts('capacity_full_433340')}</span>
                 ) : (
-                  <span className="badge badge-active">Open for Enrollment</span>
+                  <span className="badge badge-active">{_ts('open_for_enrollment_88b1d7')}</span>
                 )}
               </div>
 
               <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                Institutional Access
+                {_ts('institutional_access_d70947')}
               </div>
               <p className="text-muted text-xs" style={{ margin: '2px 0 0 0' }}>
-                Covered under your VeniLearn academic subscription
+                {_ts('covered_under_your_venilearn_aca_0efca3')}
               </p>
             </div>
 
@@ -729,13 +731,13 @@ export const PublicCourseDetailsPage: React.FC = () => {
               fontSize: '0.825rem'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="text-muted">Enrolled Students:</span>
+                <span className="text-muted">{_ts('enrolled_students_331df0')}</span>
                 <strong>{currentLearners} / {maxCapacity}</strong>
               </div>
 
               {course.enrollmentDeadline && (
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className="text-muted">Registration Deadline:</span>
+                  <span className="text-muted">{_ts('registration_deadline_139a30')}</span>
                   <strong style={{ color: isDeadlinePassed ? 'var(--danger)' : 'var(--text-main)' }}>
                     {new Date(course.enrollmentDeadline).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                   </strong>
@@ -743,8 +745,8 @@ export const PublicCourseDetailsPage: React.FC = () => {
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="text-muted">Enrollment Type:</span>
-                <strong>{course.enrollmentApprovalRequired ? 'Approval Required' : 'Instant Automatic'}</strong>
+                <span className="text-muted">{_ts('enrollment_type_6c70f5')}</span>
+                <strong>{course.enrollmentApprovalRequired ? _ts('approval_required_f7cfb5') : _ts('instant_automatic_d04104')}</strong>
               </div>
             </div>
 
@@ -763,14 +765,14 @@ export const PublicCourseDetailsPage: React.FC = () => {
                       gap: '8px'
                     }}
                   >
-                    <Play size={16} /> Continue Learning &rarr;
+                    <Play size={16} /> {_ts('continue_learning_rarr_5b094f')}
                   </Link>
                   <Link
                     to="/my-learning"
                     className="btn btn-secondary"
                     style={{ justifyContent: 'center', fontSize: '0.85rem' }}
                   >
-                    View in My Enrolled Courses
+                    {_ts('view_in_my_enrolled_courses_86827a')}
                   </Link>
                 </>
               ) : isStudent || !isAuthenticated ? (
@@ -791,21 +793,21 @@ export const PublicCourseDetailsPage: React.FC = () => {
                   >
                     {!isAuthenticated ? (
                       <>
-                        <Lock size={16} /> Sign In to Join Course
+                        <Lock size={16} /> {_ts('sign_in_to_join_course_f85c8f')}
                       </>
                     ) : course.enrollmentApprovalRequired ? (
                       pendingApproval ? (
                         <>
-                          <Clock size={16} /> Request Pending Approval
+                          <Clock size={16} /> {_ts('request_pending_approval_5606c1')}
                         </>
                       ) : (
                         <>
-                          <Sparkles size={16} /> Request to Join Course
+                          <Sparkles size={16} /> {_ts('request_to_join_course_828750')}
                         </>
                       )
                     ) : (
                       <>
-                        <CheckCircle2 size={16} /> Join Course Now
+                        <CheckCircle2 size={16} /> {_ts('join_course_now_9e9233')}
                       </>
                     )}
                   </button>
@@ -817,7 +819,7 @@ export const PublicCourseDetailsPage: React.FC = () => {
                     style={{ justifyContent: 'center', padding: '12px', opacity: 0.7 }}
                   >
                     {isLinkDeactivated
-                      ? 'Enrollment Deactivated'
+                      ? _ts('enrollment_deactivated_70994f')
                       : isDeadlinePassed
                       ? 'Registration Deadline Expired'
                       : isCapacityFull
@@ -833,21 +835,21 @@ export const PublicCourseDetailsPage: React.FC = () => {
                     className="btn btn-primary"
                     style={{ justifyContent: 'center', gap: '6px', fontWeight: 600 }}
                   >
-                    <FileText size={15} /> Edit in Course Builder
+                    <FileText size={15} /> {_ts('edit_in_course_builder_b1bf3d')}
                   </Link>
                   <Link
                     to={`/course-player/${course.id}`}
                     className="btn btn-secondary"
                     style={{ justifyContent: 'center', gap: '6px' }}
                   >
-                    <Play size={15} /> Preview Course as Student
+                    <Play size={15} /> {_ts('preview_course_as_student_831e37')}
                   </Link>
                   <Link
                     to={`/courses/${course.id}/assign-students`}
                     className="btn btn-secondary"
                     style={{ justifyContent: 'center', gap: '6px' }}
                   >
-                    <UserPlus size={15} /> Assign Students
+                    <UserPlus size={15} /> {_ts('assign_students_28f35e')}
                   </Link>
                 </div>
               ) : (
@@ -860,28 +862,28 @@ export const PublicCourseDetailsPage: React.FC = () => {
                         className="btn btn-primary"
                         style={{ justifyContent: 'center', gap: '6px', fontWeight: 600 }}
                       >
-                        <FileText size={15} /> Edit Course / Lessons
+                        <FileText size={15} /> {_ts('edit_course_lessons_033235')}
                       </Link>
                       <Link
                         to={`/courses/${course.id}/assign-students`}
                         className="btn btn-secondary"
                         style={{ justifyContent: 'center', gap: '6px' }}
                       >
-                        <UserPlus size={15} /> Assign Students
+                        <UserPlus size={15} /> {_ts('assign_students_28f35e')}
                       </Link>
                       <Link
                         to={`/enrollments?courseId=${course.id}`}
                         className="btn btn-secondary"
                         style={{ justifyContent: 'center', gap: '6px' }}
                       >
-                        <Users size={15} /> View Enrollments
+                        <Users size={15} /> {_ts('view_enrollments_f7cbb6')}
                       </Link>
                       <Link
                         to={`/course-player/${course.id}`}
                         className="btn btn-secondary"
                         style={{ justifyContent: 'center', gap: '6px' }}
                       >
-                        <Play size={15} /> Preview Course as Student
+                        <Play size={15} /> {_ts('preview_course_as_student_831e37')}
                       </Link>
                     </>
                   ) : (
@@ -898,21 +900,21 @@ export const PublicCourseDetailsPage: React.FC = () => {
                           marginBottom: '4px'
                         }}
                       >
-                        Course created by {leadTrainer?.displayName || 'another faculty member'} (Read-Only)
+                        {_ts('course_created_by_4f0833')} {leadTrainer?.displayName || 'another faculty member'} {_ts('read_only_6dd645')}
                       </div>
                       <Link
                         to={`/course-player/${course.id}`}
                         className="btn btn-secondary"
                         style={{ justifyContent: 'center', gap: '6px' }}
                       >
-                        <Play size={15} /> Preview Course as Student
+                        <Play size={15} /> {_ts('preview_course_as_student_831e37')}
                       </Link>
                       <Link
                         to="/courses"
                         className="btn btn-secondary"
                         style={{ justifyContent: 'center', gap: '6px' }}
                       >
-                        <BookOpen size={15} /> Back to Course Catalog
+                        <BookOpen size={15} /> {_ts('back_to_course_catalog_a1788b')}
                       </Link>
                     </>
                   )}
@@ -921,7 +923,7 @@ export const PublicCourseDetailsPage: React.FC = () => {
             </div>
 
             <p className="text-muted text-xs" style={{ textAlign: 'center', marginTop: '16px', margin: '16px 0 0 0' }}>
-              🔒 Protected enrollment &bull; Official VeniLearn Course Gateway
+              {_ts('protected_enrollment_bull_offici_bb3ffd')}
             </p>
           </div>
         </div>
@@ -950,10 +952,10 @@ export const PublicCourseDetailsPage: React.FC = () => {
             </div>
 
             <h3 style={{ fontSize: '1.35rem', margin: '0 0 8px 0' }}>
-              Enrollment Successful!
+              {_ts('enrollment_successful_ba974d')}
             </h3>
             <p className="text-secondary text-sm" style={{ margin: '0 0 24px 0' }}>
-              You are now officially enrolled in <strong>"{course.title}"</strong>. All modules and lesson materials have been unlocked for your account.
+              {_ts('you_are_now_officially_enrolled__debbf2')} <strong>"{course.title}"</strong>{_ts('all_modules_and_lesson_materials_06b545')}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -962,14 +964,14 @@ export const PublicCourseDetailsPage: React.FC = () => {
                 className="btn btn-primary"
                 style={{ justifyContent: 'center', padding: '12px', fontWeight: 700 }}
               >
-                Start Learning Now &rarr;
+                {_ts('start_learning_now_rarr_fefcd3')}
               </Link>
               <Link
                 to="/my-learning"
                 className="btn btn-secondary"
                 style={{ justifyContent: 'center' }}
               >
-                Go to My Enrolled Courses
+                {_ts('go_to_my_enrolled_courses_cf4efd')}
               </Link>
             </div>
           </div>

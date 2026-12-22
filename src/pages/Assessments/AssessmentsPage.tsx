@@ -21,12 +21,14 @@ import {
   Play, CheckCircle2, X, AlertTriangle, Sparkles, HelpCircle,
   FileText, Upload, Calendar, PenTool, Check, Filter, Trash2, Edit3, ArrowUpRight, Video, Copy, Share2, RefreshCw
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   defaultTab?: 'assessments' | 'assignments' | 'results';
 }
 
 export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' }) => {
+  const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
   const isFaculty = user?.activeRole === 'trainer' || user?.activeRole === 'instructor';
   const isLearner = user?.activeRole === 'student' || user?.activeRole === 'learner';
@@ -406,7 +408,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge badge-primary">
-              {isFaculty ? 'Faculty Teaching Scope' : isLearner ? 'Student Academic Portal' : 'Academic Evaluations'}
+              {isFaculty ? _ts('faculty_teaching_scope_16d5c7') : isLearner ? 'Student Academic Portal' : 'Academic Evaluations'}
             </span>
             {isFaculty && <span className="badge badge-draft">{user?.displayName || 'Faculty Member'}</span>}
             {isLearner && <span className="badge badge-active">{user?.displayName || 'Enrolled Student'}</span>}
@@ -420,7 +422,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
           </h1>
           <p className="text-secondary text-sm">
             {isFaculty
-              ? 'Create course assignments, schedule proctored quizzes, and view learner assessment submissions'
+              ? _ts('create_course_assignments_schedu_f21347')
               : isLearner
                 ? activeTab === 'assignments'
                   ? 'Review project requirements, submit GitHub repositories or project files, and view instructor feedback.'
@@ -435,7 +437,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             {activeTab === 'assignments' ? (
               <button className="btn btn-primary" onClick={() => setIsAssignmentModalOpen(true)}>
-                <Plus size={16} /> Create Assignment
+                <Plus size={16} /> {_ts('create_assignment_88e71e')}
               </button>
             ) : (
               <button
@@ -445,11 +447,11 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   setIsCreateModalOpen(true);
                 }}
               >
-                <Plus size={16} /> Create Quiz / Exam
+                <Plus size={16} /> {_ts('create_quiz_exam_bea4b2')}
               </button>
             )}
             <Link to="/grading" className="btn btn-secondary">
-              <PenTool size={16} /> Grading Queue
+              <PenTool size={16} /> {_ts('grading_queue_fbe925')}
             </Link>
           </div>
         ) : (
@@ -464,7 +466,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
               }}
               style={{ gap: '6px' }}
             >
-              <RefreshCw size={14} /> Refresh List
+              <RefreshCw size={14} /> {_ts('refresh_list_7d88a2')}
             </button>
           </div>
         )}
@@ -495,7 +497,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Filter size={15} color="var(--primary)" />
-                <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Filter by Course:</span>
+                <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{_ts('filter_by_course_673a10')}</span>
               </div>
 
               <select
@@ -519,25 +521,25 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   className={`btn btn-sm ${assignmentFilter === 'all' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setAssignmentFilter('all')}
                 >
-                  All ({assignments.length})
+                  {_ts('all_c49d0d')}{assignments.length})
                 </button>
                 <button
                   className={`btn btn-sm ${assignmentFilter === 'pending' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setAssignmentFilter('pending')}
                 >
-                  Pending ({assignments.filter((a) => a.learnerStatus === 'pending').length})
+                  {_ts('pending_1554c7')}{assignments.filter((a) => a.learnerStatus === 'pending').length})
                 </button>
                 <button
                   className={`btn btn-sm ${assignmentFilter === 'submitted' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setAssignmentFilter('submitted')}
                 >
-                  Submitted ({assignments.filter((a) => a.learnerStatus === 'submitted').length})
+                  {_ts('submitted_d40d61')}{assignments.filter((a) => a.learnerStatus === 'submitted').length})
                 </button>
                 <button
                   className={`btn btn-sm ${assignmentFilter === 'graded' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setAssignmentFilter('graded')}
                 >
-                  Graded ({assignments.filter((a) => a.learnerStatus === 'graded').length})
+                  {_ts('graded_7f4493')}{assignments.filter((a) => a.learnerStatus === 'graded').length})
                 </button>
               </div>
             )}
@@ -553,7 +555,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
               <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                 <ClipboardCheck size={28} />
               </div>
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '8px' }}>No Deliverable Assignments Found</h3>
+              <h3 style={{ fontSize: '1.2rem', marginBottom: '8px' }}>{_ts('no_deliverable_assignments_found_917a43')}</h3>
               <p className="text-secondary text-sm" style={{ maxWidth: '480px', margin: '0 auto 20px', lineHeight: 1.5 }}>
                 {selectedCourseFilter !== 'all'
                   ? `There are no standalone assignments matching the selected filter. Interactive lessons, video lectures, and module checkpoints are ready inside your Course Player!`
@@ -561,7 +563,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
               </p>
               <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <Link to="/courses" className="btn btn-primary btn-sm" style={{ gap: '6px' }}>
-                  <Play size={14} /> Resume Course Lessons
+                  <Play size={14} /> {_ts('resume_course_lessons_e8d48b')}
                 </Link>
                 <button
                   type="button"
@@ -569,7 +571,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   onClick={() => navigate('/my-assessments')}
                   style={{ gap: '6px' }}
                 >
-                  <FileText size={14} /> View Quizzes & Exams
+                  <FileText size={14} /> {_ts('view_quizzes_exams_7f699c')}
                 </button>
               </div>
             </div>
@@ -583,16 +585,16 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 <div key={asg.id} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                      <span className="badge badge-primary">{asg.submissionFormat.toUpperCase()} SUBMISSION</span>
+                      <span className="badge badge-primary">{asg.submissionFormat.toUpperCase()} {_ts('submission_84bbc0')}</span>
                       {isLearner ? (
                         asg.learnerStatus === 'graded' ? (
                           <span className="badge badge-success">
-                            GRADED &bull; {asg.learnerScore}/{asg.totalMarks} PTS
+                            {_ts('graded_bull_f0b985')} {asg.learnerScore}/{asg.totalMarks} {_ts('pts_70c6db')}
                           </span>
                         ) : asg.learnerStatus === 'submitted' ? (
-                          <span className="badge badge-info">SUBMITTED &bull; UNDER REVIEW</span>
+                          <span className="badge badge-info">{_ts('submitted_bull_under_review_2c5fc6')}</span>
                         ) : (
-                          <span className="badge badge-warning">PENDING SUBMISSION</span>
+                          <span className="badge badge-warning">{_ts('pending_submission_934fce')}</span>
                         )
                       ) : (
                         <span className="badge badge-active">{asg.status.toUpperCase()}</span>
@@ -617,20 +619,20 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                       marginBottom: '16px'
                     }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span className="text-muted">Target Course:</span>
+                        <span className="text-muted">{_ts('target_course_a99bd3')}</span>
                         <span style={{ fontWeight: 600 }}>{course?.title || 'Course Deliverable'}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span className="text-muted">Assigned Batch:</span>
+                        <span className="text-muted">{_ts('assigned_batch_9b483a')}</span>
                         <span style={{ fontWeight: 600 }}>{cohort?.name || 'Spring 2026'}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span className="text-muted">Due Date:</span>
+                        <span className="text-muted">{_ts('due_date_0abb84')}</span>
                         <span style={{ fontWeight: 700, color: 'var(--warning)' }}>{asg.dueDate}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span className="text-muted">Total Marks:</span>
-                        <span style={{ fontWeight: 700, color: 'var(--success)' }}>{asg.totalMarks} Points</span>
+                        <span className="text-muted">{_ts('total_marks_7f38ee')}</span>
+                        <span style={{ fontWeight: 700, color: 'var(--success)' }}>{asg.totalMarks} {_ts('points_75dd5f')}</span>
                       </div>
                     </div>
                   </div>
@@ -643,7 +645,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                           style={{ width: '100%', justifyContent: 'center', gap: '6px' }}
                           onClick={() => setSubmittingAssignment(asg)}
                         >
-                          <Upload size={13} /> Submit Deliverable
+                          <Upload size={13} /> {_ts('submit_deliverable_9a904b')}
                         </button>
                       ) : (
                         <button
@@ -651,14 +653,14 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                           style={{ width: '100%', justifyContent: 'center', gap: '6px' }}
                           onClick={() => setViewingAssignment(asg)}
                         >
-                          <Eye size={13} /> View Submission & Feedback
+                          <Eye size={13} /> {_ts('view_submission_feedback_ceeacd')}
                         </button>
                       )
                     ) : (
                       <>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '10px' }}>
-                          <span>Submissions: <strong>{asg.submissionsCount} Students</strong></span>
-                          <span className="text-muted">Graded: {asg.gradedCount}/{asg.submissionsCount}</span>
+                          <span>{_ts('submissions_f49ac3')} <strong>{asg.submissionsCount} {_ts('students_aba064')}</strong></span>
+                          <span className="text-muted">{_ts('graded_07506d')} {asg.gradedCount}/{asg.submissionsCount}</span>
                         </div>
                         <button
                           type="button"
@@ -666,7 +668,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                           style={{ width: '100%', justifyContent: 'center', gap: '6px' }}
                           onClick={() => setGradingAssignment(asg)}
                         >
-                          <PenTool size={13} /> Grade Submissions ({Math.max(0, asg.submissionsCount - asg.gradedCount)} Pending)
+                          <PenTool size={13} /> {_ts('grade_submissions_d336d8')}{Math.max(0, asg.submissionsCount - asg.gradedCount)} {_ts('pending_12dd63')}
                         </button>
                       </>
                     )}
@@ -690,14 +692,14 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 className={`btn btn-sm ${assessmentStatusFilter === 'published' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setAssessmentStatusFilter('published')}
               >
-                <CheckCircle2 size={14} /> Published Assessments ({filteredAssessments.length})
+                <CheckCircle2 size={14} /> {_ts('published_assessments_edb119')}{filteredAssessments.length})
               </button>
               <button
                 type="button"
                 className={`btn btn-sm ${assessmentStatusFilter === 'drafts' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setAssessmentStatusFilter('drafts')}
               >
-                <FileText size={14} /> In-Progress Drafts ({filteredDrafts.length})
+                <FileText size={14} /> {_ts('in_progress_drafts_9e02ea')}{filteredDrafts.length})
               </button>
             </div>
           )}
@@ -714,9 +716,9 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 }}
               >
                 <FileText size={44} color="var(--text-muted)" style={{ margin: '0 auto 12px auto' }} />
-                <h3 style={{ fontSize: '1.1rem', margin: '0 0 6px 0' }}>No In-Progress Assessment Drafts</h3>
+                <h3 style={{ fontSize: '1.1rem', margin: '0 0 6px 0' }}>{_ts('no_in_progress_assessment_drafts_93ae77')}</h3>
                 <p className="text-muted text-sm" style={{ maxWidth: '420px', margin: '0 auto 16px auto' }}>
-                  When you save an incomplete quiz or AI question generation session, it will persist here securely until you are ready to publish.
+                  {_ts('when_you_save_an_incomplete_quiz_a4679a')}
                 </p>
                 <button
                   type="button"
@@ -726,14 +728,14 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                     setIsCreateModalOpen(true);
                   }}
                 >
-                  <Plus size={16} /> Create New Quiz / Exam
+                  <Plus size={16} /> {_ts('create_new_quiz_exam_6b113f')}
                 </button>
               </div>
             ) : (
               <div className="grid-3">
                 {filteredDrafts.map((d) => {
                   const course = d.courseId === 'all'
-                    ? { title: '🌐 All Courses (All Students)' }
+                    ? { title: _ts('all_courses_all_students_4d8b22') }
                     : (useCourseStore.getState().courses.find((c) => c.id === d.courseId || c.title?.toLowerCase() === d.courseId?.toLowerCase()) || (d as any).course || (d.courseId ? { title: d.courseId } : undefined));
                   const qCount = d.questionsData?.length || d.questionIds?.length || (Array.isArray(d.questions) ? d.questions.length : 0);
 
@@ -750,15 +752,15 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                     >
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                          <span className="badge badge-warning">DRAFT &bull; UNPUBLISHED</span>
+                          <span className="badge badge-warning">{_ts('draft_bull_unpublished_2b2092')}</span>
                           <span className="text-muted text-xs">
-                            {d.updatedAt ? new Date(d.updatedAt).toLocaleDateString() : 'Recent'}
+                            {d.updatedAt ? new Date(d.updatedAt).toLocaleDateString() : _ts('recent_dae52b')}
                           </span>
                         </div>
 
                         <h3 style={{ fontSize: '1.15rem', marginBottom: '6px' }}>{d.title}</h3>
                         <p className="text-muted text-xs" style={{ marginBottom: '16px' }}>
-                          Course: <strong>{course?.title || 'General Curriculum'}</strong>
+                          {_ts('course_a3ba97')} <strong>{course?.title || 'General Curriculum'}</strong>
                         </p>
 
                         <div
@@ -774,21 +776,21 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                           }}
                         >
                           <div>
-                            <span className="text-muted text-xs">Questions:</span>
-                            <div style={{ fontWeight: 600 }}>{qCount} Items</div>
+                            <span className="text-muted text-xs">{_ts('questions_80280a')}</span>
+                            <div style={{ fontWeight: 600 }}>{qCount} {_ts('items_9dea40')}</div>
                           </div>
                           <div>
-                            <span className="text-muted text-xs">Total Marks:</span>
-                            <div style={{ fontWeight: 600 }}>{d.totalMarks} Points</div>
+                            <span className="text-muted text-xs">{_ts('total_marks_7f38ee')}</span>
+                            <div style={{ fontWeight: 600 }}>{d.totalMarks} {_ts('points_75dd5f')}</div>
                           </div>
                           <div>
-                            <span className="text-muted text-xs">Duration:</span>
+                            <span className="text-muted text-xs">{_ts('duration_683115')}</span>
                             <div style={{ fontWeight: 600 }}>{d.durationMinutes || d.duration || 45}m</div>
                           </div>
                           <div>
-                            <span className="text-muted text-xs">Mode:</span>
+                            <span className="text-muted text-xs">{_ts('mode_1ee1c4')}</span>
                             <div style={{ fontWeight: 600, textTransform: 'capitalize' }}>
-                              {d.creationMode === 'ai_generated' ? 'AI Generated' : 'Manual'}
+                              {d.creationMode === 'ai_generated' ? _ts('ai_generated_1a636d') : _ts('manual_e1ba15')}
                             </div>
                           </div>
                         </div>
@@ -804,7 +806,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             setIsCreateModalOpen(true);
                           }}
                         >
-                          <Edit3 size={13} /> Resume Editing
+                          <Edit3 size={13} /> {_ts('resume_editing_0e63b0')}
                         </button>
                         <button
                           type="button"
@@ -816,7 +818,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             setPublishedPopupAssessment({ ...d, status: 'published' });
                           }}
                         >
-                          <CheckCircle2 size={13} color="var(--success)" /> Publish
+                          <CheckCircle2 size={13} color="var(--success)" /> {_ts('publish_110a4b')}
                         </button>
                         <button
                           type="button"
@@ -824,7 +826,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                           onClick={() => {
                             setDeleteModalConfig({
                               isOpen: true,
-                              title: 'Delete Assessment Draft',
+                              title: _ts('delete_assessment_draft_cd4617'),
                               message: `Are you sure you want to permanently remove the draft "${d.title}"? This action cannot be undone.`,
                               onConfirm: () => {
                                 deleteDraft(d.id);
@@ -832,7 +834,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                               },
                             });
                           }}
-                          title="Delete draft"
+                          title={_ts('delete_draft_4cc4d6')}
                         >
                           <Trash2 size={13} color="var(--danger)" />
                         </button>
@@ -847,7 +849,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             <div className="grid-3">
               {filteredAssessments.map((a) => {
                 const course = a.courseId === 'all'
-                  ? { title: '🌐 All Courses (All Students)' }
+                  ? { title: _ts('all_courses_all_students_4d8b22') }
                   : (assignedCourses.find((c) => c.id === a.courseId || c.title?.toLowerCase() === a.courseId?.toLowerCase()) || (a as any).course || (a.courseId ? { title: a.courseId } : undefined));
                 const matchingAttempts = myAttempts.filter((at) => at.assessmentId === a.id || at.assessment?.id === a.id);
                 const learnerAttempt = matchingAttempts.find((at) => at.status !== 'in_progress') || matchingAttempts[0];
@@ -875,7 +877,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             <span className="badge badge-error" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                               <Shield size={12} />
                               {a.proctoringMode === 'combined'
-                                ? 'AI + Google Meet Proctor'
+                                ? _ts('ai_google_meet_proctor_f4bdb2')
                                 : a.proctoringMode === 'manual'
                                 ? 'Manual Google Meet Proctor'
                                 : a.proctoringMode === 'automated'
@@ -885,18 +887,18 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                           )}
                           {a.aiGradingEnabled && (
                             <span className="badge badge-primary" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                              <Sparkles size={12} /> AI Assisted
+                              <Sparkles size={12} /> {_ts('ai_assisted_a7d31a')}
                             </span>
                           )}
                           {a.creationMode === 'ai_generated' && (
                             <span className="badge badge-draft" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                              <Sparkles size={12} color="var(--primary)" /> AI Generated
+                              <Sparkles size={12} color="var(--primary)" /> {_ts('ai_generated_1a636d')}
                             </span>
                           )}
                         </div>
 
                         {isLearner && isCompletedByLearner ? (
-                          <span className={`badge ${learnerAttempt?.passed ? 'badge-success' : 'badge-warning'}`}>{learnerAttempt?.passed ? 'PASSED' : 'COMPLETED'} &bull; {learnerAttempt?.score ?? 0}/{a.totalMarks} PTS</span>
+                          <span className={`badge ${learnerAttempt?.passed ? 'badge-success' : 'badge-warning'}`}>{learnerAttempt?.passed ? _ts('passed_269f3d') : _ts('completed_8f7afe')} {_ts('bull_8d0ebc')} {learnerAttempt?.score ?? 0}/{a.totalMarks} {_ts('pts_70c6db')}</span>
                         ) : (
                           <span className="badge badge-active">{a.status}</span>
                         )}
@@ -904,7 +906,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
 
                       <h3 style={{ fontSize: '1.15rem', marginBottom: '6px' }}>{a.title}</h3>
                       <p className="text-muted text-xs" style={{ marginBottom: '16px' }}>
-                        Course: <strong>{course?.title || 'General Curriculum'}</strong>
+                        {_ts('course_a3ba97')} <strong>{course?.title || 'General Curriculum'}</strong>
                       </p>
 
                       <div style={{
@@ -918,21 +920,21 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                         fontSize: '0.85rem'
                       }}>
                         <div>
-                          <span className="text-muted text-xs">Questions:</span>
-                          <div style={{ fontWeight: 600 }}>{qCount} Items</div>
+                          <span className="text-muted text-xs">{_ts('questions_80280a')}</span>
+                          <div style={{ fontWeight: 600 }}>{qCount} {_ts('items_9dea40')}</div>
                         </div>
                         <div>
-                          <span className="text-muted text-xs">Duration:</span>
-                          <div style={{ fontWeight: 600 }}>{a.durationMinutes || a.duration || 45} Minutes</div>
+                          <span className="text-muted text-xs">{_ts('duration_683115')}</span>
+                          <div style={{ fontWeight: 600 }}>{a.durationMinutes || a.duration || 45} {_ts('minutes_f670ea')}</div>
                         </div>
                         <div>
-                          <span className="text-muted text-xs">Total Marks:</span>
-                          <div style={{ fontWeight: 600 }}>{a.totalMarks} Points</div>
+                          <span className="text-muted text-xs">{_ts('total_marks_7f38ee')}</span>
+                          <div style={{ fontWeight: 600 }}>{a.totalMarks} {_ts('points_75dd5f')}</div>
                         </div>
                         <div>
-                          <span className="text-muted text-xs">Passing Score:</span>
+                          <span className="text-muted text-xs">{_ts('passing_score_46ab8a')}</span>
                           <div style={{ fontWeight: 600, color: 'var(--success)' }}>
-                            {a.passingMarks || a.passmark || 70} pts
+                            {a.passingMarks || a.passmark || 70} {_ts('pts_8c9a70')}
                           </div>
                         </div>
                       </div>
@@ -947,7 +949,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                               style={{ flex: 1, gap: '6px', justifyContent: 'center' }}
                               onClick={() => setActiveTab('results')}
                             >
-                              <Award size={13} /> View Result ({learnerAttempt?.percentage ?? 0}%)
+                              <Award size={13} /> {_ts('view_result_86a992')}{learnerAttempt?.percentage ?? 0}%)
                             </button>
                             {a.proctoringRequired && (
                               <Link
@@ -955,7 +957,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                                 className="btn btn-secondary btn-sm"
                                 style={{ flex: 1, gap: '6px', justifyContent: 'center' }}
                               >
-                                <Shield size={13} color="#3B82F6" /> Proctoring Report
+                                <Shield size={13} color="#3B82F6" /> {_ts('proctoring_report_fcc643')}
                               </Link>
                             )}
                           </div>
@@ -965,7 +967,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             className="btn btn-primary btn-sm"
                             style={{ flex: 1, gap: '6px', justifyContent: 'center' }}
                           >
-                            <Play size={13} /> Start Assessment
+                            <Play size={13} /> {_ts('start_assessment_43f8cd')}
                           </Link>
                         )
                       ) : (
@@ -975,18 +977,18 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             className="btn btn-secondary btn-sm"
                             style={{ flex: 1, gap: '6px', justifyContent: 'center' }}
                             onClick={() => setPreviewAssessment(a)}
-                            title="Inspect Question Paper, Answers & Rubrics"
+                            title={_ts('inspect_question_paper_answers_r_b28c12')}
                           >
-                            <Eye size={13} /> Check Exam Paper
+                            <Eye size={13} /> {_ts('check_exam_paper_bc4c00')}
                           </button>
                           {(a.proctoringMode === 'manual' || a.proctoringMode === 'combined') && (
                             <Link
                               to={`/proctoring?tab=live_monitor&assessmentId=${a.id}`}
                               className="btn btn-secondary btn-sm"
                               style={{ gap: '6px', justifyContent: 'center' }}
-                              title="Monitor Live Google Meet / Jitsi Exam Session"
+                              title={_ts('monitor_live_google_meet_jitsi_e_4abf98')}
                             >
-                              <Video size={13} color="var(--primary)" /> Monitor Live
+                              <Video size={13} color="var(--primary)" /> {_ts('monitor_live_2ba673')}
                             </Link>
                           )}
                           <button
@@ -998,16 +1000,16 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                               navigator.clipboard.writeText(examUrl);
                               showNotice(`Direct exam link for "${a.title}" copied to clipboard!`);
                             }}
-                            title="Copy Direct Exam Link to Share with Students on any Device"
+                            title={_ts('copy_direct_exam_link_to_share_w_1eaafc')}
                           >
-                            <Copy size={13} color="var(--primary)" /> Copy Link
+                            <Copy size={13} color="var(--primary)" /> {_ts('copy_link_78fc13')}
                           </button>
                           <Link
                             to="/grading"
                             className="btn btn-primary btn-sm"
                             style={{ flex: 1, gap: '6px', justifyContent: 'center' }}
                           >
-                            <PenTool size={13} /> View Grades
+                            <PenTool size={13} /> {_ts('view_grades_a3f72d')}
                           </Link>
                           <button
                             type="button"
@@ -1015,7 +1017,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             onClick={() => {
                               setDeleteModalConfig({
                                 isOpen: true,
-                                title: 'Delete Assessment',
+                                title: _ts('delete_assessment_ca6bff'),
                                 message: `Are you sure you want to permanently delete "${a.title}"? All associated questions, rubrics, and learner examination records will be removed. This action cannot be undone.`,
                                 onConfirm: () => {
                                   deleteAssessment(a.id);
@@ -1023,7 +1025,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                                 },
                               });
                             }}
-                            title="Delete assessment"
+                            title={_ts('delete_assessment_122378')}
                           >
                             <Trash2 size={13} color="var(--danger)" />
                           </button>
@@ -1055,16 +1057,16 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             {/* Results KPI Summary */}
             <div className="grid-4">
               <div className="stat-card">
-                <span className="text-muted text-xs font-semibold">Cumulative Average</span>
+                <span className="text-muted text-xs font-semibold">{_ts('cumulative_average_7e31fb')}</span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 800, color: avgPercentage > 0 ? 'var(--success)' : 'var(--text-main)' }}>
                   {avgPercentage > 0 ? `${avgPercentage}%` : '0%'}
                 </div>
                 <p className="text-muted text-xs">
-                  {avgPercentage > 0 ? 'Official evaluated grade transcript' : 'No evaluations graded yet'}
+                  {avgPercentage > 0 ? _ts('official_evaluated_grade_transcr_ced541') : _ts('no_evaluations_graded_yet_1d7019')}
                 </p>
               </div>
               <div className="stat-card">
-                <span className="text-muted text-xs font-semibold">Quizzes / Exams Passed</span>
+                <span className="text-muted text-xs font-semibold">{_ts('quizzes_exams_passed_ab4ff7')}</span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--primary)' }}>
                   {passedAttemptsCount} / {myAttempts.length}
                 </div>
@@ -1073,34 +1075,34 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 </p>
               </div>
               <div className="stat-card">
-                <span className="text-muted text-xs font-semibold">Assignments Graded</span>
+                <span className="text-muted text-xs font-semibold">{_ts('assignments_graded_4730fb')}</span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 800 }}>
                   {gradedAssignments.length} / {submittedAssignments.length}
                 </div>
                 <p className="text-muted text-xs">
-                  {submittedAssignments.length - gradedAssignments.length} pending instructor review
+                  {submittedAssignments.length - gradedAssignments.length} {_ts('pending_instructor_review_a142fe')}
                 </p>
               </div>
               <div className="stat-card">
-                <span className="text-muted text-xs font-semibold">Earned Certificates</span>
+                <span className="text-muted text-xs font-semibold">{_ts('earned_certificates_45e047')}</span>
                 <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--accent-purple)' }}>
-                  {myAttempts.filter((a) => a.passed && a.assessment?.scope === 'final_assessment').length} Active
+                  {myAttempts.filter((a) => a.passed && a.assessment?.scope === 'final_assessment').length} {_ts('active_4d3d76')}
                 </div>
-                <p className="text-muted text-xs">Verified digital credentials</p>
+                <p className="text-muted text-xs">{_ts('verified_digital_credentials_ee9115')}</p>
               </div>
             </div>
 
             {/* Academic Evaluations Table */}
             <div className="card">
-              <h3 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>Published Examination & Assignment Transcript</h3>
+              <h3 style={{ fontSize: '1.1rem', marginBottom: '16px' }}>{_ts('published_examination_assignment_3cde36')}</h3>
               {totalEvaluationsCount === 0 ? (
                 <div style={{ padding: '48px 24px', textAlign: 'center' }}>
                   <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'rgba(99, 102, 241, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                     <Award size={26} />
                   </div>
-                  <h4 style={{ fontSize: '1.15rem', marginBottom: '8px' }}>No Evaluation Results Recorded Yet</h4>
+                  <h4 style={{ fontSize: '1.15rem', marginBottom: '8px' }}>{_ts('no_evaluation_results_recorded_y_7a69e4')}</h4>
                   <p className="text-secondary text-sm" style={{ maxWidth: '460px', margin: '0 auto 20px', lineHeight: 1.5 }}>
-                    You have not submitted any course quizzes or project deliverables yet. Complete curriculum checkpoints and assessments to generate your verified academic grade transcript.
+                    {_ts('you_have_not_submitted_any_cours_989d61')}
                   </p>
                   {(() => {
                     const nextPending = assessments.find(
@@ -1130,24 +1132,24 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                       >
                         <div>
                           <span className="badge badge-primary" style={{ fontSize: '0.65rem', marginBottom: '4px', textTransform: 'uppercase' }}>
-                            Assessment Waiting
+                            {_ts('assessment_waiting_fc9865')}
                           </span>
                           <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>
                             {nextPending.title}
                           </div>
                           <div className="text-muted text-xs">
-                            Duration: {nextPending.durationMinutes}m &bull; Total Marks: {nextPending.totalMarks}
+                            {_ts('duration_683115')} {nextPending.durationMinutes}{_ts('m_bull_total_marks_12a9aa')} {nextPending.totalMarks}
                           </div>
                         </div>
                         <Link to={`/exam/${nextPending.id}`} className="btn btn-primary btn-sm" style={{ gap: '6px' }}>
-                          <Play size={13} /> Start Assessment
+                          <Play size={13} /> {_ts('start_assessment_43f8cd')}
                         </Link>
                       </div>
                     );
                   })()}
                   <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
                     <Link to="/courses" className="btn btn-primary btn-sm" style={{ gap: '6px' }}>
-                      <Play size={14} /> Resume Course Lessons
+                      <Play size={14} /> {_ts('resume_course_lessons_e8d48b')}
                     </Link>
                     <button
                       type="button"
@@ -1155,7 +1157,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                       onClick={() => setActiveTab('assessments')}
                       style={{ gap: '6px' }}
                     >
-                      <FileText size={14} /> View Quizzes & Exams
+                      <FileText size={14} /> {_ts('view_quizzes_exams_7f699c')}
                     </button>
                   </div>
                 </div>
@@ -1164,14 +1166,14 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   <table className="table">
                     <thead>
                       <tr>
-                        <th>Evaluation Title</th>
-                        <th>Course</th>
-                        <th>Type</th>
-                        <th>Date Evaluated</th>
-                        <th>Score / Total</th>
-                        <th>Percentage</th>
-                        <th>Outcome</th>
-                        <th>Actions</th>
+                        <th>{_ts('evaluation_title_9c9d01')}</th>
+                        <th>{_ts('course_3730c9')}</th>
+                        <th>{_ts('type_a1fa27')}</th>
+                        <th>{_ts('date_evaluated_48a29d')}</th>
+                        <th>{_ts('score_total_3733b2')}</th>
+                        <th>{_ts('percentage_37be07')}</th>
+                        <th>{_ts('outcome_cf73bd')}</th>
+                        <th>{_ts('actions_06df33')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1183,11 +1185,11 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             <td>{course?.title || 'Curriculum Course'}</td>
                             <td>
                               <span className="badge badge-primary">
-                                {at.assessment?.scope === 'final_assessment' ? 'Final Exam' : 'Knowledge Check'}
+                                {at.assessment?.scope === 'final_assessment' ? _ts('final_exam_b747f4') : _ts('knowledge_check_ee686f')}
                               </span>
                             </td>
                             <td className="text-muted text-xs">
-                              {at.submittedAt ? new Date(at.submittedAt).toLocaleDateString() : 'Recent'}
+                              {at.submittedAt ? new Date(at.submittedAt).toLocaleDateString() : _ts('recent_dae52b')}
                             </td>
                             <td>
                               <strong>{at.score ?? 0} / {at.assessment?.totalMarks || 100}</strong>
@@ -1197,7 +1199,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             </td>
                             <td>
                               <span className={`badge ${at.passed ? 'badge-success' : 'badge-danger'}`}>
-                                {at.passed ? 'PASSED' : 'RETAKE REQUIRED'}
+                                {at.passed ? _ts('passed_269f3d') : _ts('retake_required_df1c2b')}
                               </span>
                             </td>
                             <td>
@@ -1205,7 +1207,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                                 className="btn btn-secondary btn-xs"
                                 onClick={() => setBreakdownAttempt({ ...at, courseTitle: course?.title || 'Curriculum Course' })}
                               >
-                                <Eye size={12} /> View Breakdown
+                                <Eye size={12} /> {_ts('view_breakdown_31c74d')}
                               </button>
                             </td>
                           </tr>
@@ -1218,7 +1220,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             <td style={{ fontWeight: 600 }}>{asg.title}</td>
                             <td>{course?.title || 'Curriculum Course'}</td>
                             <td>
-                              <span className="badge badge-info">Project Deliverable</span>
+                              <span className="badge badge-info">{_ts('project_deliverable_09a5a1')}</span>
                             </td>
                             <td className="text-muted text-xs">
                               {asg.learnerSubmittedAt || 'Recent'}
@@ -1227,11 +1229,11 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                               <strong>{asg.learnerStatus === 'graded' ? `${asg.learnerScore || 0} / ${asg.totalMarks}` : `Pending / ${asg.totalMarks}`}</strong>
                             </td>
                             <td style={{ color: asg.learnerStatus === 'graded' ? 'var(--success)' : 'var(--warning)', fontWeight: 700 }}>
-                              {asg.learnerStatus === 'graded' ? `${Math.round(((asg.learnerScore || 0) / asg.totalMarks) * 100)}%` : 'Under Review'}
+                              {asg.learnerStatus === 'graded' ? `${Math.round(((asg.learnerScore || 0) / asg.totalMarks) * 100)}%` : _ts('under_review_e1521f')}
                             </td>
                             <td>
                               <span className={`badge ${asg.learnerStatus === 'graded' ? 'badge-success' : 'badge-warning'}`}>
-                                {asg.learnerStatus === 'graded' ? 'GRADED' : 'SUBMITTED'}
+                                {asg.learnerStatus === 'graded' ? _ts('graded_89c190') : _ts('submitted_68b343')}
                               </span>
                             </td>
                             <td>
@@ -1239,7 +1241,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                                 className="btn btn-secondary btn-xs"
                                 onClick={() => setViewingAssignment(asg)}
                               >
-                                <Eye size={12} /> View Feedback
+                                <Eye size={12} /> {_ts('view_feedback_7d2d01')}
                               </button>
                             </td>
                           </tr>
@@ -1276,7 +1278,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   {breakdownAttempt.assessment?.title || 'Assessment Score Breakdown'}
                 </h3>
                 <p className="text-muted text-xs" style={{ margin: '4px 0 0 0' }}>
-                  {breakdownAttempt.courseTitle} • {breakdownAttempt.submittedAt ? new Date(breakdownAttempt.submittedAt).toLocaleString() : 'Recent'}
+                  {breakdownAttempt.courseTitle} • {breakdownAttempt.submittedAt ? new Date(breakdownAttempt.submittedAt).toLocaleString() : _ts('recent_dae52b')}
                 </p>
               </div>
               <button onClick={() => setBreakdownAttempt(null)} style={{ color: 'var(--text-muted)' }}>
@@ -1286,28 +1288,28 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             <div className="modal-body" style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
                 <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-muted text-xs">Score</div>
+                  <div className="text-muted text-xs">{_ts('score_5dd135')}</div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>
                     {breakdownAttempt.score ?? 0} / {breakdownAttempt.assessment?.totalMarks || 100}
                   </div>
                 </div>
                 <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-muted text-xs">Percentage</div>
+                  <div className="text-muted text-xs">{_ts('percentage_37be07')}</div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 800, color: breakdownAttempt.passed ? 'var(--success)' : 'var(--danger)' }}>
                     {breakdownAttempt.percentage ?? 0}%
                   </div>
                 </div>
                 <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-muted text-xs">Passing Threshold</div>
+                  <div className="text-muted text-xs">{_ts('passing_threshold_c873a6')}</div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                    {breakdownAttempt.assessment?.passMarks ?? 70} marks
+                    {breakdownAttempt.assessment?.passMarks ?? 70} {_ts('marks_84374e')}
                   </div>
                 </div>
                 <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-                  <div className="text-muted text-xs">Outcome</div>
+                  <div className="text-muted text-xs">{_ts('outcome_cf73bd')}</div>
                   <div style={{ marginTop: '4px' }}>
                     <span className={`badge ${breakdownAttempt.passed ? 'badge-success' : 'badge-danger'}`}>
-                      {breakdownAttempt.passed ? 'PASSED' : 'RETAKE REQUIRED'}
+                      {breakdownAttempt.passed ? _ts('passed_269f3d') : _ts('retake_required_df1c2b')}
                     </span>
                   </div>
                 </div>
@@ -1316,7 +1318,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
               {Array.isArray(breakdownAttempt.answers) && breakdownAttempt.answers.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                    Question-by-Question Breakdown ({breakdownAttempt.answers.length})
+                    {_ts('question_by_question_breakdown_b86cb5')}{breakdownAttempt.answers.length})
                   </div>
                   {breakdownAttempt.answers.map((ans: any, idx: number) => {
                     const isCorrect = Boolean(ans.isCorrect || (ans.marksAwarded ?? 0) > 0);
@@ -1335,15 +1337,15 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                             Q{idx + 1}. {ans.prompt || ans.questionText || 'Question'}
                           </span>
                           <span className={`badge ${isCorrect ? 'badge-success' : 'badge-danger'}`}>
-                            {ans.marksAwarded ?? 0} / {ans.maxMarks ?? ans.points ?? 1} pts
+                            {ans.marksAwarded ?? 0} / {ans.maxMarks ?? ans.points ?? 1} {_ts('pts_8c9a70')}
                           </span>
                         </div>
                         <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                          Your Answer: <strong>{String(ans.selectedAnswer ?? ans.answer ?? 'Not answered')}</strong>
+                          {_ts('your_answer_bad432')} <strong>{String(ans.selectedAnswer ?? ans.answer ?? 'Not answered')}</strong>
                         </div>
                         {ans.correctAnswer !== undefined && (
                           <div className="text-xs" style={{ color: 'var(--success)', marginTop: '2px' }}>
-                            Correct Answer: <strong>{String(ans.correctAnswer)}</strong>
+                            {_ts('correct_answer_079532')} <strong>{String(ans.correctAnswer)}</strong>
                           </div>
                         )}
                       </div>
@@ -1352,11 +1354,10 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 </div>
               ) : (
                 <div style={{ padding: '16px', borderRadius: '10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  Total Questions: <strong>{breakdownAttempt.assessment?.questionsCount ?? breakdownAttempt.totalQuestions ?? 'N/A'}</strong> •
-                  Evaluation Status: <strong>{breakdownAttempt.evaluationStatus || breakdownAttempt.status || 'Evaluated'}</strong>
+                  {_ts('total_questions_91e3b7')} <strong>{breakdownAttempt.assessment?.questionsCount ?? breakdownAttempt.totalQuestions ?? 'N/A'}</strong> {_ts('evaluation_status_1c3df1')} <strong>{breakdownAttempt.evaluationStatus || breakdownAttempt.status || 'Evaluated'}</strong>
                   {breakdownAttempt.feedback && (
                     <div style={{ marginTop: '8px', color: 'var(--text-main)' }}>
-                      <strong>Instructor Feedback:</strong> {breakdownAttempt.feedback}
+                      <strong>{_ts('instructor_feedback_c4ce04')}</strong> {breakdownAttempt.feedback}
                     </div>
                   )}
                 </div>
@@ -1364,7 +1365,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             </div>
             <div className="modal-footer">
               <button type="button" className="btn btn-primary" onClick={() => setBreakdownAttempt(null)}>
-                Close
+                {_ts('close_d3d2e6')}
               </button>
             </div>
           </div>
@@ -1377,7 +1378,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <ClipboardCheck size={20} color="var(--primary)" />
-                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>Create Course Assignment / Project</h3>
+                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('create_course_assignment_project_3b055e')}</h3>
               </div>
               <button onClick={() => setIsAssignmentModalOpen(false)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -1387,11 +1388,11 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             <form onSubmit={handleCreateAssignment}>
               <div className="modal-body">
                 <div className="form-group">
-                  <label className="form-label">Assignment Title <span className="required">*</span></label>
+                  <label className="form-label">{_ts('assignment_title_6521fb')} <span className="required">*</span></label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Distributed Event-Driven Architecture Project"
+                    placeholder={_ts('e_g_distributed_event_driven_arc_2317cb')}
                     className="form-input"
                     value={asgTitle}
                     onChange={(e) => setAsgTitle(e.target.value)}
@@ -1400,7 +1401,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
 
                 <div className="grid-2">
                   <div className="form-group">
-                    <label className="form-label">Course</label>
+                    <label className="form-label">{_ts('course_3730c9')}</label>
                     <select
                       className="form-select"
                       value={asgCourseId}
@@ -1413,25 +1414,25 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">Target Cohort / Batch</label>
+                    <label className="form-label">{_ts('target_cohort_batch_da8256')}</label>
                     <select
                       className="form-select"
                       value={asgCohortId}
                       onChange={(e) => setAsgCohortId(e.target.value)}
                     >
-                      <option value="coh-001">Q4 2026 Engineering Onboarding</option>
-                      <option value="coh-002">Advanced React Bootcamp</option>
-                      <option value="coh-004">Leadership Development 2026</option>
+                      <option value="coh-001">{_ts('q4_2026_engineering_onboarding_e33c8c')}</option>
+                      <option value="coh-002">{_ts('advanced_react_bootcamp_355b80')}</option>
+                      <option value="coh-004">{_ts('leadership_development_2026_0ea23f')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Problem Statement & Rubric Guidelines <span className="required">*</span></label>
+                  <label className="form-label">{_ts('problem_statement_rubric_guideli_9a0ce1')} <span className="required">*</span></label>
                   <textarea
                     rows={4}
                     required
-                    placeholder="Describe deliverables, architecture constraints, evaluation criteria, and edge cases to handle..."
+                    placeholder={_ts('describe_deliverables_architectu_35d0eb')}
                     className="form-textarea"
                     value={asgDesc}
                     onChange={(e) => setAsgDesc(e.target.value)}
@@ -1440,7 +1441,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
 
                 <div className="grid-2">
                   <div className="form-group">
-                    <label className="form-label">Submission Due Date</label>
+                    <label className="form-label">{_ts('submission_due_date_523ab6')}</label>
                     <input
                       type="date"
                       required
@@ -1451,7 +1452,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">Total Points / Marks</label>
+                    <label className="form-label">{_ts('total_points_marks_b2da35')}</label>
                     <input
                       type="number"
                       min="10"
@@ -1464,25 +1465,25 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Submission Format</label>
+                  <label className="form-label">{_ts('submission_format_b29cb3')}</label>
                   <select
                     className="form-select"
                     value={asgFormat}
                     onChange={(e) => setAsgFormat(e.target.value as any)}
                   >
-                    <option value="repo">GitHub / GitLab Repository URL</option>
-                    <option value="file">File Upload (.zip, .pdf, .docx)</option>
-                    <option value="text">Rich Text / Essay Response</option>
+                    <option value="repo">{_ts('github_gitlab_repository_url_8f6bd8')}</option>
+                    <option value="file">{_ts('file_upload_zip_pdf_docx_1cf7a0')}</option>
+                    <option value="text">{_ts('rich_text_essay_response_463b39')}</option>
                   </select>
                 </div>
               </div>
 
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setIsAssignmentModalOpen(false)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary">
-                  Broadcast Assignment
+                  {_ts('broadcast_assignment_813fbe')}
                 </button>
               </div>
             </form>
@@ -1497,7 +1498,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Upload size={20} color="var(--primary)" />
-                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>Submit Assignment Deliverable</h3>
+                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('submit_assignment_deliverable_cd8c9d')}</h3>
               </div>
               <button onClick={() => setSubmittingAssignment(null)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -1516,7 +1517,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                     {submittingAssignment.title}
                   </div>
                   <div className="text-muted text-xs" style={{ marginBottom: '8px' }}>
-                    Due: <strong>{submittingAssignment.dueDate}</strong> &bull; Total Points: <strong>{submittingAssignment.totalMarks}</strong>
+                    {_ts('due_5c3ffc')} <strong>{submittingAssignment.dueDate}</strong> {_ts('bull_total_points_92c3d8')} <strong>{submittingAssignment.totalMarks}</strong>
                   </div>
                   <p className="text-secondary text-xs" style={{ margin: 0, lineHeight: 1.5 }}>
                     {submittingAssignment.description}
@@ -1526,7 +1527,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 <div className="form-group">
                   <label className="form-label">
                     {submittingAssignment.submissionFormat === 'repo'
-                      ? 'Git Repository URL (GitHub, GitLab, Bitbucket)'
+                      ? _ts('git_repository_url_github_gitlab_1434be')
                       : submittingAssignment.submissionFormat === 'file'
                         ? 'Attachment File (Archive or Document)'
                         : 'Response Content'}
@@ -1538,7 +1539,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                     placeholder={
                       submittingAssignment.submissionFormat === 'repo'
                         ? 'https://github.com/username/project-repository'
-                        : 'project-submission.zip (or cloud document URL)'
+                        : _ts('project_submission_zip_or_cloud__bebbc2')
                     }
                     className="form-input"
                     value={submissionDeliverable}
@@ -1553,15 +1554,15 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                     </span>
                   )}
                   <span className="text-muted text-xs" style={{ marginTop: '4px', display: 'block' }}>
-                    Ensure repository is public or access granted to course faculty.
+                    {_ts('ensure_repository_is_public_or_a_c2436e')}
                   </span>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Notes for Grader / Faculty (Optional)</label>
+                  <label className="form-label">{_ts('notes_for_grader_faculty_optiona_f2b2aa')}</label>
                   <textarea
                     rows={3}
-                    placeholder="Mention test accounts, environment variables, known limitations, or architecture highlights..."
+                    placeholder={_ts('mention_test_accounts_environmen_1f528c')}
                     className="form-textarea"
                     value={submissionNotes}
                     onChange={(e) => setSubmissionNotes(e.target.value)}
@@ -1584,7 +1585,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                       style={{ marginTop: '3px' }}
                     />
                     <span>
-                      <strong>Academic Honor Pledge:</strong> I confirm that this submission is my own original work and adheres to the institution&apos;s academic integrity standards.
+                      <strong>{_ts('academic_honor_pledge_2222aa')}</strong> {_ts('i_confirm_that_this_submission_i_3b5eaf')}
                     </span>
                   </label>
                 </div>
@@ -1594,10 +1595,10 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
 
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" onClick={() => setSubmittingAssignment(null)}>
-                  Cancel
+                  {_ts('cancel_ea4788')}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={!honorCodeAgreed || !submissionDeliverable.trim()}>
-                  <Check size={16} /> Submit for Grading
+                  <Check size={16} /> {_ts('submit_for_grading_96de91')}
                 </button>
               </div>
             </form>
@@ -1612,7 +1613,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Award size={20} color="var(--primary)" />
-                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>Submission Evaluation & Feedback</h3>
+                <h3 style={{ fontSize: '1.15rem', margin: 0 }}>{_ts('submission_evaluation_feedback_a3286f')}</h3>
               </div>
               <button onClick={() => setViewingAssignment(null)} style={{ color: 'var(--text-muted)' }}>
                 <X size={20} />
@@ -1625,14 +1626,14 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   <h4 style={{ fontSize: '1.1rem', margin: 0 }}>{viewingAssignment.title}</h4>
                   {viewingAssignment.learnerStatus === 'graded' ? (
                     <span className="badge badge-success">
-                      SCORE: {viewingAssignment.learnerScore} / {viewingAssignment.totalMarks}
+                      {_ts('score_7807e0')} {viewingAssignment.learnerScore} / {viewingAssignment.totalMarks}
                     </span>
                   ) : (
-                    <span className="badge badge-info">UNDER FACULTY REVIEW</span>
+                    <span className="badge badge-info">{_ts('under_faculty_review_896108')}</span>
                   )}
                 </div>
                 <p className="text-muted text-xs">
-                  Submitted on: <strong>{viewingAssignment.learnerSubmittedAt || 'Recently submitted'}</strong>
+                  {_ts('submitted_on_6e9d94')} <strong>{viewingAssignment.learnerSubmittedAt || 'Recently submitted'}</strong>
                 </p>
               </div>
 
@@ -1643,7 +1644,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 marginBottom: '16px'
               }}>
                 <div className="text-muted text-xs font-semibold" style={{ marginBottom: '4px' }}>
-                  Submitted Deliverable:
+                  {_ts('submitted_deliverable_aa5100')}
                 </div>
                 <code style={{ fontSize: '0.85rem', color: 'var(--primary)', wordBreak: 'break-all' }}>
                   {viewingAssignment.learnerSubmissionUrl || 'No deliverable link specified'}
@@ -1660,16 +1661,16 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                     <CheckCircle2 size={18} color="var(--success)" />
                     <span style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--success)' }}>
-                      Faculty Evaluation & Rubric Feedback
+                      {_ts('faculty_evaluation_rubric_feedba_d4df7f')}
                     </span>
                   </div>
                   <p style={{ fontSize: '0.88rem', lineHeight: 1.6, margin: 0 }}>
                     {viewingAssignment.learnerFeedback}
                   </p>
                   <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(16, 185, 129, 0.2)', display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
-                    <span className="text-muted">Graded by: <strong>{viewingAssignment.submissions?.find((s) => s.status === 'graded')?.gradedBy || 'Faculty Lead'}</strong></span>
+                    <span className="text-muted">{_ts('graded_by_3e837a')} <strong>{viewingAssignment.submissions?.find((s) => s.status === 'graded')?.gradedBy || 'Faculty Lead'}</strong></span>
                     <span style={{ fontWeight: 700, color: 'var(--success)' }}>
-                      Letter Grade: {viewingAssignment.submissions?.find((s) => s.status === 'graded')?.letterGrade || (viewingAssignment.learnerScore && viewingAssignment.learnerScore >= 90 ? 'A (Outstanding)' : 'B (Proficient)')} ({viewingAssignment.learnerScore ? Math.round((viewingAssignment.learnerScore / viewingAssignment.totalMarks) * 100) : 92}%)
+                      {_ts('letter_grade_023d02')} {viewingAssignment.submissions?.find((s) => s.status === 'graded')?.letterGrade || (viewingAssignment.learnerScore && viewingAssignment.learnerScore >= 90 ? 'A (Outstanding)' : 'B (Proficient)')} ({viewingAssignment.learnerScore ? Math.round((viewingAssignment.learnerScore / viewingAssignment.totalMarks) * 100) : 92}%)
                     </span>
                   </div>
                 </div>
@@ -1693,7 +1694,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
 
             <div className="modal-footer">
               <button type="button" className="btn btn-secondary" onClick={() => setViewingAssignment(null)}>
-                Close
+                {_ts('close_d3d2e6')}
               </button>
             </div>
           </div>
@@ -1775,16 +1776,16 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   display: 'inline-block',
                 }}
               >
-                Live &bull; Published to Syllabus
+                {_ts('live_bull_published_to_syllabus_129572')}
               </span>
             </div>
 
             <h3 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '8px 0 6px 0', color: 'var(--text-main)' }}>
-              Assessment Published Successfully!
+              {_ts('assessment_published_successfull_6676ed')}
             </h3>
 
             <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '22px', lineHeight: 1.5 }}>
-              <strong style={{ color: 'var(--text-main)' }}>{publishedPopupAssessment.title}</strong> is now live. All enrolled learners can view and start this evaluation according to schedule.
+              <strong style={{ color: 'var(--text-main)' }}>{publishedPopupAssessment.title}</strong> {_ts('is_now_live_all_enrolled_learner_e3d9eb')}
             </p>
 
             {/* Assessment Key Parameters Grid */}
@@ -1803,38 +1804,38 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             >
               <div>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block' }}>
-                  Total Questions
+                  {_ts('total_questions_473d2b')}
                 </span>
                 <strong style={{ fontSize: '0.95rem', color: 'var(--text-main)' }}>
-                  {publishedPopupAssessment.questionsData?.length || publishedPopupAssessment.questionIds?.length || (Array.isArray(publishedPopupAssessment.questions) ? publishedPopupAssessment.questions.length : 0)} Items
+                  {publishedPopupAssessment.questionsData?.length || publishedPopupAssessment.questionIds?.length || (Array.isArray(publishedPopupAssessment.questions) ? publishedPopupAssessment.questions.length : 0)} {_ts('items_9dea40')}
                 </strong>
               </div>
 
               <div>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block' }}>
-                  Total / Pass Marks
+                  {_ts('total_pass_marks_943479')}
                 </span>
                 <strong style={{ fontSize: '0.95rem', color: 'var(--success)' }}>
-                  {publishedPopupAssessment.totalMarks} pts (Pass: {publishedPopupAssessment.passingMarks || publishedPopupAssessment.passmark || 1} pts)
+                  {publishedPopupAssessment.totalMarks} {_ts('pts_pass_02a3bb')} {publishedPopupAssessment.passingMarks || publishedPopupAssessment.passmark || 1} {_ts('pts_7c4cea')}
                 </strong>
               </div>
 
               <div>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block' }}>
-                  Duration
+                  {_ts('duration_e02d2a')}
                 </span>
                 <strong style={{ fontSize: '0.95rem', color: 'var(--text-main)' }}>
-                  {publishedPopupAssessment.durationMinutes || 45} Minutes
+                  {publishedPopupAssessment.durationMinutes || 45} {_ts('minutes_f670ea')}
                 </strong>
               </div>
 
               <div>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block' }}>
-                  Proctoring Mode
+                  {_ts('proctoring_mode_f40320')}
                 </span>
                 <strong style={{ fontSize: '0.95rem', color: 'var(--primary)' }}>
                   {publishedPopupAssessment.proctoringMode === 'automated'
-                    ? 'AI Telemetry (Auto)'
+                    ? _ts('ai_telemetry_auto_9404f8')
                     : publishedPopupAssessment.proctoringMode === 'manual'
                     ? 'Google Meet Live'
                     : publishedPopupAssessment.proctoringMode === 'combined'
@@ -1857,9 +1858,9 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
-                  Student Direct Exam Link (Network / Wi-Fi)
+                  {_ts('student_direct_exam_link_network_1c2a36')}
                 </span>
-                <span className="text-muted text-xs">Share with students on any device</span>
+                <span className="text-muted text-xs">{_ts('share_with_students_on_any_devic_d7051e')}</span>
               </div>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <input
@@ -1887,7 +1888,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                     showNotice('Exam link copied! Share this link with students on other devices.');
                   }}
                 >
-                  <Copy size={13} /> Copy Link
+                  <Copy size={13} /> {_ts('copy_link_78fc13')}
                 </button>
               </div>
             </div>
@@ -1904,7 +1905,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                 }}
                 style={{ gap: '6px' }}
               >
-                <Eye size={15} /> Check Exam Paper
+                <Eye size={15} /> {_ts('check_exam_paper_bc4c00')}
               </button>
               <button
                 type="button"
@@ -1919,7 +1920,7 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                   boxShadow: '0 4px 16px rgba(16, 185, 129, 0.3)',
                 }}
               >
-                Close &amp; View Assessments
+                {_ts('close_amp_view_assessments_465bd1')}
               </button>
             </div>
           </div>
