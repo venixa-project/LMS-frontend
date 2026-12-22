@@ -7368,5 +7368,20 @@
   "try_adjusting_your_role_tab_date_0868ec": "ನಿಮ್ಮ ಪಾತ್ರದ ಟ್ಯಾಬ್, ದಿನಾಂಕ ವ್ಯಾಪ್ತಿ ಅಥವಾ ಇಲಾಖೆ ಫಿಲ್ಟರ್ ಅನ್ನು ಸರಿಹೊಂದಿಸಲು ಪ್ರಯತ್ನಿಸಿ.",
   "no_department_performance_record_d4fb98": "ಸಕ್ರಿಯ ಫಿಲ್ಟರ್ ಗಳಿಗೆ ಅನುಗುಣವಾದ ಯಾವುದೇ ಇಲಾಖೆಯ ಕಾರ್ಯಕ್ಷಮತೆ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
   "are_you_sure_you_want_to_archive_12e956": "ನೀವು ಈ ಸಂಸ್ಥೆಯನ್ನು ಆರ್ಕೈವ್ ಮಾಡಲು ಬಯಸುತ್ತೀರಾ? ಎಲ್ಲಾ ಸಕ್ರಿಯ ಅಧಿವೇಶನಗಳು ಮತ್ತು ನೋಂದಣಿಗಳನ್ನು ಸ್ಥಗಿತಗೊಳಿಸಲಾಗುವುದು.",
-  "are_you_sure_you_want_to_conclud_f48b45": "ನೀವು ಖಚಿತವಾಗಿ ಈ ಲೈವ್ ಅಧಿವೇಶನವನ್ನು ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಮುಕ್ತಾಯಗೊಳಿಸಲು ಮತ್ತು ರೆಕಾರ್ಡ್ ಮಾಡಲು ಬಯಸುವಿರಾ?"
+  "are_you_sure_you_want_to_conclud_f48b45": "ನೀವು ಖಚಿತವಾಗಿ ಈ ಲೈವ್ ಅಧಿವೇಶನವನ್ನು ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಮುಕ್ತಾಯಗೊಳಿಸಲು ಮತ್ತು ರೆಕಾರ್ಡ್ ಮಾಡಲು ಬಯಸುವಿರಾ?",
+  "video_ai_generate": "AI ವೀಡಿಯೊ ಕ್ವಿಜ್ ಜನರೇಟರ್",
+  "generate_questions_from_video": "ವೀಡಿಯೊದಿಂದ ಪ್ರಶ್ನೆಗಳನ್ನು ರಚಿಸಿ",
+  "tap_to_upload_video_mp4_mov_webm": "ವೀಡಿಯೊ ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ (MP4, MOV, WebM)",
+  "try_expanding_your_date_range_or_421d9e": "ನಿಮ್ಮ ದಿನಾಂಕ ಶ್ರೇಣಿಯನ್ನು ವಿಸ್ತರಿಸಿ ಅಥವಾ \"ಎಲ್ಲಾ ವಿಭಾಗಗಳು\" ಆಯ್ಕೆಮಾಡಿ ಪ್ರಯತ್ನಿಸಿ.",
+  "at_risk_2cf490": "ಅಪಾಯದಲ್ಲಿದೆ",
+  "unable_to_open_meeting_link": "ಮೀಟಿಂಗ್ ಲಿಂಕ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+  "no_live_sessions_found": "ಯಾವುದೇ ಲೈವ್ ಸೆಷನ್‌ಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
+  "schedule_a_live_session_for_your_cohort": "ನಿಮ್ಮ ಬ್ಯಾಚ್‌ಗಾಗಿ ಲೈವ್ ಸೆಷನ್ ನಿಗದಿಪಡಿಸಿ",
+  "upcoming_tab_label": "ಮುಂಬರುವ",
+  "meeting_link_label": "ಮೀಟಿಂಗ್ ಲಿಂಕ್",
+  "google_meet_ready_label": "Google Meet ಸಿದ್ಧವಾಗಿದೆ",
+  "end_live_session_label": "ಲೈವ್ ಸೆಷನ್ ಅಂತ್ಯಗೊಳಿಸಿ",
+  "razorpay_secure_checkout": "Razorpay ಸುರಕ್ಷಿತ ಪಾವತಿ",
+  "open_razorpay_btn": "Razorpay ತೆರೆಯಿರಿ",
+  "video_ai_badge": "ವೀಡಿಯೊ AI"
 }

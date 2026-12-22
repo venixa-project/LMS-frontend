@@ -7368,5 +7368,20 @@
   "try_adjusting_your_role_tab_date_0868ec": "உங்கள் பாத்திரம், தேதி வரம்பு அல்லது துறை வடிகட்டி ஆகியவற்றை சரிசெய்ய முயற்சிக்கவும்.",
   "no_department_performance_record_d4fb98": "எந்த துறை செயல்திறன் பதிவுகள் செயலில் வடிகட்டிகள் பொருந்தும் காணப்படவில்லை.",
   "are_you_sure_you_want_to_archive_12e956": "இந்த அமைப்பை காப்பகப்படுத்த விரும்புகிறீர்களா? அனைத்து செயலில் அமர்வுகள் மற்றும் பதிவுகள் நிறுத்தப்படும்.",
-  "are_you_sure_you_want_to_conclud_f48b45": "இந்த நேரடி அமர்வு அனைத்து மாணவர்களுக்கும் நிறைவடைந்து பதிவு செய்ய விரும்புகிறீர்களா?"
+  "are_you_sure_you_want_to_conclud_f48b45": "இந்த நேரடி அமர்வு அனைத்து மாணவர்களுக்கும் நிறைவடைந்து பதிவு செய்ய விரும்புகிறீர்களா?",
+  "video_ai_generate": "AI வீடியோ வினாடி வினா உருவாக்கி",
+  "generate_questions_from_video": "வீடியோவிலிருந்து கேள்விகளை உருவாக்கவும்",
+  "tap_to_upload_video_mp4_mov_webm": "வீடியோ பதிவேற்ற தட்டவும் (MP4, MOV, WebM)",
+  "try_expanding_your_date_range_or_421d9e": "தேதி வரம்பை விரிவுபடுத்தி அல்லது \"அனைத்து துறைகள்\" என்பதைத் தேர்ந்தெடுத்து முயற்சிக்கவும்.",
+  "at_risk_2cf490": "ஆபத்தில்",
+  "unable_to_open_meeting_link": "மீட்டிங் இணைப்பைத் திறக்க முடியவில்லை",
+  "no_live_sessions_found": "நேரலை அமர்வுகள் எதுவும் கிடைக்கவில்லை",
+  "schedule_a_live_session_for_your_cohort": "உங்கள் தொகுதிக்காக நேரலை அமர்வைத் திட்டமிடுங்கள்",
+  "upcoming_tab_label": "வரவிருக்கும்",
+  "meeting_link_label": "மீட்டிங் இணைப்பு",
+  "google_meet_ready_label": "Google Meet தயாராக உள்ளது",
+  "end_live_session_label": "நேரலை அமர்வை முடிக்கவும்",
+  "razorpay_secure_checkout": "Razorpay பாதுகாப்பான பணம் செலுத்தல்",
+  "open_razorpay_btn": "Razorpay திறக்கவும்",
+  "video_ai_badge": "வீடியோ AI"
 }

@@ -75,10 +75,27 @@ const LMS_KEYWORDS = [
   'certificate', 'grade', 'result', 'planner', 'timetable', 'announcement', 'notification',
   'faculty', 'student', 'admin', 'cohort', 'batch', 'organisation', 'organization', 'management',
   'department', 'curriculum', 'learning path', 'question bank', 'proctor', 'report', 'analytics',
-  'language', 'password', 'otp', 'profile', 'onboard', 'material',
-  'కోర్సు', 'అసైన్మెంట్', 'పరీక్ష', 'హాజరు', 'భాష', 'పాస్‌వర్డ్',
-  'कोर्स', 'असाइनमेंट', 'परीक्षा', 'उपस्थिति', 'भाषा', 'पासवर्ड'
+  'language', 'password', 'otp', 'profile', 'onboard', 'material', 'ticket', 'support',
+  'కోర్సు', 'అసైన్మెంట్', 'అసైన్‌మెంట్', 'పరీక్ష', 'హాజరు', 'భాష', 'పాస్‌వర్డ్', 'లైవ్', 'సర్టిఫికెట్', 'టికెట్', 'సంస్థ',
+  'कोर्स', 'असाइनमेंट', 'परीक्षा', 'उपस्थिति', 'भाषा', 'पासवर्ड', 'लाइव', 'प्रमाणपत्र', 'टिकट', 'संस्थान',
+  'अभ्यासक्रम', 'नोंदणी', 'हजेरी', 'संस्था',
+  'பாடநெறி', 'தேர்வு', 'மொழி', 'கடவுச்சொல்', 'சான்றிதழ்', 'நேரலை', 'நிறுவனம்',
+  'ಕೋರ್ಸ್', 'ಪರೀಕ್ಷೆ', 'ಭಾಷೆ', 'ಹಾಜರಾತಿ', 'ಪ್ರಮಾಣಪತ್ರ', 'ಸಂಸ್ಥೆ',
+  'കോഴ്സ്', 'പരീക്ഷ', 'ഭാഷ', 'സർട്ടിഫിക്കറ്റ്', 'സ്ഥാപനം',
+  'কোর্স', 'পরীক্ষা', 'ভাষা', 'পাসওয়ার্ড', 'সার্টিফিকেট', 'প্রতিষ্ঠান',
 ];
+
+function detectWebQuestionLang(text: string, fallback: AppLanguageCode): AppLanguageCode {
+  if (/[\u0C00-\u0C7F]/.test(text)) return 'te';
+  if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';
+  if (/[\u0C80-\u0CFF]/.test(text)) return 'kn';
+  if (/[\u0D00-\u0D7F]/.test(text)) return 'ml';
+  if (/[\u0980-\u09FF]/.test(text)) return 'bn';
+  if (/[\u0900-\u097F]/.test(text)) {
+    return fallback === 'mr' || /(?:कसे|माझे|तुम्ही|आहे|करावे|नोंदणी|अभ्यासक्रम)/.test(text) ? 'mr' : 'hi';
+  }
+  return fallback;
+}
 
 export const LmsFaqChatbotWidget: React.FC = () => {
   const { user } = useAuthStore();
@@ -154,18 +171,33 @@ export const LmsFaqChatbotWidget: React.FC = () => {
       setSending(false);
     }
 
+    const effectiveLang = detectWebQuestionLang(text, lang);
     const lower = text.toLowerCase().trim().replace(/organization/g, 'organisation');
-    if (/^(hi+|hello+|hey+|hlo|namaste|namaskaram|vanakkam|good\s*(morning|afternoon|evening)|help|start)[\s!?.]*$/i.test(lower)) {
+    if (/^(hi+|hello+|hey+|hlo|namaste|namaskaram|vanakkam|namaskara|namaskar|nomoshkar|good\s*(morning|afternoon|evening)|help|start|హాయ్|హలో|నమస్కారం|నమస్తే|हाय|हेलो|नमस्ते|नमस्कार|வணக்கம்|ஹாய்|ನಮಸ್ಕಾರ|നമസ്കാരം|নমস্কার)[\s!?.]*$/i.test(lower)) {
       setMessages((prev) => [
         ...prev,
-        { id: `b-hi-${Date.now()}`, sender: 'bot', text: t('welcome', { defaultValue: 'Welcome to VeniLearn LMS! How can I help you with your LMS modules today?' }), inScope: true },
+        { id: `b-hi-${Date.now()}`, sender: 'bot', text: t('welcome', { lng: effectiveLang, defaultValue: 'Welcome to VeniLearn LMS! How can I help you with your LMS modules today?' }), inScope: true },
       ]);
       return;
     }
-    if (/(what is lms|about lms|tell me about lms|why we use lms|why use lms|purpose of lms|what is venilearn|about venilearn|explain lms|benefits of lms|features of lms|lms features|advantages of lms|how lms works|how does lms work|what can lms do|what does lms do|overview of lms|lms overview|venilearn features|modules in lms|lms modules|roles in lms|who can use lms)/i.test(lower)) {
+    if (/^(?:what is (?:a |an )?(?:lms|venilearn|venilearn lms)|about lms|tell me about lms|about venilearn|explain lms|lms overview|overview of lms)[\s?]*$/i.test(lower)) {
       setMessages((prev) => [
         ...prev,
-        { id: `b-about-${Date.now()}`, sender: 'bot', text: "• What is VeniLearn LMS?\nVeniLearn LMS is a complete Learning Management System connecting Organisation Admins, Faculty, and Students on Web and Mobile.\n\n• Why we use VeniLearn LMS:\n1. Centralized Courses & Materials: Manage courses, learning paths, PDFs, and recorded classes in one place.\n2. Live Classes & Attendance: Host Google Meet live sessions with Ask-to-Join approval and automated attendance.\n3. AI Quizzes & Proctored Exams: Generate quizzes from PDFs/Videos, submit File or GitHub assignments, and run secure exams.\n4. Reports, Certificates & 8 Languages: Track real-time progress, issue verified certificates, and switch across 8 Indian languages.", inScope: true },
+        { id: `b-about-${Date.now()}`, sender: 'bot', text: 'VeniLearn LMS is a Learning Management System that connects Platform Admins, Organisation Admins, Faculty, and Students across Web and Mobile to manage courses, live classes, assignments, assessments, proctoring, and certificates.', inScope: true },
+      ]);
+      return;
+    }
+    if (/(why we use lms|why use lms|purpose of lms|benefits of lms|advantages of lms)/i.test(lower)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `b-why-${Date.now()}`, sender: 'bot', text: 'We use VeniLearn LMS to:\n1. Centralize courses, learning paths, PDFs, and recorded classes.\n2. Host Google Meet live sessions with Ask-to-Join approval and attendance tracking.\n3. Run AI-generated quizzes, assignments, and proctored exams.\n4. Track learner progress, issue verified certificates, and switch across 8 languages.', inScope: true },
+      ]);
+      return;
+    }
+    if (/(features of lms|lms features|what can lms do|what does lms do|venilearn features|modules in lms|lms modules|roles in lms|who can use lms|how lms works|how does lms work)/i.test(lower)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `b-feat-${Date.now()}`, sender: 'bot', text: 'VeniLearn LMS supports 4 roles (Platform Admin, Organisation Admin, Faculty, and Student) with Courses, Learning Paths, Live Sessions, Attendance, Assignments, Assessments & Proctoring, Reports, Certificates, and an 8-language AI Assistant.', inScope: true },
       ]);
       return;
     }
@@ -174,7 +206,7 @@ export const LmsFaqChatbotWidget: React.FC = () => {
     if (!isLms) {
       setMessages((prev) => [
         ...prev,
-        { id: `b-nf-${Date.now()}`, sender: 'bot', text: NOT_FOUND_MSG[lang] || NOT_FOUND_MSG.en, inScope: false },
+        { id: `b-nf-${Date.now()}`, sender: 'bot', text: NOT_FOUND_MSG[effectiveLang] || NOT_FOUND_MSG.en, inScope: false },
       ]);
       return;
     }

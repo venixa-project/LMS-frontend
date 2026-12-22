@@ -7368,5 +7368,20 @@
   "try_adjusting_your_role_tab_date_0868ec": "Try adjusting your role tab, date range, or department filter.",
   "no_department_performance_record_d4fb98": "No department performance records found matching the active filters.",
   "are_you_sure_you_want_to_archive_12e956": "Are you sure you want to archive this organization? All active sessions and enrollments will be suspended.",
-  "are_you_sure_you_want_to_conclud_f48b45": "Are you sure you want to conclude and record this live session for all students? All participant streams will end."
+  "are_you_sure_you_want_to_conclud_f48b45": "Are you sure you want to conclude and record this live session for all students? All participant streams will end.",
+  "video_ai_generate": "AI Video Quiz Generator",
+  "generate_questions_from_video": "Generate Questions from Video",
+  "tap_to_upload_video_mp4_mov_webm": "Tap to upload video (MP4, MOV, WebM)",
+  "try_expanding_your_date_range_or_421d9e": "Try expanding your date range or selecting \"All Departments\".",
+  "at_risk_2cf490": "At Risk",
+  "unable_to_open_meeting_link": "Unable to open meeting link",
+  "no_live_sessions_found": "No live sessions found",
+  "schedule_a_live_session_for_your_cohort": "Schedule a live session for your cohort",
+  "upcoming_tab_label": "Upcoming",
+  "meeting_link_label": "Meeting Link",
+  "google_meet_ready_label": "Google Meet Ready",
+  "end_live_session_label": "End Live Session",
+  "razorpay_secure_checkout": "Razorpay Secure Checkout",
+  "open_razorpay_btn": "Open Razorpay",
+  "video_ai_badge": "Video AI"
 }

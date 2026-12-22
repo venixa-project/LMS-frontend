@@ -7368,5 +7368,20 @@
   "try_adjusting_your_role_tab_date_0868ec": "আপনার ভূমিকা ট্যাব, তারিখ পরিসীমা বা বিভাগ ফিল্টার সামঞ্জস্য করার চেষ্টা করুন।",
   "no_department_performance_record_d4fb98": "কোনো ডিপার্টমেন্টের পারফরম্যান্স রেকর্ড পাওয়া যায়নি যা সক্রিয় ফিল্টারগুলির সাথে মিলিত।",
   "are_you_sure_you_want_to_archive_12e956": "আপনি কি নিশ্চিত যে আপনি এই সংগঠনটি সংরক্ষণাগার করতে চান? সব সক্রিয় সেশন এবং নিবন্ধন স্থগিত করা হবে.",
-  "are_you_sure_you_want_to_conclud_f48b45": "আপনি কি নিশ্চিত যে আপনি সব ছাত্রদের জন্য এই লাইভ সেশন শেষ করতে চান?"
+  "are_you_sure_you_want_to_conclud_f48b45": "আপনি কি নিশ্চিত যে আপনি সব ছাত্রদের জন্য এই লাইভ সেশন শেষ করতে চান?",
+  "video_ai_generate": "AI ভিডিও কুইজ জেনারেটর",
+  "generate_questions_from_video": "ভিডিও থেকে প্রশ্ন তৈরি করুন",
+  "tap_to_upload_video_mp4_mov_webm": "ভিডিও আপলোড করতে ট্যাপ করুন (MP4, MOV, WebM)",
+  "try_expanding_your_date_range_or_421d9e": "আপনার তারিখের পরিসীমা বাড়িয়ে বা \"সকল বিভাগ\" নির্বাচন করে চেষ্টা করুন।",
+  "at_risk_2cf490": "ঝুঁকিপূর্ণ",
+  "unable_to_open_meeting_link": "মিটিং লিংক খোলা যায়নি",
+  "no_live_sessions_found": "কোনো লাইভ সেশন পাওয়া যায়নি",
+  "schedule_a_live_session_for_your_cohort": "আপনার ব্যাচের জন্য একটি লাইভ সেশন নির্ধারণ করুন",
+  "upcoming_tab_label": "আসন্ন",
+  "meeting_link_label": "মিটিং লিংক",
+  "google_meet_ready_label": "Google Meet প্রস্তুত",
+  "end_live_session_label": "লাইভ সেশন শেষ করুন",
+  "razorpay_secure_checkout": "Razorpay নিরাপদ পেমেন্ট",
+  "open_razorpay_btn": "Razorpay খুলুন",
+  "video_ai_badge": "ভিডিও AI"
 }

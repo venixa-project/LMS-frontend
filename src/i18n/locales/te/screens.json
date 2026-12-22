@@ -7368,5 +7368,20 @@
   "try_adjusting_your_role_tab_date_0868ec": "మీ పాత్ర ట్యాబ్, తేదీ పరిధి లేదా విభాగం ఫిల్టర్ను సర్దుబాటు చేయడానికి ప్రయత్నించండి.",
   "no_department_performance_record_d4fb98": "ఏ విభాగం పనితీరు రికార్డులు క్రియాశీల ఫిల్టర్లు సరిపోయే దొరకలేదు.",
   "are_you_sure_you_want_to_archive_12e956": "మీరు ఈ సంస్థను ఆర్కైవ్ చేయాలనుకుంటున్నారా అని మీకు ఖచ్చితంగా తెలుసా? అన్ని చురుకైన సెషన్లు మరియు నమోదులు నిలిపివేయబడతాయి.",
-  "are_you_sure_you_want_to_conclud_f48b45": "మీరు ఖచ్చితంగా ఈ ప్రత్యక్ష సెషన్ పూర్తి మరియు అన్ని విద్యార్థులకు రికార్డు అనుకుంటున్నారా?"
+  "are_you_sure_you_want_to_conclud_f48b45": "మీరు ఖచ్చితంగా ఈ ప్రత్యక్ష సెషన్ పూర్తి మరియు అన్ని విద్యార్థులకు రికార్డు అనుకుంటున్నారా?",
+  "video_ai_generate": "AI వీడియో క్విజ్ జనరేటర్",
+  "generate_questions_from_video": "వీడియో నుండి ప్రశ్నలను రూపొందించండి",
+  "tap_to_upload_video_mp4_mov_webm": "వీడియో అప్‌లోడ్ చేయడానికి నొక్కండి (MP4, MOV, WebM)",
+  "try_expanding_your_date_range_or_421d9e": "మీ తేదీ పరిధిని విస్తరించి లేదా \"అన్ని విభాగాలు\" ఎంచుకుని ప్రయత్నించండి.",
+  "at_risk_2cf490": "ప్రమాదంలో",
+  "unable_to_open_meeting_link": "మీటింగ్ లింక్‌ను తెరవడం సాధ్యం కాలేదు",
+  "no_live_sessions_found": "లైవ్ సెషన్లు ఏవీ కనుగొనబడలేదు",
+  "schedule_a_live_session_for_your_cohort": "మీ బ్యాచ్ కోసం లైవ్ సెషన్‌ను షెడ్యూల్ చేయండి",
+  "upcoming_tab_label": "రాబోయే",
+  "meeting_link_label": "మీటింగ్ లింక్",
+  "google_meet_ready_label": "Google Meet సిద్ధంగా ఉంది",
+  "end_live_session_label": "లైవ్ సెషన్‌ను ముగించండి",
+  "razorpay_secure_checkout": "Razorpay సురక్షిత చెల్లింపు",
+  "open_razorpay_btn": "Razorpay తెరవండి",
+  "video_ai_badge": "వీడియో AI"
 }
