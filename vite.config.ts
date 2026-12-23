@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
 
   const backendTarget = env.VITE_BACKEND_PROXY_TARGET || 'http://127.0.0.1:5000';
   const aiTarget = env.VITE_AI_PROXY_TARGET || 'http://127.0.0.1:8000';
-  const useHttps = env.VITE_DEV_HTTPS !== 'false';
+  const useHttps = env.VITE_DEV_HTTPS === 'true';
 
   return {
     plugins: useHttps ? [react(), basicSsl()] : [react()],

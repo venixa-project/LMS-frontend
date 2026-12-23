@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../context/OrganisationContext';
 import { usePeopleStore } from '../../../lib/peopleStore';
+import { AnimatedAvatar } from '../../../components/AnimatedAvatar';
 import { Department } from '../types';
 import {
   Building,
@@ -862,15 +863,11 @@ export const DepartmentsDesignationsView: React.FC = () => {
                           <td style={{ padding: '0.85rem 1.25rem' }}>
                             {headEmp ? (
                               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                                <img
-                                  src={headEmp.avatar}
-                                  alt={headEmp.firstName}
-                                  style={{
-                                    width: '24px',
-                                    height: '24px',
-                                    borderRadius: '50%',
-                                    border: '1px solid var(--border-subtle)',
-                                  }}
+                                <AnimatedAvatar
+                                  size={26}
+                                  name={`${headEmp.firstName} ${headEmp.lastName}`.trim() || headEmp.email}
+                                  avatarId={headEmp.avatar}
+                                  ringVariant="none"
                                 />
                                 <div>
                                   <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
@@ -1131,15 +1128,11 @@ export const DepartmentsDesignationsView: React.FC = () => {
                                 <td style={{ padding: '0.75rem 1.25rem' }}>
                                   {subHead ? (
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                                      <img
-                                        src={subHead.avatar}
-                                        alt={subHead.firstName}
-                                        style={{
-                                          width: '20px',
-                                          height: '20px',
-                                          borderRadius: '50%',
-                                          border: '1px solid var(--border-subtle)',
-                                        }}
+                                      <AnimatedAvatar
+                                        size={22}
+                                        name={`${subHead.firstName} ${subHead.lastName}`.trim() || subHead.email}
+                                        avatarId={subHead.avatar}
+                                        ringVariant="none"
                                       />
                                       <div>
                                         <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.78rem' }}>

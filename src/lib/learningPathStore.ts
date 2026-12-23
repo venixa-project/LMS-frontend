@@ -589,7 +589,7 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
       if (Array.isArray(backendItems)) {
         const mappedPaths: LearningPath[] = backendItems.map((p: any) => ({
           ...p,
-          organizationId: p.tenantId || p.organizationId || '871abf8a-e563-4d0f-afc7-416d8da3df14',
+          organizationId: p.tenantId || p.organizationId || '',
           courses: Array.isArray(p.courses) && p.courses.length > 0
             ? p.courses
             : Array.isArray(p.pathCourses)
@@ -608,45 +608,21 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
           prerequisites: Array.isArray(p.prerequisites) ? p.prerequisites : [],
         }));
 
-        // Merge with locally stored paths so any local path not yet in backend is preserved!
-        const localPaths = loadInitialPaths();
-        const backendIds = new Set(mappedPaths.map((p) => p.id));
-        const backendTitles = new Set(mappedPaths.map((p) => (p.title || '').toLowerCase().trim()));
-
-        const unsynced = localPaths.filter(
-          (lp) => !backendIds.has(lp.id) && !backendTitles.has((lp.title || '').toLowerCase().trim())
-        );
-
-        const combined = [...mappedPaths, ...unsynced];
-        set({ paths: combined, isLoading: false });
-        persistPaths(combined);
-
-        // Background sync any unsynced paths to the database
-        if (unsynced.length > 0) {
-          unsynced.forEach((lp) => {
-            apiClient.post('/learning-paths', {
-              ...lp,
-              courses: lp.courses?.map((c) => ({
-                courseId: c.courseId,
-                order: c.order || 1,
-                isRequired: c.isRequired ?? true,
-                prerequisiteCourseIds: c.prerequisiteCourseIds || [],
-              })),
-            }).catch((err) => console.warn('Background sync note for learning path:', err));
-          });
-        }
+        // Backend PostgreSQL is the single source of truth; never merge or auto-upload cached paths from other sessions/tenants
+        set({ paths: mappedPaths, isLoading: false });
+        try {
+          localStorage.removeItem(STORAGE_KEY_LEARNING_PATHS);
+        } catch {}
         return;
       }
     } catch (err) {
       console.warn('Failed to fetch learning paths from backend:', err);
     }
 
-    // Fallback to local storage if API call fails
-    const local = loadInitialPaths();
-    set({ paths: local, isLoading: false });
+    set({ paths: [], isLoading: false });
   },
-  paths: loadInitialPaths(),
-  selectedPathId: loadInitialPaths()[0]?.id || null,
+  paths: [],
+  selectedPathId: null,
 
   getPathById: (id: string) => {
     return get().paths.find((p) => p.id === id);

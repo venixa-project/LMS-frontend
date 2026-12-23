@@ -283,87 +283,69 @@ export const TrainerDashboardPage: React.FC = () => {
     });
   }, [trainerAssessments, selectedCourse, selectedCohort, assignedCohorts, dateRange, customStartDate, customEndDate]);
 
-  // --- 8. Recent Course Activity Feed ---
-  const trainerActivities: ActivityItem[] = useMemo(() => [
-    {
-      id: 'act-1',
-      title: _ts('capstone_submission_received_c9ad66'),
-      description: _ts('alex_thompson_submitted_final_pr_a7e4fb'),
-      courseName: 'Advanced React Patterns',
-      courseId: 'crs-002',
-      timestamp: '18 mins ago',
-      rawDate: '2026-10-18T09:42:00Z',
-      type: 'submission',
-      linkUrl: '/grading',
-      statusBadge: 'Submission',
-      statusVariant: 'warning',
-    },
-    {
-      id: 'act-2',
-      title: _ts('ai_evaluation_ready_for_approval_d7c07a'),
-      description: _ts('ai_grader_generated_provisional__5f4dc6'),
-      courseName: 'JavaScript Fundamentals',
-      courseId: 'crs-001',
-      timestamp: '42 mins ago',
-      rawDate: '2026-10-18T09:18:00Z',
-      type: 'ai_grade',
-      linkUrl: '/grading',
-      statusBadge: 'AI Ready',
-      statusVariant: 'primary',
-    },
-    {
-      id: 'act-3',
-      title: _ts('live_workshop_scheduled_f8fd58'),
-      description: _ts('advanced_typescript_patterns_wor_4e0bf3'),
-      courseName: 'TypeScript Mastery',
-      courseId: 'crs-004',
-      timestamp: '2 hours ago',
-      rawDate: '2026-10-18T08:00:00Z',
-      type: 'live_session',
-      linkUrl: '/live-sessions',
-      statusBadge: 'Live Class',
-      statusVariant: 'info',
-    },
-    {
-      id: 'act-4',
-      title: _ts('assessment_completed_2b4630'),
-      description: _ts('maria_garcia_completed_javascrip_0c2ea7'),
-      courseName: 'JavaScript Fundamentals',
-      courseId: 'crs-001',
-      timestamp: '4 hours ago',
-      rawDate: '2026-10-18T06:00:00Z',
-      type: 'completion',
-      linkUrl: '/assessments',
-      statusBadge: 'Passed',
-      statusVariant: 'success',
-    },
-    {
-      id: 'act-5',
-      title: _ts('syllabus_milestone_reached_e36cf9'),
-      description: _ts('cohort_eng_q4_26_completed_modul_a2166c'),
-      courseName: 'JavaScript Fundamentals',
-      courseId: 'crs-001',
-      timestamp: '1 day ago',
-      rawDate: '2026-10-17T11:00:00Z',
-      type: 'progress',
-      linkUrl: '/courses',
-      statusBadge: 'Milestone',
-      statusVariant: 'primary',
-    },
-    {
-      id: 'act-6',
-      title: _ts('rubric_updated_209900'),
-      description: _ts('capstone_rubric_rub_001_synced_f_67bf39'),
-      courseName: 'Advanced React Patterns',
-      courseId: 'crs-002',
-      timestamp: '2 days ago',
-      rawDate: '2026-10-16T14:30:00Z',
-      type: 'announcement',
-      linkUrl: '/assessments',
-      statusBadge: 'Updated',
-      statusVariant: 'info',
-    },
-  ], []);
+  // --- 8. Recent Course Activity Feed (Derived from Trainer's Real Scoped Data) ---
+  const trainerActivities: ActivityItem[] = useMemo(() => {
+    const items: ActivityItem[] = [];
+
+    filteredSessions.forEach((s) => {
+      const rawDate = s.updatedAt || s.createdAt || s.date || new Date().toISOString();
+      const courseTitle = assignedCourses.find((c) => c.id === s.courseId)?.title || 'Live Class';
+      items.push({
+        id: `act-sess-${s.id}`,
+        title: s.title || 'Live Session',
+        description: `${s.status === 'live' ? 'Live now' : s.status === 'ended' ? 'Session completed' : 'Scheduled'} • ${s.date || ''} ${s.startTime || ''}`.trim(),
+        courseName: courseTitle,
+        courseId: s.courseId || '',
+        timestamp: s.date || new Date(rawDate).toLocaleDateString(),
+        rawDate,
+        type: 'live_session',
+        linkUrl: '/live-sessions',
+        statusBadge: s.status === 'live' ? 'Live' : s.status === 'ended' ? 'Completed' : 'Live Class',
+        statusVariant: s.status === 'live' ? 'warning' : s.status === 'ended' ? 'success' : 'info',
+      });
+    });
+
+    filteredAssessments.forEach((a) => {
+      const rawDate = a.updatedAt || a.createdAt || a.availabilityEnd || new Date().toISOString();
+      const courseTitle = assignedCourses.find((c) => c.id === a.courseId)?.title || 'Assigned Course';
+      items.push({
+        id: `act-assess-${a.id}`,
+        title: a.title || 'Assessment',
+        description: a.availabilityEnd
+          ? `Deadline: ${new Date(a.availabilityEnd).toLocaleDateString()}`
+          : 'Assessment active for assigned learners',
+        courseName: courseTitle,
+        courseId: a.courseId || '',
+        timestamp: new Date(rawDate).toLocaleDateString(),
+        rawDate,
+        type: 'completion',
+        linkUrl: '/assessments',
+        statusBadge: 'Assessment',
+        statusVariant: 'primary',
+      });
+    });
+
+    filteredCourses.forEach((c) => {
+      const rawDate = c.updatedAt || c.createdAt || new Date().toISOString();
+      items.push({
+        id: `act-course-${c.id}`,
+        title: c.title,
+        description: `${c.enrolledLearners || c.learnerCount || 0} enrolled learners`,
+        courseName: c.title,
+        courseId: c.id,
+        timestamp: new Date(rawDate).toLocaleDateString(),
+        rawDate,
+        type: 'progress',
+        linkUrl: '/courses',
+        statusBadge: 'Course',
+        statusVariant: 'primary',
+      });
+    });
+
+    return items
+      .sort((a, b) => new Date(b.rawDate).getTime() - new Date(a.rawDate).getTime())
+      .slice(0, 6);
+  }, [filteredSessions, filteredAssessments, filteredCourses, assignedCourses]);
 
   const filteredActivities = useMemo(() => {
     return trainerActivities.filter((act) => {

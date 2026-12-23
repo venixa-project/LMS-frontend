@@ -112,6 +112,7 @@ export function getStoredAccessToken(): string | null {
 }
 
 let refreshInFlight: Promise<string | null> | null = null;
+let lastRefreshTerminalFailure = false;
 
 function isMockAuthToken(token: string | null): boolean {
   if (!token) return false;
@@ -150,8 +151,12 @@ async function refreshAccessToken(): Promise<string | null> {
   if (refreshInFlight) return refreshInFlight;
 
   const refreshPromise = (async (): Promise<string | null> => {
+    lastRefreshTerminalFailure = false;
     const storedAuth = getStoredAuthSession();
-    if (!storedAuth) return null;
+    if (!storedAuth) {
+      lastRefreshTerminalFailure = true;
+      return null;
+    }
     const { session, storage } = storedAuth;
 
     try {
@@ -163,6 +168,7 @@ async function refreshAccessToken(): Promise<string | null> {
       });
       if (!refreshRes.ok) {
         console.warn(`Access-token refresh failed with HTTP ${refreshRes.status}`);
+        lastRefreshTerminalFailure = refreshRes.status === 401 || refreshRes.status === 403;
         return null;
       }
 
@@ -173,6 +179,7 @@ async function refreshAccessToken(): Promise<string | null> {
         : null;
       if (!accessToken) {
         console.warn('Access-token refresh response did not contain an access token');
+        lastRefreshTerminalFailure = true;
         return null;
       }
 
@@ -263,8 +270,16 @@ async function ensureValidSession(endpoint: string): Promise<void> {
   if (!token || isMockAuthToken(token) || !isJwtExpired(token)) return;
 
   if (!(await refreshAccessToken())) {
-    expireStoredSession();
-    throw sessionExpiredError();
+    if (lastRefreshTerminalFailure) {
+      expireStoredSession();
+      throw sessionExpiredError();
+    }
+    throw new ApiError({
+      success: false,
+      statusCode: 503,
+      message: 'Temporary connection issue while refreshing your session. Please retry.',
+      code: 'SESSION_REFRESH_TRANSIENT_ERROR',
+    });
   }
 }
 
@@ -275,15 +290,17 @@ export function hasBackendAccessToken(): boolean {
 
 function getStoredTenantId(): string | null {
   try {
-    const raw = localStorage.getItem('venilearn_active_tenant_id') || (typeof window !== 'undefined' ? sessionStorage.getItem('venilearn_active_org_id') : null);
-    if (raw) return raw;
-
+    // Prefer the tab-isolated authenticated session's tenantId over shared localStorage
     const authSession = getStoredAuthSession()?.session;
     if (authSession?.tenantId) return authSession.tenantId;
     if (authSession?.user?.tenantId) return authSession.user.tenantId;
-    return 'ac807a3b-9a16-463c-9bc6-242e2c00d550';
+
+    const raw =
+      (typeof window !== 'undefined' ? sessionStorage.getItem('venilearn_active_org_id') : null) ||
+      localStorage.getItem('venilearn_active_tenant_id');
+    return raw || null;
   } catch {
-    return 'ac807a3b-9a16-463c-9bc6-242e2c00d550';
+    return null;
   }
 }
 
@@ -374,8 +391,16 @@ async function request<T = any>(
       if (refreshedToken) {
         return request<T>(endpoint, options, true);
       }
-      expireStoredSession();
-      throw sessionExpiredError();
+      if (lastRefreshTerminalFailure) {
+        expireStoredSession();
+        throw sessionExpiredError();
+      }
+      throw new ApiError({
+        success: false,
+        statusCode: 503,
+        message: 'Temporary connection issue while refreshing your session. Please retry.',
+        code: 'SESSION_REFRESH_TRANSIENT_ERROR',
+      });
     }
 
     if (isJson && body && body.success === false) {

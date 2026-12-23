@@ -151,6 +151,9 @@ function clearPersistedSession() {
     localStorage.removeItem(AUTH_SESSION_KEY);
     sessionStorage.removeItem('venilearn_auth_token');
     localStorage.removeItem('venilearn_auth_token');
+    sessionStorage.removeItem('venilearn_active_org_id');
+    localStorage.removeItem('venilearn_active_tenant_id');
+    localStorage.removeItem('venilearn_learning_paths');
     sessionStorage.setItem(LOGGED_OUT_KEY, 'true');
   } catch (err) {
     console.warn('Failed to clear session from storage:', err);

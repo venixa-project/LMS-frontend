@@ -671,7 +671,7 @@ export const RegisterPage: React.FC = () => {
                         cursor: 'pointer'
                       }}
                     >
-                      {_ts('annual_c4c696')} <span style={{ color: '#10b981', fontWeight: 800 }}>-10%</span>
+                      {_ts('annual_c4c696')}
                     </button>
                   </div>
                 </div>
