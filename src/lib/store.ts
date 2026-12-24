@@ -154,6 +154,11 @@ function clearPersistedSession() {
     sessionStorage.removeItem('venilearn_active_org_id');
     localStorage.removeItem('venilearn_active_tenant_id');
     localStorage.removeItem('venilearn_learning_paths');
+    localStorage.removeItem('venilearn_company');
+    localStorage.removeItem('venilearn_branding_version');
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('venilearn_company_'))
+      .forEach((k) => localStorage.removeItem(k));
     sessionStorage.setItem(LOGGED_OUT_KEY, 'true');
   } catch (err) {
     console.warn('Failed to clear session from storage:', err);

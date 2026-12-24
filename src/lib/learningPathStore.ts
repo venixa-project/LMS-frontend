@@ -563,7 +563,7 @@ interface LearningPathState {
   setSelectedPathId: (id: string | null) => void;
   createPath: (newPath: LearningPath) => { success: boolean; message: string; path?: LearningPath };
   updatePath: (id: string, updates: Partial<LearningPath>) => { success: boolean; message: string };
-  deletePath: (id: string) => { success: boolean; message: string };
+  deletePath: (id: string) => Promise<{ success: boolean; message: string }>;
   archivePath: (id: string) => { success: boolean; message: string };
   publishPath: (id: string) => { success: boolean; message: string };
   unpublishPath: (id: string) => { success: boolean; message: string };
@@ -760,12 +760,27 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
     return { success: true, message: 'Learning Path updated successfully.' };
   },
 
-  deletePath: (id: string) => {
+  deletePath: async (id: string) => {
     const { paths, selectedPathId } = get();
+    const previousPaths = paths;
+    const previousSelectedId = selectedPathId;
     const updated = paths.filter((p) => p.id !== id);
     const newSelectedId = selectedPathId === id ? (updated[0]?.id || null) : selectedPathId;
     set({ paths: updated, selectedPathId: newSelectedId });
-    persistPaths(updated);
+
+    // Permanently soft-delete in backend PostgreSQL; roll back UI if request fails
+    if (id && !id.startsWith('lp-')) {
+      try {
+        await apiClient.delete(`/learning-paths/${id}`);
+      } catch (err: any) {
+        console.error('Failed to delete learning path from backend:', err);
+        set({ paths: previousPaths, selectedPathId: previousSelectedId });
+        return {
+          success: false,
+          message: err?.message || 'Failed to delete learning path from server.',
+        };
+      }
+    }
     return { success: true, message: 'Learning Path deleted successfully.' };
   },
 

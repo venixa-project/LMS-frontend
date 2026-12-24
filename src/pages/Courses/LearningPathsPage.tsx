@@ -134,6 +134,7 @@ export const LearningPathsPage: React.FC = () => {
   const [pathToAction, setPathToAction] = useState<LearningPath | null>(null);
   const [isArchiveConfirmOpen, setIsArchiveConfirmOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [deletingPathIds, setDeletingPathIds] = useState<string[]>([]);
 
   // Organization detection from active user organization profile
   const userOrg = useMemo(() => {
@@ -755,14 +756,27 @@ export const LearningPathsPage: React.FC = () => {
     }
   };
 
-  // Perform Delete Action with confirmation
-  const handleDeleteConfirm = () => {
+  // Perform Delete Action with smooth exit animation & immediate backend DELETE
+  const handleDeleteConfirm = async () => {
     if (!pathToAction) return;
-    deletePath(pathToAction.id);
+    const targetId = pathToAction.id;
     setIsDeleteConfirmOpen(false);
     setPathToAction(null);
-    if (selectedPath?.id === pathToAction.id) {
-      setSelectedPath(paths.find((p) => p.id !== pathToAction.id) || null);
+    setDeletingPathIds((prev) => (prev.includes(targetId) ? prev : [...prev, targetId]));
+
+    // Start backend DELETE immediately while card animates out
+    const deletePromise = deletePath(targetId);
+
+    await new Promise((resolve) => window.setTimeout(resolve, 280));
+    setDeletingPathIds((prev) => prev.filter((id) => id !== targetId));
+
+    const res = await deletePromise;
+    if (!res.success) {
+      alert(res.message || 'Failed to delete Learning Path from server.');
+      return;
+    }
+    if (selectedPath?.id === targetId) {
+      setSelectedPath(paths.find((p) => p.id !== targetId) || null);
     }
   };
 
@@ -1133,6 +1147,7 @@ export const LearningPathsPage: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
               {filteredPaths.map((p) => {
                 const isSelected = selectedPath?.id === p.id;
+                const isDeleting = deletingPathIds.includes(p.id);
                 const totalHrs = calculateTotalDuration(p.courses) || p.estimatedHours;
                 const canManage = canManagePath(p);
 
@@ -1141,6 +1156,7 @@ export const LearningPathsPage: React.FC = () => {
                     key={p.id}
                     className="card"
                     onClick={() => {
+                      if (isDeleting) return;
                       setSelectedPath(p);
                       setIsDetailDrawerOpen(true);
                     }}
@@ -1150,10 +1166,18 @@ export const LearningPathsPage: React.FC = () => {
                       flexDirection: 'column',
                       justifyContent: 'space-between',
                       borderRadius: 'var(--radius-lg)',
-                      border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-subtle)',
+                      border: isDeleting
+                        ? '1px solid var(--danger, #ef4444)'
+                        : isSelected
+                          ? '2px solid var(--primary)'
+                          : '1px solid var(--border-subtle)',
                       background: isSelected ? 'var(--bg-card-hover)' : 'var(--bg-card)',
-                      cursor: 'pointer',
-                      transition: 'var(--transition)',
+                      cursor: isDeleting ? 'default' : 'pointer',
+                      transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+                      opacity: isDeleting ? 0 : 1,
+                      transform: isDeleting ? 'scale(0.92) translateY(-8px)' : 'scale(1) translateY(0)',
+                      filter: isDeleting ? 'blur(2px)' : 'none',
+                      pointerEvents: isDeleting ? 'none' : 'auto',
                       position: 'relative',
                     }}
                   >
@@ -1358,6 +1382,7 @@ export const LearningPathsPage: React.FC = () => {
                   <tbody>
                     {filteredPaths.map((p) => {
                       const isSelected = selectedPath?.id === p.id;
+                      const isDeleting = deletingPathIds.includes(p.id);
                       const totalHrs = calculateTotalDuration(p.courses) || p.estimatedHours;
                       const canManage = canManagePath(p);
 
@@ -1365,14 +1390,18 @@ export const LearningPathsPage: React.FC = () => {
                         <tr
                           key={p.id}
                           onClick={() => {
+                            if (isDeleting) return;
                             setSelectedPath(p);
                             setIsDetailDrawerOpen(true);
                           }}
                           style={{
                             borderBottom: '1px solid var(--border-subtle)',
                             background: isSelected ? 'var(--bg-card-hover)' : 'transparent',
-                            cursor: 'pointer',
-                            transition: 'var(--transition)',
+                            cursor: isDeleting ? 'default' : 'pointer',
+                            transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+                            opacity: isDeleting ? 0 : 1,
+                            transform: isDeleting ? 'translateX(12px)' : 'translateX(0)',
+                            pointerEvents: isDeleting ? 'none' : 'auto',
                           }}
                         >
                           <td style={{ padding: '14px 16px' }}>

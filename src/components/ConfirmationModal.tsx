@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 import { useThemeStore } from '../lib/themeStore';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +29,11 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   const { t: _ts } = useTranslation('screens');
   const { resolvedTheme } = useThemeStore();
   const isLight = resolvedTheme === 'light';
+  const [isDeletingAnim, setIsDeletingAnim] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) setIsDeletingAnim(false);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -45,6 +50,8 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         padding: '16px',
         background: isLight ? 'rgba(15, 23, 42, 0.45)' : 'rgba(5, 8, 22, 0.85)',
         backdropFilter: 'blur(8px)',
+        opacity: isDeletingAnim ? 0 : 1,
+        transition: 'opacity 0.18s ease-out',
         animation: 'fadeIn 0.15s ease-out',
       }}
       onClick={onCancel}
@@ -63,6 +70,9 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             : isDestructive
             ? '0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(225, 29, 72, 0.25)'
             : '0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(84, 71, 255, 0.25)',
+          transform: isDeletingAnim ? 'scale(0.94) translateY(8px)' : 'scale(1) translateY(0)',
+          opacity: isDeletingAnim ? 0 : 1,
+          transition: 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease-out',
           animation: 'scaleUp 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
         onClick={(e) => e.stopPropagation()}
@@ -156,8 +166,17 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
               type="button"
               className={isDestructive ? _ts('btn_btn_danger_0873ba') : _ts('btn_btn_primary_a5764c')}
               onClick={() => {
-                onConfirm();
-                onCancel();
+                if (isDeletingAnim) return;
+                if (isDestructive) {
+                  setIsDeletingAnim(true);
+                  window.setTimeout(() => {
+                    onConfirm();
+                    onCancel();
+                  }, 180);
+                } else {
+                  onConfirm();
+                  onCancel();
+                }
               }}
               style={{
                 background: isDestructive

@@ -157,6 +157,19 @@ export const OrganisationProvider: React.FC<{ children: React.ReactNode }> = ({ 
           status: 'Active',
           createdAt: p.estDate || new Date().toISOString(),
         });
+        const activeOrg = sessionStorage.getItem('venilearn_active_org_id') || '';
+        saveCompanyBranding(
+          {
+            id: p.id || activeOrg,
+            name: p.legalName || p.name || 'Enterprise LMS',
+            tradeName: p.tradeName || p.legalName || p.name || '',
+            code: p.code || 'ORG-01',
+            logo: p.logoUrl || p.logo || '/logo.png',
+            website: p.website || '',
+            status: 'Active',
+          },
+          activeOrg || undefined
+        );
       }
 
       if (branchesRes.status === 'fulfilled' && Array.isArray(branchesRes.value)) {
