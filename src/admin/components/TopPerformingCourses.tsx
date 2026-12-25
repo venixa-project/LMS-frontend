@@ -380,24 +380,6 @@ export const TopPerformingCourses: React.FC = () => {
                     }}
                   />
 
-                  {/* Status Badge in corner */}
-                  <div style={{ position: 'absolute', top: '4px', right: '4px', zIndex: 3 }}>
-                    <span
-                      style={{
-                        background: 'rgba(16, 185, 129, 0.9)',
-                        color: '#fff',
-                        fontSize: '0.55rem',
-                        fontWeight: 700,
-                        padding: '1px 4px',
-                        borderRadius: '3px',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.04em',
-                      }}
-                    >
-                      {crs.status}
-                    </span>
-                  </div>
-
                   {/* Duration chip in corner */}
                   {crs.durationHours > 0 && (
                     <div style={{ position: 'absolute', bottom: '3px', left: '4px', zIndex: 3 }}>
@@ -420,18 +402,20 @@ export const TopPerformingCourses: React.FC = () => {
                 {/* Title & Metadata */}
                 <div style={{ flex: '1 1 180px', minWidth: '150px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
-                    <span
-                      style={{
-                        fontSize: '0.65rem',
-                        fontWeight: 800,
-                        color: index === 0 ? 'var(--primary)' : 'var(--text-muted)',
-                        background: index === 0 ? 'var(--primary-light)' : 'transparent',
-                        padding: '1px 5px',
-                        borderRadius: '3px',
-                      }}
-                    >
-                      #{index + 1}
-                    </span>
+                    {crs.enrolledLearners > 0 && (
+                      <span
+                        style={{
+                          fontSize: '0.65rem',
+                          fontWeight: 800,
+                          color: index === 0 ? 'var(--primary)' : 'var(--text-muted)',
+                          background: index === 0 ? 'var(--primary-light)' : 'transparent',
+                          padding: '1px 5px',
+                          borderRadius: '3px',
+                        }}
+                      >
+                        #{index + 1}
+                      </span>
+                    )}
                     <Link
                       to={`/course/${crs.id}`}
                       style={{
