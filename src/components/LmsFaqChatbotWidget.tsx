@@ -159,9 +159,14 @@ export const LmsFaqChatbotWidget: React.FC = () => {
         language: lang,
       });
       if (res?.success && res.data?.reply) {
+        const cleanReply = res.data.reply
+          .replace(/^#{1,6}\s+/gm, '')
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/`([^`]+)`/g, '$1')
+          .trim();
         setMessages((prev) => [
           ...prev,
-          { id: `b-${Date.now()}`, sender: 'bot', text: res.data.reply!, inScope: res.data.inScope !== false },
+          { id: `b-${Date.now()}`, sender: 'bot', text: cleanReply, inScope: res.data.inScope !== false },
         ]);
         return;
       }
