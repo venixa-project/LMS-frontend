@@ -108,6 +108,49 @@ export const LmsFaqChatbotWidget: React.FC = () => {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [btnPos, setBtnPos] = useState<{ left: number; top: number } | null>(() => {
+    try {
+      const saved = localStorage.getItem('venilearn_chatbot_btn_pos');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed?.left === 'number' && typeof parsed?.top === 'number') {
+          return parsed;
+        }
+      }
+    } catch {}
+    return null;
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStateRef = useRef<{
+    startX: number;
+    startY: number;
+    origLeft: number;
+    origTop: number;
+    moved: boolean;
+  } | null>(null);
+
+  const clampBotPos = useCallback((left: number, top: number) => {
+    const defaultLeft = Math.max(12, window.innerWidth - 78);
+    const defaultTop = Math.max(12, window.innerHeight - 78);
+    const maxMoveW = Math.round(5 * 37.8); // 5cm in CSS px (~189px)
+    const maxMoveH = Math.round(7 * 37.8); // 7cm in CSS px (~265px)
+    const minLeft = Math.max(12, defaultLeft - maxMoveW);
+    const maxLeft = Math.min(window.innerWidth - 66, defaultLeft + 12);
+    const minTop = Math.max(12, defaultTop - maxMoveH);
+    const maxTop = Math.min(window.innerHeight - 66, defaultTop + 12);
+    return {
+      left: Math.min(Math.max(minLeft, left), maxLeft),
+      top: Math.min(Math.max(minTop, top), maxTop),
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setBtnPos((prev) => (prev ? clampBotPos(prev.left, prev.top) : prev));
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [clampBotPos]);
 
   const loadData = useCallback(async () => {
     if (!hasBackendAccessToken()) {
@@ -229,7 +272,7 @@ export const LmsFaqChatbotWidget: React.FC = () => {
         : `1. ${t('common:nav.mod_academics', { defaultValue: 'Academics & Learning' })} -> ${t('common:nav.student_courses', { defaultValue: 'My Enrolled Courses' })}\n2. Browse ${t('common:nav.student_catalog', { defaultValue: 'Course Catalog' })} & ${t('common:nav.student_learning_paths', { defaultValue: 'Learning Paths' })}`;
     } else if (lower.includes('organis') || lower.includes('department') || lower.includes('cohort') || lower.includes('onboard') || lower.includes('faculty')) {
       fallbackReply = isAdmin || isFaculty
-        ? `1. ${t('common:nav.mod_organisation', { defaultValue: 'Organisation Management' })} -> ${t('common:nav.company_profile', { defaultValue: 'Company Profile' })}\n2. ${t('common:nav.people_directory', { defaultValue: 'People & Faculty' })} -> ${t('admin:onboardPerson', { defaultValue: 'Onboard Person' })}`
+        ? `1. ${t('common:nav.mod_organisation', { defaultValue: 'Organisation Management' })} -> ${t('common:nav.company_profile', { defaultValue: 'Organization Profile' })}\n2. ${t('common:nav.people_directory', { defaultValue: 'People & Faculty' })} -> ${t('admin:onboardPerson', { defaultValue: 'Onboard Person' })}`
         : t('restrictedRole', {
             defaultValue:
               'This feature is restricted to Organisation Admin or Faculty accounts. Please contact your administrator.',
@@ -267,12 +310,64 @@ export const LmsFaqChatbotWidget: React.FC = () => {
       {!open && (
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onPointerDown={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            dragStateRef.current = {
+              startX: e.clientX,
+              startY: e.clientY,
+              origLeft: rect.left,
+              origTop: rect.top,
+              moved: false,
+            };
+            setIsDragging(true);
+          }}
+          onPointerMove={(e) => {
+            const ds = dragStateRef.current;
+            if (!ds) return;
+            const dx = e.clientX - ds.startX;
+            const dy = e.clientY - ds.startY;
+            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+              ds.moved = true;
+            }
+            if (ds.moved) {
+              setBtnPos(clampBotPos(ds.origLeft + dx, ds.origTop + dy));
+            }
+          }}
+          onPointerUp={(e) => {
+            const ds = dragStateRef.current;
+            dragStateRef.current = null;
+            setIsDragging(false);
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+            if (ds?.moved) {
+              setBtnPos((cur) => {
+                if (cur) {
+                  try {
+                    localStorage.setItem('venilearn_chatbot_btn_pos', JSON.stringify(cur));
+                  } catch {}
+                }
+                return cur;
+              });
+            } else {
+              setOpen(true);
+            }
+          }}
+          onPointerCancel={() => {
+            dragStateRef.current = null;
+            setIsDragging(false);
+          }}
+          title="Drag to move • Click to open assistant"
           aria-label={t('title', { defaultValue: 'VeniLearn LMS Assistant' })}
           style={{
             position: 'fixed',
-            bottom: '24px',
-            right: '24px',
+            ...(btnPos
+              ? (() => {
+                  const c = clampBotPos(btnPos.left, btnPos.top);
+                  return { left: `${c.left}px`, top: `${c.top}px` };
+                })()
+              : { bottom: '24px', right: '24px' }),
             width: '54px',
             height: '54px',
             borderRadius: '50%',
@@ -283,7 +378,9 @@ export const LmsFaqChatbotWidget: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             boxShadow: '0 10px 28px rgba(109, 40, 217, 0.42)',
-            cursor: 'pointer',
+            cursor: isDragging ? 'grabbing' : 'grab',
+            touchAction: 'none',
+            userSelect: 'none',
             zIndex: 9990,
           }}
         >

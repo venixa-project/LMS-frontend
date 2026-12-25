@@ -725,6 +725,7 @@ export const CourseBuilderPage: React.FC = () => {
   // -------------------------------------------------------------
   const [publishStatus, setPublishStatus] = useState<EntityStatus>('draft');
   const [shareableLinkEnabled, setShareableLinkEnabled] = useState(true);
+  const [isDefaultMandatory, setIsDefaultMandatory] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
@@ -1298,6 +1299,7 @@ export const CourseBuilderPage: React.FC = () => {
         enrolledLearners: enrolledCount,
         completionRate: 0,
         shareableLinkEnabled,
+        isDefaultMandatory,
         startDate: startDate || undefined,
         endDate: endDate || undefined,
         completionPercentageRequired: certMinPercentage,
@@ -1388,6 +1390,7 @@ export const CourseBuilderPage: React.FC = () => {
         enrolledLearners: enrolledCount,
         completionRate: 0,
         shareableLinkEnabled,
+        isDefaultMandatory,
         startDate: startDate || undefined,
         endDate: endDate || undefined,
         completionPercentageRequired: certMinPercentage,
@@ -4679,6 +4682,20 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                             style={{ accentColor: 'var(--primary)' }}
                           />
                           <span>{_ts('enable_instant_public_shareable__6aa21c')}</span>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer', marginTop: '10px' }}>
+                          <input
+                            type="checkbox"
+                            checked={isDefaultMandatory}
+                            onChange={(e) => setIsDefaultMandatory(e.target.checked)}
+                            style={{ accentColor: 'var(--primary)', marginTop: '3px' }}
+                          />
+                          <div>
+                            <strong style={{ display: 'block' }}>Default Mandatory Course</strong>
+                            <span className="text-muted text-xs">
+                              Students must complete this course first after login before accessing other courses.
+                            </span>
+                          </div>
                         </label>
                       </div>
                     </div>

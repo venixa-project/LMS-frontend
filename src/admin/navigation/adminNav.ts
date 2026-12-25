@@ -5,7 +5,7 @@ export const adminNav: NavItem[] = [
   { id: 'dashboard', label: 'Institution Dashboard', icon: 'LayoutDashboard', path: '/dashboard', group: 'Main' },
 
   // 2. Organisation Management
-  { id: 'ca-company-profile', label: 'Company Profile', icon: 'Building2', path: '/organisation/company-profile', group: 'Organisation Management' },
+  { id: 'ca-company-profile', label: 'Organization Profile', icon: 'Building2', path: '/organisation/company-profile', group: 'Organisation Management' },
   { id: 'people', label: 'People & Faculty', icon: 'Users', path: '/people', group: 'Organisation Management' },
   { id: 'cohorts', label: 'Classes, Sections & Cohort Batches', icon: 'UsersRound', path: '/cohorts', group: 'Organisation Management' },
 

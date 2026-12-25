@@ -345,6 +345,29 @@ export const StudentDashboard: React.FC = () => {
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [defaultMandatoryCourse, setDefaultMandatoryCourse] = useState<{
+    id: string;
+    slug?: string;
+    title: string;
+    category?: string;
+    progressPercentage: number;
+    completionPercentageRequired: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!hasBackendAccessToken()) return;
+    apiClient
+      .get<{ requiredCourse?: any }>('/courses/default-mandatory')
+      .then((res) => {
+        const rc = (res?.data as any)?.requiredCourse;
+        if (rc && rc.id && !rc.completed) {
+          setDefaultMandatoryCourse(rc);
+        } else {
+          setDefaultMandatoryCourse(null);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Recommended courses horizontal slider state
   const [recommendedCategory, setRecommendedCategory] = useState<'all' | 'web' | 'data' | 'cloud' | 'ai'>('all');
@@ -1369,6 +1392,69 @@ export const StudentDashboard: React.FC = () => {
           })}
         </div>
       </section>
+
+      {defaultMandatoryCourse && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.72)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9998,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            className="card"
+            style={{
+              maxWidth: '460px',
+              width: '100%',
+              padding: '26px',
+              borderRadius: '18px',
+              border: '1px solid var(--primary)',
+              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.35)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '12px',
+                  background: 'rgba(99, 102, 241, 0.14)',
+                  color: 'var(--primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <BookOpen size={20} />
+              </div>
+              <div>
+                <span className="badge badge-primary" style={{ fontSize: '0.7rem', marginBottom: '4px' }}>
+                  Mandatory First Course
+                </span>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
+                  Complete Default Course First
+                </h3>
+              </div>
+            </div>
+            <p className="text-secondary text-sm" style={{ margin: '8px 0 14px' }}>
+              Your institution requires you to complete <strong>{defaultMandatoryCourse.title}</strong> ({defaultMandatoryCourse.progressPercentage}% / {defaultMandatoryCourse.completionPercentageRequired}% required) before continuing.
+            </p>
+            <Link
+              to={`/course-player/${defaultMandatoryCourse.id}`}
+              className="btn btn-primary"
+              style={{ width: '100%', justifyContent: 'center', textDecoration: 'none' }}
+            >
+              Start Default Course Now <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

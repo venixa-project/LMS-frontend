@@ -1131,7 +1131,7 @@ export const AdminPlannerPage: React.FC = () => {
                             gap: '3px'
                           }}
                         >
-                          {dayActivities.length} {_ts('item_447b71')}{dayActivities.length > 1 ? 's' : ''} {badgeSuffix}
+                          {dayActivities.length} {dayActivities.length === 1 ? 'activity' : 'activities'} {badgeSuffix}
                         </span>
 
                         {/* Colored Bottom Indicator Line (Exact Pic 1 Style) */}
@@ -1148,7 +1148,7 @@ export const AdminPlannerPage: React.FC = () => {
                       </div>
                     ) : (
                       <span style={{ fontSize: '0.65rem', color: isLight ? '#cbd5e1' : 'rgba(255, 255, 255, 0.18)', fontWeight: 600 }}>
-                        {_ts('mdash_6c3ae8')}
+                        {null}
                       </span>
                     )}
                   </div>
@@ -1358,7 +1358,7 @@ export const AdminPlannerPage: React.FC = () => {
                   {_ts('schedule_for_7ca56e')} {formattedSelectedDate}
                 </h3>
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', display: 'block', marginTop: '2px' }}>
-                  {selectedDateActivities.length} {_ts('scheduled_item_24dacd')}{selectedDateActivities.length === 1 ? '' : 's'}
+                  {selectedDateActivities.length} {selectedDateActivities.length === 1 ? 'scheduled activity' : 'scheduled activities'}
                 </span>
               </div>
             </div>

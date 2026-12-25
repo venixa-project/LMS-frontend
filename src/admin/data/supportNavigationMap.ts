@@ -36,7 +36,7 @@ export const SUPPORT_ROLE_PATH_MAP: SupportRoleOption[] = [
         id: 'organisation',
         label: 'Organisation Management',
         subNavs: [
-          { id: 'company-profile', label: 'Company Profile' },
+          { id: 'company-profile', label: 'Organization Profile' },
           { id: 'branches-locations', label: 'Branches & Locations' },
           { id: 'departments-designations', label: 'Departments & Designations' },
           { id: 'people-faculty', label: 'People & Faculty Directory' },

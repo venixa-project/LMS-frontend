@@ -358,19 +358,6 @@ export const LiveRecordingPlayerModal: React.FC<Props> = ({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {session.recordingUrl && (
-              <a
-                href={resolvedVideoSrc}
-                download={`Lecture_${session.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.mp4`}
-                className="btn btn-secondary btn-sm"
-                title={_ts('download_video_recording_to_your_f7f5e5')}
-                style={{ gap: '6px', fontSize: '0.78rem', textDecoration: 'none' }}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Download size={14} /> {_ts('download_video_454786')}
-              </a>
-            )}
             <button
               onClick={onClose}
               className="btn btn-secondary btn-sm"
