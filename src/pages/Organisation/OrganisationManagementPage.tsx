@@ -28,10 +28,10 @@ interface NavOption {
 const subNavItems: NavOption[] = [
   {
     id: 'ca-company-profile',
-    label: 'Company Profile',
+    label: 'Organization Profile',
     path: '/organisation/company-profile',
     icon: Building2,
-    description: 'Corporate entity parameters, CIN, GSTIN, registered office address, and operating currencies.',
+    description: '',
   },
   {
     id: 'ca-branches-locations',
@@ -113,9 +113,11 @@ const OrganisationContent: React.FC<Props> = ({ subNav }) => {
           <h1 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 800, color: 'var(--text-main)' }}>
             {currentOption.label}
           </h1>
-          <p style={{ margin: '4px 0 0 0', maxWidth: '780px', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-            {currentOption.description}
-          </p>
+          {currentOption.description ? (
+            <p style={{ margin: '4px 0 0 0', maxWidth: '780px', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+              {currentOption.description}
+            </p>
+          ) : null}
         </div>
       </div>
 

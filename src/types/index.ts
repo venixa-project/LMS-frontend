@@ -164,6 +164,7 @@ export interface Course {
   learningOutcomes?: string[];
   prerequisites?: string[];
   shareableLinkEnabled?: boolean;
+  isDefaultMandatory?: boolean;
   enrollmentDeadline?: string;
   enrollmentCapacity?: number;
   enrollmentApprovalRequired?: boolean;

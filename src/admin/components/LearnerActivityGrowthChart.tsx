@@ -125,13 +125,21 @@ export const LearnerActivityGrowthChart: React.FC = () => {
         <div className="chart-stat-chip">
           <TrendingUp size={13} color={isZeroData ? 'var(--text-muted)' : 'var(--success)'} />
           <span style={{ fontWeight: 700, color: isZeroData ? 'var(--text-muted)' : 'var(--success)' }}>
-            {kpiSummary.velocityPct}
+            {(() => {
+              const n = parseFloat(String(kpiSummary.velocityPct || '0').replace(/[^0-9.-]/g, ''));
+              return Number.isFinite(n) ? `${Math.min(100, Math.max(-100, n))}%` : kpiSummary.velocityPct;
+            })()}
           </span>
           <span>Growth Velocity</span>
         </div>
         <div className="chart-stat-chip">
           <Sparkles size={13} color="var(--accent-purple, #8b5cf6)" />
-          <span style={{ fontWeight: 700 }}>{kpiSummary.retentionRate}</span>
+          <span style={{ fontWeight: 700 }}>
+            {(() => {
+              const n = parseFloat(String(kpiSummary.retentionRate || '0').replace(/[^0-9.-]/g, ''));
+              return Number.isFinite(n) ? `${Math.min(100, Math.max(0, n))}%` : kpiSummary.retentionRate;
+            })()}
+          </span>
           <span>Retention</span>
         </div>
       </div>
@@ -342,9 +350,10 @@ export const LearnerActivityGrowthChart: React.FC = () => {
             >
               <span>Growth Percentage:</span>
               <span>
-                {hoveredPoint.growthRatePct > 0
-                  ? `+${hoveredPoint.growthRatePct}%`
-                  : `${hoveredPoint.growthRatePct}%`}
+                {(() => {
+                  const capped = Math.min(100, Math.max(-100, hoveredPoint.growthRatePct));
+                  return capped > 0 ? `+${capped}%` : `${capped}%`;
+                })()}
               </span>
             </div>
           </div>

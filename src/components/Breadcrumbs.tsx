@@ -7,7 +7,7 @@ const routeNames: Record<string, string> = {
   dashboard: 'Dashboard',
   organizations: 'Organizations & Tenants',
   organisation: 'Organisation Management',
-  'company-profile': 'Company Profile',
+  'company-profile': 'Organization Profile',
   'branches-locations': 'Branches & Locations',
   'departments-designations': 'Departments & Designations',
   departments: 'Departments & Designations',
@@ -93,6 +93,8 @@ export const Breadcrumbs: React.FC = () => {
           displayName = 'Edit Profile';
         } else if (segment.startsWith('u-')) {
           displayName = 'Member Details';
+        } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)) {
+          displayName = parentSegment === 'course' || parentSegment === 'courses' ? 'Course Details' : 'Details';
         }
 
         return (

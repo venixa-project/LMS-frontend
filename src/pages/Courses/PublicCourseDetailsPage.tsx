@@ -275,7 +275,7 @@ export const PublicCourseDetailsPage: React.FC = () => {
               <span className="badge badge-primary">{course.category}</span>
               <span className="badge badge-draft">{course.level || 'Intermediate'} {_ts('level_a0db49')}</span>
               <span className="badge badge-secondary">{course.language || 'English'}</span>
-              <span className="text-muted text-xs font-semibold">{_ts('track_id_ff2bed')} {course.id}</span>
+
             </div>
 
             <h1 style={{ fontSize: '2rem', margin: '0 0 12px 0', lineHeight: 1.25 }}>

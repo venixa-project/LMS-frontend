@@ -280,8 +280,16 @@ export const InstitutionActivitiesFeed: React.FC = () => {
           </p>
         </div>
       ) : (
-        /* Vertical Timeline Feed */
-        <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1, paddingLeft: '8px' }}>
+        /* Vertical Timeline Feed (shows 4 items cleanly, scrolls for more) */
+        <div
+          style={{
+            maxHeight: '405px',
+            overflowY: 'auto',
+            paddingRight: '6px',
+            flex: 1,
+          }}
+        >
+        <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '14px', paddingLeft: '8px' }}>
           {/* Continuous Timeline Track Line */}
           <div
             style={{
@@ -423,6 +431,7 @@ export const InstitutionActivitiesFeed: React.FC = () => {
               </div>
             );
           })}
+        </div>
         </div>
       )}
 

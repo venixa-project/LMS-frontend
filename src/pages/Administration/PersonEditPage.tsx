@@ -191,7 +191,7 @@ export const PersonEditPage: React.FC = () => {
       phone: phone.trim() || undefined,
       departmentId: effectiveDepartmentId,
       status,
-      rollNo: isStudent ? rollNo.trim() || undefined : undefined,
+      rollNo: existingPerson.rollNo || (isStudent ? rollNo.trim() || undefined : undefined),
       specialization: isFaculty ? specialization.trim() || undefined : (isStudent && selectedSubDept ? selectedSubDept.name : existingPerson.specialization),
       eligibleCourseIds: isFaculty ? selectedCourses : undefined,
       updatedAt: new Date().toISOString()
@@ -517,7 +517,9 @@ export const PersonEditPage: React.FC = () => {
                 className="form-input"
                 placeholder={_ts('stu_2026_001_fb8fa3')}
                 value={rollNo}
-                onChange={(e) => setRollNo(e.target.value)}
+                readOnly={Boolean(existingPerson?.rollNo)}
+                disabled={Boolean(existingPerson?.rollNo)}
+                onChange={(e) => { if (!existingPerson?.rollNo) setRollNo(e.target.value); }}
               />
             </div>
           )}

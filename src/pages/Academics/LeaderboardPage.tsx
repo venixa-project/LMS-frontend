@@ -847,6 +847,8 @@ export const LeaderboardPage: React.FC = () => {
               maxWidth: '100%',
               minWidth: 0,
               overflowX: 'auto',
+              overflowY: 'auto',
+              maxHeight: '375px',
               WebkitOverflowScrolling: 'touch',
               border: '1px solid var(--border-subtle)',
               borderRadius: '12px',
@@ -862,7 +864,7 @@ export const LeaderboardPage: React.FC = () => {
                 borderCollapse: 'collapse',
               }}
             >
-              <thead>
+              <thead style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--bg-card)' }}>
                 <tr>
                   <th style={{ width: '55px', minWidth: '55px', textAlign: 'center' }}>{_ts('rank_021da1')}</th>
                   <th style={{ width: '75px', minWidth: '75px', textAlign: 'center' }}>{_ts('movement_4642e7')}</th>

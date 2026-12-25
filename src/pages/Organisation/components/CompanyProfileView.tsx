@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useHRMS } from '../context/OrganisationContext';
 import { useAuthStore } from '../../../lib/store';
+import { apiClient, hasBackendAccessToken } from '../../../lib/apiClient';
 import {
   sanitizePhoneInput,
   isValidPhone,
@@ -58,6 +59,28 @@ export const CompanyProfileView: React.FC = () => {
   const [logo, setLogo] = useState<string>(currentCompany.logo || '');
   const [logoError, setLogoError] = useState<string | null>(null);
   const [showRemoveConfirm, setShowRemoveConfirm] = useState<boolean>(false);
+  const [rollConfig, setRollConfig] = useState({
+    batchYear: String(new Date().getFullYear()).slice(-2),
+    studentPrefix: 'VENI',
+    facultyPrefix: 'VENIF',
+  });
+  const [savingRollConfig, setSavingRollConfig] = useState(false);
+
+  useEffect(() => {
+    if (!hasBackendAccessToken()) return;
+    apiClient
+      .get<{ batchYear?: string; studentPrefix?: string; facultyPrefix?: string }>('/admin/roll-number-config')
+      .then((res) => {
+        if (res?.success && res.data) {
+          setRollConfig({
+            batchYear: String(res.data.batchYear || new Date().getFullYear()).slice(-2),
+            studentPrefix: String(res.data.studentPrefix || 'VENI'),
+            facultyPrefix: String(res.data.facultyPrefix || 'VENIF'),
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Legal & Tax IDs
@@ -230,9 +253,8 @@ export const CompanyProfileView: React.FC = () => {
     const newErrors: Record<string, string> = {};
 
     if (!name.trim()) newErrors.name = 'Legal Entity Name is required';
-    if (!code.trim()) newErrors.code = 'Company Code is required';
     if (phone.trim() && !isValidPhone(phone)) {
-      newErrors.phone = 'Enter a valid phone number (7-15 digits, no letters)';
+      newErrors.phone = 'Enter a valid mobile number (7-15 digits, no letters)';
     }
     if (!officialEmail.trim()) {
       newErrors.officialEmail = 'Official Corporate Email is required';
@@ -245,20 +267,17 @@ export const CompanyProfileView: React.FC = () => {
     if (website.trim() && !isValidUrl(website)) {
       newErrors.website = 'Enter a valid URL starting with http:// or https://';
     }
-    if (!cinNumber.trim()) {
-      newErrors.cinNumber = 'CIN / Registration No. is required';
-    } else if (!isValidCinOrRegistration(cinNumber)) {
-      newErrors.cinNumber = 'Enter a valid CIN / Registration No. (e.g. U72200KA2023PTC123456)';
+    if (cinNumber.trim() && !isValidCinOrRegistration(cinNumber)) {
+      newErrors.cinNumber = 'Enter a valid Registration No. (e.g. U72200KA2023PTC123456)';
     }
-    if (!taxId.trim()) {
-      newErrors.taxId = 'PAN / Tax ID is required';
-    } else if (!isValidPanOrTaxId(taxId)) {
+    if (taxId.trim() && !isValidPanOrTaxId(taxId)) {
       newErrors.taxId = 'Enter a valid PAN / Tax ID (e.g. AABCV1234F)';
     }
     if (gstin.trim() && !isValidGstinOrVat(gstin)) {
-      newErrors.gstin = 'Enter a valid GSTIN / VAT ID (e.g. 29AABCV1234F1Z5)';
+      newErrors.gstin = 'Enter a valid GSTIN (e.g. 29AABCV1234F1Z5)';
     }
     if (!streetAddress.trim()) newErrors.streetAddress = 'Street Address is required';
+    if (!suite.trim()) newErrors.suite = 'Suite / Floor / Unit is required';
     if (!city.trim()) newErrors.city = 'City is required';
     if (!state.trim()) newErrors.state = 'State / Region is required';
     if (!postalCode.trim()) {
@@ -267,10 +286,7 @@ export const CompanyProfileView: React.FC = () => {
       newErrors.postalCode = 'Enter a valid postal / PIN code (e.g. 560103)';
     }
     if (!country.trim()) newErrors.country = 'Country is required';
-    if (!currency.trim()) newErrors.currency = 'Base Currency is required';
-    if (!timezone.trim()) {
-      newErrors.timezone = 'Corporate Timezone is required';
-    } else if (!isValidTimezone(timezone)) {
+    if (timezone.trim() && !isValidTimezone(timezone)) {
       newErrors.timezone = 'Enter a valid timezone without extra spaces (e.g. Asia/Kolkata)';
     }
 
@@ -330,7 +346,7 @@ export const CompanyProfileView: React.FC = () => {
       setLogoError(null);
       setErrors({});
       setSaveErrorMessage(null);
-      showToast('Company Profile updated successfully!', 'success');
+      showToast('Organization Profile updated successfully!', 'success');
     } catch (err: any) {
       console.error('Failed to update company:', err);
       const msg = err.message || 'Failed to save changes. Please check server connection.';
@@ -564,9 +580,6 @@ export const CompanyProfileView: React.FC = () => {
                   {currentCompany.plan || 'Enterprise'} {_ts('plan_0b6cbd')}
                 </span>
               </div>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px', display: 'block' }}>
-                {_ts('registration_date_bull_715498')} {incorporationDate || 'N/A'}
-              </span>
             </div>
           </div>
 
@@ -706,7 +719,7 @@ export const CompanyProfileView: React.FC = () => {
               {(isEditing ? logo : currentCompany.logo) ? (
                 <img
                   src={isEditing ? logo : currentCompany.logo}
-                  alt={name || 'Company Logo'}
+                  alt={name || 'Organization Logo'}
                   style={{
                     maxWidth: '100%',
                     maxHeight: '100%',
@@ -888,11 +901,11 @@ export const CompanyProfileView: React.FC = () => {
               ref: fieldRefs.name,
             })}
 
-            {renderField('Trade / DBA Name', tradeName, setTradeName, 'tradeName', {
+            {renderField('Trade Name', tradeName, setTradeName, 'tradeName', {
               placeholder: 'VeniLearn LMS',
             })}
 
-            {renderField('Primary Switchboard Phone', phone, (v) => setPhone(sanitizePhoneInput(v)), 'phone', {
+            {renderField('Mobile Number', phone, (v) => setPhone(sanitizePhoneInput(v)), 'phone', {
               type: 'tel',
               placeholder: '+91 9999999999',
             })}
@@ -909,8 +922,7 @@ export const CompanyProfileView: React.FC = () => {
               type: 'date',
             })}
 
-            {renderField('Company Code', code, (v) => setCode(sanitizeUpperCode(v, true)), 'code', {
-              required: true,
+            {renderField('Organization Code', code, (v) => setCode(sanitizeUpperCode(v, true)), 'code', {
               placeholder: '001',
               ref: fieldRefs.code,
               customStyle: { fontWeight: 700, color: '#818cf8' },
@@ -928,25 +940,22 @@ export const CompanyProfileView: React.FC = () => {
             })}
 
             {renderField('Corporate Timezone', timezone, setTimezone, 'timezone', {
-              required: true,
               placeholder: _ts('asia_kolkata_ist_utc_5_30_dad011'),
               ref: fieldRefs.timezone,
             })}
 
             {/* Row 4 */}
-            {renderField('CIN / Registration No.', cinNumber, (v) => setCinNumber(sanitizeUpperCode(v, true)), 'cinNumber', {
-              required: true,
+            {renderField('Registration No.', cinNumber, (v) => setCinNumber(sanitizeUpperCode(v, true)), 'cinNumber', {
               placeholder: _ts('e_g_u72200ka2023ptc123456_2c7219'),
               ref: fieldRefs.cinNumber,
             })}
 
             {renderField('PAN / Tax ID', taxId, (v) => setTaxId(sanitizeUpperCode(v, true)), 'taxId', {
-              required: true,
               placeholder: _ts('e_g_aabcv1234f_8e4d12'),
               ref: fieldRefs.taxId,
             })}
 
-            {renderField('GSTIN / VAT ID', gstin, (v) => setGstin(sanitizeUpperCode(v, true)), 'gstin', {
+            {renderField('GSTIN', gstin, (v) => setGstin(sanitizeUpperCode(v, true)), 'gstin', {
               placeholder: _ts('e_g_29aabcv1234f1z5_8b117d'),
             })}
           </div>
@@ -993,6 +1002,7 @@ export const CompanyProfileView: React.FC = () => {
             })}
 
             {renderField('Suite / Floor / Unit', suite, setSuite, 'suite', {
+              required: true,
               placeholder: _ts('e_g_suite_402_level_4_1292e5'),
             })}
 
@@ -1090,13 +1100,12 @@ export const CompanyProfileView: React.FC = () => {
             }}
           >
             {renderField('Base Currency', currency, setCurrency, 'currency', {
-              required: true,
               placeholder: _ts('inr_b89015'),
               ref: fieldRefs.currency,
               customStyle: { fontWeight: 700, color: '#818cf8' },
             })}
 
-            {renderField('Fiscal Year Cycle', fiscalYear, setFiscalYear, 'fiscalYear', {
+            {renderField('Financial Year Cycle', fiscalYear, setFiscalYear, 'fiscalYear', {
               placeholder: _ts('april_1_march_31_8a57e3'),
             })}
 
@@ -1151,6 +1160,100 @@ export const CompanyProfileView: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {isAdmin && (
+            <div
+              style={{
+                marginTop: '12px',
+                padding: '16px',
+                borderRadius: '12px',
+                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-card-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                <div>
+                  <strong style={{ fontSize: '0.92rem', color: 'var(--text-main)' }}>
+                    Roll Number Series Configuration
+                  </strong>
+                  <div className="text-muted text-xs">
+                    Preview: Student <code>{rollConfig.studentPrefix}{rollConfig.batchYear}0001</code> • Faculty{' '}
+                    <code>{rollConfig.facultyPrefix}{rollConfig.batchYear}0001</code> (Fixed once allocated)
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={savingRollConfig}
+                  onClick={async () => {
+                    setSavingRollConfig(true);
+                    try {
+                      const res = await apiClient.put('/admin/roll-number-config', rollConfig);
+                      if (res?.success) {
+                        showToast('Roll number batch & prefix configuration saved!', 'success');
+                      } else {
+                        showToast(res?.message || 'Failed to save roll number config.', 'error');
+                      }
+                    } catch (e: any) {
+                      showToast(e?.message || 'Failed to save roll number config.', 'error');
+                    } finally {
+                      setSavingRollConfig(false);
+                    }
+                  }}
+                  className="btn btn-primary btn-sm"
+                >
+                  {savingRollConfig ? 'Saving...' : 'Save Roll Number Config'}
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.75rem' }}>Batch Year (e.g. 26 / 27)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    maxLength={2}
+                    value={rollConfig.batchYear}
+                    onChange={(e) =>
+                      setRollConfig((p) => ({ ...p, batchYear: e.target.value.replace(/[^0-9]/g, '').slice(0, 2) }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.75rem' }}>Student Prefix</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    maxLength={12}
+                    value={rollConfig.studentPrefix}
+                    onChange={(e) =>
+                      setRollConfig((p) => ({
+                        ...p,
+                        studentPrefix: e.target.value.replace(/[^A-Za-z0-9_-]/g, '').toUpperCase(),
+                      }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.75rem' }}>Faculty Prefix</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    maxLength={12}
+                    value={rollConfig.facultyPrefix}
+                    onChange={(e) =>
+                      setRollConfig((p) => ({
+                        ...p,
+                        facultyPrefix: e.target.value.replace(/[^A-Za-z0-9_-]/g, '').toUpperCase(),
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
       {/* Headquarters Selection Modal */}
       <HeadquartersSelectorModal

@@ -75,10 +75,27 @@ const LMS_KEYWORDS = [
   'certificate', 'grade', 'result', 'planner', 'timetable', 'announcement', 'notification',
   'faculty', 'student', 'admin', 'cohort', 'batch', 'organisation', 'organization', 'management',
   'department', 'curriculum', 'learning path', 'question bank', 'proctor', 'report', 'analytics',
-  'language', 'password', 'otp', 'profile', 'onboard', 'material',
-  'కోర్సు', 'అసైన్మెంట్', 'పరీక్ష', 'హాజరు', 'భాష', 'పాస్‌వర్డ్',
-  'कोर्स', 'असाइनमेंट', 'परीक्षा', 'उपस्थिति', 'भाषा', 'पासवर्ड'
+  'language', 'password', 'otp', 'profile', 'onboard', 'material', 'ticket', 'support',
+  'కోర్సు', 'అసైన్మెంట్', 'అసైన్‌మెంట్', 'పరీక్ష', 'హాజరు', 'భాష', 'పాస్‌వర్డ్', 'లైవ్', 'సర్టిఫికెట్', 'టికెట్', 'సంస్థ',
+  'कोर्स', 'असाइनमेंट', 'परीक्षा', 'उपस्थिति', 'भाषा', 'पासवर्ड', 'लाइव', 'प्रमाणपत्र', 'टिकट', 'संस्थान',
+  'अभ्यासक्रम', 'नोंदणी', 'हजेरी', 'संस्था',
+  'பாடநெறி', 'தேர்வு', 'மொழி', 'கடவுச்சொல்', 'சான்றிதழ்', 'நேரலை', 'நிறுவனம்',
+  'ಕೋರ್ಸ್', 'ಪರೀಕ್ಷೆ', 'ಭಾಷೆ', 'ಹಾಜರಾತಿ', 'ಪ್ರಮಾಣಪತ್ರ', 'ಸಂಸ್ಥೆ',
+  'കോഴ്സ്', 'പരീക്ഷ', 'ഭാഷ', 'സർട്ടിഫിക്കറ്റ്', 'സ്ഥാപനം',
+  'কোর্স', 'পরীক্ষা', 'ভাষা', 'পাসওয়ার্ড', 'সার্টিফিকেট', 'প্রতিষ্ঠান',
 ];
+
+function detectWebQuestionLang(text: string, fallback: AppLanguageCode): AppLanguageCode {
+  if (/[\u0C00-\u0C7F]/.test(text)) return 'te';
+  if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';
+  if (/[\u0C80-\u0CFF]/.test(text)) return 'kn';
+  if (/[\u0D00-\u0D7F]/.test(text)) return 'ml';
+  if (/[\u0980-\u09FF]/.test(text)) return 'bn';
+  if (/[\u0900-\u097F]/.test(text)) {
+    return fallback === 'mr' || /(?:कसे|माझे|तुम्ही|आहे|करावे|नोंदणी|अभ्यासक्रम)/.test(text) ? 'mr' : 'hi';
+  }
+  return fallback;
+}
 
 export const LmsFaqChatbotWidget: React.FC = () => {
   const { user } = useAuthStore();
@@ -91,6 +108,49 @@ export const LmsFaqChatbotWidget: React.FC = () => {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [btnPos, setBtnPos] = useState<{ left: number; top: number } | null>(() => {
+    try {
+      const saved = localStorage.getItem('venilearn_chatbot_btn_pos');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed?.left === 'number' && typeof parsed?.top === 'number') {
+          return parsed;
+        }
+      }
+    } catch {}
+    return null;
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStateRef = useRef<{
+    startX: number;
+    startY: number;
+    origLeft: number;
+    origTop: number;
+    moved: boolean;
+  } | null>(null);
+
+  const clampBotPos = useCallback((left: number, top: number) => {
+    const defaultLeft = Math.max(12, window.innerWidth - 78);
+    const defaultTop = Math.max(12, window.innerHeight - 78);
+    const maxMoveW = Math.round(5 * 37.8); // 5cm in CSS px (~189px)
+    const maxMoveH = Math.round(7 * 37.8); // 7cm in CSS px (~265px)
+    const minLeft = Math.max(12, defaultLeft - maxMoveW);
+    const maxLeft = Math.min(window.innerWidth - 66, defaultLeft + 12);
+    const minTop = Math.max(12, defaultTop - maxMoveH);
+    const maxTop = Math.min(window.innerHeight - 66, defaultTop + 12);
+    return {
+      left: Math.min(Math.max(minLeft, left), maxLeft),
+      top: Math.min(Math.max(minTop, top), maxTop),
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setBtnPos((prev) => (prev ? clampBotPos(prev.left, prev.top) : prev));
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [clampBotPos]);
 
   const loadData = useCallback(async () => {
     if (!hasBackendAccessToken()) {
@@ -142,9 +202,14 @@ export const LmsFaqChatbotWidget: React.FC = () => {
         language: lang,
       });
       if (res?.success && res.data?.reply) {
+        const cleanReply = res.data.reply
+          .replace(/^#{1,6}\s+/gm, '')
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/`([^`]+)`/g, '$1')
+          .trim();
         setMessages((prev) => [
           ...prev,
-          { id: `b-${Date.now()}`, sender: 'bot', text: res.data.reply!, inScope: res.data.inScope !== false },
+          { id: `b-${Date.now()}`, sender: 'bot', text: cleanReply, inScope: res.data.inScope !== false },
         ]);
         return;
       }
@@ -154,18 +219,33 @@ export const LmsFaqChatbotWidget: React.FC = () => {
       setSending(false);
     }
 
+    const effectiveLang = detectWebQuestionLang(text, lang);
     const lower = text.toLowerCase().trim().replace(/organization/g, 'organisation');
-    if (/^(hi+|hello+|hey+|hlo|namaste|namaskaram|vanakkam|good\s*(morning|afternoon|evening)|help|start)[\s!?.]*$/i.test(lower)) {
+    if (/^(hi+|hello+|hey+|hlo|namaste|namaskaram|vanakkam|namaskara|namaskar|nomoshkar|good\s*(morning|afternoon|evening)|help|start|హాయ్|హలో|నమస్కారం|నమస్తే|हाय|हेलो|नमस्ते|नमस्कार|வணக்கம்|ஹாய்|ನಮಸ್ಕಾರ|നമസ്കാരം|নমস্কার)[\s!?.]*$/i.test(lower)) {
       setMessages((prev) => [
         ...prev,
-        { id: `b-hi-${Date.now()}`, sender: 'bot', text: t('welcome', { defaultValue: 'Welcome to VeniLearn LMS! How can I help you with your LMS modules today?' }), inScope: true },
+        { id: `b-hi-${Date.now()}`, sender: 'bot', text: t('welcome', { lng: effectiveLang, defaultValue: 'Welcome to VeniLearn LMS! How can I help you with your LMS modules today?' }), inScope: true },
       ]);
       return;
     }
-    if (/(what is lms|about lms|tell me about lms|why we use lms|why use lms|purpose of lms|what is venilearn|about venilearn|explain lms|benefits of lms|features of lms|lms features|advantages of lms|how lms works|how does lms work|what can lms do|what does lms do|overview of lms|lms overview|venilearn features|modules in lms|lms modules|roles in lms|who can use lms)/i.test(lower)) {
+    if (/^(?:what is (?:a |an )?(?:lms|venilearn|venilearn lms)|about lms|tell me about lms|about venilearn|explain lms|lms overview|overview of lms)[\s?]*$/i.test(lower)) {
       setMessages((prev) => [
         ...prev,
-        { id: `b-about-${Date.now()}`, sender: 'bot', text: "• What is VeniLearn LMS?\nVeniLearn LMS is a complete Learning Management System connecting Organisation Admins, Faculty, and Students on Web and Mobile.\n\n• Why we use VeniLearn LMS:\n1. Centralized Courses & Materials: Manage courses, learning paths, PDFs, and recorded classes in one place.\n2. Live Classes & Attendance: Host Google Meet live sessions with Ask-to-Join approval and automated attendance.\n3. AI Quizzes & Proctored Exams: Generate quizzes from PDFs/Videos, submit File or GitHub assignments, and run secure exams.\n4. Reports, Certificates & 8 Languages: Track real-time progress, issue verified certificates, and switch across 8 Indian languages.", inScope: true },
+        { id: `b-about-${Date.now()}`, sender: 'bot', text: 'VeniLearn LMS is a Learning Management System that connects Platform Admins, Organisation Admins, Faculty, and Students across Web and Mobile to manage courses, live classes, assignments, assessments, proctoring, and certificates.', inScope: true },
+      ]);
+      return;
+    }
+    if (/(why we use lms|why use lms|purpose of lms|benefits of lms|advantages of lms)/i.test(lower)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `b-why-${Date.now()}`, sender: 'bot', text: 'We use VeniLearn LMS to:\n1. Centralize courses, learning paths, PDFs, and recorded classes.\n2. Host Google Meet live sessions with Ask-to-Join approval and attendance tracking.\n3. Run AI-generated quizzes, assignments, and proctored exams.\n4. Track learner progress, issue verified certificates, and switch across 8 languages.', inScope: true },
+      ]);
+      return;
+    }
+    if (/(features of lms|lms features|what can lms do|what does lms do|venilearn features|modules in lms|lms modules|roles in lms|who can use lms|how lms works|how does lms work)/i.test(lower)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `b-feat-${Date.now()}`, sender: 'bot', text: 'VeniLearn LMS supports 4 roles (Platform Admin, Organisation Admin, Faculty, and Student) with Courses, Learning Paths, Live Sessions, Attendance, Assignments, Assessments & Proctoring, Reports, Certificates, and an 8-language AI Assistant.', inScope: true },
       ]);
       return;
     }
@@ -174,7 +254,7 @@ export const LmsFaqChatbotWidget: React.FC = () => {
     if (!isLms) {
       setMessages((prev) => [
         ...prev,
-        { id: `b-nf-${Date.now()}`, sender: 'bot', text: NOT_FOUND_MSG[lang] || NOT_FOUND_MSG.en, inScope: false },
+        { id: `b-nf-${Date.now()}`, sender: 'bot', text: NOT_FOUND_MSG[effectiveLang] || NOT_FOUND_MSG.en, inScope: false },
       ]);
       return;
     }
@@ -192,7 +272,7 @@ export const LmsFaqChatbotWidget: React.FC = () => {
         : `1. ${t('common:nav.mod_academics', { defaultValue: 'Academics & Learning' })} -> ${t('common:nav.student_courses', { defaultValue: 'My Enrolled Courses' })}\n2. Browse ${t('common:nav.student_catalog', { defaultValue: 'Course Catalog' })} & ${t('common:nav.student_learning_paths', { defaultValue: 'Learning Paths' })}`;
     } else if (lower.includes('organis') || lower.includes('department') || lower.includes('cohort') || lower.includes('onboard') || lower.includes('faculty')) {
       fallbackReply = isAdmin || isFaculty
-        ? `1. ${t('common:nav.mod_organisation', { defaultValue: 'Organisation Management' })} -> ${t('common:nav.company_profile', { defaultValue: 'Company Profile' })}\n2. ${t('common:nav.people_directory', { defaultValue: 'People & Faculty' })} -> ${t('admin:onboardPerson', { defaultValue: 'Onboard Person' })}`
+        ? `1. ${t('common:nav.mod_organisation', { defaultValue: 'Organisation Management' })} -> ${t('common:nav.company_profile', { defaultValue: 'Organization Profile' })}\n2. ${t('common:nav.people_directory', { defaultValue: 'People & Faculty' })} -> ${t('admin:onboardPerson', { defaultValue: 'Onboard Person' })}`
         : t('restrictedRole', {
             defaultValue:
               'This feature is restricted to Organisation Admin or Faculty accounts. Please contact your administrator.',
@@ -230,12 +310,64 @@ export const LmsFaqChatbotWidget: React.FC = () => {
       {!open && (
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onPointerDown={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            dragStateRef.current = {
+              startX: e.clientX,
+              startY: e.clientY,
+              origLeft: rect.left,
+              origTop: rect.top,
+              moved: false,
+            };
+            setIsDragging(true);
+          }}
+          onPointerMove={(e) => {
+            const ds = dragStateRef.current;
+            if (!ds) return;
+            const dx = e.clientX - ds.startX;
+            const dy = e.clientY - ds.startY;
+            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+              ds.moved = true;
+            }
+            if (ds.moved) {
+              setBtnPos(clampBotPos(ds.origLeft + dx, ds.origTop + dy));
+            }
+          }}
+          onPointerUp={(e) => {
+            const ds = dragStateRef.current;
+            dragStateRef.current = null;
+            setIsDragging(false);
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+            if (ds?.moved) {
+              setBtnPos((cur) => {
+                if (cur) {
+                  try {
+                    localStorage.setItem('venilearn_chatbot_btn_pos', JSON.stringify(cur));
+                  } catch {}
+                }
+                return cur;
+              });
+            } else {
+              setOpen(true);
+            }
+          }}
+          onPointerCancel={() => {
+            dragStateRef.current = null;
+            setIsDragging(false);
+          }}
+          title="Drag to move • Click to open assistant"
           aria-label={t('title', { defaultValue: 'VeniLearn LMS Assistant' })}
           style={{
             position: 'fixed',
-            bottom: '24px',
-            right: '24px',
+            ...(btnPos
+              ? (() => {
+                  const c = clampBotPos(btnPos.left, btnPos.top);
+                  return { left: `${c.left}px`, top: `${c.top}px` };
+                })()
+              : { bottom: '24px', right: '24px' }),
             width: '54px',
             height: '54px',
             borderRadius: '50%',
@@ -246,7 +378,9 @@ export const LmsFaqChatbotWidget: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             boxShadow: '0 10px 28px rgba(109, 40, 217, 0.42)',
-            cursor: 'pointer',
+            cursor: isDragging ? 'grabbing' : 'grab',
+            touchAction: 'none',
+            userSelect: 'none',
             zIndex: 9990,
           }}
         >
