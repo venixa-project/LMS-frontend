@@ -16,6 +16,7 @@ export interface CompanyBrandingData {
   code?: string;
   logo?: string;
   website?: string;
+  timezone?: string;
   status?: string;
 }
 
@@ -26,6 +27,7 @@ export const defaultCompanyBranding: CompanyBrandingData = {
   code: 'VENI-001',
   logo: '/logo.png',
   website: 'https://venilearn.com',
+  timezone: 'Asia/Kolkata',
   status: 'Active',
 };
 
@@ -86,6 +88,7 @@ export interface UseOrganisationBrandingReturn {
   companyLogo: string;
   hasCustomLogo: boolean;
   companyCode: string;
+  companyTimezone: string;
   rawCompany: CompanyBrandingData;
   isPlatformAdmin: boolean;
   updateBranding: (updates: Partial<CompanyBrandingData>) => void;
@@ -121,13 +124,14 @@ export function useOrganisationBranding(orgIdOverride?: string): UseOrganisation
                 code: p.code || defaultCompanyBranding.code,
                 logo: p.logoUrl || p.logo || '/logo.png',
                 website: p.website || defaultCompanyBranding.website,
+                timezone: p.timezone || defaultCompanyBranding.timezone,
                 status: 'Active',
               },
               effectiveOrgId
             );
           }
         })
-        .catch(() => {})
+        .catch(() => { })
         .finally(() => {
           inFlightFetchByOrg.delete(effectiveOrgId);
         });
@@ -176,6 +180,7 @@ export function useOrganisationBranding(orgIdOverride?: string): UseOrganisation
   const companyLogo = branding.logo || '/logo.png';
   const hasCustomLogo = Boolean(companyLogo && companyLogo.trim().length > 0 && companyLogo !== '/logo.png');
   const companyCode = branding.code || 'VENI-001';
+  const companyTimezone = branding.timezone || 'Asia/Kolkata';
 
   return {
     companyName,
@@ -183,6 +188,7 @@ export function useOrganisationBranding(orgIdOverride?: string): UseOrganisation
     companyLogo,
     hasCustomLogo,
     companyCode,
+    companyTimezone,
     rawCompany: branding,
     isPlatformAdmin,
     updateBranding,

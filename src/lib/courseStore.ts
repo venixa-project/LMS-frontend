@@ -64,7 +64,7 @@ interface CourseState {
     course?: Course;
     error?: string;
   }>;
-  addCourse: (course: Course) => Promise<Course>;
+  addCourse: (course: Course, assignedStudentIds?: string[]) => Promise<Course>;
   updateCourse: (courseId: string, course: Partial<Course>, studentIds?: string[]) => Promise<Course>;
   deleteCourse: (courseId: string) => Promise<boolean>;
   updateCourseProgress: (courseId: string, progress: number) => void;
@@ -946,7 +946,7 @@ export const useCourseStore = create<CourseState>((set, get) => ({
     };
   },
 
-  addCourse: async (course: Course): Promise<Course> => {
+  addCourse: async (course: Course, assignedStudentIds: string[] = []): Promise<Course> => {
     const fallbackOrg = typeof window !== 'undefined'
       ? (sessionStorage.getItem('venilearn_active_org_id') || localStorage.getItem('venilearn_active_tenant_id') || '871abf8a-e563-4d0f-afc7-416d8da3df14')
       : '871abf8a-e563-4d0f-afc7-416d8da3df14';
@@ -979,6 +979,7 @@ export const useCourseStore = create<CourseState>((set, get) => ({
       completionPercentageRequired: course.completionPercentageRequired || 80,
       completionPoints: course.completionPoints || 100,
       instructors: course.instructors || [],
+      assignedStudentIds,
       modules: (course.modules || []).map((m, mIdx) => ({
         ...(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(m.id) ? { id: m.id } : {}),
         title: m.title || `Module ${mIdx + 1}`,
@@ -1132,10 +1133,7 @@ export const useCourseStore = create<CourseState>((set, get) => ({
       if (shouldUpdate && course.id) {
         persisted = await get().updateCourse(course.id, course, safeStudentIds);
       } else {
-        persisted = await get().addCourse(course);
-        if (safeStudentIds.length > 0) {
-          await get().assignStudentsToCourse(persisted.id, safeStudentIds);
-        }
+        persisted = await get().addCourse(course, safeStudentIds);
       }
 
       set({ isLoading: false });

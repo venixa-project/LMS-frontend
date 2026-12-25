@@ -12,38 +12,7 @@ export interface OrganizationDomain {
   updatedAt?: string;
 }
 
-export const DEFAULT_COURSE_CATEGORIES: string[] = [
-  'Frontend Development',
-  'Backend Development',
-  'Data Science & ML',
-  'DevOps & Cloud',
-  'AI & Deep Learning',
-  'Cybersecurity',
-  'System Architecture',
-];
-
-const STORAGE_KEY_DOMAINS = 'venilearn_org_domains';
-
-function loadCachedDomains(): OrganizationDomain[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_DOMAINS);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return [];
-}
-
-function saveCachedDomains(domains: OrganizationDomain[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY_DOMAINS, JSON.stringify(domains));
-  } catch {
-    // ignore storage errors
-  }
-}
+export const DEFAULT_COURSE_CATEGORIES: string[] = [];
 
 interface DomainStoreState {
   domains: OrganizationDomain[];
@@ -70,7 +39,7 @@ interface DomainStoreState {
 }
 
 export const useDomainStore = create<DomainStoreState>((set, get) => ({
-  domains: loadCachedDomains(),
+  domains: [],
   isLoading: false,
   error: null,
   hasFetched: false,
@@ -83,7 +52,6 @@ export const useDomainStore = create<DomainStoreState>((set, get) => ({
     try {
       const res = await apiClient.get<OrganizationDomain[]>('/admin/organisation/domains');
       const items = Array.isArray(res.data) ? res.data : [];
-      saveCachedDomains(items);
       set({ domains: items, isLoading: false, hasFetched: true });
       return items;
     } catch (err: any) {
@@ -120,7 +88,6 @@ export const useDomainStore = create<DomainStoreState>((set, get) => ({
         return { success: false, message: 'Failed to create Category / Domain.' };
       }
       const next = [created, ...get().domains.filter((d) => d.id !== created.id)];
-      saveCachedDomains(next);
       set({ domains: next, hasFetched: true });
       return {
         success: true,
@@ -144,7 +111,6 @@ export const useDomainStore = create<DomainStoreState>((set, get) => ({
         return { success: false, message: 'Failed to update Category / Domain.' };
       }
       const next = get().domains.map((d) => (d.id === id ? updated : d));
-      saveCachedDomains(next);
       set({ domains: next });
       return {
         success: true,
@@ -164,7 +130,6 @@ export const useDomainStore = create<DomainStoreState>((set, get) => ({
     try {
       await apiClient.delete(`/admin/organisation/domains/${id}`);
       const next = get().domains.filter((d) => d.id !== id);
-      saveCachedDomains(next);
       set({ domains: next });
       return { success: true, message: 'Category / Domain deleted.' };
     } catch (err: any) {
@@ -196,7 +161,6 @@ export const useDomainStore = create<DomainStoreState>((set, get) => ({
     };
 
     activeDomains.forEach(addIfUnique);
-    DEFAULT_COURSE_CATEGORIES.forEach(addIfUnique);
     extraCategories.forEach(addIfUnique);
 
     return result;

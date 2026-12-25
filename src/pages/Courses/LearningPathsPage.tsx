@@ -74,7 +74,7 @@ export const detectOrganizationType = (orgNameOrSlug?: string): LearningPathInst
 export const LearningPathsPage: React.FC = () => {
   const { t: _ts } = useTranslation('screens');
   const { user } = useAuthStore();
-  const { courses } = useCourseStore();
+  const { courses, enrollments } = useCourseStore();
   const { cohorts } = useCohortStore();
   const { users: peopleList } = usePeopleStore();
   const {
@@ -95,9 +95,11 @@ export const LearningPathsPage: React.FC = () => {
   }, [fetchPaths]);
 
   const { domains, fetchDomains, getAllCategoryNames } = useDomainStore();
+  const { departments, fetchDepartments } = useDepartmentStore();
   useEffect(() => {
     fetchDomains();
-  }, [fetchDomains]);
+    fetchDepartments();
+  }, [fetchDomains, fetchDepartments]);
 
   // Role permissions
   const activeRole = user?.activeRole || 'student';
@@ -108,6 +110,27 @@ export const LearningPathsPage: React.FC = () => {
 
   // Permission helpers
   const canCreatePath = !isLearner;
+
+  const getStudentPathProgress = (path: LearningPath) => {
+    const pathCourses = Array.isArray(path.courses) ? path.courses : [];
+    const totalCount = pathCourses.length;
+    if (totalCount === 0) {
+      return { completedCount: 0, totalCount: 0, overallPercent: 0 };
+    }
+    let completedCount = 0;
+    let sumPct = 0;
+    for (const ci of pathCourses) {
+      const enr = enrollments.find((e) => e.courseId?.toLowerCase() === ci.courseId?.toLowerCase());
+      const pct = enr?.status === 'completed' ? 100 : Math.min(100, Math.max(0, Math.round(Number(enr?.progress ?? 0))));
+      if (pct >= 100) completedCount++;
+      sumPct += pct;
+    }
+    return {
+      completedCount,
+      totalCount,
+      overallPercent: Math.round(sumPct / totalCount),
+    };
+  };
   const canManagePath = (path: LearningPath) => {
     if (isLearner) return false;
     if (isPlatformAdmin) return true;
@@ -157,11 +180,11 @@ export const LearningPathsPage: React.FC = () => {
   const [formDescription, setFormDescription] = useState('');
   const [formObjective, setFormObjective] = useState('');
   const [formInstitutionType, setFormInstitutionType] = useState<LearningPathInstitutionType>('corporate');
-  const [formCategory, setFormCategory] = useState('Employee Onboarding');
+  const [formCategory, setFormCategory] = useState('');
   const [formDifficulty, setFormDifficulty] = useState<LearningPathDifficulty>('Beginner');
   const [formTargetGroup, setFormTargetGroup] = useState('Engineering & Technology');
   const [formTargetRole, setFormTargetRole] = useState('Associate Engineer');
-  const [formDepartmentId, setFormDepartmentId] = useState('dep-001');
+  const [formDepartmentId, setFormDepartmentId] = useState('');
   const [formThumbnail, setFormThumbnail] = useState('');
   const [formStatus, setFormStatus] = useState<EntityStatus>('published');
 
@@ -381,19 +404,11 @@ export const LearningPathsPage: React.FC = () => {
     setFormDescription('');
     setFormObjective('');
     setFormInstitutionType(detectedOrgType);
-    setFormCategory(
-      detectedOrgType === 'corporate'
-        ? 'Employee Onboarding'
-        : detectedOrgType === 'higher_ed'
-        ? 'Department-Specific Subjects'
-        : detectedOrgType === 'school'
-        ? 'Grade-Wise Learning Paths'
-        : 'Certification Preparation'
-    );
+    setFormCategory(domains.find((d) => d.status !== 'inactive')?.name || '');
     setFormDifficulty('Beginner');
     setFormTargetGroup('');
     setFormTargetRole('');
-    setFormDepartmentId('dep-001');
+    setFormDepartmentId('');
     setFormThumbnail('');
     setFormStatus('published');
     setFormCourses([]);
@@ -427,7 +442,7 @@ export const LearningPathsPage: React.FC = () => {
     setFormDifficulty(path.difficulty || 'Beginner');
     setFormTargetGroup(path.targetGroup || path.audience || '');
     setFormTargetRole(path.targetRole || '');
-    setFormDepartmentId(path.departmentId || 'dep-001');
+    setFormDepartmentId(path.departmentId || '');
     setFormThumbnail(path.thumbnail || '');
     setFormStatus(path.status);
     setFormCourses([...path.courses]);
@@ -669,7 +684,7 @@ export const LearningPathsPage: React.FC = () => {
         difficulty: formDifficulty,
         targetGroup: formTargetGroup,
         targetRole: formTargetRole,
-        departmentId: formDepartmentId,
+        departmentId: formDepartmentId || formDepartmentIds[0] || '',
         thumbnail: formThumbnail,
         status: targetStatus,
         courses: formCourses,
@@ -681,7 +696,9 @@ export const LearningPathsPage: React.FC = () => {
         certificateEligible: formCertificateEligible,
         certificateTitle: formCertificateTitle,
         assignedCohortIds: formCohortIds,
-        assignedDepartmentIds: formDepartmentIds,
+        assignedDepartmentIds: Array.from(
+          new Set([...(formDepartmentId ? [formDepartmentId] : []), ...formDepartmentIds])
+        ),
         assignedUserIds: formUserIds,
         learnerCount: totalLearners > 0 ? totalLearners : existing?.learnerCount || 0,
       });
@@ -711,7 +728,7 @@ export const LearningPathsPage: React.FC = () => {
         difficulty: formDifficulty,
         targetGroup: formTargetGroup,
         targetRole: formTargetRole,
-        departmentId: formDepartmentId,
+        departmentId: formDepartmentId || formDepartmentIds[0] || '',
         thumbnail: formThumbnail,
         status: targetStatus,
         organizationId: user?.organizationId || 'org-001',
@@ -728,7 +745,9 @@ export const LearningPathsPage: React.FC = () => {
         certificateEligible: formCertificateEligible,
         certificateTitle: formCertificateTitle,
         assignedCohortIds: formCohortIds,
-        assignedDepartmentIds: formDepartmentIds,
+        assignedDepartmentIds: Array.from(
+          new Set([...(formDepartmentId ? [formDepartmentId] : []), ...formDepartmentIds])
+        ),
         assignedUserIds: formUserIds,
         learnerCount: totalLearners > 0 ? totalLearners : 0,
         createdAt: new Date().toISOString(),
@@ -800,6 +819,21 @@ export const LearningPathsPage: React.FC = () => {
         <BackToCoursesButton />
       </div>
 
+      <style>{`
+        @keyframes lpKpiFadeUp {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .lp-kpi-card {
+          animation: lpKpiFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+          transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+        .lp-kpi-card:hover {
+          transform: translateY(-4px) scale(1.015);
+          box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.1);
+        }
+      `}</style>
+      {/* Clean Page Header (no gradient background) */}
       <div
         style={{
           display: 'flex',
@@ -811,7 +845,7 @@ export const LearningPathsPage: React.FC = () => {
         }}
       >
         <div>
-          <h1 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontSize: '1.85rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em', color: 'var(--text-main)' }}>
             {_ts('learning_paths_a4d4d7')}
           </h1>
           <p className="text-secondary text-sm" style={{ marginTop: '4px', marginBottom: 0 }}>
@@ -837,7 +871,7 @@ export const LearningPathsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* KPI Stats Bar */}
+      {/* Animated KPI Stats Bar */}
       <div
         style={{
           display: 'grid',
@@ -846,7 +880,16 @@ export const LearningPathsPage: React.FC = () => {
           marginBottom: '24px',
         }}
       >
-        <div className="card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div
+          className="card lp-kpi-card"
+          style={{
+            padding: '16px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
+            animationDelay: '0ms',
+          }}
+        >
           <div
             style={{
               width: '42px',
@@ -871,7 +914,7 @@ export const LearningPathsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div className="card lp-kpi-card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px', animationDelay: '60ms' }}>
           <div
             style={{
               width: '42px',
@@ -896,7 +939,7 @@ export const LearningPathsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div className="card lp-kpi-card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px', animationDelay: '60ms' }}>
           <div
             style={{
               width: '42px',
@@ -921,7 +964,7 @@ export const LearningPathsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div className="card lp-kpi-card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '14px', animationDelay: '60ms' }}>
           <div
             style={{
               width: '42px',
@@ -1162,16 +1205,19 @@ export const LearningPathsPage: React.FC = () => {
                     }}
                     style={{
                       padding: '18px',
+                      paddingTop: '22px',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
                       borderRadius: 'var(--radius-lg)',
+                      overflow: 'hidden',
                       border: isDeleting
                         ? '1px solid var(--danger, #ef4444)'
                         : isSelected
                           ? '2px solid var(--primary)'
                           : '1px solid var(--border-subtle)',
                       background: isSelected ? 'var(--bg-card-hover)' : 'var(--bg-card)',
+                      boxShadow: '0 4px 14px rgba(15, 23, 42, 0.04)',
                       cursor: isDeleting ? 'default' : 'pointer',
                       transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
                       opacity: isDeleting ? 0 : 1,
@@ -1181,6 +1227,20 @@ export const LearningPathsPage: React.FC = () => {
                       position: 'relative',
                     }}
                   >
+                    {/* Top Gradient Accent Strip */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: '4px',
+                        background:
+                          p.status === 'published'
+                            ? 'linear-gradient(90deg, #6366F1 0%, #10B981 100%)'
+                            : 'linear-gradient(90deg, #94A3B8 0%, #CBD5E1 100%)',
+                      }}
+                    />
                     <div>
                       {/* Top Row: Category + Status */}
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '8px' }}>
@@ -1215,21 +1275,96 @@ export const LearningPathsPage: React.FC = () => {
                         {p.title}
                       </h3>
 
-                      {/* Concise 1-line Description (only if authored, no boilerplate fallback) */}
-                      <p
-                        className="text-secondary text-xs"
-                        style={{
-                          marginBottom: '14px',
-                          lineHeight: 1.45,
-                          minHeight: '1.45em',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                          opacity: p.description || p.objective ? 0.9 : 0.45,
-                        }}
-                      >
-                        {p.description || p.objective || '—'}
-                      </p>
+                      {/* Concise 1-line Description (hidden when empty) */}
+                      {(p.description || p.objective) && (
+                        <p
+                          className="text-secondary text-xs"
+                          style={{
+                            marginBottom: '12px',
+                            lineHeight: 1.45,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {p.description || p.objective}
+                        </p>
+                      )}
+
+                      {/* Course Sequence Preview Pills */}
+                      {p.courses.length > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                          {p.courses.slice(0, 3).map((ci, idx) => {
+                            const crsTitle = courses.find((c) => c.id === ci.courseId)?.title || ci.title || `Course ${idx + 1}`;
+                            return (
+                              <span
+                                key={ci.courseId || idx}
+                                style={{
+                                  fontSize: '0.7rem',
+                                  fontWeight: 600,
+                                  padding: '3px 8px',
+                                  borderRadius: '999px',
+                                  background: 'rgba(99, 102, 241, 0.09)',
+                                  color: 'var(--primary)',
+                                  maxWidth: '130px',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                }}
+                                title={crsTitle}
+                              >
+                                {idx + 1}. {crsTitle}
+                              </span>
+                            );
+                          })}
+                          {p.courses.length > 3 && (
+                            <span
+                              style={{
+                                fontSize: '0.7rem',
+                                fontWeight: 600,
+                                padding: '3px 8px',
+                                borderRadius: '999px',
+                                background: 'var(--bg-input)',
+                                color: 'var(--text-muted)',
+                              }}
+                            >
+                              +{p.courses.length - 3} more
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Student Completion Progress Line */}
+                      {isLearner && (() => {
+                        const prog = getStudentPathProgress(p);
+                        return (
+                          <div
+                            style={{
+                              marginBottom: '12px',
+                              padding: '8px 10px',
+                              borderRadius: 'var(--radius-md)',
+                              background: 'rgba(16, 185, 129, 0.06)',
+                              border: '1px solid rgba(16, 185, 129, 0.2)',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.73rem', fontWeight: 700, marginBottom: '5px', color: 'var(--text-main)' }}>
+                              <span>Completed {prog.completedCount} of {prog.totalCount} courses</span>
+                              <span style={{ color: prog.overallPercent >= 100 ? 'var(--success)' : 'var(--primary)' }}>{prog.overallPercent}%</span>
+                            </div>
+                            <div style={{ height: '6px', borderRadius: '999px', background: 'rgba(148, 163, 184, 0.22)', overflow: 'hidden' }}>
+                              <div
+                                style={{
+                                  height: '100%',
+                                  width: `${prog.overallPercent}%`,
+                                  borderRadius: '999px',
+                                  background: 'linear-gradient(90deg, #6366F1 0%, #10B981 100%)',
+                                  transition: 'width 0.4s ease',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* Compact Inline Metrics */}
                       <div
@@ -1634,10 +1769,19 @@ export const LearningPathsPage: React.FC = () => {
                     const isDraft = crs?.status === 'draft';
                     const isArchived = crs?.status === 'archived';
 
-                    // Student Progress simulation
-                    const isStudentCompleted = isLearner && (idx === 0 || ci.courseId === 'crs-004');
-                    const isStudentInProgress = isLearner && idx === 1 && !isStudentCompleted;
-                    const isStudentLocked = isLearner && idx > 1 && selectedPath.enforceSequence !== false;
+                    // Real Student Progress from enrollments
+                    const courseEnr = enrollments.find((e) => e.courseId?.toLowerCase() === ci.courseId?.toLowerCase());
+                    const coursePct = courseEnr?.status === 'completed' ? 100 : Math.min(100, Math.max(0, Math.round(Number(courseEnr?.progress ?? 0))));
+                    const prevCourseCompleted =
+                      idx === 0 ||
+                      (() => {
+                        const prevCi = selectedPath.courses[idx - 1];
+                        const prevEnr = prevCi && enrollments.find((e) => e.courseId?.toLowerCase() === prevCi.courseId?.toLowerCase());
+                        return Boolean(prevEnr && (prevEnr.status === 'completed' || Number(prevEnr.progress ?? 0) >= 100));
+                      })();
+                    const isStudentCompleted = isLearner && coursePct >= 100;
+                    const isStudentInProgress = isLearner && !isStudentCompleted && coursePct > 0;
+                    const isStudentLocked = isLearner && !isStudentCompleted && !isStudentInProgress && selectedPath.enforceSequence !== false && !prevCourseCompleted;
 
                     return (
                       <div
@@ -2129,13 +2273,144 @@ export const LearningPathsPage: React.FC = () => {
                         onChange={(e) => setFormCategory(e.target.value)}
                         style={{ fontSize: '0.9rem', padding: '10px 14px' }}
                       >
-                        {getAllCategoryNames([formCategory, 'Employee Onboarding', 'General Curriculum']).map((cat) => (
+                        <option value="">Select Category / Domain...</option>
+                        {getAllCategoryNames(formCategory ? [formCategory] : []).map((cat) => (
                           <option key={cat} value={cat}>
                             {cat}
                           </option>
                         ))}
                       </select>
                     </div>
+
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label" style={{ fontSize: '0.92rem', fontWeight: 700, marginBottom: '6px' }}>
+                        Department
+                      </label>
+                      <select
+                        className="form-select"
+                        value={formDepartmentId}
+                        onChange={(e) => setFormDepartmentId(e.target.value)}
+                        style={{ fontSize: '0.9rem', padding: '10px 14px' }}
+                      >
+                        <option value="">All / Select Main Department...</option>
+                        {(departments.some((d) => !d.parentId)
+                          ? departments.filter((d) => !d.parentId)
+                          : departments
+                        ).map((dept) => (
+                          <option key={dept.id} value={dept.id}>
+                            {dept.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {(() => {
+                      const subDepts = formDepartmentId
+                        ? departments.filter((d) => d.parentId === formDepartmentId)
+                        : departments.filter((d) => Boolean(d.parentId));
+                      const listToShow = subDepts.length > 0 ? subDepts : (!formDepartmentId ? departments : []);
+
+                      return (
+                        <div className="form-group" style={{ margin: 0, gridColumn: '1 / -1' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', gap: '8px' }}>
+                            <label className="form-label" style={{ fontSize: '0.92rem', fontWeight: 700, margin: 0 }}>
+                              Sub-Departments (Multi-Select){formDepartmentIds.length > 0 ? ` • ${formDepartmentIds.length} selected` : ''}
+                            </label>
+                            {listToShow.length > 0 && (
+                              <div style={{ display: 'flex', gap: '8px' }}>
+                                <button
+                                  type="button"
+                                  className="btn btn-xs btn-ghost"
+                                  onClick={() =>
+                                    setFormDepartmentIds(
+                                      Array.from(new Set([...formDepartmentIds, ...listToShow.map((d) => d.id)]))
+                                    )
+                                  }
+                                  style={{ fontSize: '0.75rem', padding: '2px 8px' }}
+                                >
+                                  Select All
+                                </button>
+                                {formDepartmentIds.length > 0 && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-xs btn-ghost"
+                                    onClick={() => setFormDepartmentIds([])}
+                                    style={{ fontSize: '0.75rem', padding: '2px 8px', color: 'var(--text-muted)' }}
+                                  >
+                                    Clear
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {listToShow.length === 0 ? (
+                            <div
+                              style={{
+                                fontSize: '0.8rem',
+                                color: 'var(--text-muted)',
+                                padding: '8px 12px',
+                                borderRadius: 'var(--radius-md)',
+                                border: '1px dashed var(--border-subtle)',
+                              }}
+                            >
+                              No sub-departments under this department — this learning path will apply to the selected main department.
+                            </div>
+                          ) : (
+                            <div
+                              style={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                gap: '8px',
+                                maxHeight: '140px',
+                                overflowY: 'auto',
+                                padding: '10px',
+                                borderRadius: 'var(--radius-md)',
+                                border: '1px solid var(--border-subtle)',
+                                background: 'var(--bg-input)',
+                              }}
+                            >
+                              {listToShow.map((sub) => {
+                                const checked = formDepartmentIds.includes(sub.id);
+                                return (
+                                  <label
+                                    key={sub.id}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '6px',
+                                      padding: '5px 10px',
+                                      borderRadius: '999px',
+                                      fontSize: '0.8rem',
+                                      fontWeight: checked ? 700 : 500,
+                                      cursor: 'pointer',
+                                      border: checked ? '1px solid var(--primary)' : '1px solid var(--border-subtle)',
+                                      background: checked ? 'rgba(99, 102, 241, 0.12)' : 'var(--bg-card)',
+                                      color: checked ? 'var(--primary)' : 'var(--text-main)',
+                                      userSelect: 'none',
+                                    }}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={(e) => {
+                                        if (e.target.checked) {
+                                          setFormDepartmentIds([...formDepartmentIds, sub.id]);
+                                        } else {
+                                          setFormDepartmentIds(formDepartmentIds.filter((id) => id !== sub.id));
+                                        }
+                                      }}
+                                      style={{ accentColor: 'var(--primary)' }}
+                                    />
+                                    <span>{sub.name}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               )}

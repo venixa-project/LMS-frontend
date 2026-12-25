@@ -289,10 +289,16 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
   }, [candidateEmbedding, candidatePhoto, sessionId]);
 
   useEffect(() => {
-    yoloMobileDetector.initialize().then(() => {
-      setYoloStatus(yoloMobileDetector.getStatus());
-    });
-    void arcFaceRecognizer.initialize();
+    let cancelled = false;
+    const yoloTimer = setTimeout(() => {
+      if (cancelled) return;
+      yoloMobileDetector.initialize().then(() => {
+        if (!cancelled) setYoloStatus(yoloMobileDetector.getStatus());
+      }).catch(() => {});
+    }, 1500);
+    const arcTimer = setTimeout(() => {
+      if (!cancelled) void arcFaceRecognizer.initialize().catch(() => {});
+    }, 2500);
 
     const unsubscribe = aiEventEngine.onEvent((event) => {
       if (event.eventType === 'MOBILE_PHONE_DETECTED') {
@@ -419,6 +425,9 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
     });
 
     return () => {
+      cancelled = true;
+      clearTimeout(yoloTimer);
+      clearTimeout(arcTimer);
       unsubscribe();
       byteObjectTracker.reset();
       aiEventEngine.reset();

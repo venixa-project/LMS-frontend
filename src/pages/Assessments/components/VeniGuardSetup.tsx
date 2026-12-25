@@ -859,7 +859,8 @@ export const VeniGuardSetup: React.FC<Props> = ({
     consentAcknowledged;
 
   const allPrerequisitesSatisfied = hardwareAndConsentReady && isPhotoSatisfied;
-  const canClickStart = hardwareAndConsentReady && photoStatus !== 'capturing' && photoStatus !== 'uploading';
+  const [isStartingExam, setIsStartingExam] = useState(false);
+  const canClickStart = hardwareAndConsentReady && photoStatus !== 'capturing' && photoStatus !== 'uploading' && !isStartingExam;
 
   const totalRequiredChecks = [
     needsScreen,
@@ -903,92 +904,98 @@ export const VeniGuardSetup: React.FC<Props> = ({
     : 70;
 
   const handleStartExam = async () => {
-    // Capture fullscreen immediately within the synchronous user click gesture
-    // before any await calls (photo capture/S3 upload) strip browser activation.
-    if (needsFullscreen && !isCurrentlyFullscreen()) {
-      const entered = await enterFullscreen();
-      if (entered && isCurrentlyFullscreen()) {
-        setFullscreenStatus('connected');
-      } else {
-        setFullscreenStatus('permission_denied');
+    if (isStartingExam) return;
+    setIsStartingExam(true);
+    try {
+      // Capture fullscreen immediately within the synchronous user click gesture
+      // before any await calls (photo capture/S3 upload) strip browser activation.
+      if (needsFullscreen && !isCurrentlyFullscreen()) {
+        const entered = await enterFullscreen();
+        if (entered && isCurrentlyFullscreen()) {
+          setFullscreenStatus('connected');
+        } else {
+          setFullscreenStatus('permission_denied');
+          return;
+        }
+      }
+
+      let activePhoto = candidatePhoto;
+      let activeEmbedding = candidateEmbedding;
+      let finalPhotoUrl = uploadedPhotoUrl;
+      let finalS3Key = uploadedS3Key;
+
+      // If webcam is required and candidate photo hasn't been verified and stored, capture and store it now
+      if (needsWebcam && !isPhotoPausedForTesting && (!activePhoto || photoStatus !== 'verified' || !finalPhotoUrl)) {
+        if (webcamStatus !== 'connected') {
+          setPhotoFeedback({
+            type: 'error',
+            message: _ts('please_enable_and_verify_camera__fe0377'),
+          });
+          return;
+        }
+        const res = await handleCaptureAndUploadReferencePhoto();
+        if (!res || !res.success || !res.photo || !res.photoUrl) {
+          // Face detection or S3 storage failed: stay on setup screen so the student sees error feedback
+          return;
+        }
+        activePhoto = res.photo;
+        activeEmbedding = res.embedding || null;
+        finalPhotoUrl = res.photoUrl || null;
+        finalS3Key = res.s3Key || null;
+      }
+
+      const hasScreen = !needsScreen || screenStatus === 'connected' || screenStatus === 'not_required';
+      const hasMic = !needsMic || micStatus === 'connected' || micStatus === 'not_required';
+      const hasWebcam = !needsWebcam || webcamStatus === 'connected' || webcamStatus === 'not_required';
+      const hasFullscreen = !needsFullscreen || fullscreenStatus === 'connected';
+      const hasNet = netStatus === 'connected';
+      const hasBrowser = browserStatus === 'connected';
+      const hasPhoto = !needsWebcam || isPhotoPausedForTesting || (Boolean(activePhoto) && Boolean(finalPhotoUrl));
+
+      if (!hasScreen || !hasMic || !hasWebcam || !hasFullscreen || !hasNet || !hasBrowser || !hasPhoto || !consentAcknowledged) {
         return;
       }
-    }
 
-    let activePhoto = candidatePhoto;
-    let activeEmbedding = candidateEmbedding;
-    let finalPhotoUrl = uploadedPhotoUrl;
-    let finalS3Key = uploadedS3Key;
-
-    // If webcam is required and candidate photo hasn't been verified and stored, capture and store it now
-    if (needsWebcam && !isPhotoPausedForTesting && (!activePhoto || photoStatus !== 'verified' || !finalPhotoUrl)) {
-      if (webcamStatus !== 'connected') {
-        setPhotoFeedback({
-          type: 'error',
-          message: _ts('please_enable_and_verify_camera__fe0377'),
-        });
-        return;
+      // Re-verify fullscreen before transitioning to live exam
+      if (needsFullscreen && !isCurrentlyFullscreen()) {
+        const reEntered = await enterFullscreen();
+        if (!reEntered || !isCurrentlyFullscreen()) {
+          isTransitioningToExamRef.current = false;
+          setFullscreenStatus('permission_denied');
+          return;
+        }
       }
-      const res = await handleCaptureAndUploadReferencePhoto();
-      if (!res || !res.success || !res.photo || !res.photoUrl) {
-        // Face detection or S3 storage failed: stay on setup screen so the student sees error feedback
-        return;
+
+      // Direct transition to live exam: Do not navigate away to external Google Meet
+      isTransitioningToExamRef.current = true;
+
+      // Combine audio and video tracks into userMediaStream if available
+      const combinedTracks: MediaStreamTrack[] = [];
+      if (audioStreamRef.current) {
+        audioStreamRef.current.getAudioTracks().forEach((t) => combinedTracks.push(t));
       }
-      activePhoto = res.photo;
-      activeEmbedding = res.embedding || null;
-      finalPhotoUrl = res.photoUrl || null;
-      finalS3Key = res.s3Key || null;
-    }
-
-    const hasScreen = !needsScreen || screenStatus === 'connected' || screenStatus === 'not_required';
-    const hasMic = !needsMic || micStatus === 'connected' || micStatus === 'not_required';
-    const hasWebcam = !needsWebcam || webcamStatus === 'connected' || webcamStatus === 'not_required';
-    const hasFullscreen = !needsFullscreen || fullscreenStatus === 'connected';
-    const hasNet = netStatus === 'connected';
-    const hasBrowser = browserStatus === 'connected';
-    const hasPhoto = !needsWebcam || isPhotoPausedForTesting || (Boolean(activePhoto) && Boolean(finalPhotoUrl));
-
-    if (!hasScreen || !hasMic || !hasWebcam || !hasFullscreen || !hasNet || !hasBrowser || !hasPhoto || !consentAcknowledged) {
-      return;
-    }
-
-    // Re-verify fullscreen before transitioning to live exam
-    if (needsFullscreen && !isCurrentlyFullscreen()) {
-      const reEntered = await enterFullscreen();
-      if (!reEntered || !isCurrentlyFullscreen()) {
-        isTransitioningToExamRef.current = false;
-        setFullscreenStatus('permission_denied');
-        return;
+      if (videoStreamRef.current) {
+        videoStreamRef.current.getVideoTracks().forEach((t) => combinedTracks.push(t));
       }
-    }
+      const userMediaStream = combinedTracks.length > 0 ? new MediaStream(combinedTracks) : undefined;
 
-    // Direct transition to live exam: Do not navigate away to external Google Meet
-    isTransitioningToExamRef.current = true;
+      // Release the setup video element sink cleanly before handing off to active exam
+      if (webcamVideoElementRef.current) {
+        webcamVideoElementRef.current.srcObject = null;
+      }
 
-    // Combine audio and video tracks into userMediaStream if available
-    const combinedTracks: MediaStreamTrack[] = [];
-    if (audioStreamRef.current) {
-      audioStreamRef.current.getAudioTracks().forEach((t) => combinedTracks.push(t));
+      await onReadyToStart({
+        screenStream: screenStreamRef.current || undefined,
+        userMediaStream,
+        candidatePhoto: activePhoto || undefined,
+        candidateEmbedding: activeEmbedding || undefined,
+        sessionId: examSessionId,
+        photoUrl: finalPhotoUrl || undefined,
+        s3Key: finalS3Key || undefined,
+      });
+    } finally {
+      setIsStartingExam(false);
     }
-    if (videoStreamRef.current) {
-      videoStreamRef.current.getVideoTracks().forEach((t) => combinedTracks.push(t));
-    }
-    const userMediaStream = combinedTracks.length > 0 ? new MediaStream(combinedTracks) : undefined;
-
-    // Release the setup video element sink cleanly before handing off to active exam
-    if (webcamVideoElementRef.current) {
-      webcamVideoElementRef.current.srcObject = null;
-    }
-
-    onReadyToStart({
-      screenStream: screenStreamRef.current || undefined,
-      userMediaStream,
-      candidatePhoto: activePhoto || undefined,
-      candidateEmbedding: activeEmbedding || undefined,
-      sessionId: examSessionId,
-      photoUrl: finalPhotoUrl || undefined,
-      s3Key: finalS3Key || undefined,
-    });
   };
 
   const getStatusBadge = (status: CheckStatus) => {
@@ -2320,7 +2327,9 @@ export const VeniGuardSetup: React.FC<Props> = ({
             }}
           >
             <span>
-              {photoStatus === 'capturing'
+              {isStartingExam
+                ? 'Starting Assessment...'
+                : photoStatus === 'capturing'
                 ? _ts('capturing_reference_photo_0a2570')
                 : photoStatus === 'uploading'
                 ? 'Uploading Reference Photo...'

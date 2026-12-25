@@ -232,6 +232,19 @@ const CoursesManagementPage: React.FC = () => {
         departments.find((d) => d.id === found.departmentId)?.name ||
         found.specialization ||
         'Engineering';
+      const roleLabels: Record<string, string> = {
+        trainer: 'Trainer',
+        instructor: 'Trainer',
+        org_admin: 'Institution Admin',
+        lms_admin: 'LMS Admin',
+        platform_admin: 'Platform Admin',
+        student: 'Student',
+      };
+      const roleLabel =
+        (found as any).designation ||
+        roleLabels[found.activeRole] ||
+        found.activeRole ||
+        'Trainer';
       return {
         id: found.id,
         name: found.displayName || `${found.firstName} ${found.lastName}`,
@@ -239,6 +252,7 @@ const CoursesManagementPage: React.FC = () => {
         facultyId: found.rollNo || `FAC-${found.id.toUpperCase()}`,
         department: deptName,
         departmentId: found.departmentId,
+        role: roleLabel,
         specialization: found.specialization,
         status: found.status,
       };
@@ -250,6 +264,7 @@ const CoursesManagementPage: React.FC = () => {
       facultyId: instructorId ? `FAC-${instructorId.slice(0, 8).toUpperCase()}` : 'N/A',
       department: 'General',
       departmentId: undefined,
+      role: 'Trainer',
       specialization: 'Curriculum Instructor',
       status: 'active',
     };
@@ -952,7 +967,8 @@ const CoursesManagementPage: React.FC = () => {
                   {/* 1. Thumbnail / Cover Image + Status Badge */}
                   <div
                     style={{
-                      height: '140px',
+                      width: '100%',
+                      aspectRatio: '16 / 9',
                       borderRadius: 'var(--radius-md)',
                       background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 100%)',
                       marginBottom: '14px',
@@ -972,7 +988,8 @@ const CoursesManagementPage: React.FC = () => {
                         inset: 0,
                         width: '100%',
                         height: '100%',
-                        objectFit: 'cover',
+                        objectFit: 'contain',
+                        objectPosition: 'center',
                         zIndex: 1,
                       }}
                       onError={(e) => {
@@ -1043,7 +1060,7 @@ const CoursesManagementPage: React.FC = () => {
                         color: '#e2e8f0'
                       }}
                     >
-                      v{c.version} {_ts('bull_8d0ebc')} {c.level || 'Intermediate'}
+                      v{c.version} • {c.level || 'Intermediate'}
                     </div>
                   </div>
 
@@ -1105,11 +1122,11 @@ const CoursesManagementPage: React.FC = () => {
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                       <Clock size={12} color="var(--primary)" /> {c.durationHours || 40}h
                     </span>
-                    <span style={{ color: 'var(--border-subtle)' }}>{_ts('bull_8d0ebc')}</span>
+                    <span style={{ color: 'var(--border-subtle)' }}>•</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                       <Layers size={12} color="var(--primary)" /> {c.modules.length} {_ts('modules_bf17ac')}
                     </span>
-                    <span style={{ color: 'var(--border-subtle)' }}>{_ts('bull_8d0ebc')}</span>
+                    <span style={{ color: 'var(--border-subtle)' }}>•</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                       <BookOpen size={12} color="var(--primary)" /> {totalLessons} {_ts('lessons_454723')}
                     </span>
@@ -1160,8 +1177,8 @@ const CoursesManagementPage: React.FC = () => {
                         >
                           {_ts('lead_105e52')} {leadFacultyInfo.name}
                         </div>
-                        <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-                          {leadFacultyInfo.facultyId} {_ts('bull_8d0ebc')} {leadFacultyInfo.department}
+                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {leadFacultyInfo.department} • {leadFacultyInfo.role}
                         </div>
                       </div>
                     </div>
@@ -1235,7 +1252,7 @@ const CoursesManagementPage: React.FC = () => {
                         title={_ts('view_student_enrollments_for_thi_3637e9')}
                       >
                         <Users size={14} />
-                        <span>{c.enrolledLearners || c.learnerCount || 28} {_ts('enrolled_students_18607c')}</span>
+                        <span>{c.enrolledLearners ?? c.learnerCount ?? 0} {_ts('enrolled_students_18607c')}</span>
                         <ArrowRight size={12} />
                       </Link>
                     ) : (
@@ -1652,7 +1669,7 @@ const CoursesManagementPage: React.FC = () => {
                       {_ts('assign_lead_faculty_87d90f')}
                     </h3>
                     <p className="text-muted text-xs" style={{ margin: '0.15rem 0 0 0' }}>
-                      {assignFacultyCourse.title} {_ts('bull_8d0ebc')} {assignFacultyCourse.category}
+                      {assignFacultyCourse.title} • {assignFacultyCourse.category}
                     </p>
                   </div>
                 </div>
@@ -1709,7 +1726,7 @@ const CoursesManagementPage: React.FC = () => {
                           </span>
                         </div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                          {currentLead.email} {_ts('bull_8d0ebc')} {currentLead.department}
+                          {currentLead.email} • {currentLead.department}
                         </div>
                       </div>
                     </div>
@@ -1920,7 +1937,7 @@ const CoursesManagementPage: React.FC = () => {
 
                                   <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '0.1rem' }}>
                                     <span>{fac.email}</span>
-                                    <span style={{ margin: '0 0.3rem', color: 'var(--text-muted)' }}>{_ts('bull_8d0ebc')}</span>
+                                    <span style={{ margin: '0 0.3rem', color: 'var(--text-muted)' }}>•</span>
                                     <strong>{deptName}</strong>
                                   </div>
 
@@ -2169,7 +2186,7 @@ const CoursesManagementPage: React.FC = () => {
                     {_ts('change_course_status_c01954')}
                   </h3>
                   <p className="text-muted text-xs" style={{ margin: '4px 0 0 0' }}>
-                    {statusModalCourse.title} {_ts('bull_8d0ebc')} {statusModalCourse.category}
+                    {statusModalCourse.title} • {statusModalCourse.category}
                   </p>
                 </div>
                 <button

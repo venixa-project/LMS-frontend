@@ -200,7 +200,7 @@ export async function generateCertificatePdf(cert: Certificate): Promise<void> {
   doc.text('AUTHENTIC', centerX, sealY + 5, { align: 'center' });
 
   // 13. Left Signature (Authorized Signer)
-  const leftSigner = cert.authorizedSignerName || 'Dr. James Wilson';
+  const leftSigner = cert.authorizedSignerName || 'Authorized Signatory';
   const leftTitle = cert.authorizedSignerTitle || 'Lead Instructor & Curriculum Director';
   const sigLineY = 142;
   const sigLeftX = centerX - 65;
@@ -242,7 +242,7 @@ export async function generateCertificatePdf(cert: Certificate): Promise<void> {
   doc.text(leftTitle, sigLeftX, sigLineY + 9, { align: 'center' });
 
   // 14. Right Signature (Dean / Authority)
-  const rightSigner = cert.secondarySignerName || 'Sarah Chen';
+  const rightSigner = cert.secondarySignerName || 'Academic Authority';
   const rightTitle = cert.secondarySignerTitle || 'Dean of Academic Affairs';
   const sigRightX = centerX + 65;
   doc.setDrawColor(148, 163, 184);
@@ -333,10 +333,10 @@ export function printCertificateDiploma(cert: Certificate): void {
     return;
   }
 
-  const issuingOrg = cert.issuingOrganization || 'Acme Learning Corp';
-  const leftSigner = cert.authorizedSignerName || 'Dr. James Wilson';
+  const issuingOrg = cert.issuingOrganization || 'Institution';
+  const leftSigner = cert.authorizedSignerName || 'Authorized Signatory';
   const leftTitle = cert.authorizedSignerTitle || 'Lead Faculty & Curriculum Director';
-  const rightSigner = cert.secondarySignerName || 'Sarah Chen';
+  const rightSigner = cert.secondarySignerName || 'Academic Authority';
   const rightTitle = cert.secondarySignerTitle || 'Dean of Academic Affairs';
   const verifyHost = typeof window !== 'undefined' ? `${window.location.host}/verify-certificate/${certId}` : `verify.venilearn.com/${certId}`;
 

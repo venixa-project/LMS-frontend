@@ -43,6 +43,14 @@ export const RegisterPage: React.FC = () => {
   const [businessType, setBusinessType] = useState('higher_education');
   const [instPassword, setInstPassword] = useState('');
 
+  // WhatsApp OTP Verification State
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [otpNotice, setOtpNotice] = useState<string | null>(null);
+
   const [onboardedTenant, setOnboardedTenant] = useState<any | null>(null);
 
   const { login } = useAuthStore();
@@ -64,7 +72,7 @@ export const RegisterPage: React.FC = () => {
       return 'Dean / Director Name can only contain letters, spaces, dots, and hyphens (no numbers).';
     }
     if (!isValidEmail(instEmail)) {
-      return 'Please enter a valid institution email address (e.g. admin@institute.edu).';
+      return 'Please enter a valid email address (official or personal, e.g. name@gmail.com).';
     }
     const cleanPhone = instPhone.replace(/[^\d]/g, '');
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
@@ -81,6 +89,61 @@ export const RegisterPage: React.FC = () => {
     return null;
   };
 
+  const handleSendSignupOtp = async () => {
+    setErrorMessage(null);
+    setOtpNotice(null);
+    if (!isValidEmail(instEmail)) {
+      setErrorMessage('Please enter a valid email address (official or personal) first.');
+      return;
+    }
+    const cleanPhone = instPhone.replace(/[^\d]/g, '');
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setErrorMessage('Enter a valid 10-digit Indian mobile number starting with 6–9.');
+      return;
+    }
+
+    setIsSendingOtp(true);
+    try {
+      await apiClient.post('/auth/send-signup-otp', {
+        phone: cleanPhone,
+        email: instEmail.trim().toLowerCase(),
+        name: adminName.trim() || undefined,
+        channel: 'whatsapp',
+      });
+      setOtpSent(true);
+      setOtpVerified(false);
+      setOtpNotice(`OTP sent to WhatsApp (+91 ${cleanPhone}).`);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Failed to send WhatsApp OTP. Please verify your mobile number.');
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
+
+  const handleVerifySignupOtp = async () => {
+    setErrorMessage(null);
+    const cleanPhone = instPhone.replace(/[^\d]/g, '');
+    if (!/^\d{6}$/.test(otpCode.trim())) {
+      setErrorMessage('Please enter the 6-digit OTP.');
+      return;
+    }
+
+    setIsVerifyingOtp(true);
+    try {
+      await apiClient.post('/auth/verify-signup-otp', {
+        phone: cleanPhone,
+        email: instEmail.trim().toLowerCase(),
+        otp: otpCode.trim(),
+      });
+      setOtpVerified(true);
+      setOtpNotice('Contact verified via OTP.');
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Invalid or expired OTP.');
+    } finally {
+      setIsVerifyingOtp(false);
+    }
+  };
+
   const handleInstitutionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -92,7 +155,12 @@ export const RegisterPage: React.FC = () => {
     }
 
     if (!isValidEmail(instEmail)) {
-      setErrorMessage('Please enter a valid institution email address (e.g. admin@institute.edu).');
+      setErrorMessage('Please enter a valid email address (official or personal, e.g. name@gmail.com).');
+      return;
+    }
+
+    if (!otpVerified) {
+      setErrorMessage('Please verify your mobile number or email via OTP before completing registration.');
       return;
     }
 
@@ -798,21 +866,29 @@ export const RegisterPage: React.FC = () => {
                         <option value="k12_school">{_ts('k_12_school_5af0dd')}</option>
                         <option value="coaching_testprep">{_ts('coaching_test_prep_451a51')}</option>
                         <option value="corporate_training">{_ts('corporate_academy_c8f11c')}</option>
+                        <option value="patasala">Patasala</option>
                       </select>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', gap: '10px' }}>
                     <div className="campus-field-group" style={{ flex: 1 }}>
-                      <label className="campus-field-label">{_ts('official_work_email_01a437')}</label>
+                      <label className="campus-field-label">Email Address *</label>
                       <input
                         type="email"
                         required
                         className="campus-input-field"
                         style={{ paddingLeft: '12px' }}
-                        placeholder={_ts('dean_apex_edu_in_9829cd')}
+                        placeholder="Official or personal (e.g. name@gmail.com)"
                         value={instEmail}
-                        onChange={(e) => setInstEmail(e.target.value)}
+                        onChange={(e) => {
+                          setInstEmail(e.target.value);
+                          if (otpVerified || otpSent) {
+                            setOtpVerified(false);
+                            setOtpSent(false);
+                            setOtpCode('');
+                          }
+                        }}
                       />
                     </div>
                     <div className="campus-field-group" style={{ flex: 1 }}>
@@ -825,7 +901,14 @@ export const RegisterPage: React.FC = () => {
                         style={{ paddingLeft: '12px' }}
                         placeholder="9490012345"
                         value={instPhone}
-                        onChange={(e) => setInstPhone(e.target.value.replace(/[^\d]/g, '').slice(0, 10))}
+                        onChange={(e) => {
+                          setInstPhone(e.target.value.replace(/[^\d]/g, '').slice(0, 10));
+                          if (otpVerified || otpSent) {
+                            setOtpVerified(false);
+                            setOtpSent(false);
+                            setOtpCode('');
+                          }
+                        }}
                       />
                     </div>
                   </div>
@@ -894,6 +977,99 @@ export const RegisterPage: React.FC = () => {
                       onChange={(e) => setAddress(e.target.value)}
                     />
                   </div>
+
+                  {/* Contact OTP Verification Box */}
+                  <div
+                    style={{
+                      marginTop: '6px',
+                      padding: '10px 12px',
+                      borderRadius: '12px',
+                      border: otpVerified ? '1px solid #86EFAC' : '1px solid #E2E8F0',
+                      background: otpVerified ? '#F0FDF4' : '#F8FAFC',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.76rem', fontWeight: 700, color: otpVerified ? '#166534' : '#334155' }}>
+                          {otpVerified
+                            ? 'Verified via WhatsApp OTP'
+                            : otpSent
+                              ? 'OTP Sent via WhatsApp'
+                              : 'Verify Mobile via WhatsApp OTP'}
+                        </span>
+                        {otpSent && !otpVerified && (
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              padding: '2px 7px',
+                              borderRadius: '999px',
+                              background: '#DCFCE7',
+                              color: '#166534',
+                            }}
+                          >
+                            WhatsApp
+                          </span>
+                        )}
+                      </div>
+                      {!otpVerified && (
+                        <button
+                          type="button"
+                          disabled={isSendingOtp}
+                          onClick={handleSendSignupOtp}
+                          style={{
+                            padding: '5px 10px',
+                            borderRadius: '8px',
+                            border: '1px solid #16A34A',
+                            background: '#16A34A',
+                            color: '#FFFFFF',
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {isSendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send WhatsApp OTP'}
+                        </button>
+                      )}
+                    </div>
+
+                    {otpNotice && (
+                      <div style={{ fontSize: '0.72rem', color: otpVerified ? '#166534' : '#475569', marginTop: '6px' }}>
+                        {otpNotice}
+                      </div>
+                    )}
+
+                    {otpSent && !otpVerified && (
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                        <input
+                          type="text"
+                          maxLength={6}
+                          className="campus-input-field"
+                          style={{ paddingLeft: '12px', flex: 1, letterSpacing: '0.2em', fontWeight: 700 }}
+                          placeholder="Enter 6-digit OTP"
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value.replace(/[^\d]/g, '').slice(0, 6))}
+                        />
+                        <button
+                          type="button"
+                          disabled={isVerifyingOtp || otpCode.length !== 6}
+                          onClick={handleVerifySignupOtp}
+                          style={{
+                            padding: '0 14px',
+                            borderRadius: '10px',
+                            border: 'none',
+                            background: otpCode.length === 6 ? '#10B981' : '#94A3B8',
+                            color: '#FFFFFF',
+                            fontSize: '0.78rem',
+                            fontWeight: 700,
+                            cursor: otpCode.length === 6 ? 'pointer' : 'not-allowed',
+                          }}
+                        >
+                          {isVerifyingOtp ? 'Verifying...' : 'Verify OTP'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Sticky Action Buttons Step 2 */}
@@ -918,10 +1094,18 @@ export const RegisterPage: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       const err = validateInstitutionDetails();
                       if (err) {
                         setErrorMessage(err);
+                        return;
+                      }
+                      if (!otpVerified) {
+                        if (!otpSent) {
+                          await handleSendSignupOtp();
+                        } else {
+                          setErrorMessage('Please enter and verify the 6-digit WhatsApp OTP before proceeding.');
+                        }
                         return;
                       }
                       setErrorMessage(null);

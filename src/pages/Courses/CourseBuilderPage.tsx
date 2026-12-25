@@ -2,6 +2,7 @@ import { apiClient } from '../../lib/apiClient';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../lib/store';
+import { useOrganisationBranding } from '../../lib/useOrganisationBranding';
 import { useCourseStore, mapBackendCourseToFrontend, getDefaultCourseCover, resolveCourseCoverUrl } from '../../lib/courseStore';
 import { usePeopleStore } from '../../lib/peopleStore';
 import { useCohortStore } from '../../lib/cohortStore';
@@ -38,11 +39,18 @@ export const CourseBuilderPage: React.FC = () => {
   const editingCourseId = searchParams.get('id') || searchParams.get('edit');
 
   const { user } = useAuthStore();
+  const { companyName, companyCode } = useOrganisationBranding();
   const { addCourse, updateCourse, saveCourse, assignStudentsToCourse, courses, enrollments, fetchCourses } = useCourseStore();
   const { getFaculty, getStudents, fetchPeople, isLoading: isPeopleLoading } = usePeopleStore();
   const { cohorts, fetchCohorts, isLoading: isCohortsLoading } = useCohortStore();
   const { departments, fetchDepartments, isLoading: isDeptsLoading } = useDepartmentStore();
-  const { getApprovedSignatories, getDefaultSignatoryForUser, hasConfiguredSignature } = useSignatureStore();
+  const {
+    approvedSignatories: storeApprovedSignatories,
+    fetchApprovedSignatories,
+    fetchUserSignature,
+    getDefaultSignatoryForUser,
+    hasConfiguredSignature,
+  } = useSignatureStore();
 
   const isPlatformAdmin = user?.activeRole === 'platform_admin';
   const isOrgAdmin =
@@ -69,11 +77,53 @@ export const CourseBuilderPage: React.FC = () => {
     }
   }, [step, fetchDepartments, fetchPeople, fetchCohorts]);
 
+  const generateSequentialCourseCode = useCallback(() => {
+    const cleanWords = (companyName || '')
+      .replace(/[^a-zA-Z0-9\s]/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    let prefix = '';
+    if (cleanWords.length >= 2) {
+      prefix = cleanWords
+        .map((w) => w[0].toUpperCase())
+        .join('')
+        .slice(0, 5);
+    } else if (cleanWords.length === 1) {
+      prefix = cleanWords[0].toUpperCase().slice(0, 4);
+    }
+    if (!prefix) {
+      const codeAlpha = (companyCode || '').replace(/[^a-zA-Z]/g, '').toUpperCase();
+      prefix = codeAlpha.slice(0, 4) || 'CRS';
+    }
+
+    const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`^${escapedPrefix}-(\\d+)$`, 'i');
+    let maxNum = 0;
+    for (const c of courses || []) {
+      const candidate = String((c as any).code || c.slug || '');
+      const match = candidate.match(regex);
+      if (match) {
+        const num = parseInt(match[1], 10);
+        if (Number.isFinite(num) && num > maxNum) maxNum = num;
+      }
+    }
+    const nextNum = Math.max(maxNum + 1, (courses?.length || 0) + 1);
+    return `${prefix}-${String(nextNum).padStart(3, '0')}`;
+  }, [companyName, companyCode, courses]);
+
   // -------------------------------------------------------------
   // STEP 1: Basic Information
   // -------------------------------------------------------------
+  const hasEditedCourseCodeRef = useRef(false);
   const [title, setTitle] = useState('');
-  const [courseCode, setCourseCode] = useState(() => `CRS-2026-${Math.floor(100 + Math.random() * 900)}`);
+  const [courseCode, setCourseCode] = useState(() => generateSequentialCourseCode());
+
+  useEffect(() => {
+    if (!editingCourseId && !hasEditedCourseCodeRef.current) {
+      setCourseCode(generateSequentialCourseCode());
+    }
+  }, [editingCourseId, generateSequentialCourseCode]);
   const [description, setDescription] = useState('');
   const [departmentId, setDepartmentId] = useState<string>('');
   const [category, setCategory] = useState('');
@@ -202,7 +252,7 @@ export const CourseBuilderPage: React.FC = () => {
   // -------------------------------------------------------------
   const [certificateEnabled, setCertificateEnabled] = useState(false);
   const [certTitle, setCertTitle] = useState('Certificate of Course Completion');
-  const [certIssuingOrg, setCertIssuingOrg] = useState((user as any)?.organizationName || 'VeniLearn Academic Institution');
+  const [certIssuingOrg, setCertIssuingOrg] = useState(companyName || (user as any)?.organizationName || '');
   const [certRequireAllLessons, setCertRequireAllLessons] = useState(true);
   const [certRequireAssessment, setCertRequireAssessment] = useState(true);
   const [certMinScore, setCertMinScore] = useState(70);
@@ -212,7 +262,20 @@ export const CourseBuilderPage: React.FC = () => {
   const [certValidityMonths, setCertValidityMonths] = useState<number>(0);
 
   // Authorized Signatory states
-  const approvedSignatories = useMemo(() => getApprovedSignatories(), [getApprovedSignatories]);
+  const currentTenantKey = user?.organizationId || (user as any)?.tenantId || null;
+  useEffect(() => {
+    if (user?.id) {
+      fetchUserSignature(user.id);
+    }
+    if (currentTenantKey) {
+      fetchApprovedSignatories(currentTenantKey);
+    }
+  }, [user?.id, currentTenantKey, fetchUserSignature, fetchApprovedSignatories]);
+
+  const approvedSignatories = useMemo(
+    () => storeApprovedSignatories.filter((sig) => !user?.id || sig.userId !== user.id),
+    [storeApprovedSignatories, user?.id]
+  );
   const creatorDefaultSig = useMemo(() => getDefaultSignatoryForUser(user), [getDefaultSignatoryForUser, user]);
   const isCreatorSigConfigured = useMemo(() => hasConfiguredSignature(user), [hasConfiguredSignature, user]);
 
@@ -302,7 +365,8 @@ export const CourseBuilderPage: React.FC = () => {
     if (!existing) return;
     setStep(1);
     setTitle(existing.title || '');
-    setCourseCode(existing.id ? existing.id.toUpperCase().replace('CRS-', 'CRS-2026-') : `CRS-2026-${Math.floor(100 + Math.random() * 900)}`);
+    hasEditedCourseCodeRef.current = true;
+    setCourseCode((existing as any).code || existing.slug?.toUpperCase() || generateSequentialCourseCode());
     setDescription(existing.description || '');
     setDepartmentId(existing.departmentId || '');
     setCategory(existing.category || '');
@@ -395,7 +459,8 @@ export const CourseBuilderPage: React.FC = () => {
   const resetToEmptyForm = useCallback(() => {
     setStep(1);
     setTitle('');
-    setCourseCode(`CRS-2026-${Math.floor(100 + Math.random() * 900)}`);
+    hasEditedCourseCodeRef.current = false;
+    setCourseCode(generateSequentialCourseCode());
     setDescription('');
     setDepartmentId('');
     setCategory('');
@@ -1305,7 +1370,7 @@ export const CourseBuilderPage: React.FC = () => {
         certificateConfig: {
           enabled: certificateEnabled,
           title: certTitle.trim() || 'Certificate of Course Completion',
-          issuingOrganization: certIssuingOrg.trim() || 'Acme Learning Corp',
+          issuingOrganization: certIssuingOrg.trim() || companyName || (user as any)?.organizationName || '',
           templateId: certTemplateId,
           requireAllLessons: certRequireAllLessons,
           requirePassingAssessment: certRequireAssessment,
@@ -1313,11 +1378,9 @@ export const CourseBuilderPage: React.FC = () => {
           requiredCompletionPercentage: certMinPercentage,
           completionPoints: certPoints,
           validityMonths: certValidityMonths,
-          authorizedSignerName: certSignerName.trim() || 'Dr. James Wilson',
+          authorizedSignerName: certSignerName.trim() || user?.displayName || 'Authorized Signatory',
           authorizedSignerTitle: certSignerTitle.trim() || 'Lead Instructor & Curriculum Director',
           authorizedSignatureImage: certSignerSignatureImage,
-          secondarySignerName: 'Sarah Chen',
-          secondarySignerTitle: 'Dean of Academic Affairs',
         },
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
@@ -1395,7 +1458,7 @@ export const CourseBuilderPage: React.FC = () => {
         certificateConfig: {
           enabled: certificateEnabled,
           title: certTitle.trim() || 'Certificate of Course Completion',
-          issuingOrganization: certIssuingOrg.trim() || (user as any)?.organizationName || 'VeniLearn Academic Institution',
+          issuingOrganization: certIssuingOrg.trim() || companyName || (user as any)?.organizationName || '',
           templateId: certTemplateId,
           requireAllLessons: certRequireAllLessons,
           requirePassingAssessment: certRequireAssessment,
@@ -1406,8 +1469,6 @@ export const CourseBuilderPage: React.FC = () => {
           authorizedSignerName: certSignerName.trim() || user?.displayName || 'Authorized Signatory',
           authorizedSignerTitle: certSignerTitle.trim() || 'Principal Faculty & Curriculum Lead',
           authorizedSignatureImage: certSignerSignatureImage,
-          secondarySignerName: 'Sarah Chen',
-          secondarySignerTitle: 'Dean of Academic Affairs',
         },
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
@@ -1568,7 +1629,8 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 setPublishedCourse(null);
                 setStep(1);
                 setTitle('');
-                setCourseCode(`CRS-2026-${Math.floor(100 + Math.random() * 900)}`);
+                hasEditedCourseCodeRef.current = false;
+                setCourseCode(generateSequentialCourseCode());
                 setDescription('');
                 setSelectedStudentIds(new Set());
               }}
@@ -1782,7 +1844,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px', marginBottom: '16px' }}>
+          <div style={{ marginBottom: '16px' }}>
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
                 {_ts('course_title_3d5e61')} <span className="required" style={{ color: 'var(--danger)' }}>*</span>
@@ -1804,22 +1866,6 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   {_ts('a_course_named_7ce6d1')}{title.trim()}{_ts('already_exists_please_choose_a_d_9ee483')}
                 </span>
               )}
-            </div>
-
-            <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label" style={{ fontWeight: 600 }}>
-                {_ts('course_code_identifier_94ebed')} <span className="required" style={{ color: 'var(--danger)' }}>*</span>
-              </label>
-              <input
-                type="text"
-                className="form-input"
-                placeholder={_ts('e_g_crs_2026_401_3dda11')}
-                value={courseCode}
-                onChange={(e) => {
-                  setCourseCode(e.target.value);
-                  if (step1Error) setStep1Error(null);
-                }}
-              />
             </div>
           </div>
 
@@ -1857,7 +1903,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 <option value="">{_ts('select_department_b9c1b9')}</option>
                 {trainerAuthorizedDepartments.map((dept) => (
                   <option key={dept.id} value={dept.id}>
-                    {dept.name} ({dept.id})
+                    {dept.name}
                   </option>
                 ))}
               </select>
@@ -1892,15 +1938,20 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 {_ts('estimated_duration_hours_bebfed')}
               </label>
               <input
-                type="number"
-                min="1"
-                max="300"
+                type="text"
+                inputMode="numeric"
                 className="form-input"
                 placeholder="e.g. 24"
                 value={durationHours}
+                onWheel={(e) => e.currentTarget.blur()}
                 onChange={(e) => {
-                  const val = e.target.value;
-                  setDurationHours(val === '' ? '' : parseInt(val) || 1);
+                  const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 3);
+                  if (digits === '') {
+                    setDurationHours('');
+                  } else {
+                    const num = Math.min(300, Math.max(1, parseInt(digits, 10)));
+                    setDurationHours(num);
+                  }
                   if (step1Error) setStep1Error(null);
                 }}
               />
@@ -1912,7 +1963,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
             <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span>{_ts('course_cover_thumbnail_image_6adce2')}</span>
               <span className="text-muted text-xs" style={{ fontWeight: 400 }}>
-                {_ts('png_jpg_jpeg_webp_bull_max_5_mb__e8be5a')}
+                {_ts('png_jpg_jpeg_webp_bull_max_5_mb__e8be5a').replace(/&bull;/g, '•')}
               </span>
             </label>
 
@@ -1997,7 +2048,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                   <img
                     src={resolveCourseCoverUrl(thumbnailUrl)}
                     alt="Course Thumbnail Preview"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                   />
                   <div
                     style={{
@@ -2022,21 +2073,6 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)' }}>
                       {_ts('cover_image_active_08b1a8')}
                     </span>
-                    {thumbnailUrl.includes('amazonaws.com') && (
-                      <span
-                        style={{
-                          fontSize: '0.65rem',
-                          background: 'rgba(16, 185, 129, 0.15)',
-                          color: 'var(--success)',
-                          border: '1px solid rgba(16, 185, 129, 0.3)',
-                          padding: '2px 6px',
-                          borderRadius: '4px',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {_ts('stored_in_s3_f09059')}
-                      </span>
-                    )}
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                     {_ts('this_cover_image_will_be_display_04a9ef')}
@@ -2049,7 +2085,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       onClick={() => thumbnailFileInputRef.current?.click()}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
                     >
-                      <Upload size={14} /> {_ts('upload_custom_image_to_s3_861ec8')}
+                      <Upload size={14} /> Upload Custom Image
                     </button>
                     <button
                       type="button"
@@ -2119,10 +2155,10 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 </div>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-main)', marginBottom: '3px' }}>
-                    {_ts('upload_course_cover_to_aws_s3_or_3a8e0c')} <span style={{ color: 'var(--primary)', textDecoration: 'underline' }}>{_ts('browse_image_files_2598c0')}</span>
+                    Upload Course Cover Image, or <span style={{ color: 'var(--primary)', textDecoration: 'underline' }}>{_ts('browse_image_files_2598c0')}</span>
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    {_ts('supports_png_jpg_jpeg_webp_and_s_f10e27')}
+                    Supports PNG, JPG, JPEG, WebP, and SVG
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', marginTop: '6px', flexWrap: 'wrap', justifyContent: 'center' }} onClick={(e) => e.stopPropagation()}>
@@ -2132,7 +2168,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     onClick={() => thumbnailFileInputRef.current?.click()}
                     style={{ fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    <Upload size={14} /> {_ts('upload_image_s3_00cd6c')}
+                    <Upload size={14} /> Upload Image
                   </button>
                   <button
                     type="button"
@@ -2502,7 +2538,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       {_ts('certificate_signatory_digital_si_50f9d2')}
                     </label>
                     <Link to="/profile" style={{ fontSize: '0.75rem', color: 'var(--primary)', textDecoration: 'none', fontWeight: 600 }}>
-                      {_ts('manage_profile_signature_rarr_698e5b')}
+                      {_ts('manage_profile_signature_rarr_698e5b').replace('&rarr;', '→')}
                     </Link>
                   </div>
 
@@ -2558,7 +2594,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                         </option>
                         {approvedSignatories.map((sig) => (
                           <option key={sig.id} value={sig.id}>
-                            {sig.name} {_ts('bull_8d0ebc')} {sig.designation} ({sig.department || 'Authority'})
+                            {sig.name} • {sig.designation}{sig.department ? ` (${sig.department})` : ''}
                           </option>
                         ))}
                         <option value="custom">{_ts('custom_signatory_manual_entry_4faffb')}</option>
@@ -4200,7 +4236,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     <img
                       src={thumbnailUrl}
                       alt={title}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                       onError={(e) => {
                         (e.target as any).style.display = 'none';
                       }}

@@ -36,6 +36,7 @@ export interface DashboardKPISummary {
   retentionRate: string;
   courseCompletionRate: number;
   averageAssessmentScore: number;
+  assessmentPassRate: number;
 }
 
 export interface RoleBreakdown {
@@ -343,6 +344,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
         retentionRate: backendKpis?.retentionRate ?? (courseLearners > 0 ? '100%' : '0%'),
         courseCompletionRate: Number(backendKpis?.courseCompletionRate ?? 0),
         averageAssessmentScore: Number(backendKpis?.averageAssessmentScore ?? 0),
+        assessmentPassRate: Number(backendKpis?.assessmentPassRate ?? 0),
       };
     }
 
@@ -361,6 +363,7 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
       retentionRate: backendKpis?.retentionRate || '0%',
       courseCompletionRate: Number(backendKpis?.courseCompletionRate ?? 0),
       averageAssessmentScore: Number(backendKpis?.averageAssessmentScore ?? 0),
+      assessmentPassRate: Number(backendKpis?.assessmentPassRate ?? 0),
     };
   }, [backendKpis, peopleUsers, courseId, availableCourses]);
 

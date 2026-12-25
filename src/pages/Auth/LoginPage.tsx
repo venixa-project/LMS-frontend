@@ -23,7 +23,6 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
   const [activeLegalDoc, setActiveLegalDoc] = useState<'privacy' | 'terms' | null>(null);
@@ -39,24 +38,11 @@ export const LoginPage: React.FC = () => {
   const redirectQuery = searchParams.get('redirect');
   const from = (location.state as { from?: { pathname?: string } })?.from?.pathname || (redirectQuery ? decodeURIComponent(redirectQuery) : undefined);
 
-  const REMEMBER_LOGIN_KEY = 'venilearn_remembered_login';
-
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(REMEMBER_LOGIN_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.rememberMe === false) {
-          setRememberMe(false);
-          return;
-        }
-        if (parsed?.email) {
-          setEmail(parsed.email);
-          setRememberMe(true);
-        }
-      }
+      localStorage.removeItem('venilearn_remembered_login');
     } catch {
-      // Ignore storage read errors
+      // Ignore storage cleanup errors
     }
   }, []);
 
@@ -70,26 +56,6 @@ export const LoginPage: React.FC = () => {
     }
   }, [isAuthenticated, user, navigate, from]);
 
-  const handleRememberMeChange = (checked: boolean) => {
-    setRememberMe(checked);
-    try {
-      if (!checked) {
-        localStorage.setItem(REMEMBER_LOGIN_KEY, JSON.stringify({ rememberMe: false }));
-      } else if (email.trim()) {
-        localStorage.setItem(
-          REMEMBER_LOGIN_KEY,
-          JSON.stringify({
-            email: email.trim().toLowerCase(),
-            password: password || '',
-            rememberMe: true,
-          })
-        );
-      }
-    } catch {
-      // Ignore storage write errors
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setPolicyError(null);
@@ -102,35 +68,17 @@ export const LoginPage: React.FC = () => {
     }
     sessionStorage.removeItem('venilearn_logged_out');
     clearError();
-    const normalizedEmail = email.trim().toLowerCase();
-    await login(normalizedEmail, password, searchParams.get('tenantId') || undefined);
+    const rawIdentifier = email.trim();
+    const normalizedIdentifier = rawIdentifier.includes('@') ? rawIdentifier.toLowerCase() : rawIdentifier;
+    await login(normalizedIdentifier, password, searchParams.get('tenantId') || undefined);
     const storeState = useAuthStore.getState();
     if (storeState.isAuthenticated && storeState.user) {
-      try {
-        if (rememberMe) {
-          localStorage.setItem(
-            REMEMBER_LOGIN_KEY,
-            JSON.stringify({ email: normalizedEmail, password, rememberMe: true })
-          );
-        } else {
-          localStorage.setItem(REMEMBER_LOGIN_KEY, JSON.stringify({ rememberMe: false }));
-        }
-      } catch {
-        // Ignore storage write errors
-      }
       if (storeState.user.mustChangePassword) {
         navigate('/change-password', { replace: true });
         return;
       }
       const target = from && from !== '/login' ? from : '/dashboard';
       navigate(target, { replace: true });
-    } else if (rememberMe) {
-      try {
-        localStorage.setItem(
-          REMEMBER_LOGIN_KEY,
-          JSON.stringify({ email: normalizedEmail, rememberMe: true })
-        );
-      } catch {}
     }
   };
 
@@ -658,20 +606,20 @@ export const LoginPage: React.FC = () => {
 
         {/* Login Form */}
         <form onSubmit={handleSubmit} autoComplete="off" noValidate>
-          {/* Email Address Field */}
+          {/* Email or Mobile Number Field */}
           <div className="campus-field-group">
             <div className="campus-field-label-row">
               <Mail size={14} style={{ color: '#0F172A' }} />
-              <span>{t('emailAddress', { defaultValue: 'Email Address' })}</span>
+              <span>{t('emailOrMobile', { defaultValue: 'Email or Mobile Number' })}</span>
             </div>
             <div className="campus-input-container">
               <Mail size={19} className="campus-input-icon" />
               <input
-                type="email"
+                type="text"
                 required
                 data-allow-custom="true"
-                autoComplete="off"
-                placeholder={_ts('email_address_643a86')}
+                autoComplete="username"
+                placeholder="Enter email or mobile number"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -714,18 +662,8 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Remember Me & Forgot Password */}
-          <div className="campus-options-row">
-            <label className="campus-remember-label">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => handleRememberMeChange(e.target.checked)}
-                className="campus-remember-checkbox"
-              />
-              <span>{_ts('remember_me_878530')}</span>
-            </label>
-
+          {/* Forgot Password */}
+          <div className="campus-options-row" style={{ justifyContent: 'flex-end' }}>
             <Link to="/forgot-password" className="campus-forgot-link">
               {_ts('forgot_password_8458ba')}
             </Link>

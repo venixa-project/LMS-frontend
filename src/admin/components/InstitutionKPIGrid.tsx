@@ -63,7 +63,7 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
   const faculty = facultyCount ?? kpiSummary.totalFaculty;
   const coursesCount = kpiSummary.activeCourses ?? availableCourses.filter((c) => c.status === 'published').length;
   const completionRate = kpiSummary.courseCompletionRate ?? 0;
-  const avgAssessmentScore = kpiSummary.averageAssessmentScore ?? 0;
+  const avgPassedInExams = kpiSummary.assessmentPassRate ?? 0;
 
   const cards = [
     {
@@ -82,7 +82,7 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
     {
       key: 'enrolled',
       to: '/enrollments',
-      label: t('enrolledStudents', { defaultValue: 'Enrolled Students' }),
+      label: t('coursesEnrollmentByStudents', { defaultValue: 'Courses Enrollment by Students' }),
       value: enrolledStudents,
       suffix: '',
       subtitle: t('courseEnrollments', { defaultValue: 'Course enrollments' }),
@@ -132,12 +132,12 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
       icon: CheckCircle2,
     },
     {
-      key: 'assessmentScore',
+      key: 'examPassRate',
       to: '/assessments',
-      label: t('avgAssessmentScore', { defaultValue: 'Avg Assessment Score' }),
-      value: avgAssessmentScore,
+      label: t('avgPassedInExams', { defaultValue: 'Avg Passed in Exams' }),
+      value: avgPassedInExams,
       suffix: '%',
-      subtitle: t('acrossGradedAttempts', { defaultValue: 'Across graded attempts' }),
+      subtitle: t('examPassRateSubtitle', { defaultValue: 'Pass rate across exams' }),
       color: '#8B5CF6',
       bgTint: 'linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(139, 92, 246, 0.15)',

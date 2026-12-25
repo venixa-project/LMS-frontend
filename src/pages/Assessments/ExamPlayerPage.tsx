@@ -908,47 +908,49 @@ export const ExamPlayerPage: React.FC = () => {
           if (procRes && procRes.data?.id) {
             const sid = procRes.data.id;
             setServerSessionId(sid);
-            // Send pre-flight verification events to PostgreSQL
-            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-              category: 'camera_monitoring',
-              severity: 'informational',
-              title: _ts('webcam_presence_verified_ea4d27'),
-              description: _ts('student_granted_camera_access_an_65438d'),
-              clientTimestamp: Date.now(),
-              relativeSeconds: 0,
-            }).catch(() => {});
-            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-              category: 'screen_share_monitoring',
-              severity: 'informational',
-              title: _ts('screen_capture_stream_active_775113'),
-              description: _ts('continuous_screen_sharing_initia_cf5feb'),
-              clientTimestamp: Date.now(),
-              relativeSeconds: 0,
-            }).catch(() => {});
-            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-              category: 'fullscreen_monitoring',
-              severity: 'informational',
-              title: _ts('fullscreen_lockdown_engaged_46e781'),
-              description: _ts('browser_window_entered_fullscree_a83eb0'),
-              clientTimestamp: Date.now(),
-              relativeSeconds: 0,
-            }).catch(() => {});
-            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-              category: 'jitsi_conference',
-              severity: 'informational',
-              title: _ts('google_meet_conference_bridge_co_6183e3'),
-              description: `Live video proctoring session joined via Google Meet: ${jitsiEndpoints.webUrl}. Audio and video streams are transmitting.`,
-              clientTimestamp: Date.now(),
-              relativeSeconds: 0,
-            }).catch(() => {});
-            await apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
-              category: 'timing_event',
-              severity: 'informational',
-              title: _ts('assessment_timer_started_6fe78d'),
-              description: `Exam session launched with ${questions.length} questions under policy: ${policy.name}.`,
-              clientTimestamp: Date.now(),
-              relativeSeconds: 0,
-            }).catch(() => {});
+            // Send pre-flight verification events to PostgreSQL in parallel without blocking exam entry
+            void Promise.allSettled([
+              apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+                category: 'camera_monitoring',
+                severity: 'informational',
+                title: _ts('webcam_presence_verified_ea4d27'),
+                description: _ts('student_granted_camera_access_an_65438d'),
+                clientTimestamp: Date.now(),
+                relativeSeconds: 0,
+              }),
+              apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+                category: 'screen_share_monitoring',
+                severity: 'informational',
+                title: _ts('screen_capture_stream_active_775113'),
+                description: _ts('continuous_screen_sharing_initia_cf5feb'),
+                clientTimestamp: Date.now(),
+                relativeSeconds: 0,
+              }),
+              apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+                category: 'fullscreen_monitoring',
+                severity: 'informational',
+                title: _ts('fullscreen_lockdown_engaged_46e781'),
+                description: _ts('browser_window_entered_fullscree_a83eb0'),
+                clientTimestamp: Date.now(),
+                relativeSeconds: 0,
+              }),
+              apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+                category: 'jitsi_conference',
+                severity: 'informational',
+                title: _ts('google_meet_conference_bridge_co_6183e3'),
+                description: `Live video proctoring session joined via Google Meet: ${jitsiEndpoints.webUrl}. Audio and video streams are transmitting.`,
+                clientTimestamp: Date.now(),
+                relativeSeconds: 0,
+              }),
+              apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
+                category: 'timing_event',
+                severity: 'informational',
+                title: _ts('assessment_timer_started_6fe78d'),
+                description: `Exam session launched with ${questions.length} questions under policy: ${policy.name}.`,
+                clientTimestamp: Date.now(),
+                relativeSeconds: 0,
+              }),
+            ]);
           }
         } catch (pErr) {
           console.warn('Notice: Backend start proctoring session error:', pErr);

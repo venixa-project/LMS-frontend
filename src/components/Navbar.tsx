@@ -278,20 +278,45 @@ export const Navbar: React.FC<Props> = ({
                   top: '100%',
                   right: 0,
                   marginTop: '8px',
-                  width: '220px',
+                  minWidth: '240px',
+                  maxWidth: '290px',
+                  width: 'max-content',
                   background: 'var(--bg-surface)',
                   border: '1px solid var(--border-light)',
                   borderRadius: 'var(--radius-lg)',
                   boxShadow: 'var(--shadow-lg)',
                   padding: '6px',
                   zIndex: 50,
+                  overflow: 'hidden',
                   animation: 'scaleUp 0.15s ease'
                 }}
                 onClick={() => setShowProfileMenu(false)}
               >
-              <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--border-subtle)' }}>
-                <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{user?.displayName}</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{user?.email}</div>
+              <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--border-subtle)', minWidth: 0 }}>
+                <div
+                  style={{
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                  title={user?.displayName}
+                >
+                  {user?.displayName}
+                </div>
+                <div
+                  style={{
+                    fontSize: '0.75rem',
+                    color: 'var(--text-muted)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                  title={user?.email}
+                >
+                  {user?.email}
+                </div>
                 <span className="badge badge-primary" style={{ marginTop: '4px', fontSize: '0.65rem' }}>
                   {user?.activeRole}
                 </span>

@@ -6,7 +6,8 @@ import { User, RoleName, Notification } from '../types';
 import { getPermissionsForRole, getNavigationForRole, can, type NavItem } from './permissions';
 import type { Permission, PermissionAction, PermissionResource } from '../types';
 import { mockUsers } from '../data/mockUsers';
-import { apiClient, hasBackendAccessToken } from './apiClient';
+import { apiClient, clearApiClientCache, hasBackendAccessToken } from './apiClient';
+import { clearCompanyBrandingCache } from './useOrganisationBranding';
 import { AUTH_SESSION_EXPIRED_EVENT, AUTH_SESSION_KEY, LOGGED_OUT_KEY } from './authConstants';
 import { readStoredAuthSession } from './authSession';
 import { playNotificationSound } from './notificationPrefs';
@@ -142,23 +143,35 @@ function persistSession(user: User, role: RoleName, accessToken?: string, refres
   }
 }
 
+const PRESERVED_LOCAL_KEYS = new Set([
+  'venilearn_theme_preference',
+  'venilearn_language',
+]);
+
+function purgeCrossTenantBrowserCaches() {
+  clearApiClientCache();
+  clearCompanyBrandingCache();
+  if (typeof window === 'undefined') return;
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('venilearn_') && !PRESERVED_LOCAL_KEYS.has(k) && !k.startsWith('venilearn_notif_prefs_'))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch (err) {
+    console.warn('Failed to purge cross-tenant localStorage caches:', err);
+  }
+}
+
 /**
  * Clears persisted session upon logout
  */
 function clearPersistedSession() {
   try {
+    purgeCrossTenantBrowserCaches();
     sessionStorage.removeItem(AUTH_SESSION_KEY);
     localStorage.removeItem(AUTH_SESSION_KEY);
     sessionStorage.removeItem('venilearn_auth_token');
     localStorage.removeItem('venilearn_auth_token');
     sessionStorage.removeItem('venilearn_active_org_id');
-    localStorage.removeItem('venilearn_active_tenant_id');
-    localStorage.removeItem('venilearn_learning_paths');
-    localStorage.removeItem('venilearn_company');
-    localStorage.removeItem('venilearn_branding_version');
-    Object.keys(localStorage)
-      .filter((k) => k.startsWith('venilearn_company_'))
-      .forEach((k) => localStorage.removeItem(k));
     sessionStorage.setItem(LOGGED_OUT_KEY, 'true');
   } catch (err) {
     console.warn('Failed to clear session from storage:', err);
@@ -491,6 +504,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       };
       const permissions = getPermissionsForRole(activeRole);
       const navigation = getNavigationForRole(activeRole);
+      purgeCrossTenantBrowserCaches();
       localStorage.setItem('venilearn_active_tenant_id', account.tenantId);
       if (typeof response.data?.accessToken !== 'string' || response.data.accessToken.split('.').length !== 3) {
         throw new Error('Backend sign-in did not return a valid access token.');

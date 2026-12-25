@@ -4,13 +4,14 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useAuthStore } from '../../lib/store';
+import { apiClient } from '../../lib/apiClient';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Trophy, Award, Crown, Sparkles, BookOpen, Calendar,
   CheckCircle2, Flame, Search, Filter, TrendingUp, TrendingDown,
   Minus, BarChart3, Users, ChevronDown, ChevronUp, ArrowRight,
   GraduationCap, Clock, Star, Zap, X, Mail, Eye, Building2,
-  ShieldCheck, Shield
+  ShieldCheck, Shield, Settings
 } from 'lucide-react';
 import {
   TimeframeFilter,
@@ -84,6 +85,50 @@ export const LeaderboardPage: React.FC = () => {
   const isTrainer = userRole === 'trainer' || userRole === 'instructor' || userRole === 'assessment_author' || userRole === 'grader';
   const isAdmin = userRole === 'platform_admin' || userRole === 'org_admin' || userRole === 'lms_admin' || (userRole as string) === 'admin' || (userRole as string) === 'industrial_admin';
   const isStudent = userRole === 'student' || userRole === 'learner';
+
+  // Admin XP Point Configuration
+  const [isXpSettingsOpen, setIsXpSettingsOpen] = useState(false);
+  const [isSavingXpSettings, setIsSavingXpSettings] = useState(false);
+  const [xpSettingsNotice, setXpSettingsNotice] = useState<string | null>(null);
+  const [xpSettings, setXpSettings] = useState({
+    dailyLoginBaseXp: 10,
+    dailyStreakBonusStep: 2,
+    lessonCompletionXp: 25,
+    quizCompletionXp: 15,
+    quizHighScoreBonusXp: 10,
+    courseCompletionXp: 100,
+    certificateEarnedXp: 50,
+  });
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    apiClient
+      .get<typeof xpSettings>('/gamification/settings')
+      .then((res) => {
+        if (res?.data) {
+          setXpSettings((prev) => ({ ...prev, ...res.data }));
+        }
+      })
+      .catch(() => {});
+  }, [isAdmin]);
+
+  const handleSaveXpSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingXpSettings(true);
+    setXpSettingsNotice(null);
+    try {
+      const res = await apiClient.put<typeof xpSettings>('/gamification/settings', xpSettings);
+      if (res?.data) {
+        setXpSettings((prev) => ({ ...prev, ...res.data }));
+      }
+      setXpSettingsNotice('XP point settings saved for your institution.');
+      setTimeout(() => setIsXpSettingsOpen(false), 900);
+    } catch {
+      setXpSettingsNotice('Failed to save XP settings. Please try again.');
+    } finally {
+      setIsSavingXpSettings(false);
+    }
+  };
 
   // Trainer Authorized Cohorts (Trainers can only view students in their assigned cohorts/classes)
   const trainerAuthorizedCohorts = useMemo<string[] | null>(() => {
@@ -359,6 +404,29 @@ export const LeaderboardPage: React.FC = () => {
             <span className="text-muted text-xs" style={{ textTransform: 'uppercase', fontWeight: 600, fontSize: '0.68rem' }}>{_ts('diplomas_issued_07efcd')}</span>
             <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--accent-purple)' }}>{stats?.diplomasIssuedCount ?? 0}</div>
           </div>
+          {isAdmin && (
+            <>
+              <div style={{ width: '1px', background: 'var(--border-subtle)' }} />
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setXpSettingsNotice(null);
+                  setIsXpSettingsOpen(true);
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                  alignSelf: 'center',
+                }}
+              >
+                <Settings size={15} /> XP Settings
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -741,7 +809,7 @@ export const LeaderboardPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Users size={18} color="var(--primary)" />
               <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 800 }}>
-                {_ts('academy_leaderboard_roster_bull_9c592f')} {timeframeLabels[timeframe]}
+                {_ts('academy_leaderboard_roster_bull_9c592f').replace('&bull;', '•')} {timeframeLabels[timeframe]}
               </h3>
               <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>
                 {sortedMembers.length} {_ts('scholars_6aa1a0')}
@@ -1481,6 +1549,108 @@ export const LeaderboardPage: React.FC = () => {
           </div>
         );
       })()}
+
+      {/* Admin XP Points Configuration Modal */}
+      {isAdmin && isXpSettingsOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.55)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 120,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+          onClick={() => setIsXpSettingsOpen(false)}
+        >
+          <div
+            className="card"
+            style={{
+              width: '100%',
+              maxWidth: '520px',
+              padding: '22px',
+              borderRadius: '16px',
+              background: 'var(--bg-surface)',
+              boxShadow: '0 20px 50px rgba(0,0,0,0.25)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Settings size={18} color="var(--primary)" />
+                <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800 }}>Configure XP Points</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsXpSettingsOpen(false)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveXpSettings} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {[
+                  { key: 'dailyLoginBaseXp', label: 'Daily Login Base XP' },
+                  { key: 'dailyStreakBonusStep', label: 'Daily Streak Bonus / Day' },
+                  { key: 'lessonCompletionXp', label: 'Lesson Completion XP' },
+                  { key: 'quizCompletionXp', label: 'Quiz Completion XP' },
+                  { key: 'quizHighScoreBonusXp', label: 'Quiz >= 80% Bonus XP' },
+                  { key: 'courseCompletionXp', label: 'Course Completion XP' },
+                  { key: 'certificateEarnedXp', label: 'Certificate Earned XP' },
+                ].map((field) => (
+                  <div key={field.key} className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                      {field.label}
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className="form-input"
+                      value={String((xpSettings as any)[field.key] ?? '')}
+                      onWheel={(e) => e.currentTarget.blur()}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/[^\d]/g, '').slice(0, 5);
+                        setXpSettings((prev) => ({
+                          ...prev,
+                          [field.key]: digits === '' ? 0 : Math.min(10000, parseInt(digits, 10)),
+                        }));
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {xpSettingsNotice && (
+                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--success)' }}>
+                  {xpSettingsNotice}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setIsXpSettingsOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={isSavingXpSettings}
+                >
+                  {isSavingXpSettings ? 'Saving...' : 'Save XP Settings'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

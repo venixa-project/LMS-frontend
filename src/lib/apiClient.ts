@@ -290,15 +290,35 @@ export function hasBackendAccessToken(): boolean {
 
 function getStoredTenantId(): string | null {
   try {
-    // Prefer the tab-isolated authenticated session's tenantId over shared localStorage
     const authSession = getStoredAuthSession()?.session;
-    if (authSession?.tenantId) return authSession.tenantId;
-    if (authSession?.user?.tenantId) return authSession.user.tenantId;
+    const token = getStoredToken();
+    let jwtTenantId: string | null = null;
+    let jwtRole: string | null = null;
 
-    const raw =
-      (typeof window !== 'undefined' ? sessionStorage.getItem('venilearn_active_org_id') : null) ||
-      localStorage.getItem('venilearn_active_tenant_id');
-    return raw || null;
+    if (token && !isMockAuthToken(token)) {
+      const parts = token.split('.');
+      if (parts.length === 3) {
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(atob(base64));
+        if (typeof payload?.tenantId === 'string' && payload.tenantId) {
+          jwtTenantId = payload.tenantId;
+        }
+        if (typeof payload?.role === 'string' && payload.role) {
+          jwtRole = payload.role;
+        }
+      }
+    }
+
+    const activeRole = jwtRole || (authSession?.user as any)?.activeRole;
+    if (activeRole === 'platform_admin') {
+      const override =
+        (typeof window !== 'undefined' ? sessionStorage.getItem('venilearn_active_org_id') : null) ||
+        localStorage.getItem('venilearn_active_tenant_id');
+      return override || jwtTenantId || authSession?.tenantId || authSession?.user?.tenantId || null;
+    }
+
+    // Non-platform-admin roles must always match the JWT's tenantId; never send stale storage IDs
+    return jwtTenantId || authSession?.tenantId || authSession?.user?.tenantId || null;
   } catch {
     return null;
   }
