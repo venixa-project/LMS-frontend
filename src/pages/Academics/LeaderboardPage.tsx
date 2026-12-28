@@ -809,7 +809,7 @@ export const LeaderboardPage: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Users size={18} color="var(--primary)" />
               <h3 style={{ fontSize: '1.15rem', margin: 0, fontWeight: 800 }}>
-                {_ts('academy_leaderboard_roster_bull_9c592f').replace('&bull;', '•')} {timeframeLabels[timeframe]}
+                {_ts('academy_leaderboard_roster_bull_9c592f').replace('•', '•')} {timeframeLabels[timeframe]}
               </h3>
               <span className="badge badge-secondary" style={{ fontSize: '0.7rem' }}>
                 {sortedMembers.length} {_ts('scholars_6aa1a0')}

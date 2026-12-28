@@ -380,7 +380,7 @@ export const GamificationLeaderboard: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div style={{ overflowX: 'auto', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-subtle)' }}>
+        <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '236px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-subtle)' }}>
           <table
             style={{
               width: '100%',
@@ -389,7 +389,7 @@ export const GamificationLeaderboard: React.FC = () => {
               fontSize: '0.825rem',
             }}
           >
-            <thead style={{ background: 'var(--bg-input)', borderBottom: '1px solid var(--border-subtle)' }}>
+            <thead style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--bg-input)', borderBottom: '1px solid var(--border-subtle)' }}>
               <tr>
                 <th style={{ padding: '10px 14px', width: '85px', color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase' }}>
                   Rank

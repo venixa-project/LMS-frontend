@@ -1484,7 +1484,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                             marginBottom: '10px'
                           }}
                         >
-                          <strong>{_ts('correction_needed_ca07c8')}</strong> {item.issues.join(' &bull; ')}
+                          <strong>{_ts('correction_needed_ca07c8')}</strong> {item.issues.join(' • ')}
                         </div>
                       )}
 

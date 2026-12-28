@@ -4625,7 +4625,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                       <div>
                         <strong>{_ts('completion_rule_400431')}</strong>{' '}
                         <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{certMinPercentage}{_ts('progress_1b46cf')}</span>
-                        {certRequireAllLessons ? ' &bull; All Lessons Mandatory' : ''}
+                        {certRequireAllLessons ? ' • All Lessons Mandatory' : ''}
                       </div>
 
                       <div>
