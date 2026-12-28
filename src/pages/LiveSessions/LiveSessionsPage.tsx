@@ -190,7 +190,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
   const handleStopAndSaveRecorder = async () => {
     if (recorderState.duration < 10) {
       const ok = window.confirm(
-        `Notice: Your recording is only ${recorderState.duration} second(s) long.\n\nIf you were still in the Google Meet lobby ("Getting ready..."), saving now will only record that preview screen.\n\nDo you want to save this short recording anyway? Click Cancel to keep recording.`
+        `Notice: Your recording is only ${recorderState.duration} second(s) long.\n\nIf you were still in the Jitsi Meet lobby ("Getting ready..."), saving now will only record that preview screen.\n\nDo you want to save this short recording anyway? Click Cancel to keep recording.`
       );
       if (!ok) return;
     }
@@ -393,12 +393,12 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
   const handleCopyLink = (session: LiveSession) => {
     const link = session.meetingUrl || session.joinLink;
     if (!link) {
-      showNotice('This session does not have a Google Meet link configured yet.');
+      showNotice('This session does not have a Jitsi Meet link configured yet.');
       return;
     }
     navigator.clipboard.writeText(link);
     setCopiedSessionId(session.id);
-    showNotice(`Google Meet link copied successfully.`);
+    showNotice(`Jitsi Meet link copied successfully.`);
     setTimeout(() => setCopiedSessionId(null), 3000);
   };
 
@@ -406,12 +406,12 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
   const handleShareLink = async (session: LiveSession) => {
     const link = session.meetingUrl || session.joinLink;
     if (!link) {
-      showNotice('This session does not have a Google Meet link configured yet.');
+      showNotice('This session does not have a Jitsi Meet link configured yet.');
       return;
     }
     const shareData = {
       title: session.title,
-      text: `Join the live class session "${session.title}" on Google Meet:`,
+      text: `Join the live class session "${session.title}" on Jitsi Meet:`,
       url: link,
     };
     if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
@@ -425,17 +425,17 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
     }
     navigator.clipboard.writeText(link);
     setCopiedSessionId(session.id);
-    showNotice(`Google Meet link copied to clipboard: ${link}`);
+    showNotice(`Jitsi Meet link copied to clipboard: ${link}`);
     setTimeout(() => setCopiedSessionId(null), 3000);
   };
 
-  // Generate canonical Google Meet link
+  // Generate canonical Jitsi Meet link
   const handleGenerateMeet = async (sessionId: string) => {
     const res = await generateGoogleMeet(sessionId);
     if (res.success && res.meetingUrl) {
-      showNotice(`Google Meet room created and saved: ${res.meetingUrl}`);
+      showNotice(`Jitsi Meet room created and saved: ${res.meetingUrl}`);
     } else {
-      showNotice(res.message || 'Failed to generate Google Meet room.');
+      showNotice(res.message || 'Failed to generate Jitsi Meet room.');
     }
   };
 
@@ -644,10 +644,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               type="button"
               onClick={() => setStatusFilter((prev) => (prev === 'live' ? 'all' : 'live'))}
               aria-pressed={statusFilter === 'live'}
-              className="stat-card ls-stat-card"
+              className="ls-stat-card"
               style={{
-                borderLeft: '4px solid #ef4444',
-                padding: '16px 18px',
+                background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.09) 0%, var(--bg-surface) 75%)',
+                border: statusFilter === 'live' ? '1.5px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.22)',
+                borderRadius: '14px',
+                boxShadow: statusFilter === 'live' ? '0 8px 20px rgba(239, 68, 68, 0.16)' : 'var(--shadow-sm)',
+                padding: '18px 20px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -655,25 +658,24 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 width: '100%',
                 textAlign: 'left',
                 cursor: 'pointer',
-                outline: statusFilter === 'live' ? '2px solid #ef4444' : 'none',
-                outlineOffset: '2px',
+                transition: 'transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease',
               }}
             >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                  <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('live_now_d7d30c')}</span>
+                  <span className="text-xs font-semibold" style={{ color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('live_now_d7d30c')}</span>
                   {stats.liveCount > 0 && (
                     <span className="ls-live-dot" style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#ef4444' }} />
                   )}
                 </div>
-                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: stats.liveCount > 0 ? '#ef4444' : 'var(--text-main)' }}>
+                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#ef4444' }}>
                   {stats.liveCount}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                   {stats.liveCount > 0 ? _ts('active_broadcasts_e189bd') : _ts('no_active_stream_f84e55')}
                 </div>
               </div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #ef4444 0%, #f43f5e 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(239, 68, 68, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Radio size={20} />
               </div>
             </button>
@@ -682,10 +684,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               type="button"
               onClick={() => setStatusFilter((prev) => (prev === 'upcoming' ? 'all' : 'upcoming'))}
               aria-pressed={statusFilter === 'upcoming'}
-              className="stat-card ls-stat-card"
+              className="ls-stat-card"
               style={{
-                borderLeft: '4px solid var(--primary)',
-                padding: '16px 18px',
+                background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.09) 0%, var(--bg-surface) 75%)',
+                border: statusFilter === 'upcoming' ? '1.5px solid #4f46e5' : '1px solid rgba(79, 70, 229, 0.22)',
+                borderRadius: '14px',
+                boxShadow: statusFilter === 'upcoming' ? '0 8px 20px rgba(79, 70, 229, 0.16)' : 'var(--shadow-sm)',
+                padding: '18px 20px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -694,20 +699,19 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 width: '100%',
                 textAlign: 'left',
                 cursor: 'pointer',
-                outline: statusFilter === 'upcoming' ? '2px solid var(--primary)' : 'none',
-                outlineOffset: '2px',
+                transition: 'transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease',
               }}
             >
               <div>
-                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('upcoming_14ab5b')}</span>
-                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--primary)' }}>
+                <span className="text-xs font-semibold" style={{ color: '#4f46e5', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('upcoming_14ab5b')}</span>
+                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#4f46e5' }}>
                   {stats.upcomingCount}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                   {_ts('scheduled_ahead_2ef7e7')}
                 </div>
               </div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(59, 130, 246, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(79, 70, 229, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Calendar size={20} />
               </div>
             </button>
@@ -716,10 +720,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               type="button"
               onClick={() => setStatusFilter((prev) => (prev === 'ended' ? 'all' : 'ended'))}
               aria-pressed={statusFilter === 'ended'}
-              className="stat-card ls-stat-card"
+              className="ls-stat-card"
               style={{
-                borderLeft: '4px solid var(--success)',
-                padding: '16px 18px',
+                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.09) 0%, var(--bg-surface) 75%)',
+                border: statusFilter === 'ended' ? '1.5px solid #10b981' : '1px solid rgba(16, 185, 129, 0.22)',
+                borderRadius: '14px',
+                boxShadow: statusFilter === 'ended' ? '0 8px 20px rgba(16, 185, 129, 0.16)' : 'var(--shadow-sm)',
+                padding: '18px 20px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -728,20 +735,19 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 width: '100%',
                 textAlign: 'left',
                 cursor: 'pointer',
-                outline: statusFilter === 'ended' ? '2px solid var(--success)' : 'none',
-                outlineOffset: '2px',
+                transition: 'transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease',
               }}
             >
               <div>
-                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('completed_07ca50')}</span>
-                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--success)' }}>
+                <span className="text-xs font-semibold" style={{ color: '#059669', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('completed_07ca50')}</span>
+                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#059669' }}>
                   {stats.endedCount}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                   {_ts('finished_sessions_cb2dc5')}
                 </div>
               </div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <CheckCircle2 size={20} />
               </div>
             </button>
@@ -750,10 +756,13 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
               type="button"
               onClick={() => setStatusFilter('all')}
               aria-pressed={statusFilter === 'all'}
-              className="stat-card ls-stat-card"
+              className="ls-stat-card"
               style={{
-                borderLeft: '4px solid var(--accent-purple)',
-                padding: '16px 18px',
+                background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.09) 0%, var(--bg-surface) 75%)',
+                border: statusFilter === 'all' ? '1.5px solid #8b5cf6' : '1px solid rgba(139, 92, 246, 0.22)',
+                borderRadius: '14px',
+                boxShadow: statusFilter === 'all' ? '0 8px 20px rgba(139, 92, 246, 0.16)' : 'var(--shadow-sm)',
+                padding: '18px 20px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -762,20 +771,19 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 width: '100%',
                 textAlign: 'left',
                 cursor: 'pointer',
-                outline: statusFilter === 'all' ? '2px solid var(--accent-purple)' : 'none',
-                outlineOffset: '2px',
+                transition: 'transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease',
               }}
             >
               <div>
-                <span className="text-muted text-xs font-semibold" style={{ display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('total_enrolled_49f2fd')}</span>
-                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: 'var(--text-main)' }}>
+                <span className="text-xs font-semibold" style={{ color: '#7c3aed', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{_ts('total_enrolled_49f2fd')}</span>
+                <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#7c3aed' }}>
                   {stats.totalEnrolled}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                   {_ts('across_all_sessions_a66c0e')}
                 </div>
               </div>
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(139, 92, 246, 0.1)', color: 'var(--accent-purple)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(139, 92, 246, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Users size={20} />
               </div>
             </button>
@@ -1020,7 +1028,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                             }}
                           >
                             {isInPerson ? <MapPin size={11} /> : <Video size={11} />}
-                            {isInPerson ? 'In-Person' : _ts('google_meet_8ecf06')}
+                            {isInPerson ? 'In-Person' : 'Jitsi Meet'}
                           </span>
                         </div>
 
@@ -1842,12 +1850,12 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
                   {_ts('meeting_provider_c94216')}
                 </span>
-                <MeetingProviderBadge provider={selectedDetailSession.provider || 'Google Meet'} hasLink={Boolean(selectedDetailSession.meetingUrl || selectedDetailSession.joinLink)} />
+                <MeetingProviderBadge provider={selectedDetailSession.provider || 'Jitsi Meet'} hasLink={Boolean(selectedDetailSession.meetingUrl || selectedDetailSession.joinLink)} />
               </div>
 
               <div style={{ gridColumn: '1 / -1' }}>
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '4px' }}>
-                  {_ts('google_meet_link_e5be54')}
+                  Jitsi Meet Link
                 </span>
                 {selectedDetailSession.meetingUrl || selectedDetailSession.joinLink ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2186,7 +2194,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   setAttachMeetError(null);
                   const res = await attachGoogleMeet(attachMeetSession.id, attachMeetUrlInput, saveAsDefaultRoom);
                   if (res.success) {
-                    showNotice(`Google Meet link saved & synced for students: ${res.meetingUrl}`);
+                    showNotice(`Jitsi Meet link saved & synced for students: ${res.meetingUrl}`);
                     setAttachMeetSession(null);
                     setMeetLaunchedNotice(false);
                   } else {
@@ -2321,7 +2329,7 @@ export const LiveSessionsPage: React.FC<Props> = ({ defaultTab = 'live_sessions'
                   setDefaultMeetError(null);
                   const res = await setDefaultMeetUrl(defaultMeetInput.trim());
                   if (res.success) {
-                    showNotice(res.message || 'Institutional Google Meet room successfully saved and active!');
+                    showNotice(res.message || 'Institutional Jitsi Meet room successfully saved and active!');
                     setIsDefaultMeetModalOpen(false);
                   } else {
                     setDefaultMeetError(res.message || 'Failed to save default room.');

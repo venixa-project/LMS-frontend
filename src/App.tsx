@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { KeyRound, X } from 'lucide-react';
 import { AppShell } from './components/AppShell';
@@ -10,47 +10,53 @@ import { RegisterPage } from './pages/Auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/Auth/ForgotPasswordPage';
 import { AcceptInvitePage } from './pages/Auth/AcceptInvitePage';
 import { ChangePasswordPage } from './pages/Auth/ChangePasswordPage';
-import { ProfilePage } from './pages/Auth/ProfilePage';
-import { DashboardPage } from './pages/Dashboard/DashboardPage';
-import { OrganizationsPage } from './pages/Administration/OrganizationsPage';
-import { DepartmentsPage } from './pages/Administration/DepartmentsPage';
-import { PeoplePage } from './pages/Administration/PeoplePage';
-import { CohortsPage } from './pages/Administration/CohortsPage';
-import { CohortCreatePage } from './pages/Administration/CohortCreatePage';
-import { PersonCreatePage } from './pages/Administration/PersonCreatePage';
-import { PersonEditPage } from './pages/Administration/PersonEditPage';
-import { AdminPlannerPage } from './pages/Administration/AdminPlannerPage';
-import { RolesPage } from './pages/Administration/RolesPage';
-import { OrganisationManagementPage } from './pages/Organisation/OrganisationManagementPage';
-import { CoursesPage } from './pages/Courses/CoursesPage';
-import { CourseBuilderPage } from './pages/Courses/CourseBuilderPage';
-import { LearningPathsPage } from './pages/Courses/LearningPathsPage';
-import { LearnerCoursePlayerPage } from './pages/Courses/LearnerCoursePlayerPage';
-import { EnrollmentsPage } from './pages/Academics/EnrollmentsPage';
-import { PublicCourseDetailsPage } from './pages/Courses/PublicCourseDetailsPage';
-import { JoinCourseWithLinkPage } from './pages/Courses/JoinCourseWithLinkPage';
-import { ShareCoursePage } from './pages/Courses/ShareCoursePage';
-import { AssignStudentsPage } from './pages/Courses/AssignStudentsPage';
-import { MomentumPage } from './pages/Momentum/MomentumPage';
-import { LeaderboardPage } from './pages/Academics/LeaderboardPage';
-import { LiveSessionsPage } from './pages/LiveSessions/LiveSessionsPage';
-import { AttendanceLedgerPage } from './pages/LiveSessions/AttendanceLedgerPage';
-import { QuestionBanksPage } from './pages/Assessments/QuestionBanksPage';
-import { AssessmentsPage } from './pages/Assessments/AssessmentsPage';
-import { ExamPlayerPage } from './pages/Assessments/ExamPlayerPage';
-import { MyProctoringReportPage } from './pages/Assessments/MyProctoringReportPage';
-import { GradingPage } from './pages/Grading/GradingPage';
-import { ProctoringPage } from './pages/Proctoring/ProctoringPage';
-import { ProctoringVideosPage } from './pages/Proctoring/ProctoringVideosPage';
-import { CertificatesPage } from './pages/Certificates/CertificatesPage';
-import { VerifyCertificatePage } from './pages/Certificates/VerifyCertificatePage';
-import { ReportsPage } from './pages/Reports/ReportsPage';
-import { NotificationsCenterPage } from './pages/Notifications/NotificationsCenterPage';
-import { IntegrationsPage } from './pages/System/IntegrationsPage';
-import { PlatformSettingsPage } from './pages/System/PlatformSettingsPage';
-import { AdminSupportPage } from './admin/pages/AdminSupportPage';
 import { NotFoundPage } from './pages/ErrorPages/NotFoundPage';
 import { UnauthorizedPage } from './pages/ErrorPages/UnauthorizedPage';
+
+const lazyNamed = <T extends Record<string, any>, K extends keyof T>(
+  loader: () => Promise<T>,
+  exportName: K
+) => lazy(() => loader().then((m) => ({ default: m[exportName] as React.ComponentType<any> })));
+
+const ProfilePage = lazyNamed(() => import('./pages/Auth/ProfilePage'), 'ProfilePage');
+const DashboardPage = lazyNamed(() => import('./pages/Dashboard/DashboardPage'), 'DashboardPage');
+const OrganizationsPage = lazyNamed(() => import('./pages/Administration/OrganizationsPage'), 'OrganizationsPage');
+const DepartmentsPage = lazyNamed(() => import('./pages/Administration/DepartmentsPage'), 'DepartmentsPage');
+const PeoplePage = lazyNamed(() => import('./pages/Administration/PeoplePage'), 'PeoplePage');
+const CohortsPage = lazyNamed(() => import('./pages/Administration/CohortsPage'), 'CohortsPage');
+const CohortCreatePage = lazyNamed(() => import('./pages/Administration/CohortCreatePage'), 'CohortCreatePage');
+const PersonCreatePage = lazyNamed(() => import('./pages/Administration/PersonCreatePage'), 'PersonCreatePage');
+const PersonEditPage = lazyNamed(() => import('./pages/Administration/PersonEditPage'), 'PersonEditPage');
+const AdminPlannerPage = lazyNamed(() => import('./pages/Administration/AdminPlannerPage'), 'AdminPlannerPage');
+const RolesPage = lazyNamed(() => import('./pages/Administration/RolesPage'), 'RolesPage');
+const OrganisationManagementPage = lazyNamed(() => import('./pages/Organisation/OrganisationManagementPage'), 'OrganisationManagementPage');
+const CoursesPage = lazyNamed(() => import('./pages/Courses/CoursesPage'), 'CoursesPage');
+const CourseBuilderPage = lazyNamed(() => import('./pages/Courses/CourseBuilderPage'), 'CourseBuilderPage');
+const LearningPathsPage = lazyNamed(() => import('./pages/Courses/LearningPathsPage'), 'LearningPathsPage');
+const LearnerCoursePlayerPage = lazyNamed(() => import('./pages/Courses/LearnerCoursePlayerPage'), 'LearnerCoursePlayerPage');
+const EnrollmentsPage = lazyNamed(() => import('./pages/Academics/EnrollmentsPage'), 'EnrollmentsPage');
+const PublicCourseDetailsPage = lazyNamed(() => import('./pages/Courses/PublicCourseDetailsPage'), 'PublicCourseDetailsPage');
+const JoinCourseWithLinkPage = lazyNamed(() => import('./pages/Courses/JoinCourseWithLinkPage'), 'JoinCourseWithLinkPage');
+const ShareCoursePage = lazyNamed(() => import('./pages/Courses/ShareCoursePage'), 'ShareCoursePage');
+const AssignStudentsPage = lazyNamed(() => import('./pages/Courses/AssignStudentsPage'), 'AssignStudentsPage');
+const MomentumPage = lazyNamed(() => import('./pages/Momentum/MomentumPage'), 'MomentumPage');
+const LeaderboardPage = lazyNamed(() => import('./pages/Academics/LeaderboardPage'), 'LeaderboardPage');
+const LiveSessionsPage = lazyNamed(() => import('./pages/LiveSessions/LiveSessionsPage'), 'LiveSessionsPage');
+const AttendanceLedgerPage = lazyNamed(() => import('./pages/LiveSessions/AttendanceLedgerPage'), 'AttendanceLedgerPage');
+const QuestionBanksPage = lazyNamed(() => import('./pages/Assessments/QuestionBanksPage'), 'QuestionBanksPage');
+const AssessmentsPage = lazyNamed(() => import('./pages/Assessments/AssessmentsPage'), 'AssessmentsPage');
+const ExamPlayerPage = lazyNamed(() => import('./pages/Assessments/ExamPlayerPage'), 'ExamPlayerPage');
+const MyProctoringReportPage = lazyNamed(() => import('./pages/Assessments/MyProctoringReportPage'), 'MyProctoringReportPage');
+const GradingPage = lazyNamed(() => import('./pages/Grading/GradingPage'), 'GradingPage');
+const ProctoringPage = lazyNamed(() => import('./pages/Proctoring/ProctoringPage'), 'ProctoringPage');
+const ProctoringVideosPage = lazyNamed(() => import('./pages/Proctoring/ProctoringVideosPage'), 'ProctoringVideosPage');
+const CertificatesPage = lazyNamed(() => import('./pages/Certificates/CertificatesPage'), 'CertificatesPage');
+const VerifyCertificatePage = lazyNamed(() => import('./pages/Certificates/VerifyCertificatePage'), 'VerifyCertificatePage');
+const ReportsPage = lazyNamed(() => import('./pages/Reports/ReportsPage'), 'ReportsPage');
+const NotificationsCenterPage = lazyNamed(() => import('./pages/Notifications/NotificationsCenterPage'), 'NotificationsCenterPage');
+const IntegrationsPage = lazyNamed(() => import('./pages/System/IntegrationsPage'), 'IntegrationsPage');
+const PlatformSettingsPage = lazyNamed(() => import('./pages/System/PlatformSettingsPage'), 'PlatformSettingsPage');
+const AdminSupportPage = lazyNamed(() => import('./admin/pages/AdminSupportPage'), 'AdminSupportPage');
 
 const RouteLoadingFallback: React.FC = () => (
   <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '1200px', margin: '0 auto' }}>

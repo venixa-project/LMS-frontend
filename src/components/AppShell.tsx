@@ -61,7 +61,7 @@ export const AppShell: React.FC = () => {
           useDepartmentStore.getState().fetchDepartments().catch(() => {});
           useLearningPathStore.getState().fetchPaths().catch(() => {});
         }
-      }, 600);
+      }, 2500);
 
       // Cross-tab and multi-window sync: refresh notifications on storage changes and BroadcastChannel
       const handleStorage = (e: StorageEvent) => {

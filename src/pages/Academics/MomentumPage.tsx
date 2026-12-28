@@ -312,19 +312,21 @@ export const MomentumPage: React.FC = () => {
       {/* ------------------------------------------------------------- */}
       <div className="grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
         {/* Card 1: Current Streak */}
-        <div className="stat-card" style={{ borderLeft: '4px solid #f59e0b' }}>
+        <div className="stat-card kpi-card-animated">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase' }}>{_ts('current_streak_337c97')}</span>
-            <div style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              background: 'rgba(245, 158, 11, 0.15)',
+            <div className="kpi-icon-badge" style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)',
+              color: '#ffffff',
+              boxShadow: '0 4px 10px rgba(37, 99, 235, 0.25)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <Flame size={16} color="#f59e0b" fill={currentStreak > 0 ? "#f59e0b" : "none"} />
+              <Flame size={18} fill={currentStreak > 0 ? "#ffffff" : "none"} />
             </div>
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 800, color: '#f59e0b', lineHeight: 1.1 }}>
@@ -336,19 +338,21 @@ export const MomentumPage: React.FC = () => {
         </div>
 
         {/* Card 2: Longest Streak */}
-        <div className="stat-card" style={{ borderLeft: '4px solid #ffd700' }}>
+        <div className="stat-card kpi-card-animated">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase' }}>{_ts('longest_streak_b3d9e5')}</span>
-            <div style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              background: 'rgba(255, 215, 0, 0.15)',
+            <div className="kpi-icon-badge" style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              color: '#ffffff',
+              boxShadow: '0 4px 10px rgba(16, 185, 129, 0.25)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <Trophy size={16} color="#ffd700" />
+              <Trophy size={18} />
             </div>
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 800, color: '#ffd700', lineHeight: 1.1 }}>
@@ -360,19 +364,21 @@ export const MomentumPage: React.FC = () => {
         </div>
 
         {/* Card 3: Active Days */}
-        <div className="stat-card" style={{ borderLeft: '4px solid var(--primary)' }}>
+        <div className="stat-card kpi-card-animated">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase' }}>{_ts('active_days_dfc619')}</span>
-            <div style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              background: 'rgba(99, 102, 241, 0.15)',
+            <div className="kpi-icon-badge" style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
+              color: '#ffffff',
+              boxShadow: '0 4px 10px rgba(236, 72, 153, 0.25)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <CalendarCheck size={16} color="var(--primary)" />
+              <CalendarCheck size={18} />
             </div>
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary)', lineHeight: 1.1 }}>
@@ -384,19 +390,21 @@ export const MomentumPage: React.FC = () => {
         </div>
 
         {/* Card 4: Learning Time */}
-        <div className="stat-card" style={{ borderLeft: '4px solid var(--accent-purple)' }}>
+        <div className="stat-card kpi-card-animated">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase' }}>{_ts('learning_time_f11ca1')}</span>
-            <div style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              background: 'rgba(139, 92, 246, 0.15)',
+            <div className="kpi-icon-badge" style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, #5447ff 0%, #8b5cf6 100%)',
+              color: '#ffffff',
+              boxShadow: '0 4px 10px rgba(84, 71, 255, 0.25)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <Clock size={16} color="var(--accent-purple)" />
+              <Clock size={18} />
             </div>
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--accent-purple)', lineHeight: 1.1 }}>

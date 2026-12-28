@@ -33,7 +33,7 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
   const handleStopClick = () => {
     if (state.duration < 10) {
       const ok = window.confirm(
-        `Notice: Your recording is only ${state.duration} second(s) long.\n\nIf you were still in the Google Meet lobby ("Getting ready..."), saving now will only record that preview screen.\n\nDo you want to save this short recording anyway? Click Cancel to keep recording.`
+        `Notice: Your recording is only ${state.duration} second(s) long.\n\nIf you were still in the Jitsi Meet lobby ("Getting ready..."), saving now will only record that preview screen.\n\nDo you want to save this short recording anyway? Click Cancel to keep recording.`
       );
       if (!ok) return;
     }
@@ -144,7 +144,7 @@ export const MeetingRecorderWidget: React.FC<Props> = ({
                   marginTop: '2px',
                 }}
               >
-                {state.activeSessionTitle || 'Google Meet Stream'}
+                {state.activeSessionTitle || 'Jitsi Meet Stream'}
               </div>
             </div>
           </div>

@@ -691,7 +691,7 @@ export const TimetablePage: React.FC = () => {
                                   {slot.rawSession.meetingUrl ? (
                                     <>
                                       <GoogleMeetIcon size={12} />
-                                      <span style={{ color: '#10b981', fontWeight: 600 }}>{_ts('google_meet_8ecf06')}</span>
+                                      <span style={{ color: '#10b981', fontWeight: 600 }}>Jitsi Meet</span>
                                     </>
                                   ) : (
                                     <>
@@ -851,7 +851,7 @@ export const TimetablePage: React.FC = () => {
                                   <span>•</span>
                                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                     {s.meetingUrl ? <GoogleMeetIcon size={12} /> : <Building2 size={12} />}
-                                    {s.meetingUrl ? _ts('google_meet_8ecf06') : roomDisplay}
+                                    {s.meetingUrl ? 'Jitsi Meet' : roomDisplay}
                                   </span>
                                 </div>
                               </div>
@@ -948,7 +948,7 @@ export const TimetablePage: React.FC = () => {
                             <td style={{ padding: '12px 14px', color: 'var(--text-muted)' }}>
                               {s.meetingUrl ? (
                                 <span style={{ color: '#10b981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                  <GoogleMeetIcon size={13} /> {_ts('google_meet_8ecf06')}
+                                  <GoogleMeetIcon size={13} /> Jitsi Meet
                                 </span>
                               ) : (
                                 <span>{s.room || 'Campus Hall'}</span>
@@ -1140,7 +1140,7 @@ export const TimetablePage: React.FC = () => {
                   {_ts('room_location_297cc3')}
                 </span>
                 <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
-                  {selectedDetailSession.room || (selectedDetailSession.meetingUrl ? 'Google Meet' : 'Campus Hall')}
+                  {selectedDetailSession.room || (selectedDetailSession.meetingUrl ? 'Jitsi Meet' : 'Campus Hall')}
                 </span>
               </div>
 
@@ -1148,7 +1148,7 @@ export const TimetablePage: React.FC = () => {
                 <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.72rem', marginBottom: '2px' }}>
                   {_ts('meeting_provider_c94216')}
                 </span>
-                <MeetingProviderBadge provider={selectedDetailSession.provider || 'Google Meet'} hasLink={Boolean(selectedDetailSession.meetingUrl || selectedDetailSession.joinLink)} />
+                <MeetingProviderBadge provider={selectedDetailSession.provider || 'Jitsi Meet'} hasLink={Boolean(selectedDetailSession.meetingUrl || selectedDetailSession.joinLink)} />
               </div>
 
               <div>

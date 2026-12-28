@@ -849,8 +849,56 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
         backdropFilter: 'blur(6px)',
       }}
     >
+      <style>{`
+        @keyframes slsFadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes slsModalEnter {
+          from { opacity: 0; transform: translateY(14px) scale(0.97); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes slsStepSlide {
+          from { opacity: 0; transform: translateX(12px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slsPulseRing {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.35); }
+          50% { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0); }
+        }
+        @keyframes slsSuccessPop {
+          0% { opacity: 0; transform: scale(0.7); }
+          65% { opacity: 1; transform: scale(1.08); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        .sls-overlay-enter {
+          animation: slsFadeIn 0.2s ease-out both;
+        }
+        .sls-modal-enter {
+          animation: slsModalEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .sls-step-active {
+          animation: slsPulseRing 2s ease-in-out infinite;
+          transform: scale(1.06);
+        }
+        .sls-step-panel {
+          animation: slsStepSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .sls-success-pop {
+          animation: slsSuccessPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .sls-modal-enter .btn {
+          transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.2s ease;
+        }
+        .sls-modal-enter .btn:hover:not(:disabled) {
+          transform: translateY(-1px);
+        }
+        .sls-modal-enter .btn:active:not(:disabled) {
+          transform: translateY(0);
+        }
+      `}</style>
       <div
-        className="card"
+        className="card sls-modal-enter"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
@@ -873,23 +921,24 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
           style={{
             padding: '20px 24px 16px',
             borderBottom: '1px solid var(--border-subtle)',
-            background: 'var(--bg-card)',
+            background: 'linear-gradient(135deg, rgba(84, 71, 255, 0.08) 0%, rgba(236, 72, 153, 0.05) 100%)',
             flexShrink: 0,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '8px',
-                    background: 'var(--primary-light)',
-                    color: 'var(--primary)',
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '10px',
+                    background: 'linear-gradient(135deg, #5447FF 0%, #EC4899 100%)',
+                    color: '#FFFFFF',
+                    boxShadow: '0 4px 12px rgba(84, 71, 255, 0.3)',
                   }}
                 >
                   <Video size={16} />
@@ -898,7 +947,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                   {sessionToEdit ? _ts('edit_live_session_0ba641') : _ts('schedule_live_session_c8f70f')}
                 </h2>
               </div>
-              <p style={{ margin: '3px 0 0 36px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              <p style={{ margin: '4px 0 0 42px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                 {_ts('configure_academic_parameters_le_3636b9')}
               </p>
             </div>
@@ -942,6 +991,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                       }}
                     >
                       <div
+                        className={isActive ? 'sls-step-active' : undefined}
                         style={{
                           width: '32px',
                           height: '32px',
@@ -952,13 +1002,13 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                           fontWeight: 700,
                           fontSize: '0.85rem',
                           background: isActive
-                            ? 'var(--primary)'
+                            ? 'linear-gradient(135deg, #5447FF 0%, #8B5CF6 100%)'
                             : isCompleted
-                            ? 'var(--success)'
+                            ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
                             : 'var(--bg-input)',
                           color: isActive || isCompleted ? '#ffffff' : 'var(--text-muted)',
                           border: isActive || isCompleted ? 'none' : '1px solid var(--border-subtle)',
-                          transition: 'all 0.2s',
+                          transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
                         }}
                       >
                         {isCompleted ? <Check size={16} /> : s.number}
@@ -984,6 +1034,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                           height: '2px',
                           margin: '0 16px',
                           background: currentStep > idx + 1 ? 'var(--success)' : 'var(--border-subtle)',
+                          transition: 'background 0.35s ease',
                         }}
                       />
                     )}
@@ -1011,6 +1062,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
           {/* SUCCESS SCREEN */}
           {isSuccessState && createdSessionData ? (
             <div
+              className="sls-step-panel"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -1021,6 +1073,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
               }}
             >
               <div
+                className="sls-success-pop"
                 style={{
                   width: '64px',
                   height: '64px',
@@ -1128,7 +1181,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
               {/* STEP 1: SESSION DETAILS                                  */}
               {/* ======================================================== */}
               {currentStep === 1 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div key="step-1" className="sls-step-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   {/* Session Title */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
@@ -1520,7 +1573,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
               {/* STEP 2: HOST, SCHEDULE & PARTICIPANTS                    */}
               {/* ======================================================== */}
               {currentStep === 2 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+                <div key="step-2" className="sls-step-panel" style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
                   {/* SUBSECTION A: HOST & SCHEDULE */}
                   <div
                     style={{
@@ -2162,7 +2215,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
               {/* STEP 3: REVIEW & SCHEDULE                                */}
               {/* ======================================================== */}
               {currentStep === 3 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                <div key="step-3" className="sls-step-panel" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Sparkles size={18} color="var(--primary)" />
                     <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>{_ts('review_session_specifications_6b8806')}</h3>

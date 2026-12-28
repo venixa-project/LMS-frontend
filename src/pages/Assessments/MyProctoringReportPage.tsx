@@ -91,6 +91,12 @@ export const MyProctoringReportPage: React.FC = () => {
     setTimeout(() => setSubmissionSuccess(null), 5000);
   };
 
+  const isViolationEvent = (e: ProctoringEvent): boolean =>
+    e.severity === 'critical' ||
+    e.severity === 'warning' ||
+    e.severity === 'review_required' ||
+    e.category === 'warning_strike_video';
+
   const getOverallStatusBadge = (session: ProctoringSession) => {
     if (session.status === 'reviewed' && session.reviewDecision) {
       const outcome = session.reviewDecision.outcome;
@@ -107,8 +113,8 @@ export const MyProctoringReportPage: React.FC = () => {
       return <span className="badge badge-primary">{_ts('explanation_submitted_bull_await_5f5bee')}</span>;
     }
 
-    const nonTimingEvents = session.events.filter((e) => e.category !== 'timing_event');
-    if (nonTimingEvents.length === 0) {
+    const violationEvents = session.events.filter(isViolationEvent);
+    if (violationEvents.length === 0) {
       return <span className="badge badge-active">{_ts('no_anomalies_recorded_bull_clean_17961c')}</span>;
     }
 
@@ -198,7 +204,8 @@ export const MyProctoringReportPage: React.FC = () => {
   }
 
   const eventsList = displaySession.events || [];
-  const nonTimingCount = eventsList.filter((e) => e.category !== 'timing_event').length;
+  const caughtEvents = eventsList.filter(isViolationEvent);
+  const nonTimingCount = caughtEvents.length;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -587,13 +594,13 @@ export const MyProctoringReportPage: React.FC = () => {
           {_ts('detailed_telemetry_event_timelin_5d85de')}
         </h3>
 
-        {eventsList.length === 0 ? (
+        {caughtEvents.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)' }}>
-            {_ts('no_recorded_telemetry_events_for_6cdee8')}
+            No violations or suspicious events recorded — full compliance maintained.
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {eventsList.map((evt, index) => {
+            {caughtEvents.map((evt, index) => {
               const isSelectedForExplanation = selectedEventId === evt.id;
 
               return (

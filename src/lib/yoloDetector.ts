@@ -1,5 +1,6 @@
 import { drawLetterboxedFrame, type LetterboxTransform } from './visionPreprocessing.ts';
 import { YuNetFaceDetector } from './yunetFaceDetector.ts';
+import { configureOnnxRuntime, ensureOnnxRuntimeWeb } from './onnxRuntimeConfig.ts';
 
 export interface YOLOBoundingBox {
   x: number;
@@ -42,6 +43,8 @@ export class YOLOMobileDetector {
   private inputContext: CanvasRenderingContext2D | null = null;
   private ortSession: any = null;
   private initializationPromise: Promise<boolean> | null = null;
+  private faceInitializationPromise: Promise<boolean> | null = null;
+  private faceReady = false;
   private lastInferenceTimeMs = 0;
   private faceDetector = new YuNetFaceDetector();
 
@@ -97,13 +100,53 @@ export class YOLOMobileDetector {
     }
   }
 
+  /**
+   * Initializes only the lightweight YuNet face detector (233 KB) without
+   * loading the heavier YOLO phone detection model.
+   */
+  public async initializeFaceDetector(): Promise<boolean> {
+    if (this.faceReady) return true;
+    if (this.faceInitializationPromise) return this.faceInitializationPromise;
+
+    this.errorMessage = null;
+    this.faceInitializationPromise = (async () => {
+      try {
+        if (typeof window === 'undefined') {
+          throw new Error('ONNX Runtime Web is unavailable');
+        }
+        const hasOrt = await ensureOnnxRuntimeWeb();
+        if (!hasOrt || !(window as any).ort) {
+          throw new Error('ONNX Runtime Web is unavailable');
+        }
+        const ort = (window as any).ort;
+        configureOnnxRuntime(ort);
+        await this.faceDetector.initialize(ort);
+        this.faceReady = true;
+        return true;
+      } catch (error) {
+        this.faceReady = false;
+        this.errorMessage = error instanceof Error ? error.message : 'Failed to initialize face detector';
+        return false;
+      } finally {
+        this.faceInitializationPromise = null;
+      }
+    })();
+
+    return this.faceInitializationPromise;
+  }
+
   private async loadModels(): Promise<boolean> {
     try {
-      if (typeof window === 'undefined' || !(window as any).ort) {
+      if (typeof window === 'undefined') {
+        throw new Error('ONNX Runtime Web is unavailable');
+      }
+      const hasOrt = await ensureOnnxRuntimeWeb();
+      if (!hasOrt || !(window as any).ort) {
         throw new Error('ONNX Runtime Web is unavailable');
       }
 
       const ort = (window as any).ort;
+      configureOnnxRuntime(ort);
       const [yoloSession] = await Promise.all([
         ort.InferenceSession.create(this.config.modelPath, {
           executionProviders: ['wasm'],
@@ -117,6 +160,7 @@ export class YOLOMobileDetector {
       }
 
       this.ortSession = yoloSession;
+      this.faceReady = true;
       this.status = 'ready';
       return true;
     } catch (error) {
@@ -179,7 +223,26 @@ export class YOLOMobileDetector {
   }
 
   public async detectFaces(source: HTMLVideoElement | HTMLCanvasElement): Promise<YOLODetectionResult[]> {
-    return (await this.detect(source)).filter((detection) => detection.classId === 0);
+    if (!source) return [];
+    if (
+      typeof HTMLVideoElement !== 'undefined' &&
+      source instanceof HTMLVideoElement &&
+      (source.videoWidth === 0 || source.videoHeight === 0 || source.paused)
+    ) {
+      return [];
+    }
+
+    if (!this.faceReady) {
+      if (!(await this.initializeFaceDetector())) return [];
+    }
+
+    try {
+      const faces = await this.faceDetector.detect(source);
+      return this.nonMaxSuppression(faces).filter((detection) => detection.classId === 0);
+    } catch (error) {
+      this.errorMessage = error instanceof Error ? error.message : 'Face detection failed';
+      return [];
+    }
   }
 
   public async detectPhones(source: HTMLVideoElement | HTMLCanvasElement): Promise<YOLODetectionResult[]> {
