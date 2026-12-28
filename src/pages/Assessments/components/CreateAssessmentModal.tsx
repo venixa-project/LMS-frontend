@@ -194,7 +194,10 @@ export const CreateAssessmentModal: React.FC<Props> = ({
     const letters = 'abcdefghijklmnopqrstuvwxyz';
     const r = (len: number) => Array.from({ length: len }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
     const code = `${r(3)}-${r(4)}-${r(3)}`;
-    const url = `https://meet.google.com/${code}`;
+    const jitsiDomain = ((typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_JITSI_DOMAIN) || 'meet.jit.si')
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/+$/, '');
+    const url = `https://${jitsiDomain}/venilearn-exam-${code}`;
     setJitsiRoomId(url);
     return url;
   };
@@ -2475,7 +2478,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                   </div>
                 )}
 
-                {/* Google Meet Room Assignment (When Manual or Combined is selected) */}
+                {/* Jitsi Meet Room Assignment (When Manual or Combined is selected) */}
                 {(proctoringMode === 'manual' || proctoringMode === 'combined') && (
                   <div
                     style={{
@@ -2491,7 +2494,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                       <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <GoogleMeetIcon size={16} /> {_ts('fixed_google_meet_invigilation_r_ad3d65')}
+                        <GoogleMeetIcon size={16} /> Jitsi Meet Invigilation Room
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <button
@@ -2507,20 +2510,10 @@ export const CreateAssessmentModal: React.FC<Props> = ({
                             fontWeight: 700,
                             border: 'none',
                           }}
-                          title={_ts('generate_a_fixed_google_meet_roo_bdf31d')}
+                          title="Generate a Jitsi Meet invigilation room link"
                         >
-                          <span>⚡</span> {_ts('generate_meet_link_15b6a1')}
+                          <span>⚡</span> Generate Jitsi Link
                         </button>
-                        <a
-                          href="https://meet.google.com/new"
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn-secondary btn-xs"
-                          style={{ fontSize: '0.72rem', padding: '4px 8px', gap: '4px', textDecoration: 'none' }}
-                          title={_ts('create_an_instant_room_in_google_d4461e')}
-                        >
-                          <ExternalLink size={12} /> {_ts('create_on_google_56825e')}
-                        </a>
                       </div>
                     </div>
 

@@ -59,8 +59,8 @@ export function validateGoogleMeetUrl(
     };
   }
 
-  // Prepend https:// if user entered meet.google.com/... without protocol
-  if (/^meet\.google\.com/i.test(trimmed)) {
+  // Prepend https:// if user entered meet.jit.si/... or meet.google.com/... without protocol
+  if (/^(meet\.jit\.si|meet\.google\.com)/i.test(trimmed)) {
     trimmed = `https://${trimmed}`;
   }
 
@@ -68,15 +68,26 @@ export function validateGoogleMeetUrl(
   if (!/^https:\/\//i.test(trimmed)) {
     return {
       isValid: false,
-      error: 'Google Meet link must start with "https://" or be a valid meeting code (e.g., abc-defg-hij).',
+      error: 'Meeting link must start with "https://" (e.g., https://meet.jit.si/your-room).',
     };
   }
 
   try {
     const parsed = new URL(trimmed);
 
-    // Hostname must be meet.google.com
+    // Accept Jitsi Meet (meet.jit.si or configured VITE_JITSI_DOMAIN) and legacy meet.google.com
+    const configuredJitsi = ((typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_JITSI_DOMAIN) || 'meet.jit.si')
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/+$/, '')
+      .toLowerCase();
     const hostname = parsed.hostname.toLowerCase();
+    if (hostname === 'meet.jit.si' || hostname === configuredJitsi) {
+      const roomPath = parsed.pathname.replace(/^\/+/, '').trim();
+      if (!roomPath) {
+        return { isValid: false, error: 'Please include a Jitsi Meet room name in the URL.' };
+      }
+      return { isValid: true, normalizedUrl: `https://${hostname}/${roomPath}` };
+    }
     if (hostname !== 'meet.google.com') {
       return {
         isValid: false,

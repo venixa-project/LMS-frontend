@@ -674,7 +674,7 @@ export const AttendanceLedgerPage: React.FC = () => {
                   {activeSession.status === 'live' ? _ts('live_now_e6f783') :
                    activeSession.status === 'ended' ? '✓ CONCLUDED' : 'UPCOMING'}
                 </span>
-                <span className="badge badge-secondary">{activeSession.provider || 'Google Meet'}</span>
+                <span className="badge badge-secondary">{activeSession.provider || 'Jitsi Meet'}</span>
                 <span className="text-muted text-xs font-mono">{_ts('id_e0f0b0')} {activeSession.id.slice(0, 8)}...</span>
               </div>
 

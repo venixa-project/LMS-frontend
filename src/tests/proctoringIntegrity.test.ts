@@ -3,7 +3,9 @@ import assert from 'node:assert';
 import {
   generateGoogleMeetRoomCode,
   buildGoogleMeetUrls,
+  launchJitsiConference,
 } from '../lib/jitsiProctoring.ts';
+import { validateGoogleMeetUrl } from '../lib/googleMeet.ts';
 import {
   isInsecureLanOrigin,
   getLocalhostEquivalentUrl,
@@ -69,7 +71,7 @@ describe('VeniGuard Proctoring & Integrity Unit Test Suite', () => {
         candidateName: 'Ravi Varma',
       });
 
-      assert.strictEqual(endpoints.webUrl.startsWith('https://meet.google.com/'), true);
+      assert.strictEqual(endpoints.webUrl.startsWith('https://meet.jit.si/'), true);
       assert.strictEqual(endpoints.appUrl, endpoints.webUrl);
       assert.strictEqual(endpoints.proctorWebUrl, endpoints.webUrl);
     });
@@ -97,7 +99,7 @@ describe('VeniGuard Proctoring & Integrity Unit Test Suite', () => {
         jitsiRoomId: 'xyz-pqrs-tuv',
       });
 
-      assert.strictEqual(endpoints.webUrl, 'https://meet.google.com/xyz-pqrs-tuv');
+      assert.strictEqual(endpoints.webUrl, 'https://meet.jit.si/xyz-pqrs-tuv');
       assert.strictEqual(endpoints.roomName, 'xyz-pqrs-tuv');
     });
   });
@@ -1591,6 +1593,90 @@ describe('VeniGuard Proctoring & Integrity Unit Test Suite', () => {
       }
 
       assert.strictEqual(deletedSet.has(targetId), false);
+    });
+  });
+
+  describe('18. Jitsi Meet Proctoring Room, Validation & New-Tab Launch Tests', () => {
+    it('routes proctor and multiple students to the same deterministic Jitsi Meet URL', () => {
+      const proctorEndpoints = buildGoogleMeetUrls({
+        assessmentId: 'asm-jitsi-101',
+        assessmentTitle: 'Vedic Studies Final',
+        candidateId: 'proctor-1',
+        candidateName: 'Admin Proctor',
+        role: 'proctor',
+      });
+      const studentAEndpoints = buildGoogleMeetUrls({
+        assessmentId: 'asm-jitsi-101',
+        assessmentTitle: 'Vedic Studies Final',
+        candidateId: 'stu-001',
+        candidateName: 'Student A',
+        role: 'candidate',
+      });
+      const studentBEndpoints = buildGoogleMeetUrls({
+        assessmentId: 'asm-jitsi-101',
+        assessmentTitle: 'Vedic Studies Final',
+        candidateId: 'stu-002',
+        candidateName: 'Student B',
+        role: 'candidate',
+      });
+
+      assert.strictEqual(proctorEndpoints.webUrl.startsWith('https://meet.jit.si/venilearn-exam-'), true);
+      assert.strictEqual(studentAEndpoints.webUrl, proctorEndpoints.webUrl);
+      assert.strictEqual(studentBEndpoints.webUrl, proctorEndpoints.webUrl);
+    });
+
+    it('supports custom JITSI_DOMAIN and explicit custom Jitsi Meet URLs', () => {
+      const customDomain = buildGoogleMeetUrls({
+        assessmentId: 'asm-jitsi-202',
+        assessmentTitle: 'Sanskrit Viva',
+        candidateId: 'stu-003',
+        candidateName: 'Student C',
+        serverDomain: 'jitsi.venixa.co.in',
+      });
+      assert.strictEqual(customDomain.webUrl.startsWith('https://jitsi.venixa.co.in/venilearn-exam-'), true);
+
+      const explicitUrl = buildGoogleMeetUrls({
+        assessmentId: 'asm-jitsi-202',
+        assessmentTitle: 'Sanskrit Viva',
+        candidateId: 'stu-003',
+        candidateName: 'Student C',
+        customMeetUrl: 'https://meet.jit.si/venilearn-custom-proctor-room',
+      });
+      assert.strictEqual(explicitUrl.webUrl, 'https://meet.jit.si/venilearn-custom-proctor-room');
+      assert.strictEqual(explicitUrl.roomName, 'venilearn-custom-proctor-room');
+    });
+
+    it('validates and normalizes Jitsi Meet URLs in googleMeet helper', () => {
+      const validFull = validateGoogleMeetUrl('https://meet.jit.si/venilearn-exam-abc', true);
+      assert.strictEqual(validFull.isValid, true);
+      assert.strictEqual(validFull.normalizedUrl, 'https://meet.jit.si/venilearn-exam-abc');
+
+      const validBare = validateGoogleMeetUrl('meet.jit.si/venilearn-exam-xyz', true);
+      assert.strictEqual(validBare.isValid, true);
+      assert.strictEqual(validBare.normalizedUrl, 'https://meet.jit.si/venilearn-exam-xyz');
+
+      const missingRoom = validateGoogleMeetUrl('https://meet.jit.si/', true);
+      assert.strictEqual(missingRoom.isValid, false);
+    });
+
+    it('opens Jitsi Meet proctoring room in a new browser tab with noopener,noreferrer', async () => {
+      const openedCalls: Array<{ url: string; target: string; features: string }> = [];
+      await withMockWindow(
+        {
+          open: (url: string, target: string, features: string) => {
+            openedCalls.push({ url, target, features });
+            return {};
+          },
+        },
+        () => {
+          launchJitsiConference('https://meet.jit.si/venilearn-exam-room-1');
+        }
+      );
+
+      assert.strictEqual(openedCalls.length, 1);
+      assert.strictEqual(openedCalls[0].url, 'https://meet.jit.si/venilearn-exam-room-1');
+      assert.strictEqual(openedCalls[0].target, '_blank');
+      assert.strictEqual(openedCalls[0].features, 'noopener,noreferrer');
     });
   });
 });

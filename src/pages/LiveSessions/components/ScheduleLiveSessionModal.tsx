@@ -27,10 +27,11 @@ interface Props {
 type StepNumber = 1 | 2 | 3;
 
 const PROVIDERS = [
-  { id: 'Google Meet', name: 'Google Meet', desc: 'Secure high-definition video meetings hosted on Google Meet' },
+  { id: 'Jitsi Meet', name: 'Jitsi Meet', desc: 'Instant browser-based Jitsi Meet video room (opens in new tab)' },
+  // { id: 'Google Meet', name: 'Google Meet', desc: 'Secure high-definition video meetings hosted on Google Meet' },
+  { id: 'VeniLearn Live Classroom (Built-in)', name: 'VeniLearn Live Classroom', desc: 'Interactive browser-based classroom with audio, video, chat & screen share' },
   { id: 'Zoom Meeting', name: 'Zoom Meeting', desc: 'Synced with institutional Zoom Education account' },
   { id: 'Microsoft Teams', name: 'Microsoft Teams', desc: 'Synced with institutional Microsoft 365 tenant' },
-  { id: 'VeniLearn Live Classroom (Built-in)', name: 'VeniLearn Live Classroom', desc: 'Interactive browser-based classroom with audio, video, chat & screen share' },
 ];
 
 // Real-time date and time helpers
@@ -134,7 +135,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
   });
 
   // Meeting Provider
-  const [provider, setProvider] = useState('Google Meet');
+  const [provider, setProvider] = useState('Jitsi Meet');
   const [googleMeetUrl, setGoogleMeetUrl] = useState('');
 
   // Audience 1: Students
@@ -204,15 +205,27 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     }
   }, [departmentCourses, courseId]);
 
-  // Filtered Cohorts based directly on Department (NO course filter!)
+  // Filtered Cohorts: Admins see all cohorts in department; Trainers see only their assigned cohorts
   const eligibleCohorts = useMemo(() => {
     if (!cohorts || cohorts.length === 0) return [];
-    if (!departmentId || departmentId === 'all') {
-      return cohorts;
+    let baseCohorts = cohorts;
+    if (isTrainer && user?.id) {
+      baseCohorts = cohorts.filter((coh) => {
+        const instIds = (coh as any).instructorIds || [];
+        const insts = Array.isArray((coh as any).instructors) ? (coh as any).instructors : [];
+        const inInstIds = Array.isArray(instIds) && instIds.includes(user.id);
+        const inInsts = insts.some((item: any) =>
+          typeof item === 'string' ? item === user.id : item?.id === user.id || item?.userId === user.id
+        );
+        return inInstIds || inInsts || (coh as any).createdBy === user.id;
+      });
     }
-    const filtered = cohorts.filter((coh) => !coh.departmentId || coh.departmentId === departmentId);
-    return filtered.length > 0 ? filtered : cohorts;
-  }, [cohorts, departmentId]);
+    if (!departmentId || departmentId === 'all') {
+      return baseCohorts;
+    }
+    const filtered = baseCohorts.filter((coh) => !coh.departmentId || coh.departmentId === departmentId);
+    return filtered.length > 0 ? filtered : baseCohorts;
+  }, [cohorts, departmentId, isTrainer, user?.id]);
 
   // Synchronize selected cohorts when eligible cohorts change
   useEffect(() => {
@@ -395,7 +408,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
       if (sessionToEdit.dayOfWeek) {
         setDayOfWeek(sessionToEdit.dayOfWeek);
       }
-      setProvider(sessionToEdit.provider || 'Google Meet');
+      setProvider(sessionToEdit.provider === 'Google Meet' ? 'Jitsi Meet' : (sessionToEdit.provider || 'Jitsi Meet'));
       setGoogleMeetUrl(sessionToEdit.meetingUrl || sessionToEdit.joinLink || '');
       setDescription(sessionToEdit.description || '');
       setAgenda(sessionToEdit.agenda || '');
@@ -455,7 +468,7 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
       setEndTime(getEndTimeFromStart(currentStart, 90));
       setDayOfWeek(getDayOfWeekFromDate(todayStr));
       setRoom('Hall 101');
-      setProvider('Google Meet');
+      setProvider('Jitsi Meet');
       setGoogleMeetUrl('');
       setRecordingEnabled(true);
       setRecordingUrlInput('');
@@ -1716,13 +1729,13 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
                         <GoogleMeetIcon size={22} />
                       </div>
                       <div style={{ flex: 1 }}>
-                        {provider === 'Google Meet' ? (
+                        {provider === 'Jitsi Meet' || provider === 'Google Meet' ? (
                           <>
                             <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)' }}>
-                              {_ts('new_session_specific_google_meet_584f2e')}
+                              Automatic Jitsi Meet Room
                             </div>
                             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                              {_ts('a_unique_room_is_created_under_t_c245f9')}
+                              A unique Jitsi Meet room link will be generated automatically and opens in a new browser tab.
                               {sessionToEdit?.meetingUrl && (
                                 <span> {_ts('existing_room_8f5368')} <a href={sessionToEdit.meetingUrl} target="_blank" rel="noreferrer">{sessionToEdit.meetingUrl}</a></span>
                               )}

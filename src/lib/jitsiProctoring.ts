@@ -55,32 +55,35 @@ export const generateJitsiRoomName = generateGoogleMeetRoomCode;
  */
 export function buildGoogleMeetUrls(params: GoogleMeetProctoringParams): GoogleMeetProctoringEndpoints {
   const custom = (params.customMeetUrl || params.jitsiRoomId || '').trim();
+  const configuredDomain = (
+    params.serverDomain ||
+    (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_JITSI_DOMAIN) ||
+    'meet.jit.si'
+  )
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/+$/, '');
   let webUrl = '';
   let roomName = '';
 
-  const isMeetUrl = custom.includes('meet.google.com');
-  const isStandardCode = isValidGoogleMeetCode(custom);
+  const isUrl = /^https?:\/\//i.test(custom) || custom.includes('meet.jit.si') || custom.includes('meet.google.com');
 
-  if (isMeetUrl) {
+  if (isUrl) {
     webUrl = custom.startsWith('http') ? custom : `https://${custom}`;
     const cleanUrl = webUrl.split('?')[0].replace(/\/$/, '');
     const parts = cleanUrl.split('/');
-    roomName = parts[parts.length - 1] || 'google-meet';
-  } else if (isStandardCode) {
-    roomName = custom.toLowerCase();
-    webUrl = `https://meet.google.com/${roomName}`;
-  } else if (custom && !custom.startsWith('vl-exam-') && !custom.startsWith('ven-') && !custom.startsWith('asm-') && /^[a-zA-Z0-9_-]{8,30}$/.test(custom)) {
+    roomName = parts[parts.length - 1] || 'jitsi-proctor';
+  } else if (custom && !custom.startsWith('vl-exam-') && /^[a-zA-Z0-9_-]{6,60}$/.test(custom)) {
     roomName = custom;
-    webUrl = `https://meet.google.com/${custom}`;
+    webUrl = `https://${configuredDomain}/${custom}`;
   } else {
-    // Generate a deterministic fixed room code based on assessment ID so all candidates & proctor join the SAME room
+    // Generate a deterministic fixed Jitsi room based on assessment ID so all candidates & proctor join the SAME room
     const clean = (params.assessmentId || 'asm').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
     const p1 = (clean.slice(0, 3) || 'pro').padEnd(3, 'a');
-    const p2 = (clean.slice(3, 7) || 'meet').padEnd(4, 'b');
+    const p2 = (clean.slice(3, 7) || 'jits').padEnd(4, 'b');
     const p3 = (clean.slice(7, 10) || 'inv').padEnd(3, 'c');
     const fixedCode = `${p1}-${p2}-${p3}`;
-    roomName = fixedCode;
-    webUrl = `https://meet.google.com/${fixedCode}`;
+    roomName = `venilearn-exam-${fixedCode}`;
+    webUrl = `https://${configuredDomain}/${roomName}`;
   }
 
   return {
@@ -99,8 +102,11 @@ export const buildJitsiUrls = buildGoogleMeetUrls;
  */
 export function launchGoogleMeetConference(webUrl: string): Window | null {
   if (typeof window === 'undefined') return null;
-  const target = webUrl && webUrl.trim() ? webUrl.trim() : 'https://meet.google.com/new';
-  return window.open(target, '_blank');
+  const domain = ((typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_JITSI_DOMAIN) || 'meet.jit.si')
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/+$/, '');
+  const target = webUrl && webUrl.trim() ? webUrl.trim() : `https://${domain}/venilearn-room`;
+  return window.open(target, '_blank', 'noopener,noreferrer');
 }
 
 export const launchJitsiConference = launchGoogleMeetConference;

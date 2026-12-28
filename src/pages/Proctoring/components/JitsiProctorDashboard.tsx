@@ -1208,7 +1208,7 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
               {isFullscreenWall ? _ts('exit_fullscreen_53d67f') : _ts('fullscreen_0829ea')}
             </button>
 
-            {/* External Google Meet Launch */}
+            {/* External Jitsi Meet Launch */}
             <a
               href={activeMeetUrl}
               target="_blank"
@@ -1222,9 +1222,9 @@ export const JitsiProctorDashboard: React.FC<JitsiProctorDashboardProps> = ({
                 gap: '5px',
                 background: '#2563eb',
               }}
-              title={`Launch standalone Google Meet: ${activeMeetUrl}`}
+              title={`Open Jitsi Meet in new tab: ${activeMeetUrl}`}
             >
-              <ExternalLink size={13} /> {_ts('open_meet_tab_fd1fbd')}
+              <ExternalLink size={13} /> Open Jitsi Meet
             </a>
           </div>
         </div>

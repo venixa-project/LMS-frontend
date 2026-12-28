@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ExternalLink, Copy, Check, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { GoogleMeetIcon } from './GoogleMeetIcon';
-import { validateGoogleMeetUrl, openGoogleMeetSession, copyGoogleMeetLink } from '../../lib/googleMeet';
-import { useTranslation } from 'react-i18next';
+import { ExternalLink, Copy, Check, AlertCircle, Video } from 'lucide-react';
+import { validateGoogleMeetUrl } from '../../lib/googleMeet';
 
 interface Props {
   value: string;
@@ -19,163 +17,76 @@ export const GoogleMeetLinkField: React.FC<Props> = ({
   value,
   onChange,
   required = false,
-  label = 'Google Meet Link',
-  placeholder = 'https://meet.google.com/abc-defg-hij',
-  helperText = 'Paste your Google Meet room link. Scholars will open this URL in a new tab when joining.',
+  label = 'Jitsi Meet Link',
+  placeholder = 'https://meet.jit.si/venilearn-class-room',
+  helperText = 'Paste your Jitsi Meet room link. Participants will open this URL in a new browser tab.',
   allowQuickTest = true,
   error: externalError,
 }) => {
-  const { t: _ts } = useTranslation('screens');
   const [internalError, setInternalError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!value || !value.trim()) {
-      setInternalError(required ? 'Google Meet link is required.' : null);
+      setInternalError(required ? 'Jitsi Meet link is required.' : null);
       return;
     }
     const res = validateGoogleMeetUrl(value, required);
-    setInternalError(res.isValid ? null : (res.error || 'Invalid Google Meet URL'));
+    setInternalError(res.isValid ? null : res.error || 'Invalid Jitsi Meet URL');
   }, [value, required]);
 
-  const activeError = externalError || internalError;
-  const isInputValid = Boolean(value.trim()) && !activeError;
-
-  const handleCopy = async () => {
-    if (!value.trim()) return;
-    const ok = await copyGoogleMeetLink(value);
-    if (ok) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
-  const handleTestLink = () => {
-    openGoogleMeetSession(value);
-  };
+  const errorMessage = externalError || internalError;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <label
-          style={{
-            fontSize: '0.84rem',
-            fontWeight: 700,
-            color: 'var(--text-main)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            margin: 0,
-          }}
-        >
-          <GoogleMeetIcon size={16} />
-          <span>{label}</span>
-          {required && <span style={{ color: 'var(--danger)' }}>*</span>}
-        </label>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button
-            type="button"
-            onClick={() => window.open('https://meet.google.com/new', '_blank', 'noopener,noreferrer')}
-            className="btn btn-ghost btn-sm"
-            title={_ts('create_an_authentic_instant_meet_79f1f9')}
-            style={{ fontSize: '0.72rem', padding: '2px 8px', gap: '4px', height: '26px', color: '#00ac47' }}
-          >
-            <ExternalLink size={12} />
-            <span>{_ts('generate_room_b371bd')}</span>
-          </button>
-
-          {isInputValid && allowQuickTest && (
-            <>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="btn btn-ghost btn-sm"
-                title={_ts('copy_meeting_link_cf8c55')}
-                style={{ fontSize: '0.72rem', padding: '2px 8px', gap: '4px', height: '26px' }}
-              >
-                {copied ? <Check size={12} color="var(--success)" /> : <Copy size={12} />}
-                <span>{copied ? _ts('copied_a588b1') : _ts('copy_5fb635')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleTestLink}
-                className="btn btn-ghost btn-sm"
-                title={_ts('test_open_in_new_tab_ab03fb')}
-                style={{ fontSize: '0.72rem', padding: '2px 8px', gap: '4px', height: '26px', color: '#38bdf8' }}
-              >
-                <ExternalLink size={12} />
-                <span>{_ts('test_link_3a1f09')}</span>
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      <div style={{ position: 'relative' }}>
+      <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0, fontWeight: 700, fontSize: '0.85rem' }}>
+        <Video size={15} color="#2563EB" />
+        <span>{label}</span>
+        {required && <span style={{ color: 'var(--danger)' }}>*</span>}
+      </label>
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
         <input
-          type="url"
+          type="text"
           className="form-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          style={{
-            paddingLeft: '38px',
-            paddingRight: isInputValid ? '36px' : '12px',
-            borderColor: activeError ? 'var(--danger)' : isInputValid ? '#22c55e' : undefined,
-            fontSize: '0.85rem',
-            fontFamily: 'monospace',
-          }}
+          style={{ flex: 1, fontFamily: 'monospace', fontSize: '0.84rem' }}
         />
-
-        <div
-          style={{
-            position: 'absolute',
-            left: '12px',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            pointerEvents: 'none',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          <GoogleMeetIcon size={16} />
-        </div>
-
-        {isInputValid && (
-          <div
-            style={{
-              position: 'absolute',
-              right: '12px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: '#22c55e',
-              pointerEvents: 'none',
-            }}
-          >
-            <CheckCircle2 size={16} />
-          </div>
+        {value.trim() && (
+          <>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                navigator.clipboard?.writeText(value.trim());
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              title="Copy Jitsi link"
+            >
+              {copied ? <Check size={14} /> : <Copy size={14} />}
+            </button>
+            {allowQuickTest && (
+              <a
+                href={value.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+                title="Open Jitsi Meet in new tab"
+              >
+                <ExternalLink size={14} />
+              </a>
+            )}
+          </>
         )}
       </div>
-
-      {activeError ? (
-        <div
-          style={{
-            fontSize: '0.74rem',
-            color: 'var(--danger)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '5px',
-          }}
-        >
-          <AlertCircle size={13} />
-          <span>{activeError}</span>
+      {errorMessage ? (
+        <div style={{ fontSize: '0.74rem', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <AlertCircle size={12} /> {errorMessage}
         </div>
       ) : (
-        <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-          {helperText}
-        </p>
+        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{helperText}</div>
       )}
     </div>
   );

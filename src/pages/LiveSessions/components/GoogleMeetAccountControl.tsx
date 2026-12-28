@@ -12,6 +12,12 @@ interface GoogleAccountStatus {
 }
 
 export const GoogleMeetAccountControl: React.FC = () => {
+  // Google Meet account integration commented out
+  return null;
+};
+
+/*
+export const GoogleMeetAccountControlDisabled: React.FC = () => {
   const { t: _ts } = useTranslation('screens');
   const location = useLocation();
   const [status, setStatus] = useState<GoogleAccountStatus | null>(null);
@@ -144,3 +150,5 @@ export const GoogleMeetAccountControl: React.FC = () => {
     </div>
   );
 };
+
+*/
