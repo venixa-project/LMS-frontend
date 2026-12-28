@@ -7,6 +7,8 @@ export interface GoogleMeetValidationResult {
   isValid: boolean;
   error?: string;
   normalizedUrl?: string;
+
+
 }
 
 /**
