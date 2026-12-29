@@ -36,7 +36,7 @@ export const generateCsvTemplate = (): string => {
 
   const sampleRows = [
     [
-      'In Domain-Driven Design, what is the primary role of an Aggregate Root?',
+      '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] In Domain-Driven Design, what is the primary role of an Aggregate Root?',
       'single_choice',
       'To enforce internal consistency and transactional invariants',
       'To expose direct SQL queries to public clients',
@@ -49,7 +49,7 @@ export const generateCsvTemplate = (): string => {
       'The Aggregate Root is the boundary entity through which external references access internal domain items.'
     ],
     [
-      'Which architectural patterns prevent cascading outages in distributed microservices? (Select all that apply)',
+      '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] Which architectural patterns prevent cascading outages in distributed microservices? (Select all that apply)',
       'multiple_choice',
       'Circuit Breakers with fallback responses',
       'Database-per-service pattern',
@@ -62,7 +62,7 @@ export const generateCsvTemplate = (): string => {
       'Circuit breakers, database isolation, and idempotence ensure resilience. Synchronous chains worsen cascading failure.'
     ],
     [
-      'In Apache Kafka, a single partition within a topic can be actively read by multiple consumers belonging to the same consumer group.',
+      '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] In Apache Kafka, a single partition within a topic can be actively read by multiple consumers belonging to the same consumer group.',
       'true_false',
       '',
       '',
@@ -75,7 +75,7 @@ export const generateCsvTemplate = (): string => {
       'False. Within a single consumer group, each partition is exclusively assigned to at most one consumer instance.'
     ],
     [
-      'What design pattern uses compensating local transactions to handle rollbacks across multiple distributed services?',
+      '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] What design pattern uses compensating local transactions to handle rollbacks across multiple distributed services?',
       'short_answer',
       '',
       '',
@@ -156,7 +156,7 @@ export const generateExcelXmlTemplate = (): string => {
     <Cell><Data ss:Type="String">Explanation</Data></Cell>
    </Row>
    <Row ss:Height="20">
-    <Cell><Data ss:Type="String">In Domain-Driven Design, what is the primary role of an Aggregate Root?</Data></Cell>
+    <Cell><Data ss:Type="String">[DUMMY SAMPLE - DELETE BEFORE UPLOAD] In Domain-Driven Design, what is the primary role of an Aggregate Root?</Data></Cell>
     <Cell><Data ss:Type="String">single_choice</Data></Cell>
     <Cell><Data ss:Type="String">To enforce internal consistency and transactional invariants</Data></Cell>
     <Cell><Data ss:Type="String">To expose direct SQL queries to public clients</Data></Cell>
@@ -169,7 +169,7 @@ export const generateExcelXmlTemplate = (): string => {
     <Cell><Data ss:Type="String">Protects consistency boundaries.</Data></Cell>
    </Row>
    <Row ss:Height="20">
-    <Cell><Data ss:Type="String">Which architectural patterns prevent cascading outages in distributed microservices?</Data></Cell>
+    <Cell><Data ss:Type="String">[DUMMY SAMPLE - DELETE BEFORE UPLOAD] Which architectural patterns prevent cascading outages in distributed microservices?</Data></Cell>
     <Cell><Data ss:Type="String">multiple_choice</Data></Cell>
     <Cell><Data ss:Type="String">Circuit Breakers with fallback responses</Data></Cell>
     <Cell><Data ss:Type="String">Database-per-service pattern</Data></Cell>
@@ -182,7 +182,7 @@ export const generateExcelXmlTemplate = (): string => {
     <Cell><Data ss:Type="String">Circuit breakers, database isolation, and idempotence ensure resilience.</Data></Cell>
    </Row>
    <Row ss:Height="20">
-    <Cell><Data ss:Type="String">In Apache Kafka, a single partition can be read concurrently by multiple consumers in the same group.</Data></Cell>
+    <Cell><Data ss:Type="String">[DUMMY SAMPLE - DELETE BEFORE UPLOAD] In Apache Kafka, a single partition can be read concurrently by multiple consumers in the same group.</Data></Cell>
     <Cell><Data ss:Type="String">true_false</Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
@@ -195,7 +195,7 @@ export const generateExcelXmlTemplate = (): string => {
     <Cell><Data ss:Type="String">Each partition is assigned to at most one consumer instance per group.</Data></Cell>
    </Row>
    <Row ss:Height="20">
-    <Cell><Data ss:Type="String">What pattern uses compensating transactions to coordinate rollbacks?</Data></Cell>
+    <Cell><Data ss:Type="String">[DUMMY SAMPLE - DELETE BEFORE UPLOAD] What pattern uses compensating transactions to coordinate rollbacks?</Data></Cell>
     <Cell><Data ss:Type="String">short_answer</Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
     <Cell><Data ss:Type="String"></Data></Cell>
