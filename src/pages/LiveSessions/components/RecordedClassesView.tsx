@@ -311,48 +311,115 @@ export const RecordedClassesView: React.FC<Props> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Metric Stat Cards */}
       <div className="grid-4" style={{ gap: '16px' }}>
-        <div className="stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-muted text-xs font-semibold">{_ts('available_recordings_635146')}</span>
-            <Video size={18} color="var(--primary)" />
+        <div
+          className="stat-card kpi-card-animated"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <div>
+            <span className="text-xs font-semibold" style={{ color: '#2563eb', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {_ts('available_recordings_635146')}
+            </span>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#2563eb' }}>
+              {stats.totalCount}
+            </div>
+            <span className="text-xs text-muted" style={{ display: 'block', marginTop: '4px' }}>
+              {_ts('full_hd_on_demand_lecture_replay_fae261')}
+            </span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)' }}>
-            {stats.totalCount}
+          <div className="kpi-icon-badge" style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(37, 99, 235, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Video size={20} />
           </div>
-          <span className="text-xs text-muted">{_ts('full_hd_on_demand_lecture_replay_fae261')}</span>
         </div>
 
-        <div className="stat-card" style={{ borderLeft: '4px solid #06b6d4', padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-muted text-xs font-semibold">{_ts('total_video_material_bb7993')}</span>
-            <Clock size={18} color="#06b6d4" />
+        <div
+          className="stat-card kpi-card-animated"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            animationDelay: '40ms',
+          }}
+        >
+          <div>
+            <span className="text-xs font-semibold" style={{ color: '#059669', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {_ts('total_video_material_bb7993')}
+            </span>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#059669' }}>
+              {stats.totalHours}
+            </div>
+            <span className="text-xs text-muted" style={{ display: 'block', marginTop: '4px' }}>
+              {_ts('with_timestamped_chapters_ai_not_502b4c')}
+            </span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#06b6d4' }}>
-            {stats.totalHours}
+          <div className="kpi-icon-badge" style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Clock size={20} />
           </div>
-          <span className="text-xs text-muted">{_ts('with_timestamped_chapters_ai_not_502b4c')}</span>
         </div>
 
-        <div className="stat-card" style={{ borderLeft: '4px solid var(--success)', padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-muted text-xs font-semibold">{_ts('watched_completed_1bd562')}</span>
-            <CheckCircle2 size={18} color="var(--success)" />
+        <div
+          className="stat-card kpi-card-animated"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            animationDelay: '80ms',
+          }}
+        >
+          <div>
+            <span className="text-xs font-semibold" style={{ color: '#db2777', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {_ts('watched_completed_1bd562')}
+            </span>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#db2777' }}>
+              {stats.completedCount}
+            </div>
+            <span className="text-xs text-muted" style={{ display: 'block', marginTop: '4px' }}>
+              {stats.inProgressCount} {_ts('classes_in_progress_3751b2')}
+            </span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--success)' }}>
-            {stats.completedCount}
+          <div className="kpi-icon-badge" style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(236, 72, 153, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <CheckCircle2 size={20} />
           </div>
-          <span className="text-xs text-muted">{stats.inProgressCount} {_ts('classes_in_progress_3751b2')}</span>
         </div>
 
-        <div className="stat-card" style={{ borderLeft: '4px solid var(--accent-purple)', padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-muted text-xs font-semibold">{_ts('saved_bookmarked_1d12f9')}</span>
-            <Bookmark size={18} color="var(--accent-purple)" />
+        <div
+          className="stat-card kpi-card-animated"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            animationDelay: '120ms',
+          }}
+        >
+          <div>
+            <span className="text-xs font-semibold" style={{ color: '#5447ff', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {_ts('saved_bookmarked_1d12f9')}
+            </span>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#5447ff' }}>
+              {stats.bookmarkedCount}
+            </div>
+            <span className="text-xs text-muted" style={{ display: 'block', marginTop: '4px' }}>
+              {_ts('bookmarked_for_exam_revision_c4e814')}
+            </span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--accent-purple)' }}>
-            {stats.bookmarkedCount}
+          <div className="kpi-icon-badge" style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #5447ff 0%, #8b5cf6 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(84, 71, 255, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Bookmark size={20} />
           </div>
-          <span className="text-xs text-muted">{_ts('bookmarked_for_exam_revision_c4e814')}</span>
         </div>
       </div>
 

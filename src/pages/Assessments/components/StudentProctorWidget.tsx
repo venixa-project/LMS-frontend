@@ -1550,10 +1550,12 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
   // 30 FPS Hardware Compressed Video Recording & Low-Latency Streaming Loop (WebM / VP8)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordingUploadQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const webmHeaderChunkRef = useRef<Blob | null>(null);
 
   useEffect(() => {
     const activeStream = getActiveStream();
-    if (!isExamActive || !activeStream || activeStream.getVideoTracks().length === 0) {
+    const liveVideoTracks = activeStream?.getVideoTracks().filter((t) => t.readyState === 'live') || [];
+    if (!isExamActive || !activeStream || liveVideoTracks.length === 0) {
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
         try {
           mediaRecorderRef.current.stop();
@@ -1561,6 +1563,7 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
       }
       return;
     }
+    webmHeaderChunkRef.current = null;
 
     try {
       const isWebmSupported = typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus');
@@ -1623,6 +1626,9 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
       recorder.ondataavailable = async (e) => {
         if (e.data && e.data.size > 0) {
           const videoBlob = e.data;
+          if (!webmHeaderChunkRef.current) {
+            webmHeaderChunkRef.current = videoBlob;
+          }
           const blobUrl = URL.createObjectURL(videoBlob);
 
           // Maintain rolling buffer of video chunks covering the last 18 seconds (minimum 15s pre-roll before warning)
@@ -1645,8 +1651,13 @@ export const StudentProctorWidget: React.FC<StudentProctorWidgetProps> = ({
       recorder.onstop = () => {
         const finalChunks = rollingVideoBufferRef.current.map((chunk) => chunk.blob);
         if (finalChunks.length > 0) {
+          const headerChunk = webmHeaderChunkRef.current;
+          const chunksWithHeader =
+            headerChunk && finalChunks[0] !== headerChunk
+              ? [headerChunk, ...finalChunks]
+              : finalChunks;
           const extension = mimeType.includes('mp4') ? 'mp4' : 'webm';
-          const finalBlob = new Blob(finalChunks, { type: mimeType || 'video/webm' });
+          const finalBlob = new Blob(chunksWithHeader, { type: mimeType || 'video/webm' });
           enqueueRecordingUpload(finalBlob, `final_session_${sessionId}.${extension}`);
         }
       };

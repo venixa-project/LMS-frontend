@@ -19,6 +19,7 @@
 import type { YOLOBoundingBox } from './yoloDetector.ts';
 import type { FaceLandmark } from './yoloDetector.ts';
 import { yoloMobileDetector } from './yoloDetector.ts';
+import { configureOnnxRuntime } from './onnxRuntimeConfig.ts';
 
 export type ArcFaceMatchStatus = 'MATCH' | 'MISMATCH' | 'UNCERTAIN' | 'INCONCLUSIVE';
 
@@ -140,6 +141,7 @@ export class ArcFaceRecognizer {
       if (!hasOrt || !ort) {
         throw new Error('ONNX Runtime Web could not be loaded');
       }
+      configureOnnxRuntime(ort);
 
       const session = await ort.InferenceSession.create(modelPath, {
         executionProviders: ['wasm'],

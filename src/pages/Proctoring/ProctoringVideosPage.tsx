@@ -49,8 +49,15 @@ export const ProctoringVideosPage: React.FC = () => {
 
   // Active Video Modal
   const [selectedVideo, setSelectedVideo] = useState<ProctoringRecording | null>(null);
+  const [useProxyFallback, setUseProxyFallback] = useState<boolean>(false);
+  const [videoPlaybackError, setVideoPlaybackError] = useState<string | null>(null);
   const [activeSectionTab, setActiveSectionTab] = useState<'assessments' | 'proctoring_wall'>('assessments');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    setUseProxyFallback(false);
+    setVideoPlaybackError(null);
+  }, [selectedVideo?.id]);
 
   // Delete Confirmation Modal
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -747,6 +754,7 @@ export const ProctoringVideosPage: React.FC = () => {
             {/* Video Player Box */}
             <div
               style={{
+                position: 'relative',
                 background: '#000',
                 width: '100%',
                 aspectRatio: '16 / 9',
@@ -758,14 +766,50 @@ export const ProctoringVideosPage: React.FC = () => {
               }}
             >
               <video
-                src={buildFullUrl(selectedVideo.videoUrl)}
+                key={`${selectedVideo.id}-${useProxyFallback ? 'proxy' : 'primary'}`}
+                src={buildFullUrl(
+                  useProxyFallback && selectedVideo.s3Key
+                    ? `/api/v1/storage/s3/${selectedVideo.s3Key}`
+                    : selectedVideo.videoUrl
+                )}
                 controls
                 playsInline
                 preload="metadata"
+                onCanPlay={() => setVideoPlaybackError(null)}
+                onError={() => {
+                  if (!useProxyFallback && selectedVideo.s3Key) {
+                    const proxyPath = `/api/v1/storage/s3/${selectedVideo.s3Key}`;
+                    if (selectedVideo.videoUrl !== proxyPath) {
+                      setUseProxyFallback(true);
+                      return;
+                    }
+                  }
+                  setVideoPlaybackError('Video stream could not be decoded in-browser. You can download the WebM file below to inspect it.');
+                }}
                 style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
               >
                 {_ts('your_browser_does_not_support_ht_139b21')}
               </video>
+              {videoPlaybackError && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: '54px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    background: 'rgba(15, 23, 42, 0.9)',
+                    color: '#FCA5A5',
+                    padding: '8px 14px',
+                    borderRadius: '8px',
+                    fontSize: '0.8rem',
+                    border: '1px solid rgba(239, 68, 68, 0.4)',
+                    maxWidth: '90%',
+                    textAlign: 'center',
+                  }}
+                >
+                  {videoPlaybackError}
+                </div>
+              )}
             </div>
 
             {/* Modal Body / Metadata Grid */}

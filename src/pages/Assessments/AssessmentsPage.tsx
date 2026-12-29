@@ -1336,9 +1336,14 @@ export const AssessmentsPage: React.FC<Props> = ({ defaultTab = 'assessments' })
                           <span style={{ fontWeight: 700, fontSize: '0.84rem', color: 'var(--text-main)' }}>
                             Q{idx + 1}. {ans.prompt || ans.questionText || 'Question'}
                           </span>
-                          <span className={`badge ${isCorrect ? 'badge-success' : 'badge-danger'}`}>
-                            {ans.marksAwarded ?? 0} / {ans.maxMarks ?? ans.points ?? 1} {_ts('pts_8c9a70')}
-                          </span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                            <span className={`badge ${isCorrect ? 'badge-success' : 'badge-danger'}`}>
+                              {isCorrect ? 'Correct' : 'Wrong'}
+                            </span>
+                            <span className={`badge ${isCorrect ? 'badge-success' : 'badge-danger'}`}>
+                              {ans.marksAwarded ?? 0} / {ans.maxMarks ?? ans.points ?? 1} {_ts('pts_8c9a70')}
+                            </span>
+                          </div>
                         </div>
                         <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                           {_ts('your_answer_bad432')} <strong>{String(ans.selectedAnswer ?? ans.answer ?? 'Not answered')}</strong>

@@ -258,7 +258,7 @@ export function getNavigationForRole(role: RoleName): NavItem[] {
     // Schedule & Attendance
     { id: 'calendar', label: 'Activity & Planner', icon: 'Calendar', path: '/calendar', group: 'Schedule & Attendance' },
     { id: 'weekly-timetable', label: 'My Timetable', icon: 'Clock', path: '/weekly-timetable', group: 'Schedule & Attendance' },
-    { id: 'timetable', label: 'Live Sessions', icon: 'Video', path: '/my-sessions', group: 'Schedule & Attendance' },
+    { id: 'my-sessions', label: 'Live Classes', icon: 'Video', path: '/my-sessions', group: 'Schedule & Attendance' },
     { id: 'recorded-classes', label: 'Recorded Classes', icon: 'Play', path: '/recorded-classes', group: 'Schedule & Attendance' },
 
     // Evaluations & Results

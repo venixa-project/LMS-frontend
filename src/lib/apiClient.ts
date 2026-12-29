@@ -558,6 +558,60 @@ export const apiClient = {
   upload: async <T = any>(endpoint: string, formData: FormData): Promise<ApiResponse<T>> => {
     return uploadFormDataWithXhr<T>(endpoint, formData);
   },
+
+  download: async (endpoint: string, fallbackFilename: string): Promise<void> => {
+    const executeFetch = async (): Promise<Response> => {
+      const headers: Record<string, string> = {};
+      const token = getStoredToken();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const tenantId = getStoredTenantId();
+      if (tenantId) headers['X-Tenant-Id'] = tenantId;
+
+      return fetch(buildFullUrl(endpoint), {
+        method: 'GET',
+        headers,
+        credentials: 'include',
+      });
+    };
+
+    let response = await executeFetch();
+    if (response.status === 401 && !endpoint.includes('/auth/')) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        response = await executeFetch();
+      }
+    }
+
+    if (!response.ok) {
+      let message = `Download failed with HTTP ${response.status}`;
+      try {
+        const text = await response.text();
+        if (text) {
+          const parsed = JSON.parse(text);
+          if (typeof parsed?.message === 'string' && parsed.message) {
+            message = parsed.message;
+          }
+        }
+      } catch {
+        // ignore non-JSON error body
+      }
+      throw new Error(message);
+    }
+
+    const disposition = response.headers.get('content-disposition') || '';
+    const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+    const filename = match?.[1] ? decodeURIComponent(match[1]) : fallbackFilename;
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  },
 };
 
 function isSilentUploadEndpoint(endpoint: string): boolean {
@@ -570,7 +624,8 @@ function isSilentUploadEndpoint(endpoint: string): boolean {
 function uploadFormDataWithXhr<T = any>(
   endpoint: string,
   formData: FormData,
-  customHeaders?: Record<string, string>
+  customHeaders?: Record<string, string>,
+  hasRetriedAuth = false
 ): Promise<ApiResponse<T>> {
   invalidateCacheForEndpoint(endpoint);
   const url = buildFullUrl(endpoint);
@@ -618,7 +673,20 @@ function uploadFormDataWithXhr<T = any>(
       }
     };
 
-    xhr.onload = () => {
+    xhr.onload = async () => {
+      if (xhr.status === 401 && !hasRetriedAuth && !endpoint.includes('/auth/')) {
+        const refreshed = await refreshAccessToken();
+        if (refreshed) {
+          if (uploadId) {
+            useUploadSyncStore.getState().completeUpload(uploadId);
+          }
+          uploadFormDataWithXhr<T>(endpoint, formData, customHeaders, true)
+            .then(resolve)
+            .catch(reject);
+          return;
+        }
+      }
+
       const contentType = xhr.getResponseHeader('content-type') || '';
       const isJson = contentType.includes('application/json');
       let body: any = xhr.responseText;

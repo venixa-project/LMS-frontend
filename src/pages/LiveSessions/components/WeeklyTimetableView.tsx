@@ -308,56 +308,120 @@ export const WeeklyTimetableView: React.FC<Props> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Metric Highlights Strip */}
       <div className="grid-4" style={{ gap: '16px' }}>
-        <div className="stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-secondary text-xs font-semibold">{_ts('classes_this_week_cdb878')}</span>
-            <Calendar size={18} color="var(--primary)" />
+        <div
+          className="stat-card kpi-card-animated"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <div>
+            <span className="text-xs font-semibold" style={{ color: '#2563eb', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {_ts('classes_this_week_cdb878')}
+            </span>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#2563eb' }}>
+              {totalClassesThisWeek}
+            </div>
+            <span className="text-xs text-secondary" style={{ display: 'block', marginTop: '4px' }}>
+              {_ts('spread_across_5e2b77')} {weekdaysList.length} {_ts('weekdays_92b960')}
+            </span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)' }}>
-            {totalClassesThisWeek}
+          <div className="kpi-icon-badge" style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(37, 99, 235, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Calendar size={20} />
           </div>
-          <span className="text-xs text-secondary">{_ts('spread_across_5e2b77')} {weekdaysList.length} {_ts('weekdays_92b960')}</span>
         </div>
 
-        <div className="stat-card" style={{ borderLeft: '4px solid var(--sky-blue)', padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-secondary text-xs font-semibold">{_ts('total_scheduled_time_af114d')}</span>
-            <Clock size={18} color="var(--sky-blue)" />
+        <div
+          className="stat-card kpi-card-animated"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            animationDelay: '40ms',
+          }}
+        >
+          <div>
+            <span className="text-xs font-semibold" style={{ color: '#059669', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {_ts('total_scheduled_time_af114d')}
+            </span>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: '#059669' }}>
+              {totalHoursText}
+            </div>
+            <span className="text-xs text-secondary" style={{ display: 'block', marginTop: '4px' }}>
+              {_ts('weekly_dedicated_instructional_t_535b58')}
+            </span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--sky-blue)' }}>
-            {totalHoursText}
+          <div className="kpi-icon-badge" style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Clock size={20} />
           </div>
-          <span className="text-xs text-secondary">{_ts('weekly_dedicated_instructional_t_535b58')}</span>
         </div>
 
-        <div className="stat-card" style={{ borderLeft: '4px solid var(--success)', padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-secondary text-xs font-semibold">{_ts('enrolled_cohort_02bfe8')}</span>
-            <Users size={18} color="var(--success)" />
+        <div
+          className="stat-card kpi-card-animated"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            animationDelay: '80ms',
+          }}
+        >
+          <div>
+            <span className="text-xs font-semibold" style={{ color: '#db2777', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              {_ts('enrolled_cohort_02bfe8')}
+            </span>
+            <div style={{ fontSize: '1.25rem', fontWeight: 800, lineHeight: 1.2, color: '#db2777', marginTop: '2px' }}>
+              {_ts('spring_2026_eng_cb710b')}
+            </div>
+            <span className="text-xs text-secondary" style={{ display: 'block', marginTop: '4px' }}>
+              {_ts('batch_1_computer_science_20f181')}
+            </span>
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
-            {_ts('spring_2026_eng_cb710b')}
+          <div className="kpi-icon-badge" style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)', color: '#ffffff', boxShadow: '0 4px 12px rgba(236, 72, 153, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Users size={20} />
           </div>
-          <span className="text-xs text-secondary">{_ts('batch_1_computer_science_20f181')}</span>
         </div>
 
-        <div className="stat-card" style={{ borderLeft: '4px solid #F232A9', padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span className="text-secondary text-xs font-semibold">{_ts('live_broadcasting_cb8643')}</span>
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: liveCount > 0 ? '#F232A9' : 'var(--text-muted)',
-                boxShadow: liveCount > 0 ? '0 0 10px #F232A9' : 'none',
-              }}
-            />
+        <div
+          className="stat-card kpi-card-animated"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            animationDelay: '120ms',
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+              <span className="text-xs font-semibold" style={{ color: '#5447ff', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {_ts('live_broadcasting_cb8643')}
+              </span>
+              {liveCount > 0 && (
+                <span className="ls-live-dot" style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#ef4444' }} />
+              )}
+            </div>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, lineHeight: 1.1, color: liveCount > 0 ? '#ef4444' : '#5447ff' }}>
+              {liveCount}
+            </div>
+            <span className="text-xs text-secondary" style={{ display: 'block', marginTop: '4px' }}>
+              {liveCount > 0 ? _ts('class_currently_in_session_32537b') : _ts('no_active_live_stream_bea807')}
+            </span>
           </div>
-          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: liveCount > 0 ? '#F232A9' : 'var(--text-main)' }}>
-            {liveCount}
+          <div className="kpi-icon-badge" style={{ width: '44px', height: '44px', borderRadius: '12px', background: liveCount > 0 ? 'linear-gradient(135deg, #ef4444 0%, #f43f5e 100%)' : 'linear-gradient(135deg, #5447ff 0%, #8b5cf6 100%)', color: '#ffffff', boxShadow: liveCount > 0 ? '0 4px 12px rgba(239, 68, 68, 0.28)' : '0 4px 12px rgba(84, 71, 255, 0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Video size={20} />
           </div>
-          <span className="text-xs text-secondary">{liveCount > 0 ? _ts('class_currently_in_session_32537b') : _ts('no_active_live_stream_bea807')}</span>
         </div>
       </div>
 
@@ -823,7 +887,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                                   {slot.rawSession.meetingUrl ? (
                                     <span style={{ color: '#10b981', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                      <GoogleMeetIcon size={11} /> {_ts('google_meet_8ecf06')}
+                                      <GoogleMeetIcon size={11} /> {_ts('google_meet_8ecf06', 'Jitsi Meet').replace(/Google Meet/gi, 'Jitsi Meet')}
                                     </span>
                                   ) : (
                                     <span>{slot.room}</span>
@@ -953,7 +1017,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 <span>•</span>
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                   {s.meetingUrl ? <GoogleMeetIcon size={12} /> : <Building2 size={12} />}
-                                  {s.room || (s.meetingUrl ? 'Google Meet' : 'Campus Hall')}
+                                  {s.room || (s.meetingUrl ? 'Jitsi Meet' : 'Campus Hall')}
                                 </span>
                               </div>
                             </div>
@@ -979,7 +1043,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                                 sessionId={s.id}
                                 meetingUrl={s.meetingUrl || s.joinLink}
                                 isHost={Boolean(user?.id) && s.createdBy === user?.id}
-                                label={user?.id && s.createdBy === user.id ? _ts('join_as_host_a5905b') : isLive ? 'Join with Google Meet' : 'Open Google Meet'}
+                                label={user?.id && s.createdBy === user.id ? _ts('join_as_host_a5905b') : isLive ? 'Join with Jitsi Meet' : 'Open Jitsi Meet'}
                                 size="sm"
                               />
                             ) : (
@@ -1062,7 +1126,7 @@ export const WeeklyTimetableView: React.FC<Props> = ({
                           <td style={{ padding: '14px 16px' }}>
                             {s.meetingUrl ? (
                               <span style={{ color: '#10b981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                                <GoogleMeetIcon size={13} /> {_ts('google_meet_8ecf06')}
+                                <GoogleMeetIcon size={13} /> {_ts('google_meet_8ecf06', 'Jitsi Meet').replace(/Google Meet/gi, 'Jitsi Meet')}
                               </span>
                             ) : (
                               <span>{s.room || 'Campus Hall'}</span>

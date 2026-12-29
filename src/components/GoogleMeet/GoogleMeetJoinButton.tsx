@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ExternalLink, Video, AlertCircle } from 'lucide-react';
 import { isValidGoogleMeetUrl } from '../../lib/googleMeet';
 import { apiClient } from '../../lib/apiClient';
+import { useAuthStore } from '../../lib/store';
 
 interface Props {
   meetingUrl?: string | null;
@@ -34,9 +35,25 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
 }) => {
   const [missingNotice, setMissingNotice] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const { user } = useAuthStore();
 
   const isConfigured = Boolean(meetingUrl && (isValidGoogleMeetUrl(meetingUrl) || /^https?:\/\//i.test(meetingUrl)));
   const buttonLabel = isGenerating ? 'Opening Jitsi Meet...' : label || (isHost ? 'Open Jitsi Meet' : 'Join Jitsi Meet');
+
+  const appendJitsiRoleConfig = (rawUrl: string, hostMode: boolean): string => {
+    if (!rawUrl || /meet\.google\.com/i.test(rawUrl)) return rawUrl;
+    const baseUrl = rawUrl.split('#')[0];
+    const displayName =
+      user?.displayName ||
+      `${user?.firstName || ''} ${user?.lastName || ''}`.trim() ||
+      (hostMode ? 'Host' : 'Student');
+    const formattedName = hostMode ? `${displayName} (Host)` : displayName;
+    const hashParams = [
+      `userInfo.displayName=${encodeURIComponent(formattedName)}`,
+      hostMode ? 'config.prejoinPageEnabled=false' : 'config.startWithAudioMuted=true',
+    ].join('&');
+    return `${baseUrl}#${hashParams}`;
+  };
 
   const handleClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -44,15 +61,25 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
 
     let targetUrl = isConfigured ? String(meetingUrl).trim() : '';
 
-    if (!targetUrl && sessionId && isHost) {
+    if (sessionId && isHost) {
       setIsGenerating(true);
       try {
-        const res = await apiClient.post<{ meetingUrl?: string; joinLink?: string }>(
-          `/live-sessions/${sessionId}/generate-meet-link`
-        );
-        targetUrl = res?.data?.meetingUrl || res?.data?.joinLink || '';
-      } catch {
-        // handled below
+        if (targetUrl) {
+          const hostRes = await apiClient.get<{ meetingUrl?: string }>(`/live-sessions/${sessionId}/host-access`);
+          if (hostRes?.data?.meetingUrl) {
+            targetUrl = hostRes.data.meetingUrl;
+          }
+        } else {
+          const res = await apiClient.post<{ meetingUrl?: string; joinLink?: string }>(
+            `/live-sessions/${sessionId}/generate-meet-link`
+          );
+          targetUrl = res?.data?.meetingUrl || res?.data?.joinLink || '';
+        }
+      } catch (err: any) {
+        if (err?.status === 403) {
+          setMissingNotice('Only the session creator can join as host.');
+          return;
+        }
       } finally {
         setIsGenerating(false);
       }
@@ -68,7 +95,7 @@ export const GoogleMeetJoinButton: React.FC<Props> = ({
       apiClient.post(`/live-sessions/${sessionId}/join`).catch(() => {});
     }
 
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    window.open(appendJitsiRoleConfig(targetUrl, isHost), '_blank', 'noopener,noreferrer');
     onJoined?.();
   };
 

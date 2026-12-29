@@ -236,7 +236,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
     document.addEventListener('fullscreenchange', handleFullscreenChange);
 
     arcFaceRecognizer.reset();
-    void yoloMobileDetector.initialize();
+    void yoloMobileDetector.initializeFaceDetector();
     void arcFaceRecognizer.initialize();
 
     return () => {
@@ -387,13 +387,12 @@ export const VeniGuardSetup: React.FC<Props> = ({
       const byteData = !hasFloat ? new Uint8Array(analyser.fftSize) : null;
 
       let smoothedLevel = 0;
-      let lastThrottleUpdate = 0;
       const calibrationSamples: number[] = [];
       const calibrationStartTime = Date.now();
       let hasCompletedCalibration = false;
       setAudioCalibrationStatus('calibrating');
 
-      const updateMeter = (timestamp: number) => {
+      const updateMeter = () => {
         if (!analyserRef.current) return;
 
         let sumSquares = 0;
@@ -460,12 +459,6 @@ export const VeniGuardSetup: React.FC<Props> = ({
         }
         if (audioMeterTextRef.current) {
           audioMeterTextRef.current.textContent = `Live Input: ${smoothedLevel}%`;
-        }
-
-        // 2. Throttled React state update (~120ms) to keep state in sync
-        if (timestamp - lastThrottleUpdate > 120) {
-          setAudioLevel(smoothedLevel);
-          lastThrottleUpdate = timestamp;
         }
 
         animFrameRef.current = requestAnimationFrame(updateMeter);
@@ -676,7 +669,7 @@ export const VeniGuardSetup: React.FC<Props> = ({
 
     try {
       const [visionReady, biometricReady] = await Promise.all([
-        yoloMobileDetector.initialize(),
+        yoloMobileDetector.initializeFaceDetector(),
         arcFaceRecognizer.initialize(),
       ]);
       if (!visionReady) {

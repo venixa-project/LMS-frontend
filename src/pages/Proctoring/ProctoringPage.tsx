@@ -14,29 +14,21 @@ import {
   Filter, UserCheck, ShieldAlert, FileText, Camera, Video, Monitor, Lock,
   Search, Check, ExternalLink, Pause, Play, AlertCircle, RefreshCw
 } from 'lucide-react';
-import { generateJitsiRoomName } from '../../lib/jitsiProctoring';
-import { GoogleMeetIcon } from '../../components/GoogleMeet';
+import { buildJitsiUrls } from '../../lib/jitsiProctoring';
 import { proctoringSuites, PROCTORING_MODEL_SUITES, ProctoringSuiteType } from '../../lib/proctoringSuites';
 import { apiClient, buildFullUrl } from '../../lib/apiClient';
 import { useTranslation } from 'react-i18next';
-import { isValidGoogleMeetUrl } from '../../lib/googleMeet';
 
-const resolveRealMeetUrl = (session: any): string | null => {
-  const candidates = [
-    session?.googleMeetUrl,
-    session?.meetingUrl,
-    session?.jitsiRoomName && /^https?:\/\//i.test(session.jitsiRoomName)
-      ? session.jitsiRoomName
-      : session?.jitsiRoomName && /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(session.jitsiRoomName.trim())
-      ? `https://meet.google.com/${session.jitsiRoomName.trim().toLowerCase()}`
-      : null,
-  ];
-  for (const c of candidates) {
-    if (c && isValidGoogleMeetUrl(c)) {
-      return c;
-    }
-  }
-  return null;
+const resolveJitsiProctorUrl = (session: any): string => {
+  return buildJitsiUrls({
+    assessmentId: session?.assessmentId || 'assessment',
+    assessmentTitle: session?.assessmentTitle || 'Proctored Assessment',
+    candidateId: session?.learnerId || 'proctor',
+    candidateName: session?.learnerName || 'Proctor',
+    role: 'proctor',
+    jitsiRoomId: session?.jitsiRoomName || session?.jitsiRoomId,
+    customMeetUrl: session?.meetingUrl || session?.googleMeetUrl,
+  }).proctorWebUrl;
 };
 
 const resolveProctoringMediaUrl = (rawUrl?: string | null): string => {
@@ -318,17 +310,19 @@ export const ProctoringPage: React.FC = () => {
         }
         if (recs.length > 0) {
           setSessionRecordings(recs);
-          if (!initialUrl) {
-            const preferred = recs.find((r: any) => r.recordingType === 'strike_video') || recs[0];
-            if (preferred?.videoUrl) {
-              setActiveVideoSource(resolveProctoringMediaUrl(preferred.videoUrl));
-              setActiveVideoTitle(
-                preferred.recordingType === 'strike_video'
-                  ? `15s Pre-Warning Proof: Strike ${preferred.strikeNumber || 1}`
-                  : 'Full Session Screen Recording'
-              );
-              setVideoLoadError(false);
-            }
+          const preferred = recs.find((r: any) => r.recordingType === 'strike_video') || recs[0];
+          const preferredUrl = preferred?.videoUrl ? resolveProctoringMediaUrl(preferred.videoUrl) : '';
+          const shouldSwitchToRecorded =
+            !initialUrl ||
+            (preferredUrl && initialUrl.startsWith('/storage/proctoring/') && preferredUrl.includes('/api/v1/storage/s3/'));
+          if (preferredUrl && shouldSwitchToRecorded) {
+            setActiveVideoSource(preferredUrl);
+            setActiveVideoTitle(
+              preferred.recordingType === 'strike_video'
+                ? `15s Pre-Warning Proof: Strike ${preferred.strikeNumber || 1}`
+                : 'Full Session Screen Recording'
+            );
+            setVideoLoadError(false);
           }
         }
       })
@@ -928,23 +922,6 @@ export const ProctoringPage: React.FC = () => {
                                   <Eye size={13} color="#3B82F6" />
                                   {_ts('inspect_35a9db')}
                                 </button>
-                                 <a
-                                  href={`https://meet.google.com/${(session.jitsiRoomName || generateJitsiRoomName(session.assessmentId, session.learnerName)).toLowerCase()}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btn btn-primary btn-sm"
-                                  style={{
-                                    gap: '5px',
-                                    fontSize: '0.75rem',
-                                    padding: '4px 8px',
-                                    background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
-                                    border: 'none',
-                                  }}
-                                  title="Join candidate's live Google Meet video proctoring session"
-                                >
-                                  <GoogleMeetIcon size={13} />
-                                  <span>Meet</span>
-                                </a>
                               </div>
                             </td>
                           </tr>
@@ -1414,20 +1391,17 @@ export const ProctoringPage: React.FC = () => {
                     </div>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <GoogleMeetIcon size={15} />
-                        Google Meet Live Video Proctoring Bridge
+                        <Video size={15} color="#5447FF" />
+                        Jitsi Meet Live Video Proctoring
                       </div>
-                      <div style={{ fontSize: '0.74rem', color: '#818CF8' }}>
-                        Google Meet Room:{' '}
-                        <strong style={{ color: '#34D399', fontFamily: 'monospace' }}>
-                          {(selectedSession.jitsiRoomName || generateJitsiRoomName(selectedSession.assessmentId, selectedSession.learnerName)).toLowerCase()}
-                        </strong>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                        Live invigilation room ready for this assessment session
                       </div>
                     </div>
                   </div>
 
                   <a
-                    href={`https://meet.google.com/${(selectedSession.jitsiRoomName || generateJitsiRoomName(selectedSession.assessmentId, selectedSession.learnerName)).toLowerCase()}`}
+                    href={resolveJitsiProctorUrl(selectedSession)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-primary btn-sm"
@@ -1441,7 +1415,7 @@ export const ProctoringPage: React.FC = () => {
                     }}
                   >
                     <ExternalLink size={13} />
-                    <span>Open Google Meet Session &rarr;</span>
+                    <span>Join Jitsi Proctor Room &rarr;</span>
                   </a>
                 </div>
 
@@ -1501,7 +1475,7 @@ export const ProctoringPage: React.FC = () => {
                               }}
                             >
                               <Video size={12} color={isActive ? '#fff' : '#EC4899'} />
-                              <span>{vEvt.title.replace(/of 3:/g, '')} {_ts('15s_pre_roll_dc8c87')}</span>
+                              <span>{vEvt.title.replace(/of 3:/g, '')} {_ts('15s_pre_roll_dc8c87', '(15s Pre-Roll)')}</span>
                             </button>
                           );
                         })}
@@ -1531,7 +1505,10 @@ export const ProctoringPage: React.FC = () => {
                           </button>
                         );
                       })}
-                      {selectedSession.recordingUrl && (
+                      {selectedSession.recordingUrl &&
+                        !sessionRecordings.some(
+                          (r: any) => r.recordingType === 'full_session' && resolveProctoringMediaUrl(r.videoUrl)
+                        ) && (
                         <button
                           type="button"
                           className={`btn btn-sm ${activeVideoSource === resolveProctoringMediaUrl(selectedSession.recordingUrl) ? 'btn-primary' : 'btn-secondary'}`}
@@ -1543,7 +1520,7 @@ export const ProctoringPage: React.FC = () => {
                             setIsVideoPlaying(true);
                           }}
                         >
-                          {_ts('full_exam_stream_16e653')}
+                          {_ts('full_exam_stream_16e653', 'Full Exam Stream')}
                         </button>
                       )}
                     </div>
@@ -1572,7 +1549,22 @@ export const ProctoringPage: React.FC = () => {
                         playsInline
                         preload="metadata"
                         autoPlay={isVideoPlaying}
-                        onError={() => setVideoLoadError(true)}
+                        onError={() => {
+                          const fallbackRec = sessionRecordings.find((r: any) => {
+                            const url = resolveProctoringMediaUrl(r.videoUrl);
+                            return url && url !== activeVideoSource;
+                          });
+                          if (fallbackRec?.videoUrl) {
+                            setActiveVideoSource(resolveProctoringMediaUrl(fallbackRec.videoUrl));
+                            setActiveVideoTitle(
+                              fallbackRec.recordingType === 'strike_video'
+                                ? `Strike ${fallbackRec.strikeNumber || 1} Clip`
+                                : 'Full Session Recording'
+                            );
+                            return;
+                          }
+                          setVideoLoadError(true);
+                        }}
                         style={{
                           width: '100%',
                           height: '100%',

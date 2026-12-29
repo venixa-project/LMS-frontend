@@ -44,6 +44,19 @@ export const LoginPage: React.FC = () => {
     } catch {
       // Ignore storage cleanup errors
     }
+
+    // Warm up backend & preload dashboard chunks in the background so post-login navigation is instant
+    const timer = setTimeout(() => {
+      void import('../../admin/pages/InstitutionDashboardPage').catch(() => {});
+      void import('../Dashboard/TrainerDashboardPage').catch(() => {});
+      void import('../Dashboard/StudentDashboard').catch(() => {});
+      const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+      if (apiBase) {
+        const healthUrl = apiBase.endsWith('/api/v1') ? `${apiBase.slice(0, -7)}/health` : `${apiBase}/health`;
+        void fetch(healthUrl, { method: 'GET' }).catch(() => {});
+      }
+    }, 300);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {

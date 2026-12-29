@@ -78,29 +78,11 @@ export const peopleApi = {
   },
 
   downloadBulkImportTemplate: async (format: 'xlsx' | 'csv' = 'xlsx') => {
-    const baseUrl =
-      (import.meta as any)?.env?.VITE_API_URL ||
-      (typeof window !== 'undefined' ? '/api/v1' : 'http://localhost:5000/api/v1');
-    const token =
-      typeof window !== 'undefined' ? localStorage.getItem('venilearn_auth_token') : null;
-    const response = await fetch(`${baseUrl}/people/bulk-import/template?format=${format}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    if (!response.ok) {
-      throw new Error('Failed to download bulk import template');
-    }
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download =
+    const filename =
       format === 'csv'
         ? 'VeniLearn_People_Bulk_Import_Template.csv'
         : 'VeniLearn_People_Bulk_Import_Template.xlsx';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    await apiClient.download(`/people/bulk-import/template?format=${format}`, filename);
   },
 };
 

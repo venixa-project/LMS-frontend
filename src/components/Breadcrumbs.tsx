@@ -29,7 +29,7 @@ const routeNames: Record<string, string> = {
   'weekly-timetable': 'My Timetable',
   'classes-timetable': 'Classes & Timetable',
   'live-sessions': 'Live Sessions',
-  'my-sessions': 'Live Sessions',
+  'my-sessions': 'Live Classes',
   'recorded-classes': 'Recorded Classes',
   recordings: 'Recorded Classes',
   attendance: 'Live Session Attendance',

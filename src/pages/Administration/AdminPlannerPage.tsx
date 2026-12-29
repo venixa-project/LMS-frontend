@@ -601,7 +601,7 @@ export const AdminPlannerPage: React.FC = () => {
         gap: '14px'
       }}>
         {/* CARD 1: PENDING TASKS (Amber Accent, matching Study Streak) */}
-        <div className="card stat-card" style={{ borderLeft: '4px solid #f59e0b', padding: '16px 20px', position: 'relative' }}>
+        <div className="card stat-card kpi-card-animated" style={{ padding: '16px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {isTrainer ? _ts('trainer_action_queue_ca71c0') : isStudent ? 'My Study Tasks' : 'Pending Tasks'}
@@ -625,7 +625,7 @@ export const AdminPlannerPage: React.FC = () => {
         </div>
 
         {/* CARD 2: ASSESSMENT DEADLINES (Primary Indigo Accent, matching Study Time) */}
-        <div className="card stat-card" style={{ borderLeft: '4px solid var(--primary)', padding: '16px 20px', position: 'relative' }}>
+        <div className="card stat-card kpi-card-animated" style={{ padding: '16px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {_ts('assessment_deadlines_fbe2e1')}
@@ -653,7 +653,7 @@ export const AdminPlannerPage: React.FC = () => {
         </div>
 
         {/* CARD 3: SCHEDULED SESSIONS & MEETINGS (Blue Accent, matching Lessons Completed) */}
-        <div className="card stat-card" style={{ borderLeft: '4px solid #3B82F6', padding: '16px 20px', position: 'relative' }}>
+        <div className="card stat-card kpi-card-animated" style={{ padding: '16px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {isTrainer ? _ts('today_s_live_sessions_c0a45d') : isStudent ? "Today's Scheduled Classes" : 'Classes & Sessions'}
@@ -686,7 +686,7 @@ export const AdminPlannerPage: React.FC = () => {
         </div>
 
         {/* CARD 4: OVERDUE AUDITS & GRADING (Emerald Accent, matching Consistency) */}
-        <div className="card stat-card" style={{ borderLeft: '4px solid #10b981', padding: '16px 20px', position: 'relative' }}>
+        <div className="card stat-card kpi-card-animated" style={{ padding: '16px 20px', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="text-muted text-xs font-semibold" style={{ textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {isTrainer ? _ts('pending_grading_6ebb4d') : isStudent ? 'Overdue Tasks' : 'Overdue Audits'}

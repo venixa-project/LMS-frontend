@@ -267,7 +267,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
 
     const finalTitle = classTitle.trim() || (crs ? `${crs.title} Period` : 'Class Period');
     const finalRoom = deliveryMode === 'online'
-      ? (onlineMeetingUrl ? 'Google Meet / Online' : 'Online Classroom')
+      ? (onlineMeetingUrl ? 'Jitsi Meet / Online' : 'Online Classroom')
       : (customRoom.trim() || roomLocation);
 
     const computedDate = getNextDateForDayOfWeek(selectedDay);
@@ -288,7 +288,7 @@ export const CreateTimetablePeriodModal: React.FC<Props> = ({
         endTime,
         durationMinutes: calculateDurationMinutes(),
         room: finalRoom,
-        provider: deliveryMode === 'online' ? 'Google Meet' : 'In-Person Class',
+        provider: deliveryMode === 'online' ? 'Jitsi Meet' : 'In-Person Class',
         meetingUrl: deliveryMode === 'online' && onlineMeetingUrl ? onlineMeetingUrl : undefined,
         description: description.trim() || `${classType.toUpperCase()} session for ${coh?.name || 'Cohort'} in ${finalRoom}`,
         status: sessionToEdit?.status || ('scheduled' as const),

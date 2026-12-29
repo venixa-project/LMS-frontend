@@ -104,7 +104,7 @@ export function normalizeDifficulty(diffStr: string): 'easy' | 'medium' | 'hard'
 export function downloadExcelTemplate(): void {
   const sampleData = [
     {
-      question_text: 'What is the primary characteristic of an idempotent consumer pattern?',
+      question_text: '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] What is the primary characteristic of an idempotent consumer pattern?',
       question_type: 'single_choice',
       difficulty: 'medium',
       option_a: 'Duplicate message deliveries do not cause unintended side effects',
@@ -117,7 +117,7 @@ export function downloadExcelTemplate(): void {
       topic: 'Distributed Systems'
     },
     {
-      question_text: 'Which of the following are ACID properties in relational transaction management? (Select all that apply)',
+      question_text: '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] Which of the following are ACID properties in relational transaction management? (Select all that apply)',
       question_type: 'multiple_choice',
       difficulty: 'easy',
       option_a: 'Atomicity',
@@ -130,7 +130,7 @@ export function downloadExcelTemplate(): void {
       topic: 'Databases'
     },
     {
-      question_text: 'True or False: In a microservices architecture, shared databases across services are considered best practice.',
+      question_text: '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] True or False: In a microservices architecture, shared databases across services are considered best practice.',
       question_type: 'true_false',
       difficulty: 'easy',
       option_a: 'True',
@@ -143,7 +143,7 @@ export function downloadExcelTemplate(): void {
       topic: 'Software Architecture'
     },
     {
-      question_text: 'Define the CAP Theorem and identify the two properties chosen in typical cloud-native distributed caches.',
+      question_text: '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] Define the CAP Theorem and identify the two properties chosen in typical cloud-native distributed caches.',
       question_type: 'short_answer',
       difficulty: 'medium',
       option_a: '',
@@ -156,7 +156,7 @@ export function downloadExcelTemplate(): void {
       topic: 'Distributed Systems'
     },
     {
-      question_text: 'Provide a comprehensive architectural analysis comparing Event Sourcing with traditional CRUD state management. Include performance trade-offs, auditability, and replay capability.',
+      question_text: '[DUMMY SAMPLE - DELETE BEFORE UPLOAD] Provide a comprehensive architectural analysis comparing Event Sourcing with traditional CRUD state management. Include performance trade-offs, auditability, and replay capability.',
       question_type: 'essay',
       difficulty: 'hard',
       option_a: '',
@@ -226,11 +226,11 @@ export function downloadCsvTemplate(): void {
   ].join(',');
 
   const rows = [
-    `"What is the primary characteristic of an idempotent consumer pattern?","single_choice","medium","Duplicate deliveries do not cause unintended side effects","Requires 2PC on all clusters","Increases bandwidth","Rejects out-of-order events","A",10,"Idempotency ensures safe re-delivery.","Distributed Systems"`,
-    `"Which are valid ACID properties? (Select all that apply)","multiple_choice","easy","Atomicity","Consistency","Isolation","Decoupling","A,B,C",15,"ACID stands for Atomicity, Consistency, Isolation, Durability.","Databases"`,
-    `"True or False: Shared databases across services are considered best practice.","true_false","easy","True","False","","","False",5,"Database-per-service ensures service autonomy.","Software Architecture"`,
-    `"State the CAP Theorem trade-offs in distributed caches.","short_answer","medium","","","","","AP or CP systems",10,"Consistency, Availability, Partition Tolerance trade-offs.","Distributed Systems"`,
-    `"Analyze Event Sourcing versus traditional CRUD state persistence.","essay","hard","","","","","",20,"Comprehensive evaluation of auditability and replay.","Enterprise Architecture"`
+    `"[DUMMY SAMPLE - DELETE BEFORE UPLOAD] What is the primary characteristic of an idempotent consumer pattern?","single_choice","medium","Duplicate deliveries do not cause unintended side effects","Requires 2PC on all clusters","Increases bandwidth","Rejects out-of-order events","A",10,"Idempotency ensures safe re-delivery.","Distributed Systems"`,
+    `"[DUMMY SAMPLE - DELETE BEFORE UPLOAD] Which are valid ACID properties? (Select all that apply)","multiple_choice","easy","Atomicity","Consistency","Isolation","Decoupling","A,B,C",15,"ACID stands for Atomicity, Consistency, Isolation, Durability.","Databases"`,
+    `"[DUMMY SAMPLE - DELETE BEFORE UPLOAD] True or False: Shared databases across services are considered best practice.","true_false","easy","True","False","","","False",5,"Database-per-service ensures service autonomy.","Software Architecture"`,
+    `"[DUMMY SAMPLE - DELETE BEFORE UPLOAD] State the CAP Theorem trade-offs in distributed caches.","short_answer","medium","","","","","AP or CP systems",10,"Consistency, Availability, Partition Tolerance trade-offs.","Distributed Systems"`,
+    `"[DUMMY SAMPLE - DELETE BEFORE UPLOAD] Analyze Event Sourcing versus traditional CRUD state persistence.","essay","hard","","","","","",20,"Comprehensive evaluation of auditability and replay.","Enterprise Architecture"`
   ].join('\n');
 
   const csvContent = `${headers}\n${rows}`;

@@ -7,6 +7,7 @@
 // and grading task data without fabricated metrics.
 // ============================================================
 import * as XLSX from 'xlsx';
+import { apiClient } from './apiClient';
 import type { User, Course, Cohort, Department, Enrollment, AssessmentAttempt, GradingTask } from '../types';
 
 export type ReportType =
@@ -1179,31 +1180,9 @@ export async function downloadServerReport(
 ): Promise<void> {
   const qs = buildFilterQueryParams(filters);
   const sep = qs ? `?${qs}&format=${format}` : `?format=${format}`;
-  const url = `/api/v1/reports/export/${reportType}${sep}`;
-  
-  const token = localStorage.getItem('venilearn_auth_session') 
-    ? JSON.parse(localStorage.getItem('venilearn_auth_session')!).token 
-    : undefined;
-
-  const res = await fetch(url, {
-    method: 'GET',
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {})
-    }
-  });
-
-  if (!res.ok) {
-    throw new Error(`Export failed with HTTP ${res.status}`);
-  }
-
-  const blob = await res.blob();
-  const blobUrl = window.URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = blobUrl;
-  a.download = `VeniLearn_${reportType}_report_${Date.now()}.${format}`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.URL.revokeObjectURL(blobUrl);
+  await apiClient.download(
+    `/reports/export/${reportType}${sep}`,
+    `VeniLearn_${reportType}_report_${Date.now()}.${format}`
+  );
 }
 

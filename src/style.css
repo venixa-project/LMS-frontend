@@ -833,43 +833,43 @@ h6 {
 }
 
 .stat-card:nth-child(6n + 1) {
-  background: linear-gradient(145deg, rgba(37, 99, 235, 0.08) 0%, var(--bg-card) 68%);
-  border-color: rgba(37, 99, 235, 0.26);
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.16) 0%, rgba(59, 130, 246, 0.05) 55%, var(--bg-card) 100%);
+  border-color: rgba(37, 99, 235, 0.35);
   animation-delay: 0ms;
 }
 .stat-card:nth-child(6n + 1)::after { background: linear-gradient(90deg, #2563EB, #60A5FA); }
 
 .stat-card:nth-child(6n + 2) {
-  background: linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 68%);
-  border-color: rgba(16, 185, 129, 0.26);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.16) 0%, rgba(52, 211, 153, 0.05) 55%, var(--bg-card) 100%);
+  border-color: rgba(16, 185, 129, 0.35);
   animation-delay: 55ms;
 }
 .stat-card:nth-child(6n + 2)::after { background: linear-gradient(90deg, #10B981, #34D399); }
 
 .stat-card:nth-child(6n + 3) {
-  background: linear-gradient(145deg, rgba(236, 72, 153, 0.08) 0%, var(--bg-card) 68%);
-  border-color: rgba(236, 72, 153, 0.26);
+  background: linear-gradient(145deg, rgba(236, 72, 153, 0.16) 0%, rgba(244, 114, 182, 0.05) 55%, var(--bg-card) 100%);
+  border-color: rgba(236, 72, 153, 0.35);
   animation-delay: 110ms;
 }
 .stat-card:nth-child(6n + 3)::after { background: linear-gradient(90deg, #EC4899, #F472B6); }
 
 .stat-card:nth-child(6n + 4) {
-  background: linear-gradient(145deg, rgba(84, 71, 255, 0.08) 0%, var(--bg-card) 68%);
-  border-color: rgba(84, 71, 255, 0.26);
+  background: linear-gradient(145deg, rgba(84, 71, 255, 0.16) 0%, rgba(129, 140, 248, 0.05) 55%, var(--bg-card) 100%);
+  border-color: rgba(84, 71, 255, 0.35);
   animation-delay: 165ms;
 }
 .stat-card:nth-child(6n + 4)::after { background: linear-gradient(90deg, #5447FF, #818CF8); }
 
 .stat-card:nth-child(6n + 5) {
-  background: linear-gradient(145deg, rgba(245, 158, 11, 0.09) 0%, var(--bg-card) 68%);
-  border-color: rgba(245, 158, 11, 0.28);
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.17) 0%, rgba(251, 191, 36, 0.06) 55%, var(--bg-card) 100%);
+  border-color: rgba(245, 158, 11, 0.36);
   animation-delay: 220ms;
 }
 .stat-card:nth-child(6n + 5)::after { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
 
 .stat-card:nth-child(6n + 6) {
-  background: linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, var(--bg-card) 68%);
-  border-color: rgba(139, 92, 246, 0.28);
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.17) 0%, rgba(167, 139, 250, 0.06) 55%, var(--bg-card) 100%);
+  border-color: rgba(139, 92, 246, 0.36);
   animation-delay: 275ms;
 }
 .stat-card:nth-child(6n + 6)::after { background: linear-gradient(90deg, #8B5CF6, #A78BFA); }
@@ -3697,6 +3697,36 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .kpi-card-animated:hover .kpi-icon-badge {
   transform: scale(1.15) rotate(6deg);
+}
+
+.kpi-card-animated:nth-child(6n + 1) {
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.15) 0%, rgba(59, 130, 246, 0.05) 55%, var(--bg-surface) 100%) !important;
+  border-color: rgba(37, 99, 235, 0.34) !important;
+}
+
+.kpi-card-animated:nth-child(6n + 2) {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.15) 0%, rgba(52, 211, 153, 0.05) 55%, var(--bg-surface) 100%) !important;
+  border-color: rgba(16, 185, 129, 0.34) !important;
+}
+
+.kpi-card-animated:nth-child(6n + 3) {
+  background: linear-gradient(145deg, rgba(236, 72, 153, 0.15) 0%, rgba(244, 114, 182, 0.05) 55%, var(--bg-surface) 100%) !important;
+  border-color: rgba(236, 72, 153, 0.34) !important;
+}
+
+.kpi-card-animated:nth-child(6n + 4) {
+  background: linear-gradient(145deg, rgba(84, 71, 255, 0.15) 0%, rgba(129, 140, 248, 0.05) 55%, var(--bg-surface) 100%) !important;
+  border-color: rgba(84, 71, 255, 0.34) !important;
+}
+
+.kpi-card-animated:nth-child(6n + 5) {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.16) 0%, rgba(251, 191, 36, 0.05) 55%, var(--bg-surface) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
+}
+
+.kpi-card-animated:nth-child(6n + 6) {
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.16) 0%, rgba(167, 139, 250, 0.05) 55%, var(--bg-surface) 100%) !important;
+  border-color: rgba(139, 92, 246, 0.36) !important;
 }
 
 .donut-svg-animated {
