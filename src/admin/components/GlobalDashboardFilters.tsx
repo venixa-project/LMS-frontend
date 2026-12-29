@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { RotateCcw, Calendar, Building2, BookOpen, Download } from 'lucide-react';
 import { useDashboardFilters } from '../context/DashboardFilterContext';
 import { useTranslation } from 'react-i18next';
-import { apiClient, buildFullUrl } from '../../lib/apiClient';
-import { AUTH_SESSION_KEY } from '../../lib/authConstants';
+import { apiClient } from '../../lib/apiClient';
 
 interface DepartmentItem {
   id: string;
@@ -78,35 +77,10 @@ export const GlobalDashboardFilters: React.FC = () => {
       if (departmentId && departmentId !== 'all') params.append('departmentId', departmentId);
       if (courseId && courseId !== 'all') params.append('courseId', courseId);
 
-      const headers: Record<string, string> = {};
-      try {
-        const raw = localStorage.getItem(AUTH_SESSION_KEY) || sessionStorage.getItem(AUTH_SESSION_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const token = parsed?.token || parsed?.accessToken;
-          if (token) headers['Authorization'] = `Bearer ${token}`;
-          if (parsed?.tenantId) headers['x-tenant-id'] = parsed.tenantId;
-        }
-      } catch {}
-
-      const response = await fetch(buildFullUrl(`/reports/export/dashboard?${params.toString()}`), {
-        method: 'GET',
-        headers,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Export failed with status ${response.status}`);
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `dashboard_filtered_data_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      await apiClient.download(
+        `/reports/export/dashboard?${params.toString()}`,
+        `dashboard_filtered_data_${new Date().toISOString().slice(0, 10)}.xlsx`
+      );
     } catch (err) {
       console.error('Failed to export dashboard Excel data:', err);
       alert('Unable to export Excel report right now. Please try again.');

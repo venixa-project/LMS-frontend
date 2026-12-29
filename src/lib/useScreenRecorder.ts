@@ -296,6 +296,17 @@ export function useScreenRecorder() {
 
           const mimeType = recorder.mimeType || 'video/webm';
           const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+          if (blob.size === 0) {
+            setState((prev) => ({
+              ...prev,
+              isRecording: false,
+              isUploading: false,
+              error: 'Recorded video was empty. Please ensure screen/tab sharing was active.',
+              recordingQuality: null,
+            }));
+            resolve({ success: false, error: 'Recorded video was empty' });
+            return;
+          }
           const extension = mimeType.includes('mp4') ? 'mp4' : 'webm';
           const sanitizedTitle = currentSessionTitle.replace(/[^a-zA-Z0-9_-]/g, '_');
           const fileName = `${sanitizedTitle}_${Date.now()}.${extension}`;
@@ -329,17 +340,40 @@ export function useScreenRecorder() {
           const durationSec = durationRef.current || state.duration || 0;
           const durationMin = Math.max(1, Math.round(durationSec / 60));
 
-          // Upload to LMS backend with authentic duration metadata
-          const formData = new FormData();
-          formData.append('video', file);
-          formData.append('durationSeconds', String(durationSec));
-          formData.append('durationMinutes', String(durationMin));
-          formData.append('recordingQuality', state.recordingQuality || 'source');
+          const buildUploadForm = () => {
+            const fd = new FormData();
+            fd.append('video', file);
+            fd.append('durationSeconds', String(durationSec));
+            fd.append('durationMinutes', String(durationMin));
+            fd.append('recordingQuality', state.recordingQuality || 'source');
+            return fd;
+          };
 
-          const res = await apiClient.upload<any>(
-            `/live-sessions/${currentSessionId}/recording-upload`,
-            formData
-          );
+          // Upload to LMS backend with automatic retry on transient network/5xx/401 errors
+          let res: any = null;
+          let lastUploadErr: any = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              res = await apiClient.upload<any>(
+                `/live-sessions/${currentSessionId}/recording-upload`,
+                buildUploadForm()
+              );
+              lastUploadErr = null;
+              break;
+            } catch (err: any) {
+              lastUploadErr = err;
+              const status = err?.statusCode ?? err?.status ?? 0;
+              if (status >= 400 && status < 500 && status !== 401 && status !== 408 && status !== 429) {
+                break;
+              }
+              if (attempt < 2) {
+                await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+              }
+            }
+          }
+          if (lastUploadErr) {
+            throw lastUploadErr;
+          }
 
           setState((prev) => ({
             ...prev,

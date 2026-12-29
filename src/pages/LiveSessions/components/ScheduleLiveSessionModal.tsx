@@ -269,27 +269,28 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
     }
 
     const targetStudentIdsSet = new Set<string>();
-    let hasExplicitMembers = false;
     selectedCohortsList.forEach((c) => {
-      if (Array.isArray(c.studentIds) && c.studentIds.length > 0) {
-        hasExplicitMembers = true;
-        c.studentIds.forEach((id) => targetStudentIdsSet.add(id));
+      if (Array.isArray(c.studentIds)) {
+        c.studentIds.forEach((id) => {
+          if (id) targetStudentIdsSet.add(id);
+        });
+      }
+      const rawMembers = (c as any).members;
+      if (Array.isArray(rawMembers)) {
+        rawMembers.forEach((m: any) => {
+          const memberId = m?.userId || m?.user?.id || (typeof m === 'string' ? m : undefined);
+          if (memberId) targetStudentIdsSet.add(memberId);
+        });
       }
     });
 
-    if (hasExplicitMembers && targetStudentIdsSet.size > 0) {
-      return studentUsers.filter(
-        (u) =>
-          targetStudentIdsSet.has(u.id) ||
-          (u.rollNo && targetStudentIdsSet.has(u.rollNo))
-      );
-    }
-
-    if (departmentId && departmentId !== 'all') {
-      const inDept = studentUsers.filter((u) => u.departmentId === departmentId);
-      return inDept.length > 0 ? inDept : studentUsers;
-    }
-    return studentUsers;
+    // When batches are selected, strictly return only scholars belonging to those batches
+    // (never fall back to returning all institution students).
+    return studentUsers.filter(
+      (u) =>
+        targetStudentIdsSet.has(u.id) ||
+        (u.rollNo && targetStudentIdsSet.has(u.rollNo))
+    );
   }, [peopleUsers, selectedCohortIds, selectedCohortsList, departmentId]);
 
   // Filtered Students list by search
