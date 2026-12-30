@@ -510,7 +510,9 @@ export const AssessmentConfigModal: React.FC<Props> = ({
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 9999,
-        padding: '16px',
+        padding: '24px 16px',
+        overflowY: 'auto',
+        scrollbarWidth: 'none',
       }}
     >
       <div
@@ -518,11 +520,10 @@ export const AssessmentConfigModal: React.FC<Props> = ({
         style={{
           maxWidth: '1060px',
           width: '95vw',
-          maxHeight: '92vh',
+          margin: 'auto',
           display: 'flex',
           flexDirection: 'column',
           padding: 0,
-          overflow: 'hidden',
           boxShadow: 'var(--shadow-xl)',
           animation: 'modalSlideUp 0.2s ease-out',
         }}
@@ -739,7 +740,7 @@ export const AssessmentConfigModal: React.FC<Props> = ({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div style={{ padding: '20px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Validation Alert */}
           {validationError && (
             <div

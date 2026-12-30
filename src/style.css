@@ -1389,8 +1389,16 @@ select.form-select option {
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 20px;
+  padding: 24px 20px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay::-webkit-scrollbar,
+.modal-backdrop::-webkit-scrollbar {
+  display: none;
 }
 
 /* Dark theme modal default CSS variables */
@@ -1453,11 +1461,13 @@ select.form-select option {
   border-radius: 16px;
   width: 100%;
   max-width: 600px;
-  max-height: 90vh;
+  max-height: none !important;
+  margin: auto;
   display: flex;
   flex-direction: column;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(84, 71, 255, 0.18);
-  overflow: hidden;
+  overflow: visible;
+  overflow-y: visible !important;
   animation: scaleUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1521,7 +1531,7 @@ select.form-select option {
 
 .modal-body {
   padding: 24px;
-  overflow-y: auto;
+  overflow-y: visible !important;
   overflow-wrap: anywhere;
   word-break: break-word;
   background: #0B0B2A;

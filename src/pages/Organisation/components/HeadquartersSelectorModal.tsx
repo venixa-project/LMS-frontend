@@ -106,7 +106,9 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 9999,
-        padding: '1rem',
+        padding: '1.5rem 1rem',
+        overflowY: 'auto',
+        scrollbarWidth: 'none',
       }}
     >
       <div
@@ -115,11 +117,10 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
           borderRadius: '16px',
           width: '100%',
           maxWidth: '720px',
-          maxHeight: '90vh',
+          margin: 'auto',
           display: 'flex',
           flexDirection: 'column',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-          overflow: 'hidden',
           border: '1px solid var(--border-subtle)',
         }}
       >
@@ -176,7 +177,7 @@ export const HeadquartersSelectorModal: React.FC<HeadquartersSelectorModalProps>
         </div>
 
         {/* Content Body */}
-        <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {/* Current Headquarters Notice Banner */}
           <div
             style={{

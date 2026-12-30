@@ -920,7 +920,7 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
+        <div style={{ flex: 1, padding: '24px' }}>
           {/* ================= STEP 1: UPLOAD FILE ================= */}
           {currentStep === 1 && (
             <div>

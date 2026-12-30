@@ -276,6 +276,7 @@ export const VideoUploadModal: React.FC<Props> = ({
 
   return (
     <div
+      className="modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -285,7 +286,7 @@ export const VideoUploadModal: React.FC<Props> = ({
         justifyContent: 'center',
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
         backdropFilter: 'blur(4px)',
-        padding: '16px',
+        padding: '24px 16px',
         overflowY: 'auto',
       }}
       onClick={(e) => {
@@ -293,17 +294,17 @@ export const VideoUploadModal: React.FC<Props> = ({
       }}
     >
       <div
+        className="modal-card"
         style={{
           width: '100%',
           maxWidth: '680px',
-          maxHeight: '90vh',
+          margin: 'auto',
           backgroundColor: 'var(--bg-card, #ffffff)',
           borderRadius: '16px',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
           border: '1px solid var(--border-color, #e2e8f0)',
           display: 'flex',
           flexDirection: 'column',
-          overflow: 'hidden',
           animation: 'modalSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
@@ -364,7 +365,7 @@ export const VideoUploadModal: React.FC<Props> = ({
         </div>
 
         {/* Body */}
-        <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {errorMessage && (
             <div
               style={{

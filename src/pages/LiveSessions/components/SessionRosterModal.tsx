@@ -148,12 +148,11 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
         style={{
           width: '100%',
           maxWidth: '720px',
-          maxHeight: '88vh',
+          margin: 'auto',
           display: 'flex',
           flexDirection: 'column',
           borderRadius: '16px',
           padding: 0,
-          overflow: 'hidden',
           boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
           animation: 'fadeIn 0.2s ease-out',
         }}
@@ -266,7 +265,7 @@ export const SessionRosterModal: React.FC<Props> = ({ session, isOpen, onClose }
         </div>
 
         {/* Roster List */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px' }}>
+        <div style={{ flex: 1, padding: '16px 24px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {loading ? (
               <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>

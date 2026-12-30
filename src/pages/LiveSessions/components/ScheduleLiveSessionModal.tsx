@@ -845,7 +845,9 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '16px',
+        padding: '24px 16px',
+        overflowY: 'auto',
+        scrollbarWidth: 'none',
         background: 'var(--bg-overlay)',
         backdropFilter: 'blur(6px)',
       }}
@@ -904,14 +906,13 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
         style={{
           width: '100%',
           maxWidth: '860px',
-          maxHeight: '90vh',
+          margin: 'auto',
           display: 'flex',
           flexDirection: 'column',
           background: 'var(--bg-surface)',
           borderRadius: '16px',
           border: '1px solid var(--border-subtle)',
           boxShadow: 'var(--shadow-xl)',
-          overflow: 'hidden',
           position: 'relative',
         }}
       >
@@ -1053,7 +1054,6 @@ export const ScheduleLiveSessionModal: React.FC<Props> = ({
           ref={modalBodyRef}
           style={{
             padding: '24px',
-            overflowY: 'auto',
             flex: 1,
             display: 'flex',
             flexDirection: 'column',

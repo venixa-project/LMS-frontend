@@ -1578,7 +1578,7 @@ export const CreateAssessmentModal: React.FC<Props> = ({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
+        <div style={{ flex: 1, padding: '24px' }}>
           {/* ============================================================== */}
           {/* STEP 1: METHOD SELECTION & CORE ASSESSMENT SETTINGS            */}
           {/* ============================================================== */}
