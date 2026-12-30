@@ -164,8 +164,10 @@ export const PersonEditPage: React.FC = () => {
     } else if (isEmailTaken(email.trim(), id)) {
       errs.email = 'This email address is already registered to another account.';
     }
-    if (phone.trim() && !isValidPhone(phone)) {
-      errs.phone = 'Enter a valid phone number (7-15 digits, no letters).';
+    if (!phone.trim()) {
+      errs.phone = 'Contact phone number is required.';
+    } else if (!isValidPhone(phone)) {
+      errs.phone = 'Enter a valid 10-digit phone number (or +country code with 10-15 digits).';
     }
     if (!selectedMainDeptId) {
       errs.departmentId = 'Academic division / main department is required.';
@@ -367,13 +369,14 @@ export const PersonEditPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">{_ts('contact_phone_number_789511')}</label>
+              <label className="form-label">Contact Phone Number *</label>
               <div style={{ position: 'relative' }}>
                 <Phone size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="tel"
                   className="form-input"
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="9876543210"
+                  maxLength={18}
                   style={{ paddingLeft: '36px' }}
                   value={phone}
                   onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}

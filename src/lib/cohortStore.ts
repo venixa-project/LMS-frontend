@@ -65,14 +65,24 @@ export const useCohortStore = create<CohortState>((set, get) => ({
     try {
       const res = await cohortApi.list(params);
       const rawList = res.cohorts || [];
-      const cohortsMapped: Cohort[] = rawList.map((c: any) => ({
-        ...c,
-        startDate: typeof c.startDate === 'string' ? c.startDate : new Date(c.startDate).toISOString(),
-        endDate: typeof c.endDate === 'string' ? c.endDate : new Date(c.endDate).toISOString(),
-        learnerCount: c.learnerCount ?? c.members?.length ?? c._count?.members ?? 0,
-        studentIds: c.members?.map((m: any) => m.userId || m.user?.id) || c.studentIds || [],
-        instructorIds: Array.isArray(c.instructors) ? c.instructors : [],
-      }));
+      const cohortsMapped: Cohort[] = rawList.map((c: any) => {
+        const hasMembersArray = Array.isArray(c.members);
+        const studentMembers = hasMembersArray
+          ? c.members.filter(
+              (m: any) => !['instructor', 'trainer', 'lead', 'faculty'].includes(String(m.role || '').toLowerCase())
+            )
+          : [];
+        return {
+          ...c,
+          startDate: typeof c.startDate === 'string' ? c.startDate : new Date(c.startDate).toISOString(),
+          endDate: typeof c.endDate === 'string' ? c.endDate : new Date(c.endDate).toISOString(),
+          learnerCount: hasMembersArray ? studentMembers.length : (c.learnerCount ?? 0),
+          studentIds: hasMembersArray
+            ? studentMembers.map((m: any) => m.userId || m.user?.id).filter(Boolean)
+            : (c.studentIds || []),
+          instructorIds: Array.isArray(c.instructors) ? c.instructors : [],
+        };
+      });
 
       persistDemoCohorts(cohortsMapped);
       set({

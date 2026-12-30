@@ -4,7 +4,6 @@ import {
   Users,
   Activity,
   Calendar,
-  Sparkles,
   Info,
   ChevronRight,
   CalendarRange,
@@ -131,16 +130,6 @@ export const LearnerActivityGrowthChart: React.FC = () => {
             })()}
           </span>
           <span>Growth Velocity</span>
-        </div>
-        <div className="chart-stat-chip">
-          <Sparkles size={13} color="var(--accent-purple, #8b5cf6)" />
-          <span style={{ fontWeight: 700 }}>
-            {(() => {
-              const n = parseFloat(String(kpiSummary.retentionRate || '0').replace(/[^0-9.-]/g, ''));
-              return Number.isFinite(n) ? `${Math.min(100, Math.max(0, n))}%` : kpiSummary.retentionRate;
-            })()}
-          </span>
-          <span>Retention</span>
         </div>
       </div>
 

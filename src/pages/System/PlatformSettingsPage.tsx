@@ -300,6 +300,7 @@ export const PlatformSettingsPage: React.FC = () => {
                   <input
                     type="tel"
                     className="form-input"
+                    maxLength={18}
                     style={{ paddingLeft: '36px' }}
                     value={phone}
                     onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}

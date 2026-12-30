@@ -16,6 +16,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { PRIVACY_POLICY, TERMS_AND_CONDITIONS, LegalDocument } from '../../data/legalPolicies';
+import { isValidEmail, isValidPhone } from '../../lib/validation';
 
 export const LoginPage: React.FC = () => {
   const { t: _ts } = useTranslation('screens');
@@ -25,6 +26,7 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [activeLegalDoc, setActiveLegalDoc] = useState<'privacy' | 'terms' | null>(null);
 
   const { login, isLoading, error, clearError, isAuthenticated, user } = useAuthStore();
@@ -72,16 +74,36 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setPolicyError(null);
-    if (!email.trim() || !password.trim()) {
+    const rawIdentifier = email.trim();
+    const errs: { email?: string; password?: string } = {};
+
+    if (!rawIdentifier) {
+      errs.email = 'Email or mobile number is required.';
+    } else if (!rawIdentifier.includes('@') && /^[\d+\s()-]+$/.test(rawIdentifier)) {
+      if (!isValidPhone(rawIdentifier)) {
+        errs.email = 'Enter a valid 10-digit mobile number (or +country code with 10-15 digits).';
+      }
+    } else if (!isValidEmail(rawIdentifier)) {
+      errs.email = 'Please enter a valid email address or 10-digit mobile number.';
+    }
+
+    if (!password || !password.trim()) {
+      errs.password = 'Password is required.';
+    } else if (password.length < 6) {
+      errs.password = 'Password must be at least 6 characters.';
+    }
+
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
       return;
     }
+
     if (!acceptedPolicies) {
       setPolicyError('Please agree to the Privacy Policy and Terms and Conditions before signing in.');
       return;
     }
     sessionStorage.removeItem('venilearn_logged_out');
     clearError();
-    const rawIdentifier = email.trim();
     const normalizedIdentifier = rawIdentifier.includes('@') ? rawIdentifier.toLowerCase() : rawIdentifier;
     await login(normalizedIdentifier, password, searchParams.get('tenantId') || undefined);
     const storeState = useAuthStore.getState();
@@ -636,11 +658,17 @@ export const LoginPage: React.FC = () => {
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
                   if (error) clearError();
                 }}
                 className="campus-input"
               />
             </div>
+            {fieldErrors.email && (
+              <div style={{ color: '#DC2626', fontSize: '0.78rem', fontWeight: 600, marginTop: '5px' }}>
+                {fieldErrors.email}
+              </div>
+            )}
           </div>
 
           {/* Password Field */}
@@ -660,6 +688,7 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
                   if (error) clearError();
                 }}
                 className="campus-input campus-input-password"
@@ -673,6 +702,11 @@ export const LoginPage: React.FC = () => {
                 {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
             </div>
+            {fieldErrors.password && (
+              <div style={{ color: '#DC2626', fontSize: '0.78rem', fontWeight: 600, marginTop: '5px' }}>
+                {fieldErrors.password}
+              </div>
+            )}
           </div>
 
           {/* Forgot Password */}

@@ -633,7 +633,7 @@ export const LearningPathsPage: React.FC = () => {
   };
 
   // Save Path (Draft or Published)
-  const handleSavePath = (targetStatus: 'draft' | 'published') => {
+  const handleSavePath = async (targetStatus: 'draft' | 'published') => {
     setBuilderErrors([]);
 
     // Required field & duplicate title validation
@@ -675,7 +675,7 @@ export const LearningPathsPage: React.FC = () => {
     if (editingPathId) {
       // Editing existing path
       const existing = paths.find((p) => p.id === editingPathId);
-      const res = updatePath(editingPathId, {
+      const res = await updatePath(editingPathId, {
         title: formTitle.trim(),
         description: formDescription.trim(),
         objective: formObjective.trim(),
@@ -708,7 +708,7 @@ export const LearningPathsPage: React.FC = () => {
         return;
       }
       setIsBuilderOpen(false);
-      const updated = paths.find((p) => p.id === editingPathId);
+      const updated = useLearningPathStore.getState().paths.find((p) => p.id === editingPathId);
       if (updated) setSelectedPath(updated);
     } else {
       // Creating new path

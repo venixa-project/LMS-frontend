@@ -1390,7 +1390,7 @@ select.form-select option {
   justify-content: center;
   z-index: 1000;
   padding: 20px;
-  animation: fadeIn 0.15s ease-out;
+  animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Dark theme modal default CSS variables */
@@ -1458,7 +1458,7 @@ select.form-select option {
   flex-direction: column;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(84, 71, 255, 0.18);
   overflow: hidden;
-  animation: scaleUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: scaleUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-header {
@@ -1522,6 +1522,8 @@ select.form-select option {
 .modal-body {
   padding: 24px;
   overflow-y: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   background: #0B0B2A;
   color: #F8FAFC;
 }

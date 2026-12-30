@@ -144,6 +144,18 @@ export const ChangePasswordPage: React.FC = () => {
       setError('Password must be at least 8 characters long.');
       return;
     }
+    if (!/[A-Z]/.test(password)) {
+      setError('Password must include at least one uppercase letter.');
+      return;
+    }
+    if (!/[0-9]/.test(password)) {
+      setError('Password must include at least one number.');
+      return;
+    }
+    if (!/[!@#$%^&*]/.test(password)) {
+      setError('Password must include at least one special character (!@#$%^&*).');
+      return;
+    }
     if (password !== confirmation) {
       setError('Passwords do not match. Please re-enter.');
       return;

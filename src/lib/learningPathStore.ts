@@ -562,11 +562,11 @@ interface LearningPathState {
   getPathById: (id: string) => LearningPath | undefined;
   setSelectedPathId: (id: string | null) => void;
   createPath: (newPath: LearningPath) => { success: boolean; message: string; path?: LearningPath };
-  updatePath: (id: string, updates: Partial<LearningPath>) => { success: boolean; message: string };
+  updatePath: (id: string, updates: Partial<LearningPath>) => Promise<{ success: boolean; message: string }>;
   deletePath: (id: string) => Promise<{ success: boolean; message: string }>;
-  archivePath: (id: string) => { success: boolean; message: string };
-  publishPath: (id: string) => { success: boolean; message: string };
-  unpublishPath: (id: string) => { success: boolean; message: string };
+  archivePath: (id: string) => Promise<{ success: boolean; message: string }>;
+  publishPath: (id: string) => Promise<{ success: boolean; message: string }>;
+  unpublishPath: (id: string) => Promise<{ success: boolean; message: string }>;
   assignLearners: (
     id: string,
     assignments: {
@@ -579,6 +579,28 @@ interface LearningPathState {
   resetToDefaults: () => void;
 }
 
+const mapBackendPath = (p: any): LearningPath => ({
+  ...p,
+  organizationId: p.tenantId || p.organizationId || '',
+  courses:
+    Array.isArray(p.courses) && p.courses.length > 0
+      ? p.courses
+      : Array.isArray(p.pathCourses)
+        ? p.pathCourses.map((pc: any) => ({
+            courseId: pc.courseId || pc.course?.id,
+            order: pc.order || 1,
+            isRequired: pc.isRequired ?? true,
+            prerequisiteCourseIds: pc.prerequisiteCourseIds || [],
+            id: pc.course?.id || pc.courseId,
+            title: pc.course?.title || 'Course',
+            category: pc.course?.category || 'General',
+            durationHours: pc.course?.durationHours || 10,
+            status: pc.course?.status || 'published',
+          }))
+        : [],
+  prerequisites: Array.isArray(p.prerequisites) ? p.prerequisites : [],
+});
+
 export const useLearningPathStore = create<LearningPathState>((set, get) => ({
   isLoading: false,
   fetchPaths: async () => {
@@ -587,26 +609,7 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
       const res = await apiClient.get<any[]>('/learning-paths');
       const backendItems = res?.data;
       if (Array.isArray(backendItems)) {
-        const mappedPaths: LearningPath[] = backendItems.map((p: any) => ({
-          ...p,
-          organizationId: p.tenantId || p.organizationId || '',
-          courses: Array.isArray(p.courses) && p.courses.length > 0
-            ? p.courses
-            : Array.isArray(p.pathCourses)
-              ? p.pathCourses.map((pc: any) => ({
-                  courseId: pc.courseId || pc.course?.id,
-                  order: pc.order || 1,
-                  isRequired: pc.isRequired ?? true,
-                  prerequisiteCourseIds: pc.prerequisiteCourseIds || [],
-                  id: pc.course?.id || pc.courseId,
-                  title: pc.course?.title || 'Course',
-                  category: pc.course?.category || 'General',
-                  durationHours: pc.course?.durationHours || 10,
-                  status: pc.course?.status || 'published',
-                }))
-              : [],
-          prerequisites: Array.isArray(p.prerequisites) ? p.prerequisites : [],
-        }));
+        const mappedPaths: LearningPath[] = backendItems.map(mapBackendPath);
 
         // Backend PostgreSQL is the single source of truth; never merge or auto-upload cached paths from other sessions/tenants
         set({ paths: mappedPaths, isLoading: false });
@@ -709,7 +712,7 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
     return { success: true, message: 'Learning Path created successfully.', path: newPath };
   },
 
-  updatePath: (id: string, updates: Partial<LearningPath>) => {
+  updatePath: async (id: string, updates: Partial<LearningPath>) => {
     const { paths } = get();
     const existing = paths.find((p) => p.id === id);
     if (!existing) {
@@ -738,6 +741,7 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
       }
     }
 
+    const previousPaths = paths;
     const updated = paths.map((p) => {
       if (p.id === id) {
         return {
@@ -752,10 +756,41 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
     set({ paths: updated });
     persistPaths(updated);
 
-    // Sync update to backend
-    apiClient.put(`/learning-paths/${id}`, updates).catch((err) => {
-      console.warn('Backend learning path update note:', err);
-    });
+    // Sync update to backend PostgreSQL via PATCH and roll back if server fails
+    if (id && !id.startsWith('lp-')) {
+      const { courseIds: _omitCourseIds, courses, ...restUpdates } = updates as any;
+      const backendPayload: Record<string, any> = {
+        ...restUpdates,
+        ...(Array.isArray(courses)
+          ? {
+              courses: courses.map((c: LearningPathCourse, idx: number) => ({
+                courseId: c.courseId,
+                order: c.order || idx + 1,
+                isRequired: c.isRequired ?? true,
+                prerequisiteCourseIds: c.prerequisiteCourseIds || [],
+              })),
+            }
+          : {}),
+      };
+
+      try {
+        const res = await apiClient.patch<any>(`/learning-paths/${id}`, backendPayload);
+        if (res?.data && res.data.id) {
+          const syncedItem = mapBackendPath(res.data);
+          const syncedPaths = get().paths.map((p) => (p.id === id ? { ...p, ...syncedItem } : p));
+          set({ paths: syncedPaths });
+          persistPaths(syncedPaths);
+        }
+      } catch (err: any) {
+        console.error('Failed to update learning path on backend:', err);
+        set({ paths: previousPaths });
+        persistPaths(previousPaths);
+        return {
+          success: false,
+          message: err?.message || 'Failed to save learning path changes to server.',
+        };
+      }
+    }
 
     return { success: true, message: 'Learning Path updated successfully.' };
   },
@@ -784,11 +819,11 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
     return { success: true, message: 'Learning Path deleted successfully.' };
   },
 
-  archivePath: (id: string) => {
+  archivePath: async (id: string) => {
     return get().updatePath(id, { status: 'archived' });
   },
 
-  publishPath: (id: string) => {
+  publishPath: async (id: string) => {
     const path = get().getPathById(id);
     if (!path) return { success: false, message: 'Path not found.' };
     if (!path.courses || path.courses.length === 0) {
@@ -797,7 +832,7 @@ export const useLearningPathStore = create<LearningPathState>((set, get) => ({
     return get().updatePath(id, { status: 'published' });
   },
 
-  unpublishPath: (id: string) => {
+  unpublishPath: async (id: string) => {
     return get().updatePath(id, { status: 'draft' });
   },
 

@@ -59,11 +59,15 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
   const { kpiSummary, availableCourses, isLoading } = useDashboardFilters();
 
   const students = studentCount ?? kpiSummary.totalStudents;
-  const enrolledStudents = kpiSummary.totalEnrolledStudents;
+  const activeEnrollments = kpiSummary.activeEnrollmentsCount ?? kpiSummary.totalEnrolledStudents;
   const faculty = facultyCount ?? kpiSummary.totalFaculty;
   const coursesCount = kpiSummary.activeCourses ?? availableCourses.filter((c) => c.status === 'published').length;
   const completionRate = kpiSummary.courseCompletionRate ?? 0;
+  const completedCount = kpiSummary.completedEnrollmentsCount ?? 0;
+  const totalEnrollmentsCount = kpiSummary.totalEnrollmentsCount ?? activeEnrollments ?? 0;
   const avgPassedInExams = kpiSummary.assessmentPassRate ?? 0;
+  const passedExamsCount = kpiSummary.passedExamsCount ?? 0;
+  const evaluatedAttemptsCount = kpiSummary.evaluatedAttemptsCount ?? 0;
 
   const cards = [
     {
@@ -78,19 +82,6 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
       iconBg: 'rgba(37, 99, 235, 0.14)',
       borderColor: 'rgba(37, 99, 235, 0.28)',
       icon: Users,
-    },
-    {
-      key: 'enrolled',
-      to: '/enrollments',
-      label: t('coursesEnrollmentByStudents', { defaultValue: 'Courses Enrollment by Students' }),
-      value: enrolledStudents,
-      suffix: '',
-      subtitle: t('courseEnrollments', { defaultValue: 'Course enrollments' }),
-      color: '#10B981',
-      bgTint: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 65%)',
-      iconBg: 'rgba(16, 185, 129, 0.14)',
-      borderColor: 'rgba(16, 185, 129, 0.28)',
-      icon: GraduationCap,
     },
     {
       key: 'faculty',
@@ -119,12 +110,26 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
       icon: BookOpen,
     },
     {
+      key: 'enrolled',
+      to: '/enrollments',
+      label: 'Active Enrollments',
+      value: activeEnrollments,
+      suffix: '',
+      subtitle: t('registeredLearners', { defaultValue: 'Registered learners' }),
+      color: '#10B981',
+      bgTint: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-card) 65%)',
+      iconBg: 'rgba(16, 185, 129, 0.14)',
+      borderColor: 'rgba(16, 185, 129, 0.28)',
+      icon: GraduationCap,
+    },
+    {
       key: 'completion',
       to: '/reports',
-      label: t('courseCompletionRate', { defaultValue: 'Course Completion Rate' }),
+      label: t('enrollmentCompletionRate', { defaultValue: 'Enrollment Completion Rate' }),
       value: completionRate,
       suffix: '%',
-      subtitle: t('completedEnrollments', { defaultValue: 'Completed enrollments' }),
+      countText: `(${completedCount.toLocaleString()})`,
+      subtitle: `${completedCount.toLocaleString()} / ${totalEnrollmentsCount.toLocaleString()} ${t('completed', { defaultValue: 'completed' })}`,
       color: '#F59E0B',
       bgTint: 'linear-gradient(145deg, rgba(245, 158, 11, 0.09) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(245, 158, 11, 0.15)',
@@ -137,7 +142,8 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
       label: t('avgPassedInExams', { defaultValue: 'Avg Passed in Exams' }),
       value: avgPassedInExams,
       suffix: '%',
-      subtitle: t('examPassRateSubtitle', { defaultValue: 'Pass rate across exams' }),
+      countText: `(${passedExamsCount.toLocaleString()})`,
+      subtitle: `${passedExamsCount.toLocaleString()} / ${evaluatedAttemptsCount.toLocaleString()} ${t('passed', { defaultValue: 'passed' })}`,
       color: '#8B5CF6',
       bgTint: 'linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, var(--bg-card) 65%)',
       iconBg: 'rgba(139, 92, 246, 0.15)',
@@ -228,7 +234,22 @@ export const InstitutionKPIGrid: React.FC<Props> = ({
                   }}
                 />
               ) : (
-                <AnimatedCounter value={c.value} suffix={c.suffix} />
+                <>
+                  <AnimatedCounter value={c.value} suffix={c.suffix} />
+                  {(c as any).countText && (
+                    <span
+                      style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 700,
+                        opacity: 0.78,
+                        marginLeft: '6px',
+                        verticalAlign: 'baseline',
+                      }}
+                    >
+                      {(c as any).countText}
+                    </span>
+                  )}
+                </>
               )}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-muted)' }}>

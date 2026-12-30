@@ -35,8 +35,13 @@ export interface DashboardKPISummary {
   velocityPct: string;
   retentionRate: string;
   courseCompletionRate: number;
+  completedEnrollmentsCount?: number;
+  totalEnrollmentsCount?: number;
   averageAssessmentScore: number;
   assessmentPassRate: number;
+  passedExamsCount?: number;
+  evaluatedAttemptsCount?: number;
+  activeEnrollmentsCount?: number;
 }
 
 export interface RoleBreakdown {
@@ -343,8 +348,13 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
         velocityPct: backendKpis?.velocityPct ?? (courseLearners > 0 ? '+100%' : '0%'),
         retentionRate: backendKpis?.retentionRate ?? (courseLearners > 0 ? '100%' : '0%'),
         courseCompletionRate: Number(backendKpis?.courseCompletionRate ?? 0),
+        completedEnrollmentsCount: Number(backendKpis?.completedEnrollmentsCount ?? 0),
+        totalEnrollmentsCount: Number(backendKpis?.totalEnrollmentsCount ?? courseLearners ?? 0),
         averageAssessmentScore: Number(backendKpis?.averageAssessmentScore ?? 0),
         assessmentPassRate: Number(backendKpis?.assessmentPassRate ?? 0),
+        passedExamsCount: Number(backendKpis?.passedExamsCount ?? 0),
+        evaluatedAttemptsCount: Number(backendKpis?.evaluatedAttemptsCount ?? 0),
+        activeEnrollmentsCount: Number(backendKpis?.activeEnrollmentsCount ?? courseLearners),
       };
     }
 
@@ -362,8 +372,13 @@ export const DashboardFilterProvider: React.FC<{ children: ReactNode }> = ({ chi
       velocityPct: backendKpis?.velocityPct || (activeLearners > 0 ? '+100%' : '0%'),
       retentionRate: backendKpis?.retentionRate || '0%',
       courseCompletionRate: Number(backendKpis?.courseCompletionRate ?? 0),
+      completedEnrollmentsCount: Number(backendKpis?.completedEnrollmentsCount ?? 0),
+      totalEnrollmentsCount: Number(backendKpis?.totalEnrollmentsCount ?? totalEnrolled ?? 0),
       averageAssessmentScore: Number(backendKpis?.averageAssessmentScore ?? 0),
       assessmentPassRate: Number(backendKpis?.assessmentPassRate ?? 0),
+      passedExamsCount: Number(backendKpis?.passedExamsCount ?? 0),
+      evaluatedAttemptsCount: Number(backendKpis?.evaluatedAttemptsCount ?? 0),
+      activeEnrollmentsCount: Number(backendKpis?.activeEnrollmentsCount ?? totalEnrolled),
     };
   }, [backendKpis, peopleUsers, courseId, availableCourses]);
 

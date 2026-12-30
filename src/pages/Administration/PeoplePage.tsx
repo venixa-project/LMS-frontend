@@ -12,7 +12,7 @@ import {
   Users, UserPlus, Upload, Search, Filter, Mail, CheckCircle2,
   Clock, AlertCircle, X, Download, Shield, Eye, MoreHorizontal, MoreVertical,
   GraduationCap, Edit2, UserMinus, UserCheck, BookOpen, Award,
-  Calendar, Activity, ArrowRight, Check, Key
+  Calendar, Activity, ArrowRight, Check, Key, Trash2
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -30,10 +30,14 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
 
   const { users, toggleUserStatus, fetchPeople, isLoading, deleteUser, inviteUser, resetPassword } = usePeopleStore();
   const { departments, fetchDepartments } = useDepartmentStore();
+  const { cohorts, fetchCohorts } = useCohortStore();
+  const { courses, fetchCourses } = useCourseStore();
 
   useEffect(() => {
     fetchDepartments();
-  }, [fetchDepartments]);
+    fetchCohorts();
+    fetchCourses();
+  }, [fetchDepartments, fetchCohorts, fetchCourses]);
 
   useEffect(() => {
     fetchPeople();
@@ -123,6 +127,23 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [selectedUserDetail, setSelectedUserDetail] = useState<User | null>(null);
   const [statusChangeUser, setStatusChangeUser] = useState<User | null>(null);
+  const [deleteConfirmUser, setDeleteConfirmUser] = useState<User | null>(null);
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+  const [isDeletingUser, setIsDeletingUser] = useState(false);
+
+  useEffect(() => {
+    if (deleteConfirmUser) {
+      const raf = requestAnimationFrame(() => setIsDeleteModalVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    setIsDeleteModalVisible(false);
+  }, [deleteConfirmUser]);
+
+  const closeDeleteModal = () => {
+    if (isDeletingUser) return;
+    setIsDeleteModalVisible(false);
+    setTimeout(() => setDeleteConfirmUser(null), 200);
+  };
   const [facultyAssignUser, setFacultyAssignUser] = useState<User | null>(null);
   const [selectedCourseToAssign, setSelectedCourseToAssign] = useState(useCourseStore.getState().courses[0]?.id || '');
 
@@ -175,9 +196,19 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
         const firstName = String(r['firstName'] || r['First Name'] || r['first_name'] || '').trim();
         const lastName = String(r['lastName'] || r['Last Name'] || r['last_name'] || '').trim();
         const role = String(r['role'] || r['Role'] || r['activeRole'] || 'student').trim();
+        const phone = String(r['phone'] || r['Phone'] || r['mobile'] || r['Mobile'] || '').trim();
+        const phoneDigits = phone.replace(/\D/g, '');
+        const isPhoneValid =
+          phone !== '' &&
+          /^\+?[\d\s()-]+$/.test(phone) &&
+          (phone.startsWith('+')
+            ? phoneDigits.length >= 10 && phoneDigits.length <= 15
+            : phoneDigits.length === 10);
         let issue: string | undefined;
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) issue = 'Invalid Email';
         else if (!firstName) issue = 'Missing First Name';
+        else if (!phone) issue = 'Missing Phone';
+        else if (!isPhoneValid) issue = 'Invalid Phone';
         else if (seen.has(email)) issue = 'Duplicate Email';
         else if (users.some((u) => u.email.toLowerCase() === email)) issue = 'Already Registered';
         if (email) seen.add(email);
@@ -701,6 +732,18 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                   {u.status === 'active' ? <UserMinus size={14} /> : <UserCheck size={14} />}
                                   <span>{u.status === 'active' ? _ts('suspend_account_85766d') : _ts('activate_account_4f8c03')}</span>
                                 </button>
+
+                                <button
+                                  type="button"
+                                  className="action-menu-item action-menu-item-danger"
+                                  onClick={() => {
+                                    setActiveActionMenuId(null);
+                                    setDeleteConfirmUser(u);
+                                  }}
+                                >
+                                  <Trash2 size={14} />
+                                  <span>Delete Account</span>
+                                </button>
                               </>
                             )}
                           </div>
@@ -847,6 +890,18 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                                 {u.status === 'active' ? <UserMinus size={14} /> : <UserCheck size={14} />}
                                 <span>{u.status === 'active' ? _ts('suspend_account_85766d') : _ts('activate_account_4f8c03')}</span>
                               </button>
+
+                              <button
+                                type="button"
+                                className="action-menu-item action-menu-item-danger"
+                                onClick={() => {
+                                  setActiveActionMenuId(null);
+                                  setDeleteConfirmUser(u);
+                                }}
+                              >
+                                <Trash2 size={14} />
+                                <span>Delete Account</span>
+                              </button>
                             </>
                           )}
                         </div>
@@ -859,6 +914,81 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
           </tbody>
         </table>
       </div>
+
+      {/* Confirmation Modal for Delete Account */}
+      {deleteConfirmUser && (
+        <div
+          className="modal-overlay"
+          onClick={closeDeleteModal}
+          style={{
+            opacity: isDeleteModalVisible ? 1 : 0,
+            transition: 'opacity 200ms ease',
+          }}
+        >
+          <div
+            className="modal-card"
+            style={{
+              maxWidth: '480px',
+              width: '92%',
+              transform: isDeleteModalVisible ? 'scale(1) translateY(0)' : 'scale(0.95) translateY(10px)',
+              opacity: isDeleteModalVisible ? 1 : 0,
+              transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3 style={{ fontSize: '1.1rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#ffffff' }}>
+                <Trash2 size={18} />
+                Delete Account
+              </h3>
+              <button className="btn-icon" onClick={closeDeleteModal} style={{ color: '#ffffff' }}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body" style={{ padding: '22px 24px 16px' }}>
+              <p style={{ margin: '0 0 10px', fontSize: '0.94rem', lineHeight: 1.55, color: 'var(--text-main)', wordBreak: 'break-word' }}>
+                Are you sure you want to delete <strong>{deleteConfirmUser.displayName}</strong>{' '}
+                <span style={{ color: 'var(--text-secondary)' }}>({deleteConfirmUser.email})</span>?
+              </p>
+              <p className="text-muted text-xs" style={{ margin: 0, lineHeight: 1.5 }}>
+                This removes the account from active directories and allows the email to be re-onboarded fresh if needed later.
+              </p>
+            </div>
+            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', padding: '12px 24px 22px' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={isDeletingUser}
+                onClick={closeDeleteModal}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                disabled={isDeletingUser}
+                onClick={async () => {
+                  setIsDeletingUser(true);
+                  const target = deleteConfirmUser;
+                  const res = await deleteUser(target.id);
+                  setIsDeletingUser(false);
+                  if (res.success) {
+                    setActionNotice(`Account "${target.displayName}" deleted.`);
+                    setTimeout(() => setActionNotice(null), 4000);
+                    setIsDeleteModalVisible(false);
+                    setTimeout(() => setDeleteConfirmUser(null), 200);
+                  } else {
+                    setActionNotice(res.message || 'Failed to delete user.');
+                    setTimeout(() => setActionNotice(null), 4000);
+                  }
+                }}
+              >
+                {isDeletingUser ? 'Deleting...' : 'Delete Account'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Confirmation Modal for Activation / Deactivation */}
       {statusChangeUser && (
@@ -994,11 +1124,11 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   {selectedUserDetail.firstName?.[0]}
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.15rem', margin: 0 }}>{selectedUserDetail.displayName}</h3>
-                  <p className="text-muted text-xs">{selectedUserDetail.email}</p>
+                  <h3 style={{ fontSize: '1.15rem', margin: 0, color: '#ffffff' }}>{selectedUserDetail.displayName}</h3>
+                  <p style={{ margin: '2px 0 0 0', fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.92)' }}>{selectedUserDetail.email}</p>
                 </div>
               </div>
-              <button onClick={() => setSelectedUserDetail(null)} style={{ color: 'var(--text-muted)' }}>
+              <button onClick={() => setSelectedUserDetail(null)} style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
                 <X size={20} />
               </button>
             </div>
@@ -1047,7 +1177,7 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                   {/* Account & Enrollment Details */}
                   <div
                     style={{
-                      background: 'rgba(15, 23, 42, 0.75)',
+                      background: 'var(--bg-card)',
                       border: '1px solid var(--border-subtle)',
                       borderRadius: 'var(--radius-md)',
                       padding: '14px',
@@ -1066,12 +1196,26 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                       <div style={{ background: 'var(--bg-input)', padding: '8px 10px', borderRadius: '6px' }}>
                         <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>{_ts('roll_number_aeba82')}</span>
                         <strong style={{ color: 'var(--text-main)', fontFamily: 'monospace' }}>
-                          {selectedUserDetail.rollNo || `STU-2026-${selectedUserDetail.id.slice(-4)}`}
+                          {selectedUserDetail.rollNo || '—'}
                         </strong>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '8px 10px', borderRadius: '6px' }}>
                         <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>{_ts('academic_batch_a5d4c6')}</span>
-                        <strong style={{ color: 'var(--primary)' }}>{_ts('spring_2026_engineering_3bf29c')}</strong>
+                        {(() => {
+                          const assignedBatches = cohorts.filter(
+                            (c) =>
+                              (Array.isArray(c.studentIds) && c.studentIds.includes(selectedUserDetail.id)) ||
+                              (Array.isArray((c as any).members) &&
+                                (c as any).members.some((m: any) => (m?.userId || m?.user?.id || m) === selectedUserDetail.id))
+                          );
+                          return assignedBatches.length > 0 ? (
+                            <strong style={{ color: 'var(--primary)' }}>
+                              {assignedBatches.map((b) => b.name).join(', ')}
+                            </strong>
+                          ) : (
+                            <strong style={{ color: 'var(--text-muted)' }}>Unassigned</strong>
+                          );
+                        })()}
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '8px 10px', borderRadius: '6px' }}>
                         <span className="text-muted" style={{ display: 'block', fontSize: '0.72rem' }}>{_ts('authentication_c75f78')}</span>
@@ -1093,33 +1237,81 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '8px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                       {_ts('course_syllabus_progress_1fd437')}
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: 'var(--radius-md)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '4px' }}>
-                          <span style={{ fontWeight: 600 }}>{_ts('advanced_react_typescript_archit_0b2400')}</span>
-                          <strong>68% Completed</strong>
-                        </div>
-                        <div className="progress-bar-bg" style={{ height: '6px' }}>
-                          <div className="progress-bar-fill" style={{ width: '68%' }} />
-                        </div>
-                      </div>
+                    {(() => {
+                      const rawEnrollments: any[] = Array.isArray((selectedUserDetail as any).enrollments)
+                        ? (selectedUserDetail as any).enrollments
+                        : [];
+                      const enrolledCourses = rawEnrollments.length > 0
+                        ? rawEnrollments.map((enr: any) => {
+                            const matchedCourse = courses.find((c) => c.id === enr.courseId);
+                            return {
+                              id: enr.courseId || enr.id,
+                              title: matchedCourse?.title || enr.courseTitle || 'Course',
+                              progress: Math.round(Number(enr.progressPercentage ?? enr.progress ?? 0)),
+                            };
+                          })
+                        : courses
+                            .filter((c: any) => Array.isArray(c.enrolledStudentIds) && c.enrolledStudentIds.includes(selectedUserDetail.id))
+                            .map((c: any) => ({
+                              id: c.id,
+                              title: c.title,
+                              progress: 0,
+                            }));
 
-                      <div style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: 'var(--radius-md)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '4px' }}>
-                          <span style={{ fontWeight: 600 }}>{_ts('introduction_to_modern_postgresq_28a2e0')}</span>
-                          <strong style={{ color: 'var(--success)' }}>100% Completed</strong>
+                      if (enrolledCourses.length === 0) {
+                        return (
+                          <div style={{ background: 'var(--bg-input)', padding: '12px', borderRadius: 'var(--radius-md)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                            No enrolled courses or syllabus progress yet.
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                          {enrolledCourses.map((ec) => (
+                            <div key={ec.id} style={{ background: 'var(--bg-input)', padding: '10px 12px', borderRadius: 'var(--radius-md)' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '4px' }}>
+                                <span style={{ fontWeight: 600 }}>{ec.title}</span>
+                                <strong style={{ color: ec.progress >= 100 ? 'var(--success)' : undefined }}>
+                                  {ec.progress}% Completed
+                                </strong>
+                              </div>
+                              <div className="progress-bar-bg" style={{ height: '6px' }}>
+                                <div
+                                  className="progress-bar-fill"
+                                  style={{
+                                    width: `${Math.min(100, Math.max(0, ec.progress))}%`,
+                                    background: ec.progress >= 100 ? 'var(--success)' : undefined,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                        <div className="progress-bar-bg" style={{ height: '6px' }}>
-                          <div className="progress-bar-fill" style={{ width: '100%', background: 'var(--success)' }} />
-                        </div>
-                      </div>
-                    </div>
+                      );
+                    })()}
                   </div>
                 </div>
               )}
 
               {/* Faculty Workload View */}
-              {(selectedUserDetail.activeRole === 'trainer' || selectedUserDetail.activeRole === 'instructor') && (
+              {(selectedUserDetail.activeRole === 'trainer' || selectedUserDetail.activeRole === 'instructor') && (() => {
+                const facultyCourses = courses.filter(
+                  (c: any) =>
+                    c.instructorId === selectedUserDetail.id ||
+                    (Array.isArray(c.coInstructorIds) && c.coInstructorIds.includes(selectedUserDetail.id))
+                );
+                const totalEnrolledForFaculty = facultyCourses.reduce(
+                  (sum: number, c: any) => sum + Number(c.enrolledCount || 0),
+                  0
+                );
+                const facultyCohortsCount = cohorts.filter(
+                  (ch: any) =>
+                    (Array.isArray(ch.instructors) && ch.instructors.includes(selectedUserDetail.id)) ||
+                    ch.instructorId === selectedUserDetail.id
+                ).length;
+
+                return (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
                     <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '8px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
@@ -1127,16 +1319,18 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '10px' }}>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--primary)' }}>2 Courses</div>
+                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--primary)' }}>
+                          {facultyCourses.length} {facultyCourses.length === 1 ? 'Course' : 'Courses'}
+                        </div>
                         <div className="text-muted text-xs">{_ts('assigned_teaching_b522c9')}</div>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>142</div>
+                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>{totalEnrolledForFaculty}</div>
                         <div className="text-muted text-xs">{_ts('total_students_44da05')}</div>
                       </div>
                       <div style={{ background: 'var(--bg-input)', padding: '10px', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--warning)' }}>2 Sessions</div>
-                        <div className="text-muted text-xs">{_ts('scheduled_this_week_89fdca')}</div>
+                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--warning)' }}>{facultyCohortsCount}</div>
+                        <div className="text-muted text-xs">Assigned Batches</div>
                       </div>
                     </div>
                   </div>
@@ -1156,25 +1350,29 @@ export const PeoplePage: React.FC<Props> = ({ initialMode = 'all' }) => {
                       </button>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
-                        <div>
-                          <div style={{ fontWeight: 600, fontSize: '0.825rem' }}>{_ts('advanced_react_typescript_archit_0b2400')}</div>
-                          <span className="text-muted text-xs">{_ts('spring_2026_engineering_batch_528f7e')}</span>
-                        </div>
-                        <span className="badge badge-active">{_ts('lead_faculty_68d9a6')}</span>
+                    {facultyCourses.length === 0 ? (
+                      <div style={{ background: 'var(--bg-input)', padding: '12px', borderRadius: 'var(--radius-md)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                        No courses assigned yet.
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
-                        <div>
-                          <div style={{ fontWeight: 600, fontSize: '0.825rem' }}>{_ts('cloud_native_microservices_with__72fe52')}</div>
-                          <span className="text-muted text-xs">{_ts('summer_2026_cloud_architects_b11943')}</span>
-                        </div>
-                        <span className="badge badge-active">{_ts('co_instructor_be1740')}</span>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {facultyCourses.map((fc: any) => (
+                          <div key={fc.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
+                            <div>
+                              <div style={{ fontWeight: 600, fontSize: '0.825rem' }}>{fc.title}</div>
+                              <span className="text-muted text-xs">{fc.code || fc.status || 'Active'}</span>
+                            </div>
+                            <span className="badge badge-active">
+                              {fc.instructorId === selectedUserDetail.id ? _ts('lead_faculty_68d9a6') : _ts('co_instructor_be1740')}
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
-              )}
+                );
+              })()}
             </div>
 
             <div className="modal-footer" style={{ justifyContent: 'space-between' }}>

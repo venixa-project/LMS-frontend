@@ -20,7 +20,7 @@ import {
   Award, Download, ExternalLink, ShieldCheck, Search, Eye, Calendar,
   CheckCircle2, X, Printer, Lock, BookOpen, Clock, FileCheck,
   AlertTriangle, Filter, Users, Sparkles, RefreshCw, Sliders,
-  ShieldAlert, Building2, Check, Shield, FileText, ChevronRight
+  ShieldAlert, Building2, Check, Shield, FileText, ChevronRight, Trash2
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -31,6 +31,7 @@ export const CertificatesPage: React.FC = () => {
   const {
     certificates,
     revokeCertificate,
+    deleteCertificate,
     getCertificatesByLearner,
     getCertificatesForTrainer,
     issueCourseCertificate,
@@ -40,6 +41,21 @@ export const CertificatesPage: React.FC = () => {
   } = useCertificateStore();
 
   const [claimingCourseId, setClaimingCourseId] = useState<string | null>(null);
+  const [certToDelete, setCertToDelete] = useState<Certificate | null>(null);
+  const [isDeleteCertVisible, setIsDeleteCertVisible] = useState(false);
+
+  useEffect(() => {
+    if (certToDelete) {
+      const raf = requestAnimationFrame(() => setIsDeleteCertVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    setIsDeleteCertVisible(false);
+  }, [certToDelete]);
+
+  const closeDeleteCertModal = () => {
+    setIsDeleteCertVisible(false);
+    setTimeout(() => setCertToDelete(null), 200);
+  };
 
   const { courses, enrollments, fetchCourses } = useCourseStore();
   const { getStudents, getFaculty, fetchPeople } = usePeopleStore();
@@ -598,6 +614,14 @@ export const CertificatesPage: React.FC = () => {
                                   <ShieldAlert size={13} />
                                 </button>
                               )}
+                              <button
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => setCertToDelete(cert)}
+                                title="Delete Certificate"
+                                style={{ padding: '4px 8px', color: 'var(--danger)' }}
+                              >
+                                <Trash2 size={13} />
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -1609,6 +1633,56 @@ export const CertificatesPage: React.FC = () => {
                 style={{ background: 'var(--danger)', borderColor: 'var(--danger)' }}
               >
                 {_ts('confirm_revocation_176a5f')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {certToDelete && (
+        <div
+          className="modal-overlay"
+          onClick={closeDeleteCertModal}
+          style={{ opacity: isDeleteCertVisible ? 1 : 0, transition: 'opacity 200ms ease' }}
+        >
+          <div
+            className="modal-card"
+            style={{
+              maxWidth: '460px',
+              width: '92%',
+              transform: isDeleteCertVisible ? 'scale(1) translateY(0)' : 'scale(0.95) translateY(10px)',
+              opacity: isDeleteCertVisible ? 1 : 0,
+              transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3 style={{ fontSize: '1.1rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#ffffff' }}>
+                <Trash2 size={18} />
+                Delete Certificate
+              </h3>
+              <button className="btn-icon" onClick={closeDeleteCertModal} style={{ color: '#ffffff' }}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <p style={{ margin: 0, fontSize: '0.94rem', lineHeight: 1.55, wordBreak: 'break-word' }}>
+                Are you sure you want to delete certificate <strong>#{certToDelete.id}</strong> for{' '}
+                <strong>{certToDelete.learnerName}</strong>?
+              </p>
+            </div>
+            <div className="modal-footer" style={{ gap: '10px', justifyContent: 'flex-end' }}>
+              <button className="btn btn-secondary" onClick={closeDeleteCertModal}>
+                Cancel
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={() => {
+                  deleteCertificate(certToDelete.id);
+                  closeDeleteCertModal();
+                }}
+              >
+                Delete Certificate
               </button>
             </div>
           </div>

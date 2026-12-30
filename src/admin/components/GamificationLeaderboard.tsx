@@ -155,6 +155,12 @@ export const GamificationLeaderboard: React.FC = () => {
   }, [masterStudentRows, departmentId, courseId, searchQuery, rankingMetric]);
 
   // Pagination calculation
+  const isLearnerRanked = (l: StudentLeaderboardRow) =>
+    l.points > 0 || l.completedCourses > 0 || l.certifications > 0 || l.assessmentScore > 0;
+  const rankedCount = useMemo(
+    () => filteredAndSortedLearners.filter(isLearnerRanked).length,
+    [filteredAndSortedLearners]
+  );
   const totalItems = filteredAndSortedLearners.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
   const paginatedList = useMemo(() => {
@@ -245,7 +251,7 @@ export const GamificationLeaderboard: React.FC = () => {
         {/* View All & Learner Count */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span className="text-muted text-xs">
-            {totalItems} Ranked {totalItems === 1 ? 'Learner' : 'Learners'}
+            {rankedCount} Ranked {rankedCount === 1 ? 'Learner' : 'Learners'}
           </span>
           <button
             type="button"
@@ -417,11 +423,33 @@ export const GamificationLeaderboard: React.FC = () => {
             <tbody>
               {paginatedList.map((learner, idx) => {
                 const globalIndex = viewAll ? idx : (currentPage - 1) * itemsPerPage + idx;
-                const rankNumber = globalIndex + 1;
+                const hasActivity = isLearnerRanked(learner);
+                const rankNumber = hasActivity
+                  ? filteredAndSortedLearners.slice(0, globalIndex + 1).filter(isLearnerRanked).length
+                  : null;
 
                 // Subtle gold, silver, bronze rank indicators with WCAG 2.2 AA contrast
                 let rankBadge = null;
-                if (rankNumber === 1) {
+                if (rankNumber === null) {
+                  rankBadge = (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        padding: '2px 8px',
+                        borderRadius: '6px',
+                        background: isLight ? '#F8FAFC' : 'rgba(148, 163, 184, 0.1)',
+                        border: isLight ? '1px solid #E2E8F0' : '1px solid rgba(148, 163, 184, 0.25)',
+                        color: 'var(--text-muted)',
+                        fontWeight: 600,
+                        fontSize: '0.75rem',
+                      }}
+                      title="No XP or completed activity yet"
+                    >
+                      Unranked
+                    </span>
+                  );
+                } else if (rankNumber === 1) {
                   rankBadge = (
                     <span
                       style={{
@@ -557,7 +585,7 @@ export const GamificationLeaderboard: React.FC = () => {
                             justifyContent: 'center',
                             fontSize: '0.75rem',
                             fontWeight: 800,
-                            boxShadow: rankNumber <= 3 ? '0 3px 10px rgba(245, 158, 11, 0.28)' : '0 2px 6px rgba(84, 71, 255, 0.2)',
+                            boxShadow: rankNumber !== null && rankNumber <= 3 ? '0 3px 10px rgba(245, 158, 11, 0.28)' : '0 2px 6px rgba(84, 71, 255, 0.2)',
                           }}
                         >
                           {learner.name.slice(0, 2).toUpperCase()}

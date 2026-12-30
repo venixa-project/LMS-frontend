@@ -861,6 +861,7 @@ export const ProfilePage: React.FC = () => {
                     <input
                       type="tel"
                       className="form-input"
+                      maxLength={18}
                       value={phone}
                       onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                     />

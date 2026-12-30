@@ -2,20 +2,32 @@
  * Shared input sanitization and format validation helpers for LMS forms.
  */
 
-/** Strip letters and invalid characters from phone inputs while typing. */
+/** Strip letters and invalid characters from phone inputs while typing, capping digits (10 domestic, 15 with +country code). */
 export function sanitizePhoneInput(value: string): string {
-  const cleaned = value.replace(/[^\d+\s()-]/g, '');
-  // Keep '+' only at the very beginning
-  return cleaned.replace(/(?!^)\+/g, '');
+  const cleaned = value.replace(/[^\d+\s()-]/g, '').replace(/(?!^)\+/g, '');
+  const maxDigits = cleaned.trimStart().startsWith('+') ? 15 : 10;
+  let digitCount = 0;
+  let result = '';
+  for (const ch of cleaned) {
+    if (/\d/.test(ch)) {
+      if (digitCount >= maxDigits) continue;
+      digitCount += 1;
+    }
+    result += ch;
+  }
+  return result;
 }
 
-/** Validate a phone number (no letters, 7-15 digits). */
+/** Validate a phone number (no letters; 10 digits domestic, or 10-15 digits with +country code). */
 export function isValidPhone(value: string): boolean {
   const trimmed = value.trim();
   if (!trimmed) return false;
   if (!/^\+?[\d\s()-]+$/.test(trimmed)) return false;
   const digits = trimmed.replace(/\D/g, '');
-  return digits.length >= 7 && digits.length <= 15;
+  if (trimmed.startsWith('+')) {
+    return digits.length >= 10 && digits.length <= 15;
+  }
+  return digits.length === 10;
 }
 
 /** Validate common email addresses, including plus-address aliases. */

@@ -26,7 +26,7 @@ import { LANGUAGE_CHANGED_EVENT, syncWebLanguageFromBackend } from '../i18n';
 import { useTranslation } from 'react-i18next';
 
 export const AppShell: React.FC = () => {
-  const { t: _ts } = useTranslation('screens');
+  const { t: _ts, i18n } = useTranslation('screens');
   // 1. Auth & Router Hooks (always called at top level)
   const { user, isAuthenticated, isLoading, fetchNotifications } = useAuthStore();
   const location = useLocation();
@@ -39,9 +39,10 @@ export const AppShell: React.FC = () => {
       syncWebLanguageFromBackend().catch(() => {});
       const onLangChanged = () => {
         fetchNotifications();
-        useCourseStore.getState().fetchCourses().catch(() => {});
+        useCourseStore.getState().fetchCourses(true).catch(() => {});
         useAssessmentStore.getState().fetchAssessments().catch(() => {});
         useAnnouncementStore.getState().fetchAnnouncements().catch(() => {});
+        useLearningPathStore.getState().fetchPaths().catch(() => {});
       };
       window.addEventListener(LANGUAGE_CHANGED_EVENT, onLangChanged);
 
@@ -347,7 +348,7 @@ export const AppShell: React.FC = () => {
         <main className="main-content">
           <div className="page-body">
             <Breadcrumbs />
-            <Outlet />
+            <Outlet key={i18n.language} />
           </div>
         </main>
       </div>

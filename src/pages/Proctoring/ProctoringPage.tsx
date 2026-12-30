@@ -12,24 +12,11 @@ import { JitsiProctorDashboard } from './components/JitsiProctorDashboard';
 import {
   Shield, Eye, AlertTriangle, CheckCircle2, Clock, X,
   Filter, UserCheck, ShieldAlert, FileText, Camera, Video, Monitor, Lock,
-  Search, Check, ExternalLink, Pause, Play, AlertCircle, RefreshCw
+  Search, Check, Pause, Play, AlertCircle, RefreshCw
 } from 'lucide-react';
-import { buildJitsiUrls } from '../../lib/jitsiProctoring';
 import { proctoringSuites, PROCTORING_MODEL_SUITES, ProctoringSuiteType } from '../../lib/proctoringSuites';
 import { apiClient, buildFullUrl } from '../../lib/apiClient';
 import { useTranslation } from 'react-i18next';
-
-const resolveJitsiProctorUrl = (session: any): string => {
-  return buildJitsiUrls({
-    assessmentId: session?.assessmentId || 'assessment',
-    assessmentTitle: session?.assessmentTitle || 'Proctored Assessment',
-    candidateId: session?.learnerId || 'proctor',
-    candidateName: session?.learnerName || 'Proctor',
-    role: 'proctor',
-    jitsiRoomId: session?.jitsiRoomName || session?.jitsiRoomId,
-    customMeetUrl: session?.meetingUrl || session?.googleMeetUrl,
-  }).proctorWebUrl;
-};
 
 const resolveProctoringMediaUrl = (rawUrl?: string | null): string => {
   if (!rawUrl) return '';
@@ -1360,65 +1347,6 @@ export const ProctoringPage: React.FC = () => {
               </div>
 
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* Live Jitsi Video Proctoring Room for Faculty */}
-                <div
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(84, 71, 255, 0.12) 0%, rgba(236, 72, 153, 0.12) 100%)',
-                    border: '1px solid rgba(84, 71, 255, 0.35)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '12px 16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div
-                      style={{
-                        width: '34px',
-                        height: '34px',
-                        borderRadius: '8px',
-                        background: 'linear-gradient(135deg, #5447FF 0%, #EC4899 100%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#FFFFFF',
-                      }}
-                    >
-                      <Video size={16} />
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Video size={15} color="#5447FF" />
-                        Jitsi Meet Live Video Proctoring
-                      </div>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                        Live invigilation room ready for this assessment session
-                      </div>
-                    </div>
-                  </div>
-
-                  <a
-                    href={resolveJitsiProctorUrl(selectedSession)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-primary btn-sm"
-                    style={{
-                      background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
-                      border: 'none',
-                      fontWeight: 700,
-                      fontSize: '0.78rem',
-                      padding: '6px 14px',
-                      gap: '6px',
-                    }}
-                  >
-                    <ExternalLink size={13} />
-                    <span>Join Jitsi Proctor Room &rarr;</span>
-                  </a>
-                </div>
-
                 {/* Media Recording & 15-Second Pre-Warning Video Player */}
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
@@ -1591,165 +1519,216 @@ export const ProctoringPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Event Timeline with Jump-to-Timestamp */}
-                <div>
-                  <h4 style={{ fontSize: '0.95rem', marginBottom: '12px', fontWeight: 700 }}>
-                    {_ts('recorded_event_telemetry_d9c924')}{selectedSession.events.length} {_ts('items_9d89ac')}
-                  </h4>
+                {/* Event Timeline with Jump-to-Timestamp (Warnings & Violations Only) */}
+                {(() => {
+                  const warningEvents = selectedSession.events.filter(
+                    (evt) => evt.severity === 'warning' || evt.severity === 'critical'
+                  );
+                  return (
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '10px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <AlertTriangle size={16} color="#F59E0B" />
+                          <h4 style={{ fontSize: '0.95rem', margin: 0, fontWeight: 700 }}>
+                            Proctoring Warnings &amp; Violations
+                          </h4>
+                          <span
+                            className="badge"
+                            style={{
+                              fontSize: '0.72rem',
+                              padding: '2px 8px',
+                              borderRadius: '999px',
+                              background: warningEvents.length > 0 ? 'rgba(245, 158, 11, 0.14)' : 'rgba(16, 185, 129, 0.12)',
+                              color: warningEvents.length > 0 ? '#D97706' : '#059669',
+                              border: `1px solid ${warningEvents.length > 0 ? 'rgba(245, 158, 11, 0.35)' : 'rgba(16, 185, 129, 0.3)'}`,
+                              fontWeight: 700,
+                            }}
+                          >
+                            {warningEvents.length} {warningEvents.length === 1 ? 'Warning' : 'Warnings'}
+                          </span>
+                        </div>
+                      </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {selectedSession.events.map((evt) => {
-                      const isVideoEvidence =
-                        evt.evidenceSnapshot &&
-                        (evt.evidenceSnapshot.includes('.webm') ||
-                          evt.evidenceSnapshot.includes('.mp4') ||
-                          evt.evidenceSnapshot.includes('warning-video') ||
-                          evt.evidenceSnapshot.startsWith('data:video/') ||
-                          evt.category === 'warning_strike_video');
-
-                      const isAudioEvidence =
-                        evt.evidenceSnapshot &&
-                        (evt.evidenceSnapshot.includes('.mp3') ||
-                          evt.evidenceSnapshot.includes('.wav') ||
-                          evt.evidenceSnapshot.includes('audio-incident') ||
-                          evt.evidenceSnapshot.startsWith('data:audio/'));
-
-                      return (
+                      {warningEvents.length === 0 ? (
                         <div
-                          key={evt.id}
                           style={{
-                            background: 'var(--bg-input)',
-                            border: '1px solid var(--border-subtle)',
+                            padding: '18px 16px',
                             borderRadius: 'var(--radius-md)',
-                            padding: '12px 16px',
+                            background: 'rgba(16, 185, 129, 0.06)',
+                            border: '1px solid rgba(16, 185, 129, 0.22)',
                             display: 'flex',
-                            flexDirection: 'column',
-                            gap: '6px',
+                            alignItems: 'center',
+                            gap: '10px',
+                            color: 'var(--text-secondary)',
+                            fontSize: '0.84rem',
                           }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <button
-                                className="btn btn-secondary btn-sm"
-                                style={{ fontSize: '0.7rem', padding: '2px 8px', fontFamily: 'monospace' }}
-                                onClick={() => setActiveVideoTime(evt.relativeSeconds)}
-                              >
-                                <Play size={10} /> +{evt.relativeSeconds}s
-                              </button>
-                              <strong style={{ fontSize: '0.88rem', color: 'var(--text-main)' }}>{evt.title}</strong>
-                              <span
-                                className={`badge ${evt.severity === 'critical'
-                                  ? 'badge-failed'
-                                  : evt.severity === 'warning'
-                                    ? 'badge-warning'
-                                    : 'badge-secondary'
-                                  }`}
-                                style={{ fontSize: '0.65rem' }}
-                              >
-                                {evt.severity}
-                              </span>
-                            </div>
-
-                            <div className="text-muted text-xs">
-                              {new Date(evt.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                            </div>
-                          </div>
-
-                          <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                            {evt.description}
-                          </p>
-
-                          {/* 15-Second Pre-Warning Video Evidence Player */}
-                          {evt.evidenceSnapshot && isVideoEvidence && (
-                            <div style={{ marginTop: '10px', padding: '12px', background: 'rgba(0, 0, 0, 0.45)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(239, 68, 68, 0.35)' }}>
-                              <div style={{ fontSize: '0.78rem', color: '#F87171', marginBottom: '8px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-                                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <Video size={14} color="#EF4444" />
-                                  15-Second Pre-Warning Incident Video Clip (15s pre-roll leading to violation)
-                                </span>
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  style={{ fontSize: '0.7rem', padding: '2px 8px' }}
-                                  onClick={() => {
-                                    setVideoLoadError(false);
-                                    setVideoLoadError(false);
-                                    setActiveVideoSource(resolveProctoringMediaUrl(evt.evidenceSnapshot));
-                                    setActiveVideoTitle(`15s Pre-Warning Proof: ${evt.title}`);
-                                    setIsVideoPlaying(true);
-                                  }}
-                                >
-                                  <Play size={10} /> {_ts('play_in_main_screen_0dc2f4')}
-                                </button>
-                              </div>
-                              <video
-                                src={resolveProctoringMediaUrl(evt.evidenceSnapshot)}
-                                controls
-                                preload="metadata"
-                                style={{
-                                  width: '100%',
-                                  maxHeight: '260px',
-                                  borderRadius: '6px',
-                                  background: '#000',
-                                  display: 'block',
-                                }}
-                              />
-                            </div>
-                          )}
-
-                          {/* Audio Evidence Player */}
-                          {evt.evidenceSnapshot && isAudioEvidence && (
-                            <div style={{ marginTop: '8px', padding: '10px', background: 'rgba(0, 0, 0, 0.25)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                              <div style={{ fontSize: '0.74rem', color: '#93C5FD', marginBottom: '6px', fontWeight: 600 }}>
-                                {_ts('sustained_audio_speech_incident__075246')}
-                              </div>
-                              <audio src={resolveProctoringMediaUrl(evt.evidenceSnapshot)} controls style={{ width: '100%' }} />
-                            </div>
-                          )}
-
-                          {/* Static Snapshot Evidence */}
-                          {evt.evidenceSnapshot && !isVideoEvidence && !isAudioEvidence && (
-                            <div style={{ marginTop: '8px', padding: '8px', background: 'rgba(0, 0, 0, 0.25)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                              <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: '6px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                <Camera size={13} color="#F59E0B" />
-                                {_ts('captured_ai_video_frame_evidence_7e2c99')}
-                              </div>
-                              <img
-                                src={evt.evidenceSnapshot}
-                                alt="Proctoring Incident Snapshot"
-                                style={{
-                                  maxWidth: '340px',
-                                  maxHeight: '200px',
-                                  borderRadius: '4px',
-                                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                                  display: 'block',
-                                  objectFit: 'contain',
-                                  background: '#000',
-                                }}
-                              />
-                            </div>
-                          )}
-
-                          {evt.studentExplanation && (
-                            <div
-                              style={{
-                                background: 'rgba(84, 71, 255, 0.08)',
-                                border: '1px solid rgba(84, 71, 255, 0.25)',
-                                padding: '8px 12px',
-                                borderRadius: 'var(--radius-sm)',
-                                fontSize: '0.78rem',
-                                marginTop: '4px',
-                              }}
-                            >
-                              <strong style={{ color: '#818CF8' }}>{_ts('student_context_note_04f61b')} </strong>
-                              "{evt.studentExplanation}"
-                            </div>
-                          )}
+                          <CheckCircle2 size={18} color="#10B981" />
+                          <span>No proctoring warnings or violations were recorded during this session.</span>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                          {warningEvents.map((evt) => {
+                            const isCritical = evt.severity === 'critical';
+                            const accentColor = isCritical ? '#EF4444' : '#F59E0B';
+                            const isVideoEvidence =
+                              evt.evidenceSnapshot &&
+                              (evt.evidenceSnapshot.includes('.webm') ||
+                                evt.evidenceSnapshot.includes('.mp4') ||
+                                evt.evidenceSnapshot.includes('warning-video') ||
+                                evt.evidenceSnapshot.startsWith('data:video/') ||
+                                evt.category === 'warning_strike_video');
+
+                            const isAudioEvidence =
+                              evt.evidenceSnapshot &&
+                              (evt.evidenceSnapshot.includes('.mp3') ||
+                                evt.evidenceSnapshot.includes('.wav') ||
+                                evt.evidenceSnapshot.includes('audio-incident') ||
+                                evt.evidenceSnapshot.startsWith('data:audio/'));
+
+                            return (
+                              <div
+                                key={evt.id}
+                                style={{
+                                  background: isCritical ? 'rgba(239, 68, 68, 0.04)' : 'rgba(245, 158, 11, 0.04)',
+                                  border: `1px solid ${isCritical ? 'rgba(239, 68, 68, 0.22)' : 'rgba(245, 158, 11, 0.24)'}`,
+                                  borderLeft: `4px solid ${accentColor}`,
+                                  borderRadius: 'var(--radius-md)',
+                                  padding: '12px 16px',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '8px',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                    <button
+                                      type="button"
+                                      className="btn btn-secondary btn-sm"
+                                      style={{
+                                        fontSize: '0.72rem',
+                                        padding: '3px 9px',
+                                        fontFamily: 'monospace',
+                                        borderRadius: '999px',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '4px',
+                                      }}
+                                      onClick={() => setActiveVideoTime(evt.relativeSeconds)}
+                                    >
+                                      <Play size={10} /> +{evt.relativeSeconds}s
+                                    </button>
+                                    <strong style={{ fontSize: '0.88rem', color: 'var(--text-main)' }}>{evt.title}</strong>
+                                    <span
+                                      className={`badge ${isCritical ? 'badge-failed' : 'badge-warning'}`}
+                                      style={{ fontSize: '0.66rem', textTransform: 'capitalize' }}
+                                    >
+                                      {evt.severity}
+                                    </span>
+                                  </div>
+
+                                  <div className="text-muted text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                    {new Date(evt.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                                  </div>
+                                </div>
+
+                                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                                  {evt.description}
+                                </p>
+
+                                {/* 15-Second Pre-Warning Video Evidence Player */}
+                                {evt.evidenceSnapshot && isVideoEvidence && (
+                                  <div style={{ marginTop: '4px', padding: '12px', background: 'rgba(0, 0, 0, 0.45)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(239, 68, 68, 0.35)' }}>
+                                    <div style={{ fontSize: '0.78rem', color: '#F87171', marginBottom: '8px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <Video size={14} color="#EF4444" />
+                                        15-Second Pre-Warning Incident Video Clip (15s pre-roll leading to violation)
+                                      </span>
+                                      <button
+                                        type="button"
+                                        className="btn btn-secondary btn-sm"
+                                        style={{ fontSize: '0.7rem', padding: '2px 8px' }}
+                                        onClick={() => {
+                                          setVideoLoadError(false);
+                                          setActiveVideoSource(resolveProctoringMediaUrl(evt.evidenceSnapshot));
+                                          setActiveVideoTitle(`15s Pre-Warning Proof: ${evt.title}`);
+                                          setIsVideoPlaying(true);
+                                        }}
+                                      >
+                                        <Play size={10} /> {_ts('play_in_main_screen_0dc2f4')}
+                                      </button>
+                                    </div>
+                                    <video
+                                      src={resolveProctoringMediaUrl(evt.evidenceSnapshot)}
+                                      controls
+                                      preload="metadata"
+                                      style={{
+                                        width: '100%',
+                                        maxHeight: '260px',
+                                        borderRadius: '6px',
+                                        background: '#000',
+                                        display: 'block',
+                                      }}
+                                    />
+                                  </div>
+                                )}
+
+                                {/* Audio Evidence Player */}
+                                {evt.evidenceSnapshot && isAudioEvidence && (
+                                  <div style={{ marginTop: '4px', padding: '10px', background: 'rgba(0, 0, 0, 0.25)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+                                    <div style={{ fontSize: '0.74rem', color: '#93C5FD', marginBottom: '6px', fontWeight: 600 }}>
+                                      {_ts('sustained_audio_speech_incident__075246')}
+                                    </div>
+                                    <audio src={resolveProctoringMediaUrl(evt.evidenceSnapshot)} controls style={{ width: '100%' }} />
+                                  </div>
+                                )}
+
+                                {/* Static Snapshot Evidence */}
+                                {evt.evidenceSnapshot && !isVideoEvidence && !isAudioEvidence && (
+                                  <div style={{ marginTop: '4px', padding: '8px', background: 'rgba(0, 0, 0, 0.25)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+                                    <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: '6px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                      <Camera size={13} color="#F59E0B" />
+                                      {_ts('captured_ai_video_frame_evidence_7e2c99')}
+                                    </div>
+                                    <img
+                                      src={evt.evidenceSnapshot}
+                                      alt="Proctoring Incident Snapshot"
+                                      style={{
+                                        maxWidth: '340px',
+                                        maxHeight: '200px',
+                                        borderRadius: '4px',
+                                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                                        display: 'block',
+                                        objectFit: 'contain',
+                                        background: '#000',
+                                      }}
+                                    />
+                                  </div>
+                                )}
+
+                                {evt.studentExplanation && (
+                                  <div
+                                    style={{
+                                      background: 'rgba(84, 71, 255, 0.08)',
+                                      border: '1px solid rgba(84, 71, 255, 0.25)',
+                                      padding: '8px 12px',
+                                      borderRadius: 'var(--radius-sm)',
+                                      fontSize: '0.78rem',
+                                      marginTop: '2px',
+                                    }}
+                                  >
+                                    <strong style={{ color: '#818CF8' }}>{_ts('student_context_note_04f61b')} </strong>
+                                    "{evt.studentExplanation}"
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Student Appeal if submitted */}
                 {selectedSession.studentAppeal && (

@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { usePeopleStore } from '../../lib/peopleStore';
 import { useCohortStore } from '../../lib/cohortStore';
 import { useCourseStore } from '../../lib/courseStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
 import { User, RoleName, UserAccountStatus } from '../../types';
-import { isValidEmail, isValidPhone, sanitizePhoneInput } from '../../lib/validation';
+import { getLocalTodayStr, isValidEmail, isValidPhone, sanitizePhoneInput } from '../../lib/validation';
 import {
   UserPlus, GraduationCap, Shield, Users, ArrowLeft,
   CheckCircle2, AlertCircle, Sparkles, Building, BookOpen,
-  Briefcase, Mail, Phone, Hash, Award, Check, X, GitBranch
+  Briefcase, Mail, Phone, Hash, Award, Check, X, GitBranch, ChevronDown
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -86,20 +86,32 @@ export const PersonCreatePage: React.FC = () => {
     return departments.find((d) => d.id === selectedSubDeptId);
   }, [departments, selectedSubDeptId]);
 
-  const [status, setStatus] = useState<UserAccountStatus>('active');
+  const status: UserAccountStatus = 'invited';
 
   // Student specific
   const [rollNo, setRollNo] = useState('');
-  const [cohortName, setCohortName] = useState(cohorts[0]?.name || 'Spring 2026 Engineering');
-  const [admissionDate, setAdmissionDate] = useState('2026-10-22');
+  const [cohortName, setCohortName] = useState('');
+  const [isCohortDropdownOpen, setIsCohortDropdownOpen] = useState(false);
+  const cohortDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (cohortDropdownRef.current && !cohortDropdownRef.current.contains(e.target as Node)) {
+        setIsCohortDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+  const [admissionDate, setAdmissionDate] = useState(() => getLocalTodayStr());
   const [guardianName, setGuardianName] = useState('');
   const [guardianPhone, setGuardianPhone] = useState('');
 
   // Faculty specific
   const [facultyEmpId, setFacultyEmpId] = useState('');
   const [facultyTitle, setFacultyTitle] = useState('Lead Trainer / Professor');
-  const [specialization, setSpecialization] = useState('Full-Stack Software Architecture');
-  const [selectedCourses, setSelectedCourses] = useState<string[]>([useCourseStore.getState().courses[0]?.id || '']);
+  const [specialization, setSpecialization] = useState('');
+  const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
 
   // Staff specific
   const [staffEmpId, setStaffEmpId] = useState('');
@@ -144,18 +156,16 @@ export const PersonCreatePage: React.FC = () => {
       const children = departments.filter((d) => d.parentId === firstMain.id);
       setSelectedSubDeptId(children.length > 0 ? children[0].id : '');
     }
-    setStatus('active');
-
     setRollNo('');
-    setCohortName(cohorts[0]?.name || 'Spring 2026 Engineering');
-    setAdmissionDate('2026-10-22');
+    setCohortName('');
+    setAdmissionDate(getLocalTodayStr());
     setGuardianName('');
     setGuardianPhone('');
 
     setFacultyEmpId('');
     setFacultyTitle('Lead Trainer / Professor');
-    setSpecialization('Full-Stack Software Architecture');
-    setSelectedCourses([useCourseStore.getState().courses[0]?.id || '']);
+    setSpecialization('');
+    setSelectedCourses([]);
 
     setStaffEmpId('');
     setStaffRoleTitle('Academic Operations Coordinator');
@@ -165,8 +175,8 @@ export const PersonCreatePage: React.FC = () => {
     setShowDiscardPrompt(false);
 
     if (nextRoleType === 'student') {
-      setCohortName(cohorts[0]?.name || 'Spring 2026 Engineering');
-      setAdmissionDate('2026-10-22');
+      setCohortName('');
+      setAdmissionDate(getLocalTodayStr());
     }
   };
 
@@ -214,12 +224,14 @@ export const PersonCreatePage: React.FC = () => {
       errs.email = 'This email address is already in use by another person.';
     }
 
-    if (phone.trim() && !isValidPhone(phone)) {
-      errs.phone = 'Enter a valid phone number (7-15 digits, no letters).';
+    if (!phone.trim()) {
+      errs.phone = 'Contact phone number is required.';
+    } else if (!isValidPhone(phone)) {
+      errs.phone = 'Enter a valid 10-digit phone number (or +country code with 10-15 digits).';
     }
 
     if (activeRoleType === 'student' && guardianPhone.trim() && !isValidPhone(guardianPhone)) {
-      errs.guardianPhone = 'Enter a valid guardian phone number (7-15 digits, no letters).';
+      errs.guardianPhone = 'Enter a valid 10-digit guardian phone number (or +country code with 10-15 digits).';
     }
 
     if (activeRoleType === 'student' && !rollNo.trim()) {
@@ -243,7 +255,11 @@ export const PersonCreatePage: React.FC = () => {
     }
 
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    if (Object.keys(errs).length > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return false;
+    }
+    return true;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -273,7 +289,7 @@ export const PersonCreatePage: React.FC = () => {
       rollNo: activeRoleType === 'student' ? rollNo.trim() : undefined,
       specialization: activeRoleType === 'faculty' ? specialization.trim() : (activeRoleType === 'student' && selectedSubDept ? selectedSubDept.name : undefined),
       eligibleCourseIds: activeRoleType === 'faculty' ? selectedCourses : undefined,
-      createdAt: new Date().toISOString(),
+      createdAt: admissionDate ? new Date(`${admissionDate}T00:00:00`).toISOString() : new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
 
@@ -296,6 +312,7 @@ export const PersonCreatePage: React.FC = () => {
       }
     } else {
       setErrors({ form: res.message });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -503,13 +520,14 @@ export const PersonCreatePage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">{_ts('contact_phone_number_optional_3d2242')}</label>
+              <label className="form-label">Contact Phone Number *</label>
               <div style={{ position: 'relative' }}>
                 <Phone size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="tel"
                   className="form-input"
-                  placeholder="+1 (555) 019-2834"
+                  placeholder="9876543210"
+                  maxLength={18}
                   style={{ paddingLeft: '36px' }}
                   value={phone}
                   onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
@@ -604,19 +622,6 @@ export const PersonCreatePage: React.FC = () => {
                   : _ts('this_academic_division_has_no_su_356db1')}
               </span>
             </div>
-
-            {/* Account Status */}
-            <div className="form-group">
-              <label className="form-label">{_ts('account_provisioning_status_2dd749')}</label>
-              <select
-                className="form-select"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as UserAccountStatus)}
-              >
-                <option value="pending_approval">{_ts('pending_dean_admin_review_e9d275')}</option>
-                <option value="invited">{_ts('invited_awaiting_password_setup_d8f5bc')}</option>
-              </select>
-            </div>
           </div>
 
           {/* Academic Hierarchy Path Confirmation */}
@@ -642,7 +647,7 @@ export const PersonCreatePage: React.FC = () => {
               </strong>
               {selectedSubDept ? (
                 <>
-                  <span style={{ color: 'var(--primary)', fontWeight: 700 }}>{_ts('rarr_2ee55a')}</span>
+                  <span style={{ color: 'var(--primary)', fontWeight: 700 }}>→</span>
                   <span className="badge badge-primary" style={{ fontWeight: 600 }}>
                     {selectedSubDept.name} ({selectedSubDept.code})
                   </span>
@@ -686,19 +691,114 @@ export const PersonCreatePage: React.FC = () => {
                   {errors.rollNo && <span className="form-error-msg">{errors.rollNo}</span>}
                 </div>
 
-                <div className="form-group">
+                <div className="form-group" ref={cohortDropdownRef} style={{ position: 'relative' }}>
                   <label className="form-label">{_ts('primary_cohort_batch_section_abc5ff')}</label>
-                  <select
-                    className="form-select"
-                    value={cohortName}
-                    onChange={(e) => setCohortName(e.target.value)}
+                  <button
+                    type="button"
+                    className="form-input"
+                    onClick={() => setIsCohortDropdownOpen((prev) => !prev)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      width: '100%',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      background: 'var(--bg-input)',
+                      color: cohortName ? 'var(--text-main)' : 'var(--text-muted)',
+                      borderColor: isCohortDropdownOpen ? 'var(--primary)' : undefined,
+                    }}
                   >
-                    {cohorts.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name} ({c.code}{_ts('bull_cap_7d0303')} {c.capacity}
-                      </option>
-                    ))}
-                  </select>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {cohortName || 'No Cohort (Assign Later)'}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      color="var(--text-muted)"
+                      style={{
+                        flexShrink: 0,
+                        transform: isCohortDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.15s ease',
+                      }}
+                    />
+                  </button>
+                  {isCohortDropdownOpen && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: 'calc(100% + 6px)',
+                        left: 0,
+                        right: 0,
+                        zIndex: 50,
+                        background: 'var(--bg-card)',
+                        border: '1px solid var(--border-subtle)',
+                        borderRadius: '12px',
+                        boxShadow: '0 12px 28px rgba(15, 23, 42, 0.14)',
+                        maxHeight: '220px',
+                        overflowY: 'auto',
+                        padding: '6px',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCohortName('');
+                          setIsCohortDropdownOpen(false);
+                        }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          width: '100%',
+                          padding: '9px 12px',
+                          borderRadius: '8px',
+                          border: 'none',
+                          background: cohortName === '' ? 'var(--primary-light, rgba(99, 102, 241, 0.1))' : 'transparent',
+                          color: cohortName === '' ? 'var(--primary)' : 'var(--text-muted)',
+                          fontWeight: cohortName === '' ? 700 : 500,
+                          fontSize: '0.86rem',
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span>No Cohort (Assign Later)</span>
+                        {cohortName === '' && <Check size={14} />}
+                      </button>
+                      {cohorts.map((c) => {
+                        const isSelected = cohortName === c.name;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => {
+                              setCohortName(c.name);
+                              setIsCohortDropdownOpen(false);
+                            }}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              width: '100%',
+                              padding: '9px 12px',
+                              borderRadius: '8px',
+                              border: 'none',
+                              background: isSelected ? 'var(--primary-light, rgba(99, 102, 241, 0.1))' : 'transparent',
+                              color: isSelected ? 'var(--primary)' : 'var(--text-main)',
+                              fontWeight: isSelected ? 700 : 500,
+                              fontSize: '0.86rem',
+                              textAlign: 'left',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {c.name}
+                            </span>
+                            {isSelected && <Check size={14} />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 <div className="form-group">
@@ -730,7 +830,8 @@ export const PersonCreatePage: React.FC = () => {
                   <input
                     type="tel"
                     className="form-input"
-                    placeholder="+1 555-019-9988"
+                    placeholder="9876543210"
+                    maxLength={18}
                     value={guardianPhone}
                     onChange={(e) => setGuardianPhone(sanitizePhoneInput(e.target.value))}
                   />
@@ -797,52 +898,88 @@ export const PersonCreatePage: React.FC = () => {
 
               {/* Permitted Courses Allocation */}
               <div>
-                <label className="form-label" style={{ marginBottom: '8px' }}>
-                  {_ts('permitted_curriculum_teaching_sc_c729da')}
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px' }}>
-                  {useCourseStore.getState().courses.map((crs) => {
-                    const isSelected = selectedCourses.includes(crs.id);
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                  <label className="form-label" style={{ margin: 0 }}>
+                    {_ts('permitted_curriculum_teaching_sc_c729da')}
+                  </label>
+                  {(() => {
+                    const allCourses = useCourseStore.getState().courses || [];
+                    if (allCourses.length === 0) return null;
+                    const allSelected = allCourses.length > 0 && selectedCourses.length === allCourses.length;
                     return (
-                      <div
-                        key={crs.id}
-                        onClick={() => toggleCourseSelection(crs.id)}
-                        style={{
-                          background: isSelected ? 'rgba(99, 102, 241, 0.1)' : 'var(--bg-card)',
-                          border: `1px solid ${isSelected ? 'var(--primary)' : 'var(--border-subtle)'}`,
-                          borderRadius: 'var(--radius-sm)',
-                          padding: '10px 12px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px',
-                          cursor: 'pointer',
-                          transition: 'all 0.15s ease'
-                        }}
-                      >
-                        <div style={{
-                          width: '18px',
-                          height: '18px',
-                          borderRadius: '4px',
-                          border: `1px solid ${isSelected ? 'var(--primary)' : 'var(--border-subtle)'}`,
-                          background: isSelected ? 'var(--primary)' : 'transparent',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#fff',
-                          flexShrink: 0
-                        }}>
-                          {isSelected && <Check size={12} strokeWidth={3} />}
-                        </div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {crs.title}
-                          </div>
-                          <span className="text-muted text-xs">{crs.level} {_ts('bull_8d0ebc')} {crs.category}</span>
-                        </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span className="badge badge-secondary" style={{ fontSize: '0.72rem' }}>
+                          {selectedCourses.length} / {allCourses.length} selected
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-xs"
+                          onClick={() =>
+                            setSelectedCourses(allSelected ? [] : allCourses.map((c) => c.id))
+                          }
+                          style={{ fontSize: '0.75rem', fontWeight: 600 }}
+                        >
+                          {allSelected ? 'Clear All' : 'Select All'}
+                        </button>
                       </div>
                     );
-                  })}
+                  })()}
                 </div>
+
+                {useCourseStore.getState().courses.length === 0 ? (
+                  <div style={{ padding: '14px', borderRadius: '10px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '0.82rem', textAlign: 'center' }}>
+                    No courses available yet. You can assign courses later after creating them.
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: '10px', maxHeight: '240px', overflowY: 'auto', paddingRight: '2px' }}>
+                    {useCourseStore.getState().courses.map((crs) => {
+                      const isSelected = selectedCourses.includes(crs.id);
+                      return (
+                        <button
+                          key={crs.id}
+                          type="button"
+                          onClick={() => toggleCourseSelection(crs.id)}
+                          style={{
+                            background: isSelected ? 'rgba(99, 102, 241, 0.08)' : 'var(--bg-card)',
+                            border: `1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                            borderRadius: '10px',
+                            padding: '10px 12px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            transition: 'all 0.15s ease',
+                            boxShadow: isSelected ? '0 2px 8px rgba(99, 102, 241, 0.12)' : 'none',
+                          }}
+                        >
+                          <div style={{
+                            width: '18px',
+                            height: '18px',
+                            borderRadius: '5px',
+                            border: `1.5px solid ${isSelected ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                            background: isSelected ? 'var(--primary)' : 'transparent',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#fff',
+                            flexShrink: 0,
+                          }}>
+                            {isSelected && <Check size={12} strokeWidth={3} />}
+                          </div>
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ fontSize: '0.83rem', fontWeight: 600, color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {crs.title}
+                            </div>
+                            <span className="text-muted text-xs" style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {[crs.level, crs.category].filter(Boolean).join(' • ') || 'Course'}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -896,6 +1033,28 @@ export const PersonCreatePage: React.FC = () => {
             </div>
           )}
         </div>
+
+        {/* Inline Validation / Submission Summary near Action Bar */}
+        {Object.keys(errors).length > 0 && (
+          <div
+            className="card"
+            style={{
+              padding: '12px 16px',
+              marginBottom: '14px',
+              background: 'rgba(239, 68, 68, 0.08)',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              color: 'var(--danger)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+            }}
+          >
+            <AlertCircle size={16} />
+            <span>{errors.form || Object.values(errors).find(Boolean) || 'Please fix the highlighted fields above.'}</span>
+          </div>
+        )}
 
         {/* Action Controls */}
         <div className="card" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>

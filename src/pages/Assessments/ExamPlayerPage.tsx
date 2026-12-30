@@ -219,9 +219,13 @@ export const ExamPlayerPage: React.FC = () => {
     };
   }, []);
 
-  // Live media streams
+  // Live media streams & exam video recorder
   const screenStreamRef = useRef<MediaStream | null>(null);
   const userMediaStreamRef = useRef<MediaStream | null>(null);
+  const proctorRecorderRef = useRef<MediaRecorder | null>(null);
+  const proctorRecordedChunksRef = useRef<Blob[]>([]);
+  const proctorChunkQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const serverSessionIdRef = useRef<string | null>(null);
   const [activeUserMediaStream, setActiveUserMediaStream] = useState<MediaStream | null>(null);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [isMicActive, setIsMicActive] = useState(false);
@@ -308,14 +312,135 @@ export const ExamPlayerPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [stage, isExamPaused]);
 
-  // Clean up media streams when unmounting or leaving
+  // Clean up media streams & active recorder when unmounting or leaving
   useEffect(() => {
     return () => {
+      if (proctorRecorderRef.current && proctorRecorderRef.current.state !== 'inactive') {
+        try {
+          proctorRecorderRef.current.stop();
+        } catch {}
+      }
       stopAllMediaTracks(screenStreamRef.current);
       stopAllMediaTracks(userMediaStreamRef.current);
       if (alertTimeoutRef.current) clearTimeout(alertTimeoutRef.current);
     };
   }, []);
+
+  const uploadProctorVideoChunk = async (
+    targetSessionId: string,
+    blob: Blob,
+    filename: string
+  ): Promise<string | null> => {
+    if (!targetSessionId || !blob || blob.size === 0) return null;
+    try {
+      const formData = new FormData();
+      formData.append('video', blob, filename);
+      const res = await apiClient.post<any>(`/proctoring/sessions/${targetSessionId}/video-chunk`, formData);
+      return res?.data?.videoUrl || res?.data?.chunkUrl || null;
+    } catch (err) {
+      console.warn('[ExamPlayer] Proctoring video chunk upload failed:', err);
+      return null;
+    }
+  };
+
+  const startProctorRecording = (
+    targetSessionId: string,
+    screenStream?: MediaStream | null,
+    userStream?: MediaStream | null
+  ) => {
+    if (!targetSessionId || typeof MediaRecorder === 'undefined') return;
+    if (proctorRecorderRef.current && proctorRecorderRef.current.state !== 'inactive') return;
+
+    const tracks: MediaStreamTrack[] = [];
+    const screenVideo = screenStream?.getVideoTracks()?.[0];
+    const webcamVideo = userStream?.getVideoTracks()?.[0];
+    if (screenVideo && screenVideo.readyState === 'live') {
+      tracks.push(screenVideo);
+    } else if (webcamVideo && webcamVideo.readyState === 'live') {
+      tracks.push(webcamVideo);
+    }
+
+    const micAudio = userStream?.getAudioTracks()?.[0];
+    const screenAudio = screenStream?.getAudioTracks()?.[0];
+    if (micAudio && micAudio.readyState === 'live') {
+      tracks.push(micAudio);
+    } else if (screenAudio && screenAudio.readyState === 'live') {
+      tracks.push(screenAudio);
+    }
+
+    if (tracks.length === 0) return;
+
+    const candidates = [
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm',
+      'video/mp4',
+    ];
+    const mimeType = candidates.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    const stream = new MediaStream(tracks);
+    proctorRecordedChunksRef.current = [];
+
+    try {
+      const recorder = new MediaRecorder(
+        stream,
+        mimeType ? { mimeType, videoBitsPerSecond: 600_000 } : { videoBitsPerSecond: 600_000 }
+      );
+      proctorRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          proctorRecordedChunksRef.current.push(event.data);
+          const ext = mimeType.includes('mp4') ? '.mp4' : '.webm';
+          const chunkBlob = event.data;
+          proctorChunkQueueRef.current = proctorChunkQueueRef.current.then(async () => {
+            await uploadProctorVideoChunk(targetSessionId, chunkBlob, `chunk_${Date.now()}${ext}`);
+          });
+        }
+      };
+
+      recorder.start(10000);
+    } catch (err) {
+      console.warn('[ExamPlayer] Could not start proctoring MediaRecorder:', err);
+    }
+  };
+
+  const stopAndFinalizeProctorRecording = async (targetSessionId: string | null): Promise<string | null> => {
+    const recorder = proctorRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      await new Promise<void>((resolve) => {
+        const timeout = setTimeout(resolve, 4000);
+        const prevOnStop = recorder.onstop;
+        recorder.onstop = (ev) => {
+          clearTimeout(timeout);
+          if (typeof prevOnStop === 'function') prevOnStop.call(recorder, ev);
+          resolve();
+        };
+        try {
+          recorder.stop();
+        } catch {
+          clearTimeout(timeout);
+          resolve();
+        }
+      });
+    }
+    proctorRecorderRef.current = null;
+
+    try {
+      await Promise.race([
+        proctorChunkQueueRef.current,
+        new Promise<void>((resolve) => setTimeout(resolve, 5000)),
+      ]);
+    } catch {}
+
+    if (!targetSessionId || proctorRecordedChunksRef.current.length === 0) {
+      return null;
+    }
+
+    const mimeType = proctorRecordedChunksRef.current[0]?.type || 'video/webm';
+    const ext = mimeType.includes('mp4') ? '.mp4' : '.webm';
+    const fullBlob = new Blob(proctorRecordedChunksRef.current, { type: mimeType });
+    return await uploadProctorVideoChunk(targetSessionId, fullBlob, `final_session_${targetSessionId}${ext}`);
+  };
 
   // -------------------------------------------------------------
   // REAL-TIME BROWSER EVENT MONITORING (FEATURE C)
@@ -907,7 +1032,9 @@ export const ExamPlayerPage: React.FC = () => {
           });
           if (procRes && procRes.data?.id) {
             const sid = procRes.data.id;
+            serverSessionIdRef.current = sid;
             setServerSessionId(sid);
+            startProctorRecording(sid, streams.screenStream, streams.userMediaStream);
             // Send pre-flight verification events to PostgreSQL in parallel without blocking exam entry
             void Promise.allSettled([
               apiClient.post(`/proctoring/sessions/${sid}/telemetry`, {
@@ -1196,6 +1323,10 @@ export const ExamPlayerPage: React.FC = () => {
         }
       }
 
+      // Stop & finalize proctoring video recording before stopping media tracks
+      const targetUploadSessionId = serverSessionIdRef.current || serverSessionId || pgAttemptId;
+      const uploadedRecordingUrl = await stopAndFinalizeProctorRecording(targetUploadSessionId).catch(() => null);
+
       // Stop streams cleanly
       stopAllMediaTracks(screenStreamRef.current);
       stopAllMediaTracks(userMediaStreamRef.current);
@@ -1214,11 +1345,13 @@ export const ExamPlayerPage: React.FC = () => {
           description: `Student finalized and submitted attempt (${answeredCount} answered of ${questions.length}).`,
         });
 
-        attachRecording(currentSessionId, {
-          recordingUrl: `https://storage.venilearn.org/recordings/${currentSessionId}.webm`,
-          duration: recordingSeconds,
-          isSimulated: true,
-        });
+        if (uploadedRecordingUrl) {
+          attachRecording(currentSessionId, {
+            recordingUrl: uploadedRecordingUrl,
+            duration: recordingSeconds,
+            isSimulated: false,
+          });
+        }
       }
 
       // Persist attempt & answers in PostgreSQL if active

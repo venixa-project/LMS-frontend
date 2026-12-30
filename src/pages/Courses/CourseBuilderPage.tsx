@@ -368,7 +368,7 @@ export const CourseBuilderPage: React.FC = () => {
     hasEditedCourseCodeRef.current = true;
     setCourseCode((existing as any).code || existing.slug?.toUpperCase() || generateSequentialCourseCode());
     setDescription(existing.description || '');
-    setDepartmentId(existing.departmentId || '');
+    setDepartmentId(existing.departmentId || 'all');
     setCategory(existing.category || '');
     setCertificateEnabled(existing.certificateConfig?.enabled ?? false);
     setDifficultyLevel((existing.level as any) || 'intermediate');
@@ -441,7 +441,7 @@ export const CourseBuilderPage: React.FC = () => {
       setSelectedLeadFacultyId(isFaculty ? (user?.id || '') : '');
     }
 
-    setPublishStatus(existing.status || 'draft');
+    setPublishStatus(existing.status || 'published');
 
     const enrolledIds = (enrollments || [])
       .filter((e) => e?.courseId && existing?.id && e.courseId.toLowerCase() === existing.id.toLowerCase())
@@ -474,7 +474,7 @@ export const CourseBuilderPage: React.FC = () => {
     setFinalAssessment(undefined);
     setActiveModuleIndex(0);
     setSelectedStudentIds(new Set());
-    setPublishStatus('draft');
+    setPublishStatus('published');
     setStep1Error(null);
     setStep2Error(null);
     setPublishError(null);
@@ -788,7 +788,7 @@ export const CourseBuilderPage: React.FC = () => {
   // -------------------------------------------------------------
   // STEP 4: Final Preview & Publish
   // -------------------------------------------------------------
-  const [publishStatus, setPublishStatus] = useState<EntityStatus>('draft');
+  const [publishStatus, setPublishStatus] = useState<EntityStatus>('published');
   const [shareableLinkEnabled, setShareableLinkEnabled] = useState(true);
   const [isDefaultMandatory, setIsDefaultMandatory] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
@@ -799,7 +799,7 @@ export const CourseBuilderPage: React.FC = () => {
 
   // Helper: Department Name
   const getDepartmentName = (deptId?: string) => {
-    if (!deptId) return 'General';
+    if (!deptId || deptId === 'all') return 'All Departments';
     const dept = (departments || []).find((d) => d && (d.id === deptId || (d.name && d.name.toLowerCase() === deptId.toLowerCase())));
     return dept ? dept.name : deptId;
   };
@@ -1350,7 +1350,7 @@ export const CourseBuilderPage: React.FC = () => {
         description: description.trim(),
         shortDescription: description.trim() ? description.trim().slice(0, 140) + '...' : '',
         category: category || 'General',
-        departmentId: departmentId || undefined,
+        departmentId: departmentId && departmentId !== 'all' ? departmentId : undefined,
         level: (difficultyLevel as any) || 'beginner',
         durationHours: Number(durationHours) || 1,
         completionPolicy,
@@ -1439,7 +1439,7 @@ export const CourseBuilderPage: React.FC = () => {
         description: description.trim(),
         shortDescription: description.trim().slice(0, 140) + '...',
         category: category || 'General',
-        departmentId: departmentId || undefined,
+        departmentId: departmentId && departmentId !== 'all' ? departmentId : undefined,
         level: (difficultyLevel as any) || 'beginner',
         durationHours: Number(durationHours) || 1,
         completionPolicy,
@@ -1904,11 +1904,32 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                 style={{ fontWeight: 600 }}
               >
                 <option value="">{_ts('select_department_b9c1b9')}</option>
-                {trainerAuthorizedDepartments.map((dept) => (
-                  <option key={dept.id} value={dept.id}>
-                    {dept.name}
-                  </option>
-                ))}
+                <option value="all">All Departments (Open to All)</option>
+                {(() => {
+                  const list = trainerAuthorizedDepartments || [];
+                  const idsSet = new Set(list.map((d) => d.id));
+                  const mains = list.filter((d) => !d.parentId || !idsSet.has(d.parentId));
+                  return mains.map((main) => {
+                    const subs = list.filter((d) => d.parentId === main.id);
+                    if (subs.length === 0) {
+                      return (
+                        <option key={main.id} value={main.id}>
+                          {main.name}
+                        </option>
+                      );
+                    }
+                    return (
+                      <optgroup key={main.id} label={main.name}>
+                        <option value={main.id}>All {main.name}</option>
+                        {subs.map((sub) => (
+                          <option key={sub.id} value={sub.id}>
+                            &nbsp;&nbsp;{sub.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  });
+                })()}
               </select>
               <span className="text-muted text-xs" style={{ display: 'block', marginTop: '4px' }}>
                 {_ts('used_to_filter_and_prioritize_fa_a66614')}
@@ -4766,7 +4787,7 @@ let errorMsg = err?.message || 'An unexpected error occurred while publishing th
                     type="button"
                     className="btn btn-secondary"
                     onClick={() => {
-                      setPublishStatus('draft');
+                      setPublishStatus('published');
                       setIsConfirmModalOpen(true);
                     }}
                   >
