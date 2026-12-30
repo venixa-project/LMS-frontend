@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { usePeopleStore } from '../../lib/peopleStore';
+import { apiClient } from '../../lib/apiClient';
 import { useCohortStore } from '../../lib/cohortStore';
 import { useCourseStore } from '../../lib/courseStore';
 import { useDepartmentStore } from '../../lib/departmentStore';
@@ -90,6 +91,7 @@ export const PersonCreatePage: React.FC = () => {
 
   // Student specific
   const [rollNo, setRollNo] = useState('');
+<<<<<<< HEAD
   const [cohortName, setCohortName] = useState('');
   const [isCohortDropdownOpen, setIsCohortDropdownOpen] = useState(false);
   const cohortDropdownRef = useRef<HTMLDivElement | null>(null);
@@ -104,6 +106,60 @@ export const PersonCreatePage: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
   const [admissionDate, setAdmissionDate] = useState(() => getLocalTodayStr());
+=======
+  const [rollRefreshKey, setRollRefreshKey] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const roleParam = activeRoleType === 'student' ? 'student' : activeRoleType === 'faculty' ? 'trainer' : 'staff';
+    apiClient
+      .get<{ rollNo?: string }>(`/admin/roll-number-config/next?role=${roleParam}`)
+      .then(async (res) => {
+        if (!active) return;
+        const nextId = res.data?.rollNo;
+        if (nextId) {
+          if (activeRoleType === 'student') setRollNo(nextId);
+          else if (activeRoleType === 'faculty') setFacultyEmpId(nextId);
+          else setStaffEmpId(nextId);
+          return;
+        }
+        const cfgRes = await apiClient.get<{ batchYear?: string; studentPrefix?: string; facultyPrefix?: string; staffPrefix?: string; digits?: number }>('/admin/roll-number-config');
+        if (active && cfgRes.data) {
+          const yr = cfgRes.data.batchYear || String(new Date().getFullYear()).slice(-2);
+          const digits = cfgRes.data.digits || 4;
+          const pfx =
+            activeRoleType === 'student'
+              ? cfgRes.data.studentPrefix || 'VENI'
+              : activeRoleType === 'faculty'
+              ? cfgRes.data.facultyPrefix || 'VENIF'
+              : cfgRes.data.staffPrefix || 'VENIS';
+          const fullPfx = `${pfx}${yr}`;
+          let maxNum = 0;
+          const existingUsers = usePeopleStore.getState().users || [];
+          for (const u of existingUsers) {
+            const raw = String(u.rollNo || '').trim().toUpperCase();
+            if (raw.startsWith(fullPfx.toUpperCase())) {
+              const tail = raw.slice(fullPfx.length);
+              if (/^\d+$/.test(tail)) {
+                const n = parseInt(tail, 10);
+                if (Number.isFinite(n) && n > maxNum) maxNum = n;
+              }
+            }
+          }
+          const nextGen = `${fullPfx}${String(maxNum + 1).padStart(digits, '0')}`;
+          if (activeRoleType === 'student') setRollNo(nextGen);
+          else if (activeRoleType === 'faculty') setFacultyEmpId(nextGen);
+          else setStaffEmpId(nextGen);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [activeRoleType, rollRefreshKey]);
+  const [cohortName, setCohortName] = useState(cohorts[0]?.name || 'Spring 2026 Engineering');
+  const [admissionDate, setAdmissionDate] = useState('2026-10-22');
+>>>>>>> 693f72b6741c9d020966c94d87b5aae2314ce3a2
   const [guardianName, setGuardianName] = useState('');
   const [guardianPhone, setGuardianPhone] = useState('');
 
@@ -234,18 +290,6 @@ export const PersonCreatePage: React.FC = () => {
       errs.guardianPhone = 'Enter a valid 10-digit guardian phone number (or +country code with 10-15 digits).';
     }
 
-    if (activeRoleType === 'student' && !rollNo.trim()) {
-      errs.rollNo = 'Student Roll Number / Scholar ID is required.';
-    }
-
-    if (activeRoleType === 'faculty' && !facultyEmpId.trim()) {
-      errs.facultyEmpId = 'Faculty / Employee ID is required.';
-    }
-
-    if (activeRoleType === 'staff' && !staffEmpId.trim()) {
-      errs.staffEmpId = 'Staff Employee ID is required.';
-    }
-
     if (!selectedMainDeptId) {
       errs.departmentId = 'Please select an academic department / division.';
     }
@@ -286,7 +330,7 @@ export const PersonCreatePage: React.FC = () => {
       departmentId: effectiveDepartmentId,
       status,
       mfaEnabled: false,
-      rollNo: activeRoleType === 'student' ? rollNo.trim() : undefined,
+      rollNo: activeRoleType === 'student' ? (rollNo.trim() || undefined) : activeRoleType === 'faculty' ? (facultyEmpId.trim() || undefined) : (staffEmpId.trim() || undefined),
       specialization: activeRoleType === 'faculty' ? specialization.trim() : (activeRoleType === 'student' && selectedSubDept ? selectedSubDept.name : undefined),
       eligibleCourseIds: activeRoleType === 'faculty' ? selectedCourses : undefined,
       createdAt: admissionDate ? new Date(`${admissionDate}T00:00:00`).toISOString() : new Date().toISOString(),
@@ -297,6 +341,7 @@ export const PersonCreatePage: React.FC = () => {
     setIsSubmitting(false);
 
     if (res.success) {
+      setRollRefreshKey((k) => k + 1);
       const targetTab = activeRoleType === 'student' ? 'students' : activeRoleType === 'faculty' ? 'faculty' : 'staff';
       const roleLabel = activeRoleType === 'student' ? 'Student / Scholar' : activeRoleType === 'faculty' ? 'Faculty / Trainer' : 'Administrative Staff';
       if (res.temporaryPassword) {
@@ -676,18 +721,19 @@ export const PersonCreatePage: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '14px' }}>
                 <div className="form-group">
                   <label className="form-label">
-                    {_ts('roll_number_scholar_id_960d7e')} <span className="required">*</span>
+                    {_ts('roll_number_scholar_id_960d7e')}
                   </label>
                   <input
                     type="text"
-                    className={`form-input ${errors.rollNo ? 'input-error' : ''}`}
-                    placeholder={_ts('e_g_stu_2026_104_4bb073')}
+                    readOnly
+                    className="form-input"
+                    style={{ backgroundColor: 'var(--bg-hover, #F1F5F9)', fontWeight: 700, cursor: 'not-allowed' }}
+                    placeholder="Auto-generating roll number..."
                     value={rollNo}
-                    onChange={(e) => {
-                      setRollNo(e.target.value);
-                      if (errors.rollNo) setErrors({ ...errors, rollNo: '' });
-                    }}
                   />
+                  <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                    Auto-generated &amp; locked by Organization Roll Number Series
+                  </span>
                   {errors.rollNo && <span className="form-error-msg">{errors.rollNo}</span>}
                 </div>
 
@@ -854,18 +900,19 @@ export const PersonCreatePage: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '16px' }}>
                 <div className="form-group">
                   <label className="form-label">
-                    {_ts('faculty_employee_id_211127')} <span className="required">*</span>
+                    {_ts('faculty_employee_id_211127')}
                   </label>
                   <input
                     type="text"
-                    className={`form-input ${errors.facultyEmpId ? 'input-error' : ''}`}
-                    placeholder={_ts('e_g_fac_2026_055_28a2b0')}
+                    readOnly
+                    className="form-input"
+                    style={{ backgroundColor: 'var(--bg-hover, #F1F5F9)', fontWeight: 700, cursor: 'not-allowed' }}
+                    placeholder="Auto-generating faculty ID..."
                     value={facultyEmpId}
-                    onChange={(e) => {
-                      setFacultyEmpId(e.target.value);
-                      if (errors.facultyEmpId) setErrors({ ...errors, facultyEmpId: '' });
-                    }}
                   />
+                  <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                    Auto-generated &amp; locked by Organization Roll Number Series
+                  </span>
                   {errors.facultyEmpId && <span className="form-error-msg">{errors.facultyEmpId}</span>}
                 </div>
 
@@ -993,18 +1040,19 @@ export const PersonCreatePage: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
                 <div className="form-group">
                   <label className="form-label">
-                    {_ts('staff_employee_id_ce1737')} <span className="required">*</span>
+                    {_ts('staff_employee_id_ce1737')}
                   </label>
                   <input
                     type="text"
-                    className={`form-input ${errors.staffEmpId ? 'input-error' : ''}`}
-                    placeholder={_ts('e_g_stf_2026_019_a3aff2')}
+                    readOnly
+                    className="form-input"
+                    style={{ backgroundColor: 'var(--bg-hover, #F1F5F9)', fontWeight: 700, cursor: 'not-allowed' }}
+                    placeholder="Auto-generating staff ID..."
                     value={staffEmpId}
-                    onChange={(e) => {
-                      setStaffEmpId(e.target.value);
-                      if (errors.staffEmpId) setErrors({ ...errors, staffEmpId: '' });
-                    }}
                   />
+                  <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                    Auto-generated &amp; locked by Organization Roll Number Series
+                  </span>
                   {errors.staffEmpId && <span className="form-error-msg">{errors.staffEmpId}</span>}
                 </div>
 
